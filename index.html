@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>工单审核台 · Ticket Agent</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #eff4fa;
+      background: #10151e;
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1060px, 92%);
+      margin: 6vh auto;
+    }
+    header,
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font: 13px monospace;
+      letter-spacing: 2px;
+      color: #91f6c2;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 56px);
+      letter-spacing: -0.04em;
+      margin: 40px 0 0;
+    }
+    p,
+    small {
+      color: #b4c2d1;
+    }
+    article {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 20px;
+      margin: 36px 0;
+    }
+    section {
+      padding: clamp(18px, 3vw, 36px);
+      background: #1a2330;
+      border: 1px solid #304053;
+      border-radius: 20px;
+      min-width: 0;
+    }
+    section + section {
+      background: #131b26;
+    }
+    input,
+    button,
+    textarea,
+    select {
+      display: block;
+      font: inherit;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #485564;
+      border-radius: 10px;
+      color: inherit;
+      background: #111720;
+      margin: 10px 0 18px;
+    }
+    button,
+    a {
+      background: #91f6c2;
+      color: #10151e;
+      border: none;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    button:hover {
+      filter: brightness(0.9);
+    }
+    a {
+      padding: 6px 14px;
+      display: inline-block;
+      border-radius: 7px;
+    }
+    pre,
+    output {
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 15px/1.9 system-ui;
+      color: #91f6c2;
+    }
+    canvas,
+    svg,
+    video {
+      display: block;
+      max-width: 100%;
+      max-height: 54vh;
+      margin: auto;
+      border-radius: 14px;
+    }
+    iframe {
+      width: 100%;
+      height: 380px;
+      border: 0;
+      border-radius: 10px;
+    }
+    [hidden] {
+      display: none;
+    }
+    @media (max-width: 720px) {
+      article {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <main>
+    <header><span>01 / 06</span>TICKET AGENT</header>
+    <h1>工单审核台</h1>
+    <p>输入一条服务请求，检查路由依据，在写入模拟工单前复核操作。</p>
+    <article>
+      <section>
+        <label
+          >请求<textarea rows="4" id="q">投影仪故障，帮我报修</textarea></label
+        ><button id="plan">生成计划</button
+        ><button id="approve">批准写入</button><button id="reject">退回</button>
+      </section>
+      <section>
+        执行轨迹
+        <pre id="log"></pre>
+        模拟工单库<output id="db"></output>
+      </section>
+    </article>
+    <footer>LLIXINHAO3-SOURCE <span>LOCAL DEMO</span></footer>
+  </main>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</html>
