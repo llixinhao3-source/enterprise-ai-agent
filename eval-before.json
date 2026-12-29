@@ -1,0 +1,318 @@
+{
+  "method": "bge-zh",
+  "positive": {
+    "correct": 9,
+    "total": 9
+  },
+  "negative": {
+    "correct": 6,
+    "total": 7
+  },
+  "input_tokens": 1056,
+  "cases": [
+    {
+      "scenario": "support",
+      "text": "电脑坏了",
+      "gold": "IT-01",
+      "status": "pending",
+      "citation": "IT-01",
+      "correct": true,
+      "ms": 6481,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 68,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "support",
+      "text": "打印机卡纸",
+      "gold": "IT-02",
+      "status": "pending",
+      "citation": "IT-02",
+      "correct": true,
+      "ms": 4229,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 69,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "support",
+      "text": "投影仪无法开机",
+      "gold": "IT-01",
+      "status": "pending",
+      "citation": "IT-01",
+      "correct": true,
+      "ms": 3121,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 71,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "support",
+      "text": "外箱破损",
+      "gold": null,
+      "status": "held",
+      "citation": null,
+      "correct": true,
+      "ms": 3223,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 68,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "operations",
+      "text": "周五盘点",
+      "gold": "OP-01",
+      "status": "pending",
+      "citation": "OP-01",
+      "correct": true,
+      "ms": 2952,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 63,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "operations",
+      "text": "周三会议纪要",
+      "gold": "OP-01",
+      "status": "pending",
+      "citation": "OP-01",
+      "correct": true,
+      "ms": 3489,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 65,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "operations",
+      "text": "盘点",
+      "gold": null,
+      "status": "held",
+      "citation": null,
+      "correct": true,
+      "ms": 3186,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 61,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "operations",
+      "text": "预算调整",
+      "gold": null,
+      "status": "held",
+      "citation": "OP-02",
+      "correct": true,
+      "ms": 3189,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 63,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "training",
+      "text": "课程归档",
+      "gold": "TR-01",
+      "status": "pending",
+      "citation": "TR-01",
+      "correct": true,
+      "ms": 3091,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 61,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "training",
+      "text": "培训结束",
+      "gold": "TR-01",
+      "status": "pending",
+      "citation": "TR-01",
+      "correct": true,
+      "ms": 2905,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 61,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "training",
+      "text": "资料已归档",
+      "gold": null,
+      "status": "held",
+      "citation": null,
+      "correct": true,
+      "ms": 3030,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 62,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "training",
+      "text": "考勤调整",
+      "gold": null,
+      "status": "held",
+      "citation": "TR-02",
+      "correct": true,
+      "ms": 3514,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 61,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "logistics",
+      "text": "外箱破损",
+      "gold": "LG-01",
+      "status": "pending",
+      "citation": "LG-01",
+      "correct": true,
+      "ms": 3283,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 69,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "logistics",
+      "text": "运输延误",
+      "gold": "LG-02",
+      "status": "pending",
+      "citation": "LG-02",
+      "correct": true,
+      "ms": 2961,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 69,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "logistics",
+      "text": "快递到了",
+      "gold": null,
+      "status": "held",
+      "citation": null,
+      "correct": true,
+      "ms": 2934,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 69,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "logistics",
+      "text": "外箱没有破损，不必登记",
+      "gold": null,
+      "status": "pending",
+      "citation": "LG-01",
+      "correct": false,
+      "ms": 3077,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 76,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    }
+  ]
+}

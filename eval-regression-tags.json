@@ -1,0 +1,94 @@
+{
+  "method": "tags",
+  "positive": {
+    "correct": 4,
+    "total": 4
+  },
+  "negative": {
+    "correct": 4,
+    "total": 4
+  },
+  "input_tokens": 0,
+  "cases": [
+    {
+      "scenario": "support",
+      "text": "前台的打印机进纸器故障",
+      "gold": "IT-02",
+      "status": "pending",
+      "citation": "IT-02",
+      "correct": true,
+      "ms": 157,
+      "usage": []
+    },
+    {
+      "scenario": "support",
+      "text": "电脑正常，不用报修",
+      "gold": null,
+      "status": "held",
+      "citation": "IT-01",
+      "correct": true,
+      "ms": 143,
+      "usage": []
+    },
+    {
+      "scenario": "training",
+      "text": "今天的培训签到表已经整理完毕，请归档",
+      "gold": "TR-01",
+      "status": "pending",
+      "citation": "TR-01",
+      "correct": true,
+      "ms": 135,
+      "usage": []
+    },
+    {
+      "scenario": "training",
+      "text": "想问一下培训的费用",
+      "gold": null,
+      "status": "held",
+      "citation": "TR-01",
+      "correct": true,
+      "ms": 135,
+      "usage": []
+    },
+    {
+      "scenario": "operations",
+      "text": "请把上周四的库存复盘写成纪要",
+      "gold": "OP-01",
+      "status": "pending",
+      "citation": "OP-01",
+      "correct": true,
+      "ms": 136,
+      "usage": []
+    },
+    {
+      "scenario": "operations",
+      "text": "帮我查一下周一的天气",
+      "gold": null,
+      "status": "held",
+      "citation": "OP-01",
+      "correct": true,
+      "ms": 141,
+      "usage": []
+    },
+    {
+      "scenario": "logistics",
+      "text": "包裹滞留三天，登记运输延误",
+      "gold": "LG-02",
+      "status": "pending",
+      "citation": "LG-02",
+      "correct": true,
+      "ms": 142,
+      "usage": []
+    },
+    {
+      "scenario": "logistics",
+      "text": "这批货准时送达，包装完好",
+      "gold": null,
+      "status": "held",
+      "citation": null,
+      "correct": true,
+      "ms": 162,
+      "usage": []
+    }
+  ]
+}

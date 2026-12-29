@@ -1,5 +1,6 @@
 import json
 import workflows
+from evidence import price
 import os
 import subprocess
 import sys
@@ -16,8 +17,21 @@ def database():
 
 
 def dispatch(role, payload):
+    try:
+        return _dispatch(role, payload)
+    except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"{role} 工作进程不可用，请检查依赖及本地模型配置") from exc
+
+
+def _dispatch(role, payload):
     result = subprocess.run(
-        [sys.executable, str(ROOT / "worker.py"), role],
+        [
+            (os.getenv("RAG_PYTHON") or sys.executable)
+            if role == "retriever"
+            else sys.executable,
+            str(ROOT / "worker.py"),
+            role,
+        ],
         input=json.dumps(payload),
         text=True,
         capture_output=True,
@@ -27,18 +41,48 @@ def dispatch(role, payload):
     return json.loads(result.stdout)
 
 
-def propose(scenario, text, extra=()):
+def propose(scenario, text, extra=(), branch=None):
     if scenario not in SCENARIOS or not 1 <= len(text.strip()) <= 4000:
         raise ValueError("未知流程或无效输入")
     steps = workflows.prepare(scenario, SCENARIOS[scenario]["tool"], extra)
-    data = dict(policy=SCENARIOS[scenario], text=text)
+    route = None
+    if branch:
+        trigger = branch["contains"].strip()
+        if not 1 <= len(trigger) <= 40:
+            raise ValueError("请输入 1 至 40 字的分支条件")
+        options = [branch["yes"], branch["no"]]
+        if any(k not in extra for group in options for k in group) or len(
+            set(options[0] + options[1])
+        ) != sum(map(len, options)):
+            raise ValueError("分支必须使用不同的已选步骤")
+        matched = trigger in text
+        skip = options[int(matched)]
+        steps = [pair for pair in steps if pair[0] not in skip]
+        route = dict(
+            contains=trigger,
+            matched=matched,
+            yes=options[0],
+            no=options[1],
+            order=list(extra),
+        )
+    data = dict(policy=SCENARIOS[scenario], text=text, scenario=scenario)
+    data["evidence"] = dispatch("retriever", data)
     data["plan"] = dispatch("planner", data)
-    verdict = dispatch("reviewer", data)
+    review = dispatch("reviewer", data)
+    verdict = review["verdict"]
+    context = dict(
+        branch=route,
+        reason=review["reason"],
+        citation=data["plan"]["citation"],
+        source=data["evidence"]["source"],
+        method=data["evidence"]["method"],
+        usage=price(data["evidence"]["usage"] + review["usage"]),
+    )
     action = data["plan"]["tool"]
     if action not in TOOLS or action != data["policy"]["tool"]:
         raise ValueError("动作不匹配")
     with database() as db:
-        return record(db, text, action, verdict, (scenario, steps))
+        return record(db, text, action, verdict, (scenario, steps), context)
 
 
 def inspect_job(job):

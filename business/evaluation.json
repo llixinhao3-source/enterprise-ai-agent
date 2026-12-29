@@ -1,0 +1,6 @@
+[
+ ["support","电脑坏了","IT-01"],["support","打印机卡纸","IT-02"],["support","投影仪无法开机","IT-01"],["support","外箱破损",null],
+ ["operations","周五盘点","OP-01"],["operations","周三会议纪要","OP-01"],["operations","盘点",null],["operations","预算调整",null],
+ ["training","课程归档","TR-01"],["training","培训结束","TR-01"],["training","资料已归档",null],["training","考勤调整",null],
+ ["logistics","外箱破损","LG-01"],["logistics","运输延误","LG-02"],["logistics","快递到了",null],["logistics","外箱没有破损，不必登记",null]
+]

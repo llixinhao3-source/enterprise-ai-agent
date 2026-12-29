@@ -153,10 +153,58 @@
         padding: 15px;
       }
     }
+
+    #canvas {
+      position: relative;
+      height: 200px;
+      background:
+        radial-gradient(#42606a 1px, transparent 1px) 0 0/14px 14px,
+        #102832;
+      border-radius: 10px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    #canvas small {
+      position: absolute;
+      width: 33.33%;
+      text-align: center;
+      padding-top: 6px;
+      height: 100%;
+      border-right: 1px dashed #476570;
+      font-size: 13px;
+    }
+    #canvas button {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font: 600 13px monospace;
+      padding: 10px 2px;
+      width: 30%;
+      background: #a0f4cd;
+      color: #10232b;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas button:active {
+      cursor: grabbing;
+      z-index: 2;
+    }
+    #keyword {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .node select {
+      font-size: 14px;
+      padding: 4px;
+    }
+    #preview {
+      color: #a0f4cd;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
   </style>
   <header>
     <div>
-      <small>ENTERPRISE AGENT　/　05.3</small>
+      <small>ENTERPRISE AGENT　/　05.4</small>
       <h1>流程工作台</h1>
     </div>
     <form class="row" id="login">
@@ -182,6 +230,21 @@
         <p><small>复核通过并获批后，按下列顺序执行</small></p>
         <div id="nodes"></div>
         <div id="extras" class="row"></div>
+        <div id="editor" hidden>
+          <label
+            >分支条件 · 任务内容包含<input
+              id="keyword"
+              maxlength="40"
+              placeholder="输入关键词，留空则全部执行"
+          /></label>
+          <p>
+            <small
+              >拖动追加步骤，左右选分支，上下排顺序。主动作始终保留。</small
+            >
+          </p>
+          <div id="canvas"></div>
+          <p id="preview" aria-live="polite"></p>
+        </div>
         <button id="send" disabled class="primary">提交审批</button>
         <small id="estimate"></small>
       </section>
@@ -276,12 +339,103 @@
         busy = false;
       }
     }
+    let lanes = {},
+      positions = {};
+    function branch() {
+      const contains = $("keyword").value.trim();
+      return contains
+        ? {
+            contains,
+            yes: extra.filter((k) => lanes[k] === "yes"),
+            no: extra.filter((k) => lanes[k] === "no"),
+          }
+        : null;
+    }
+    function board() {
+      const c = $("canvas"),
+        b = branch();
+      c.replaceChildren();
+      const types = ["always", "yes", "no"];
+      for (const [i, t] of ["始终执行", "包含时", "不包含时"].entries()) {
+        const label = item("small", t);
+        label.style.left = (i * 100) / 3 + "%";
+        c.append(label);
+      }
+      extra.forEach((k, i) => {
+        const chip = item("button", i + 1 + " · " + k);
+        chip.type = "button";
+        chip.title = tools[k].description;
+        const p = positions[k] ?? {
+          x: (types.indexOf(lanes[k] || "always") + 0.5) / 3,
+          y: 65 + i * 54,
+        };
+        const place = (x, y) => {
+          chip.style.left = 100 * x + "%";
+          chip.style.top = y + "px";
+        };
+        place(p.x, p.y);
+        chip.onpointerdown = (e) => {
+          if (e.button !== 0) return;
+          chip.setPointerCapture(e.pointerId);
+          const r = c.getBoundingClientRect();
+          let next = null;
+          chip.onpointermove = (m) => {
+            const x = Math.max(
+              0.15,
+              Math.min(0.85, (m.clientX - r.left) / r.width),
+            );
+            const y = Math.max(53, Math.min(172, m.clientY - r.top));
+            next = { x, y };
+            place(x, y);
+          };
+          chip.onpointercancel = () => draw();
+          chip.onpointerup = () => {
+            chip.onpointermove = null;
+            if (!next) return;
+            positions[k] = next;
+            lanes[k] = types[Math.floor(next.x * 3)];
+            const old = [...extra];
+            extra.sort(
+              (a, b) =>
+                (positions[a]?.y ?? 65 + old.indexOf(a) * 54) -
+                (positions[b]?.y ?? 65 + old.indexOf(b) * 54),
+            );
+            for (const other of extra)
+              if (other !== k) {
+                const op = positions[other] ?? {
+                  x: (types.indexOf(lanes[other] || "always") + 0.5) / 3,
+                  y: 65 + extra.indexOf(other) * 54,
+                };
+                if (
+                  Math.abs(op.x - next.x) < 0.3 &&
+                  Math.abs(op.y - next.y) < 44
+                )
+                  positions[other] = {
+                    x: op.x,
+                    y: next.y > 110 ? next.y - 48 : next.y + 48,
+                  };
+              }
+            draw();
+          };
+        };
+        c.append(chip);
+      });
+      const matched = b && $("text").value.includes(b.contains);
+      const omitted = b ? b[matched ? "no" : "yes"] : [];
+      const selected = extra.filter((k) => !omitted.includes(k));
+      $("preview").textContent =
+        (b ? (matched ? "条件命中" : "条件未命中") : "未设置条件，全部执行") +
+        " · " +
+        [flows[$("flow").value].tool, ...selected].join(" → ");
+      return selected;
+    }
     function draw() {
       const s = flows[$("flow").value];
       if (!s) return;
-      const names = [s.tool, ...extra];
+      $("editor").hidden = !extra.length;
+      const names = [s.tool, ...board()];
       $("nodes").replaceChildren();
-      names.forEach((k, i) => {
+      [s.tool, ...extra].forEach((k, i) => {
         const n = item(
           "div",
           i +
@@ -296,16 +450,34 @@
           if (i > 1)
             row.append(
               button("上移", () => {
+                positions = {};
                 extra.splice(i - 2, 0, extra.splice(i - 1, 1)[0]);
                 draw();
               }),
             );
           row.append(
             button("移除", () => {
+              delete lanes[k];
+              positions = {};
               extra.splice(i - 1, 1);
               draw();
             }),
           );
+          const sel = document.createElement("select");
+          sel.setAttribute("aria-label", k + " 分支");
+          for (const [value, label] of Object.entries({
+            always: "始终",
+            yes: "包含",
+            no: "不包含",
+          }))
+            sel.add(new Option(label, value));
+          sel.value = lanes[k] || "always";
+          sel.onchange = () => {
+            lanes[k] = sel.value;
+            positions = {};
+            draw();
+          };
+          row.append(sel);
           n.append(row);
         }
         $("nodes").append(n);
@@ -315,6 +487,7 @@
           .filter((k) => !extra.includes(k) && tools[k].enabled)
           .map((k) =>
             button("＋ " + tools[k].description, () => {
+              positions = {};
               extra.push(k);
               draw();
             }),
@@ -330,6 +503,9 @@
       $("goal").textContent = s.goal;
       $("text").value = s.example;
       extra = [];
+      positions = {};
+      lanes = {};
+      $("keyword").value = "";
       draw();
     }
     async function refresh() {
@@ -382,7 +558,33 @@
       $("trace").textContent = [
         "#" + j.id + "　" + states[j.status],
         j.text,
+        ...(j.context?.reason ? [j.context.reason] : []),
         steps.join(" → "),
+        ...(j.context
+          ? [
+              j.context.branch
+                ? "条件「" +
+                  j.context.branch.contains +
+                  "」" +
+                  (j.context.branch.matched ? "命中" : "未命中")
+                : "无条件分支",
+              j.context.source
+                ? "依据 " + j.context.citation + " · " + j.context.source.text
+                : "未找到依据",
+              ...j.context.usage.map(
+                (u) =>
+                  u.model +
+                  " · 输入 " +
+                  (u.input ?? "未知") +
+                  " / 输出 " +
+                  (u.output ?? "未知") +
+                  " Token · " +
+                  (u.estimated_cny === null
+                    ? "未计价"
+                    : "估算 ¥" + u.estimated_cny),
+              ),
+            ]
+          : []),
         "",
         ...j.events.map((e) => e.join(" · ")),
         ...(j.attempts || []).map(
@@ -434,6 +636,7 @@
         key = $("key").value;
         $("key").value = "";
         role = "";
+        $("editor").hidden = true;
         $("role").textContent = "未连接";
         flows = {};
         $("send").disabled = true;
@@ -469,6 +672,7 @@
       $("actions").replaceChildren();
       $("trace").textContent = "";
     };
+    $("keyword").oninput = $("text").oninput = draw;
     $("flow").onchange = choose;
     $("refresh").onclick = () => run(refresh);
     $("send").onclick = () =>
@@ -478,6 +682,7 @@
             scenario: $("flow").value,
             text: $("text").value,
             extra,
+            branch: extra.length ? branch() : null,
           }),
         );
         await refresh();

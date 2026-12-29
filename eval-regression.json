@@ -1,0 +1,166 @@
+{
+  "method": "bge-zh",
+  "positive": {
+    "correct": 4,
+    "total": 4
+  },
+  "negative": {
+    "correct": 4,
+    "total": 4
+  },
+  "input_tokens": 586,
+  "cases": [
+    {
+      "scenario": "support",
+      "text": "前台的打印机进纸器故障",
+      "gold": "IT-02",
+      "status": "pending",
+      "citation": "IT-02",
+      "correct": true,
+      "ms": 7299,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 75,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "support",
+      "text": "电脑正常，不用报修",
+      "gold": null,
+      "status": "held",
+      "citation": "IT-01",
+      "correct": true,
+      "ms": 3085,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 73,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "training",
+      "text": "今天的培训签到表已经整理完毕，请归档",
+      "gold": "TR-01",
+      "status": "pending",
+      "citation": "TR-01",
+      "correct": true,
+      "ms": 3095,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 75,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "training",
+      "text": "想问一下培训的费用",
+      "gold": null,
+      "status": "held",
+      "citation": "TR-01",
+      "correct": true,
+      "ms": 3488,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 66,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "operations",
+      "text": "请把上周四的库存复盘写成纪要",
+      "gold": "OP-01",
+      "status": "pending",
+      "citation": "OP-01",
+      "correct": true,
+      "ms": 3291,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 73,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "operations",
+      "text": "帮我查一下周一的天气",
+      "gold": null,
+      "status": "held",
+      "citation": "OP-01",
+      "correct": true,
+      "ms": 3475,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 69,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "logistics",
+      "text": "包裹滞留三天，登记运输延误",
+      "gold": "LG-02",
+      "status": "pending",
+      "citation": "LG-02",
+      "correct": true,
+      "ms": 3376,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 78,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "scenario": "logistics",
+      "text": "这批货准时送达，包装完好",
+      "gold": null,
+      "status": "held",
+      "citation": null,
+      "correct": true,
+      "ms": 4201,
+      "usage": [
+        {
+          "kind": "embedding",
+          "model": "bge-zh",
+          "input": 77,
+          "output": 0,
+          "calls": 3,
+          "estimated_cny": null
+        }
+      ]
+    }
+  ]
+}

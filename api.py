@@ -10,7 +10,14 @@ app = FastAPI()
 router = APIRouter(dependencies=[Depends(role)])
 
 
+class Branch(BaseModel):
+    contains: str
+    yes: list[str]
+    no: list[str]
+
+
 class RequestBody(BaseModel):
+    branch: Branch | None = None
     extra: list[str] = []
     scenario: str
     text: str
@@ -41,7 +48,14 @@ def scenarios():
 @router.post("/jobs", status_code=201)
 def submit(body: RequestBody, actor=Depends(role)):
     require(actor, "submitter")
-    return s.inspect_job(s.propose(body.scenario, body.text, body.extra))
+    return s.inspect_job(
+        s.propose(
+            body.scenario,
+            body.text,
+            body.extra,
+            body.branch.model_dump() if body.branch else None,
+        )
+    )
 
 
 @router.get("/jobs/{job}")

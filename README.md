@@ -6,6 +6,53 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V5.4 · 先核对依据，再决定执行哪些动作
+
+“想问一下培训的费用”和“请归档培训资料”都能搜到培训制度。第一句是咨询，第二句才应该进入归档审批。工作台将制度出处、复核原因、拟执行步骤与模型用量放在同一条任务记录中。
+
+[启动工作台](#快速启动) · [业务规则](business/scenarios.json) · [模拟知识库](business/knowledge.json) · [分支与用量测试](test_pipeline.py)
+
+### 动手试一次条件分支
+
+1. 在 Python 服务首页选择「运输异常」，追加工单和笔记，在分支条件填入「破损」。
+2. 将工单拖到「包含时」，将笔记拖到「不包含时」。上下拖动改变执行顺序，也可以用下拉框与上移按钮操作。
+3. 提交「外箱破损」会引用 LG-01 并计划登记异常、创建工单。换成「运输延误」会引用 LG-02 并计划登记异常、保存笔记。提交「没有破损，不必登记」会暂停。对照右侧记录，确认内容后再批准。
+
+主动作固定，可选动作支持一层文本包含条件，留空时全部执行。服务端校验步骤并保存分支判断及执行顺序，重试沿用原计划。当前不支持任意连线、嵌套条件或循环。
+
+```json
+{"scenario":"logistics","text":"运输延误","extra":["ticket","note"],"branch":{"contains":"破损","yes":["ticket"],"no":["note"]}}
+```
+
+### 检索、规划、复核如何协作
+
+[调度器](service.py) 依次启动三个独立的[工作进程](worker.py)，用 JSON 传递证据和计划。检索进程只读取本场景资料，规划进程绑定主工具和出处，复核进程核对计划、主题词、执行意图和暂停词。可选本地生成模型参与最后复核。默认采用规则，三个进程不各自运行大模型。写入集中在人工审批后的事务内。
+
+| 模拟任务评测 | 正例进入待审且出处正确 | 负例正确暂停 |
+| --- | ---: | ---: |
+| [16 题 · BGE 初测](eval-before.json) | 9/9 | 6/7 |
+| [16 题 · BGE 回归](eval-bge.json) | 9/9 | 7/7 |
+| [8 道新题 · BGE 首测](eval-unseen.json) | 4/4 | 1/4 |
+| [同 8 题 · 加入意图规则后](eval-regression.json) | 4/4 | 4/4 |
+
+新题首测误放行了取消报修、询问培训费用、查询天气三类请求。两组题均已参与调试，复测仅验证已知案例。规则可能漏掉同义表达或复合意图。[标签基线 16 题](eval-tags.json) 和 [8 题](eval-regression-tags.json) 复测结果相同。每个场景只有两条模拟制度，所有模式均需命中业务标签，无法据此证明 BGE 提高了准确率。评测不自动批准任务，不衡量生成式回答质量。
+
+### 复现与计量
+
+安装下方基础依赖后，运行 `python evaluate_agent.py` 和 `python evaluate_agent.py --unseen`。默认只按标签匹配。要复现语义检索，将 [enterprise-rag-eval](https://github.com/llixinhao3-source/enterprise-rag-eval) 放在本仓库旁，按该项目说明准备本地 BGE 权重。仅使用向量与 BM25 混合基线可设 `AGENT_RAG=hybrid`，不需要 BGE 权重。
+
+```sh
+python -m pip install -r ../enterprise-rag-eval/semantic-requirements.txt
+export BGE_DIR=/path/to/bge-small-zh-v1.5
+export AGENT_RAG=bge-zh
+python evaluate_agent.py
+python evaluate_agent.py --unseen
+```
+
+独立检索环境可用 `RAG_PYTHON` 指向其 Python。当前每个请求重建场景内存索引，BGE 计量包含两条制度和一次查询，按实际传入模型的 Token 数统计。16 题输入 1,056 Token，8 题输入 586 Token。耗时包含进程启动和模型加载，无缓存。
+
+可选 Ollama 复核读取 `prompt_eval_count` 与 `eval_count`。本轮只以模拟响应测试生成用量解析，未实测生成模型。每百万 Token 的人民币单价分别用 `EMBED_INPUT_CNY_PER_M`、`GEN_INPUT_CNY_PER_M`、`GEN_OUTPUT_CNY_PER_M` 设置。任务详情仅对有计数和单价的调用显示估算费用，未设置时显示未计价。工作台顶部的模拟点数单独统计。
+
 ## V5.3 · 如果创建工单失败，运输异常会重复登记吗？
 
 [启动工作台](#快速启动) → 选择「运输异常」→ 追加工单与笔记 → 调整顺序 → 提交审批。右侧显示提交时保存的计划，批准后可查看各步的记录编号。换到「培训归档」可以追加统计，核对新增笔记是否已计入。四个场景共用同一套引擎。
@@ -26,13 +73,13 @@
 
 - **复用工具** · 培训归档和运营复盘都写入笔记，各自的复核关键词由 [场景配置](business/scenarios.json) 定义。
 - **增加工具** · 运输异常使用[独立插件](business/logistics.py)和单独的数据表。提交「快递到了」会被拦截，提交「外箱破损」需人工批准后才落表。
-- **扩展边界** · 在 [actions.py](business/actions.py) 显式导入可信模块，再配置场景，重启服务。插件与服务共享进程及数据库权限。关键词检查无法判断否定语义。
+- **扩展边界** · 在 [actions.py](business/actions.py) 显式导入可信模块，再配置场景，重启服务。插件与服务共享进程及数据库权限。暂停词只能覆盖已配置的否定表达。
 
 ## 一次请求如何完成
 
 ```mermaid
 flowchart LR
-  A[REST 或 MCP] --> B[读取场景配置]
+  A[REST 或 MCP] --> B[检索场景制度]
   B --> C[规划工具调用]
   C --> D{复核}
   D -->|不满足条件| E[暂停并记录]
@@ -50,7 +97,7 @@ flowchart LR
 | 需要新的执行动作 | [工具注册与数据表](business/actions.py) | 规划与复核进程的通信方式 |
 | 调整通用复核机制 | [工作进程](worker.py) | REST、MCP 与任务记录格式 |
 
-[调度器](service.py) 通过 JSON 在两个独立子进程之间传递计划。默认按场景绑定工具，复核检查请求是否命中至少一个配置词。设置 `LOCAL_MODEL` 后，复核员还会调用本机 Ollama 判断意图。更复杂的字段校验或外部系统接入需要编写相应代码。
+[调度器](service.py) 通过 JSON 在三个独立子进程之间传递计划。默认按场景绑定工具，复核检查请求是否命中至少一个配置词。设置 `LOCAL_MODEL` 后，复核员还会调用本机 Ollama 判断意图。更复杂的字段校验或外部系统接入需要编写相应代码。
 
 ## 快速启动
 
@@ -83,7 +130,7 @@ python -m uvicorn api:app --host 127.0.0.1 --port 8000
 | `WORKFLOW_REVIEWER` | `POST /jobs/{job}/decision` 审批或退回，`POST /jobs/{job}/retry` 重试 |
 | `WORKFLOW_ADMIN` | `PUT /tools/{name}` 传入布尔字段 `enabled` 持久化启停状态 |
 
-三个角色共享读取权限。这是 REST 层的角色演示，未实现个人账户、按部门隔离或企业单点登录。MCP、CLI 和数据库属于受信任的本地入口，不能作为对外授权接口。MCP 仍提交单个主动作。页面只编排线性步骤，未实现分支图。插件须使用传入连接且不得自行提交事务，外部邮件、支付等副作用不受 SQLite 回滚保护。
+三个角色共享读取权限。这是 REST 层的角色演示，未实现个人账户、按部门隔离或企业单点登录。MCP、CLI 和数据库属于受信任的本地入口，不能作为对外授权接口。MCP 仍提交单个主动作。分支仅应用于工作台及 REST 追加动作。插件须使用传入连接且不得自行提交事务，外部邮件、支付等副作用不受 SQLite 回滚保护。
 
 ### Docker 配方
 

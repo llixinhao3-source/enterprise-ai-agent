@@ -24,7 +24,7 @@ def connect(path):
     return db
 
 
-def infer(model, prompt, choices):
+def infer(model, prompt, choices, usage=None):
     body = dict(
         model=model,
         prompt=prompt,
@@ -42,7 +42,18 @@ def infer(model, prompt, choices):
         {"Content-Type": "application/json"},
     )
     with urlopen(req, timeout=90) as response:
-        value = json.loads(json.load(response)["response"])["decision"]
+        result = json.load(response)
+        value = json.loads(result["response"])["decision"]
+        if usage is not None:
+            usage.append(
+                dict(
+                    kind="generation",
+                    model=model,
+                    input=result.get("prompt_eval_count"),
+                    output=result.get("eval_count"),
+                    calls=1,
+                )
+            )
     if value not in choices:
         raise ValueError("Unexpected response")
     return value
@@ -71,7 +82,7 @@ def submit(db, text, model=None, action=None):
     return record(db, text, action, verdict)
 
 
-def record(db, text, action, verdict, plan=None):
+def record(db, text, action, verdict, plan=None, context=None):
     with db:
         db.execute("BEGIN IMMEDIATE")
         if plan:
@@ -83,6 +94,15 @@ def record(db, text, action, verdict, plan=None):
         if plan:
             db.execute(
                 "INSERT INTO plans VALUES(?,?,?)", (job, plan[0], json.dumps(plan[1]))
+            )
+        if context:
+            db.execute(
+                "INSERT INTO context VALUES(?,?)",
+                (job, json.dumps(context, ensure_ascii=False)),
+            )
+            db.execute(
+                "INSERT INTO events(job,agent,detail) VALUES(?,?,?)",
+                (job, "retriever", context["citation"] or "no match"),
             )
         db.executemany(
             "INSERT INTO events(job,agent,detail) VALUES (?,?,?)",

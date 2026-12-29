@@ -10,6 +10,7 @@ RULES = json.loads(
 )
 LIMIT = 3
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS context(job INTEGER PRIMARY KEY, payload TEXT);
 CREATE TABLE IF NOT EXISTS plans(job INTEGER PRIMARY KEY, scenario TEXT, steps TEXT);
 CREATE TABLE IF NOT EXISTS disabled(name TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS attempts(job INTEGER, seq INTEGER, ok INTEGER, ms REAL, units INTEGER, detail TEXT, PRIMARY KEY(job,seq));
@@ -60,10 +61,12 @@ def history(db, job):
     row = db.execute("SELECT scenario,steps FROM plans WHERE job=?", (job,)).fetchone()
     if not row:
         return {}
+    meta = db.execute("SELECT payload FROM context WHERE job=?", (job,)).fetchone()
     runs = db.execute(
         "SELECT seq,ok,ms,units,detail FROM attempts WHERE job=? ORDER BY seq", (job,)
     )
     return dict(
+        context=json.loads(meta[0]) if meta else None,
         scenario=row[0],
         steps=json.loads(row[1]),
         attempts=[

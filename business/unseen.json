@@ -1,0 +1,10 @@
+[
+ ["support","前台的打印机进纸器故障","IT-02"],
+ ["support","电脑正常，不用报修",null],
+ ["training","今天的培训签到表已经整理完毕，请归档","TR-01"],
+ ["training","想问一下培训的费用",null],
+ ["operations","请把上周四的库存复盘写成纪要","OP-01"],
+ ["operations","帮我查一下周一的天气",null],
+ ["logistics","包裹滞留三天，登记运输延误","LG-02"],
+ ["logistics","这批货准时送达，包装完好",null]
+]

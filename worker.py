@@ -1,24 +1,55 @@
-"""Single request per process. No database access."""
-import json
-import os
-import sys
+"""JSON messages across separate retrieval, planning and review processes."""
+
+import json, os, sys
 from runtime import infer
+from evidence import retrieve
 
 
 def run(role, data):
-    policy = data["policy"]
-    text = data["text"]
-    model = os.getenv("LOCAL_MODEL")
+    policy, text = data["policy"], data["text"]
+    if role == "retriever":
+        return retrieve(data)
+    source = data["evidence"]["source"]
+    plan = dict(
+        tool=policy["tool"], text=text, citation=source["id"] if source else None
+    )
     if role == "planner":
-        return {"tool": policy["tool"], "text": text}
+        return plan
     if role != "reviewer":
         raise ValueError(role)
-    valid = data["plan"] == {"text": text, "tool": policy["tool"]}
-    valid &= any(word in text for word in policy["required"])
+    valid = bool(
+        source and data["plan"] == plan and any(w in text for w in policy["required"])
+    )
+    reason = (
+        "未找到场景依据"
+        if not source
+        else ("缺少必要信息或计划不匹配" if not valid else "")
+    )
+    if (
+        valid
+        and policy.get("intent_any")
+        and not any(w in text for w in policy["intent_any"])
+    ):
+        valid = False
+        reason = "缺少执行意图，请说明要执行的操作"
+    if any(w in text for w in policy.get("hold_if", [])):
+        valid = False
+        reason = "命中业务暂停词，请人工核实"
+    model = os.getenv("LOCAL_MODEL")
+    usage = []
+    verdict = "pass" if valid else "hold"
     if valid and model:
-        return infer(model, f"符合目标则pass，否则hold。目标{policy['goal']} 请求{text}",
-                     ["pass", "hold"])
-    return "pass" if valid else "hold"
+        verdict = infer(
+            model,
+            f"目标{policy['goal']}。制度依据{source['text']}。请求{text}。符合目标和依据则pass，否则hold。",
+            ["pass", "hold"],
+            usage,
+        )
+    return dict(
+        verdict=verdict,
+        usage=usage,
+        reason=reason or ("模型复核未通过" if verdict == "hold" else ""),
+    )
 
 
 if __name__ == "__main__":
