@@ -1,6 +1,28 @@
 ![Ticket Agent](cover.svg)
 
-# 工单审核台 · Ticket Agent
+# 通用工具 Agent · Local Agent Runtime
+
+[执行引擎](runtime.py) · [回归测试](test_runtime.py) · Python 3.9+ 标准库
+
+规划员从注册表选择工具，复核员单独判断意图，人工确认后执行器调用真实 SQLite 工具。两个角色共用同一 Ollama 模型，支持跳过模型直接指定工具。
+
+```sh
+python3 runtime.py submit "整理采购清单" --tool note
+python3 runtime.py list
+python3 runtime.py approve 1
+python3 runtime.py audit
+python3 -m unittest
+# 可选，先在本机准备模型
+python3 runtime.py submit "保存会议纪要，周五评审" --model qwen2.5:3b
+```
+
+示例从空库开始，审批前核对 list 的编号与内容。用 reject 退回，held 状态需重新提交。--db 可切换数据库。任务、结果、事件跨进程保留。新增工具在 CLI 入口前用 `@tool("name", "用途")` 注册接收 db、text 的函数，返回 JSON 可序列化结果。
+
+**边界** 同一任务用 BEGIN IMMEDIATE 防止重复执行。写入共享事务，工具异常整体回滚。外部服务需要自行实现幂等。单用户本地验证，不含身份系统。网页与 Python 引擎独立运行。
+
+---
+
+## 原版网页演示
 
 输入一条服务请求，检查路由依据，在写入模拟工单前复核操作。
 
