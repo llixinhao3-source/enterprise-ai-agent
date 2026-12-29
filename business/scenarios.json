@@ -1,0 +1,4 @@
+{
+  "support": {"title":"设备报修","goal":"登记一条可追踪的报修单","example":"投影仪无法开机","required":["投影仪","电脑","打印机"],"tool":"ticket"},
+  "operations": {"title":"运营复盘","goal":"保存带星期信息的会议纪要","example":"周五会议纪要，核对新品库存","required":["周一","周二","周三","周四","周五","周六","周日"],"tool":"note"}
+}

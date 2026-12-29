@@ -4,39 +4,14 @@ import json
 import sqlite3
 from urllib.request import Request, urlopen
 
-TOOLS = {}
-
-
-def tool(name, description):
-    def register(fn):
-        TOOLS[name] = (description, fn)
-        return fn
-    return register
-
-
-@tool("ticket", "报修、故障或支持请求")
-def ticket(db, text):
-    return db.execute("INSERT INTO tickets(body) VALUES (?)", (text,)).lastrowid
-
-
-@tool("note", "保存笔记或会议纪要")
-def note(db, text):
-    return db.execute("INSERT INTO notes(body) VALUES (?)", (text,)).lastrowid
-
-
-@tool("report", "统计已保存的记录数量")
-def report(db, text):
-    return {table: db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
-            for table in ("tickets", "notes")}
+from business.actions import TOOLS, SCHEMA, ticket, note, report
 
 
 def connect(path):
     db = sqlite3.connect(path)
-    db.executescript("""
+    db.executescript(SCHEMA + """
     CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, body TEXT, action TEXT,
       status TEXT, result TEXT, created DEFAULT CURRENT_TIMESTAMP);
-    CREATE TABLE IF NOT EXISTS notes(body TEXT);
-    CREATE TABLE IF NOT EXISTS tickets(body TEXT);
     CREATE TABLE IF NOT EXISTS events(job INTEGER, agent TEXT, detail TEXT,
       created DEFAULT CURRENT_TIMESTAMP);
     """)
@@ -60,7 +35,7 @@ def submit(db, text, model=None, action=None):
         raise ValueError("Expected 1–4000 characters")
     catalog = str({k: v[0] for k, v in TOOLS.items()})
     if model:
-        action = infer(model, f"按意图分类，只返回工具英文名称。示例：保存笔记选note，设备故障选ticket，统计选report。工具表{catalog} 请求 {text}",
+        action = infer(model, f"按意图分类，只返回工具英文名称。工具表{catalog} 请求 {text}",
                        list(TOOLS) + ["skip"])
     elif action not in TOOLS:
         raise ValueError("Choose a registered tool")
@@ -69,6 +44,10 @@ def submit(db, text, model=None, action=None):
         verdict = infer(model, f"判断是否匹配，匹配输出pass，不匹配输出hold。工具 {action} 定义 {TOOLS[action][0]}。"
                         f"仅当符合以下请求且意图明确才选pass，否则hold。请求 {text}",
                         ["pass", "hold"])
+    return record(db,text,action,verdict)
+
+
+def record(db,text,action,verdict):
     with db:
         job = db.execute("INSERT INTO jobs(body,action,status) VALUES (?,?,?)",
                          (text, action, "pending" if verdict == "pass" else "held")).lastrowid

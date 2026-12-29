@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>任务审批</title>
+  <style>
+    body {
+      background: #10232b;
+      color: #f0f5f5;
+      font: 17px/1.7 system-ui;
+      margin: 8vh auto;
+      width: min(90%, 780px);
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      padding: 10px;
+      border-radius: 9px;
+      border: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: #a0f4cd;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.4;
+    }
+    textarea {
+      width: 100%;
+      display: block;
+      margin: 16px 0;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    ol {
+      display: flex;
+      padding: 0;
+      gap: 6px;
+      list-style: none;
+    }
+    li {
+      flex: 1;
+      background: #294354;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    li[data-on="true"] {
+      background: #a0f4cd;
+      color: #10232b;
+    }
+    input {
+      width: 110px;
+    }
+  </style>
+  <h1>任务审批</h1>
+  <select id="flow" aria-label="业务流程"></select>
+  <p id="goal"></p>
+  <textarea id="text" aria-label="需求"></textarea
+  ><button id="send">生成计划</button>
+  <input id="id" type="number" placeholder="编号" /><button id="read">
+    查进度
+  </button>
+  <ol>
+    <li>规划</li>
+    <li>复核</li>
+    <li>人工决定</li>
+    <li>已执行</li>
+  </ol>
+  <pre id="trace"></pre>
+  <button id="yes" disabled>批准写入</button>
+  <button id="no" disabled>退回</button>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let current;
+    function lock() {
+      $("yes").disabled = $("no").disabled = true;
+    }
+    async function call(path, body) {
+      lock();
+      try {
+        const r = await fetch(
+          path,
+          body
+            ? {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            : {},
+        );
+        const j = await r.json();
+        if (!r.ok) throw Error(JSON.stringify(j.detail));
+        current = j.id;
+        $("id").value = j.id;
+        $("trace").textContent = [
+          "#" + j.id + " · " + j.status,
+          j.text,
+          ...j.events.map((e) => e.join(" → ")),
+        ].join("\n");
+        document
+          .querySelectorAll("li")
+          .forEach(
+            (e, i) =>
+              (e.dataset.on =
+                i <
+                [1, 2, 3, 4][
+                  ["held", "pending", "rejected", "done"].indexOf(j.status)
+                ]),
+          );
+        $("yes").disabled = $("no").disabled = j.status !== "pending";
+      } catch (e) {
+        $("trace").textContent = e.message;
+      }
+    }
+    fetch("/scenarios")
+      .then((r) => r.json())
+      .then((data) => {
+        for (const [k, v] of Object.entries(data))
+          $("flow").add(new Option(v.title, k));
+        $("flow").onchange = () => {
+          lock();
+          const s = data[$("flow").value];
+          $("goal").textContent = s.goal;
+          $("text").value = s.example;
+        };
+        $("flow").onchange();
+      });
+    $("id").oninput = $("text").oninput = lock;
+    $("send").onclick = () =>
+      call("/jobs", { scenario: $("flow").value, text: $("text").value });
+    $("read").onclick = () => call("/jobs/" + $("id").value);
+    for (const k of ["yes", "no"])
+      $(k).onclick = () =>
+        call("/jobs/" + current + "/decision", { approved: k === "yes" });
+  </script>
+</html>
