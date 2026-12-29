@@ -37,7 +37,11 @@ class ScenarioReuse(unittest.TestCase):
         from api import app
         from fastapi.testclient import TestClient
 
-        with TestClient(app) as client:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(os.environ, TASK_DB=os.path.join(tmp, "db")),
+            TestClient(app) as client,
+        ):
             tools = client.get("/tools").json()
             self.assertEqual(tools["shipment"]["scenarios"], ["运输异常"])
             self.assertEqual(client.post("/tools").status_code, 405)

@@ -1,0 +1,9 @@
+{
+  "units": {"shipment": 3, "ticket": 2, "note": 1, "report": 1},
+  "optional": {
+    "logistics": ["ticket", "note"],
+    "support": ["note"],
+    "training": ["report"],
+    "operations": ["report"]
+  }
+}

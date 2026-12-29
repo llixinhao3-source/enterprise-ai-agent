@@ -1,151 +1,487 @@
 <!doctype html>
 <html lang="zh-CN">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>任务审批</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>流程工作台 · Enterprise Agent</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
+      margin: auto;
+      padding: 32px 5%;
+      max-width: 1220px;
       background: #10232b;
-      color: #f0f5f5;
-      font: 17px/1.7 system-ui;
-      margin: 8vh auto;
-      width: min(90%, 780px);
+      color: #eef9f5;
+      font: 16px/1.6 system-ui;
+    }
+    header,
+    .row,
+    .node {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header,
+    .node {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: 30px;
+      margin: 6px 0;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0 0 16px;
+    }
+    small,
+    summary,
+    #goal {
+      color: #a6c7c9;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #stats {
+      margin: 24px 0;
+      border-block: 1px solid #36505c;
+      padding: 18px 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    b {
+      display: block;
+      font-size: 23px;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    section,
+    details {
+      min-width: 0;
+      padding: 22px;
+      background: #18343f;
+      border-radius: 14px;
+      margin-bottom: 18px;
     }
     button,
     select,
-    input,
-    textarea {
+    textarea,
+    input {
       font: inherit;
-      padding: 10px;
-      border-radius: 9px;
-      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      border: 1px solid #54727b;
+      background: #102832;
+      color: inherit;
       max-width: 100%;
-      box-sizing: border-box;
     }
     button {
-      background: #a0f4cd;
       cursor: pointer;
     }
+    button:hover {
+      border-color: #a0f4cd;
+    }
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.45;
+      cursor: default;
+    }
+    .primary {
+      background: #a0f4cd;
+      color: #10232b;
+      font-weight: 600;
+      border: none;
     }
     textarea {
       width: 100%;
-      display: block;
-      margin: 16px 0;
+      min-height: 80px;
+      resize: vertical;
+    }
+    .node {
+      padding: 10px 12px;
+      background: #244752;
+      border-left: 3px solid #a0f4cd;
+      border-radius: 6px;
+      margin: 9px 0;
+    }
+    .node button {
+      font-size: 14px;
+      padding: 3px 8px;
+    }
+    #extras,
+    #recent {
+      margin: 12px 0;
+    }
+    #recent button {
+      font-size: 14px;
     }
     pre {
+      font: inherit;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
-    ol {
-      display: flex;
-      padding: 0;
-      gap: 6px;
-      list-style: none;
+    #alert {
+      color: #ffd09d;
     }
-    li {
-      flex: 1;
-      background: #294354;
-      padding: 12px;
-      border-radius: 8px;
+    #trace {
+      border-top: 1px solid #36505c;
+      padding-top: 16px;
     }
-    li[data-on="true"] {
-      background: #a0f4cd;
-      color: #10232b;
+    #key {
+      width: 150px;
     }
-    input {
-      width: 110px;
+    #id {
+      width: 100px;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: block;
+      }
+      #stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      body {
+        padding: 18px 4%;
+      }
+      section,
+      details {
+        padding: 15px;
+      }
     }
   </style>
-  <h1>任务审批</h1>
-  <select id="flow" aria-label="业务流程"></select>
-  <p id="goal"></p>
-  <textarea id="text" aria-label="需求"></textarea
-  ><button id="send">生成计划</button>
-  <input id="id" type="number" placeholder="编号" /><button id="read">
-    查进度
-  </button>
-  <ol>
-    <li>规划</li>
-    <li>复核</li>
-    <li>人工决定</li>
-    <li>已执行</li>
-  </ol>
-  <pre id="trace"></pre>
-  <button id="yes" disabled>批准写入</button>
-  <button id="no" disabled>退回</button>
-  <details><summary>工具目录与适用流程</summary><div id="catalog"></div></details>
+  <header>
+    <div>
+      <small>ENTERPRISE AGENT　/　05.3</small>
+      <h1>流程工作台</h1>
+    </div>
+    <form class="row" id="login">
+      <span id="role">未连接</span
+      ><input
+        id="key"
+        type="password"
+        autocomplete="off"
+        aria-label="角色密钥"
+        placeholder="角色密钥"
+      /><button>连接</button>
+    </form>
+  </header>
+  <div id="alert" role="alert"></div>
+  <div id="stats"></div>
+  <main>
+    <div>
+      <section>
+        <h2>01　编排任务</h2>
+        <select id="flow" aria-label="业务场景"></select>
+        <p id="goal"></p>
+        <textarea id="text" aria-label="任务内容"></textarea>
+        <p><small>复核通过并获批后，按下列顺序执行</small></p>
+        <div id="nodes"></div>
+        <div id="extras" class="row"></div>
+        <button id="send" disabled class="primary">提交审批</button>
+        <small id="estimate"></small>
+      </section>
+      <details>
+        <summary>插件管理</summary>
+        <div id="catalog"></div>
+      </details>
+    </div>
+    <section>
+      <h2>02　审批与执行</h2>
+      <form id="lookup" class="row">
+        <input
+          id="id"
+          type="number"
+          min="1"
+          required
+          placeholder="任务号"
+          aria-label="任务编号"
+        /><button>查询</button
+        ><button type="button" id="refresh">刷新列表</button>
+      </form>
+      <div id="recent" class="row"></div>
+      <pre id="trace">提交任务或选择最近的记录，查看审批内容。</pre>
+      <div id="actions" class="row"></div>
+    </section>
+  </main>
+  <small
+    >仅供本地演示 ·
+    成功率按执行尝试统计，耗时不含规划和等待审批。点数由业务配置定义。</small
+  >
   <script>
-    fetch("/tools").then(r=>r.json()).then(data=>{
-      for(const [name,tool] of Object.entries(data)){
-        const line=document.createElement("p");
-        line.textContent=name+" · "+tool.description+" ｜ "+(tool.scenarios.join("、")||"未绑定流程");
-        document.getElementById("catalog").append(line);
-      }
-    }).catch(()=>document.getElementById("catalog").textContent="目录暂不可用");
     const $ = (id) => document.getElementById(id);
-    let current;
-    function lock() {
-      $("yes").disabled = $("no").disabled = true;
+    const states = {
+      pending: "待审批",
+      held: "复核暂停",
+      rejected: "已退回",
+      done: "已完成",
+      failed: "失败，已回滚",
+    };
+    const roles = {
+      demo: "本地演示",
+      admin: "管理员",
+      reviewer: "审批人",
+      submitter: "提交人",
+    };
+    let key = "",
+      role = "",
+      flows = {},
+      tools = {},
+      extra = [],
+      busy = false;
+    const can = (r) => role === "demo" || role === r;
+    function item(tag, text) {
+      const e = document.createElement(tag);
+      e.textContent = text;
+      return e;
     }
-    async function call(path, body) {
-      lock();
-      try {
-        const r = await fetch(
-          path,
-          body
-            ? {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
-              }
-            : {},
+    function button(label, fn, primary = false) {
+      const b = item("button", label);
+      b.type = "button";
+      b.onclick = fn;
+      if (primary) b.className = "primary";
+      return b;
+    }
+    async function api(path, body, method = body ? "POST" : "GET") {
+      const res = await fetch(path, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(key ? { Authorization: "Bearer " + key } : {}),
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok)
+        throw Error(
+          typeof data.detail === "string" ? data.detail : "请检查输入",
         );
-        const j = await r.json();
-        if (!r.ok) throw Error(JSON.stringify(j.detail));
-        current = j.id;
-        $("id").value = j.id;
-        $("trace").textContent = [
-          "#" + j.id + " · " + j.status,
-          j.text,
-          ...j.events.map((e) => e.join(" → ")),
-        ].join("\n");
-        document
-          .querySelectorAll("li")
-          .forEach(
-            (e, i) =>
-              (e.dataset.on =
-                i <
-                [1, 2, 3, 4][
-                  ["held", "pending", "rejected", "done"].indexOf(j.status)
-                ]),
-          );
-        $("yes").disabled = $("no").disabled = j.status !== "pending";
+      return data;
+    }
+    async function run(fn) {
+      if (busy) return;
+      busy = true;
+      $("alert").textContent = "";
+      document.querySelector("main").inert = true;
+      try {
+        await fn();
       } catch (e) {
-        $("trace").textContent = e.message;
+        $("alert").textContent = e.message;
+      } finally {
+        document.querySelector("main").inert = false;
+        busy = false;
       }
     }
-    fetch("/scenarios")
-      .then((r) => r.json())
-      .then((data) => {
-        for (const [k, v] of Object.entries(data))
-          $("flow").add(new Option(v.title, k));
-        $("flow").onchange = () => {
-          lock();
-          const s = data[$("flow").value];
-          $("goal").textContent = s.goal;
-          $("text").value = s.example;
-        };
-        $("flow").onchange();
+    function draw() {
+      const s = flows[$("flow").value];
+      if (!s) return;
+      const names = [s.tool, ...extra];
+      $("nodes").replaceChildren();
+      names.forEach((k, i) => {
+        const n = item(
+          "div",
+          i +
+            1 +
+            "　" +
+            tools[k].description +
+            (tools[k].enabled ? "" : " · 已停用"),
+        );
+        n.className = "node";
+        if (i) {
+          const row = item("span", "");
+          if (i > 1)
+            row.append(
+              button("上移", () => {
+                extra.splice(i - 2, 0, extra.splice(i - 1, 1)[0]);
+                draw();
+              }),
+            );
+          row.append(
+            button("移除", () => {
+              extra.splice(i - 1, 1);
+              draw();
+            }),
+          );
+          n.append(row);
+        }
+        $("nodes").append(n);
       });
-    $("id").oninput = $("text").oninput = lock;
+      $("extras").replaceChildren(
+        ...s.optional
+          .filter((k) => !extra.includes(k) && tools[k].enabled)
+          .map((k) =>
+            button("＋ " + tools[k].description, () => {
+              extra.push(k);
+              draw();
+            }),
+          ),
+      );
+      $("send").disabled =
+        !can("submitter") || names.some((k) => !tools[k].enabled);
+      $("estimate").textContent =
+        "预计 " + names.reduce((sum, k) => sum + tools[k].units, 0) + " 模拟点";
+    }
+    function choose() {
+      const s = flows[$("flow").value];
+      $("goal").textContent = s.goal;
+      $("text").value = s.example;
+      extra = [];
+      draw();
+    }
+    async function refresh() {
+      const o = await api("/overview");
+      role = o.role;
+      $("role").textContent = roles[role];
+      const m = o.metrics;
+      $("stats").replaceChildren(
+        ...[
+          ["执行次数", m.attempts],
+          ["成功率", m.rate === null ? "—" : m.rate + "%"],
+          ["平均执行耗时", m.mean_ms === null ? "—" : m.mean_ms + " ms"],
+          ["累计模拟点数", m.units],
+        ].map(([k, v]) => {
+          const d = item("div", "");
+          d.append(item("small", k), item("b", v));
+          return d;
+        }),
+      );
+      $("recent").replaceChildren(
+        ...o.recent.map(([id, status]) =>
+          button("#" + id + " " + states[status], () => read(id)),
+        ),
+      );
+      tools = await api("/tools");
+      $("catalog").replaceChildren();
+      for (const [k, t] of Object.entries(tools)) {
+        const n = item(
+          "div",
+          k + " · " + t.description + " · " + t.units + " 点",
+        );
+        n.className = "node";
+        const b = button(t.enabled ? "停用" : "启用", () =>
+          run(async () => {
+            await api("/tools/" + k, { enabled: !t.enabled }, "PUT");
+            await refresh();
+          }),
+        );
+        b.disabled = !can("admin");
+        n.append(b);
+        $("catalog").append(n);
+      }
+      draw();
+    }
+    function display(j) {
+      $("id").value = j.id;
+      const steps = (j.steps || [[j.action, 0]]).map(
+        ([k]) => tools[k]?.description || k,
+      );
+      $("trace").textContent = [
+        "#" + j.id + "　" + states[j.status],
+        j.text,
+        steps.join(" → "),
+        "",
+        ...j.events.map((e) => e.join(" · ")),
+        ...(j.attempts || []).map(
+          (a) =>
+            "第 " +
+            a.seq +
+            " 次 · " +
+            a.ms +
+            " ms · " +
+            a.units +
+            " 点 · " +
+            a.detail,
+        ),
+        j.result || "",
+      ].join("\n");
+      const wrap = $("actions");
+      wrap.replaceChildren();
+      if (!can("reviewer")) return;
+      const decide = (path, body) =>
+        run(async () => {
+          const updated = await api("/jobs/" + j.id + path, body);
+          display(updated);
+          await refresh();
+        });
+      if (j.status === "pending")
+        wrap.append(
+          button(
+            "批准执行",
+            () => decide("/decision", { approved: true }),
+            true,
+          ),
+          button("退回", () => decide("/decision", { approved: false })),
+        );
+      if (j.status === "failed")
+        wrap.append(
+          j.attempts.length < j.limit
+            ? button("重试原流程", () => decide("/retry", {}), true)
+            : item("small", "重试次数已用完"),
+        );
+    }
+    function read(id) {
+      run(async () => {
+        display(await api("/jobs/" + id));
+        await refresh();
+      });
+    }
+    function connect() {
+      run(async () => {
+        key = $("key").value;
+        $("key").value = "";
+        role = "";
+        $("role").textContent = "未连接";
+        flows = {};
+        $("send").disabled = true;
+        for (const id of [
+          "recent",
+          "trace",
+          "actions",
+          "stats",
+          "catalog",
+          "nodes",
+          "extras",
+          "flow",
+          "goal",
+        ])
+          $(id).replaceChildren();
+        $("text").value = "";
+        flows = await api("/scenarios");
+        for (const [k, s] of Object.entries(flows))
+          $("flow").add(new Option(s.title, k));
+        await refresh();
+        choose();
+      });
+    }
+    $("login").onsubmit = (e) => {
+      e.preventDefault();
+      connect();
+    };
+    $("lookup").onsubmit = (e) => {
+      e.preventDefault();
+      read($("id").value);
+    };
+    $("id").oninput = () => {
+      $("actions").replaceChildren();
+      $("trace").textContent = "";
+    };
+    $("flow").onchange = choose;
+    $("refresh").onclick = () => run(refresh);
     $("send").onclick = () =>
-      call("/jobs", { scenario: $("flow").value, text: $("text").value });
-    $("read").onclick = () => call("/jobs/" + $("id").value);
-    for (const k of ["yes", "no"])
-      $(k).onclick = () =>
-        call("/jobs/" + current + "/decision", { approved: k === "yes" });
+      run(async () => {
+        display(
+          await api("/jobs", {
+            scenario: $("flow").value,
+            text: $("text").value,
+            extra,
+          }),
+        );
+        await refresh();
+      });
+    connect();
   </script>
 </html>
