@@ -1,0 +1,35 @@
+x-runtime: &runtime
+  build: .
+  environment:
+    TASK_DB: /data/tasks.db
+    QUEUE_DSN: "host=queue dbname=postgres user=postgres"
+    PGPASSWORD: ${QUEUE_PASSWORD:?Set QUEUE_PASSWORD locally}
+  volumes:
+    - tasks:/data
+  depends_on:
+    queue:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  queue:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${QUEUE_PASSWORD:?Set QUEUE_PASSWORD locally}
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    <<: *runtime
+    ports: ["127.0.0.1:8000:8000"]
+  worker:
+    <<: *runtime
+    command: ["python", "jobqueue.py"]
+
+volumes:
+  tasks:
+  pg:

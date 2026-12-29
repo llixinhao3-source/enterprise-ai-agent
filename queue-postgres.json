@@ -1,0 +1,9 @@
+{
+  "queue": "postgres",
+  "workers": 4,
+  "submitted": 24,
+  "unique_pending": 24,
+  "ticket_writes": 0,
+  "seconds": 1.346,
+  "jobs_per_second": 17.83
+}

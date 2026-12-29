@@ -1,0 +1,73 @@
+"""Per-department storage, immutable workflow versions and bounded history."""
+
+import json, os, re
+from contextvars import ContextVar
+from pathlib import Path
+
+scope = ContextVar("department", default="")
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS versions(scenario TEXT, revision INTEGER, config TEXT, restored INTEGER, PRIMARY KEY(scenario,revision));
+CREATE TABLE IF NOT EXISTS messages(job INTEGER PRIMARY KEY, scenario TEXT, thread TEXT);
+CREATE INDEX IF NOT EXISTS conversation ON messages(scenario,thread,job);
+CREATE TABLE IF NOT EXISTS receipts(request TEXT PRIMARY KEY,job INTEGER UNIQUE);
+"""
+
+
+def path():
+    base = Path(os.getenv("TASK_DB", "tasks.db"))
+    if not scope.get():
+        return str(base)
+    if not re.fullmatch(r"[a-z0-9_-]{1,40}\.[a-z0-9_-]{1,40}", scope.get()):
+        raise ValueError("工作空间无效")
+    return str(base.with_name(base.name + "." + scope.get() + ".db"))
+
+
+def versions(db, scenario):
+    return [
+        dict(revision=n, config=json.loads(c), restored=r)
+        for n, c, r in db.execute(
+            "SELECT revision,config,restored FROM versions WHERE scenario=? ORDER BY revision DESC",
+            (scenario,),
+        )
+    ]
+
+
+def get(db, scenario, revision):
+    row = db.execute(
+        "SELECT config FROM versions WHERE scenario=? AND revision=?",
+        (scenario, revision),
+    ).fetchone()
+    if not row:
+        raise ValueError("找不到指定版本")
+    return json.loads(row[0])
+
+
+def save(db, scenario, expected, config=None, restore=None):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        current = db.execute(
+            "SELECT coalesce(max(revision),0) FROM versions WHERE scenario=?",
+            (scenario,),
+        ).fetchone()[0]
+        if current != expected:
+            raise ValueError("版本已变化，请刷新后再保存")
+        if restore is not None:
+            config = get(db, scenario, restore)
+        db.execute(
+            "INSERT INTO versions VALUES(?,?,?,?)",
+            (scenario, current + 1, json.dumps(config), restore),
+        )
+    return current + 1
+
+
+def recent(db, scenario, thread):
+    if not thread:
+        return []
+    if not re.fullmatch(r"[\w-]{1,48}", thread):
+        raise ValueError("会话编号仅允许字母、数字、汉字、下划线和短横线")
+    rows = db.execute(
+        """SELECT j.id,substr(j.body,1,240) FROM messages m JOIN jobs j ON j.id=m.job
+    WHERE m.scenario=? AND m.thread=? AND j.status='done' ORDER BY j.id DESC LIMIT 3""",
+        (scenario, thread),
+    )
+    return [dict(job=n, text=t) for n, t in rows][::-1]

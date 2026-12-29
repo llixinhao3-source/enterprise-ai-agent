@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Depends, APIRouter
 from access import role, require
-import workflows
+import workflows, workspace, jobqueue
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, StrictBool
 import service as s
@@ -17,6 +17,8 @@ class Branch(BaseModel):
 
 
 class RequestBody(BaseModel):
+    revision: int | None = None
+    thread: str = ""
     branch: Branch | None = None
     extra: list[str] = []
     scenario: str
@@ -54,6 +56,8 @@ def submit(body: RequestBody, actor=Depends(role)):
             body.text,
             body.extra,
             body.branch.model_dump() if body.branch else None,
+            body.revision,
+            body.thread,
         )
     )
 
@@ -108,7 +112,51 @@ def overview(actor=Depends(role)):
         recent = db.execute(
             "SELECT id,status FROM jobs ORDER BY id DESC LIMIT 12"
         ).fetchall()
-        return dict(role=actor, metrics=workflows.stats(db), recent=recent)
+        return dict(
+            space=workspace.scope.get(),
+            role=actor,
+            metrics=workflows.stats(db),
+            recent=recent,
+        )
+
+
+class Version(BaseModel):
+    expected: int
+    restore: int | None = None
+    extra: list[str] = []
+    branch: Branch | None = None
+
+
+@router.get("/versions/{scenario}")
+def history(scenario: str):
+    with s.database() as db:
+        return workspace.versions(db, scenario)
+
+
+@router.post("/versions/{scenario}")
+def save_version(scenario: str, body: Version, actor=Depends(role)):
+    require(actor, "admin")
+    config = body.model_dump(include={"branch", "extra"})
+    with s.database() as db:
+        if body.restore is not None:
+            config = workspace.get(db, scenario, body.restore)
+        s.resolve(scenario, "preview", **config)
+        return dict(
+            revision=workspace.save(db, scenario, body.expected, config, body.restore)
+        )
+
+
+@router.post("/queue", status_code=202)
+def enqueue(body: RequestBody, actor=Depends(role)):
+    require(actor, "submitter")
+    jobqueue.init()
+    return jobqueue.enqueue(body.model_dump())
+
+
+@router.get("/queue/{key}")
+def queue_status(key: str):
+    jobqueue.init()
+    return jobqueue.status(key)
 
 
 app.include_router(router)

@@ -1,5 +1,5 @@
 import json
-import workflows
+import workflows, workspace
 from evidence import price
 import os
 import subprocess
@@ -13,7 +13,7 @@ SCENARIOS = json.loads((ROOT / "business/scenarios.json").read_text())
 
 
 def database():
-    return closing(connect(os.getenv("TASK_DB", "tasks.db")))
+    return closing(connect(workspace.path()))
 
 
 def dispatch(role, payload):
@@ -41,7 +41,7 @@ def _dispatch(role, payload):
     return json.loads(result.stdout)
 
 
-def propose(scenario, text, extra=(), branch=None):
+def resolve(scenario, text, extra=(), branch=None):
     if scenario not in SCENARIOS or not 1 <= len(text.strip()) <= 4000:
         raise ValueError("未知流程或无效输入")
     steps = workflows.prepare(scenario, SCENARIOS[scenario]["tool"], extra)
@@ -65,13 +65,31 @@ def propose(scenario, text, extra=(), branch=None):
             no=options[1],
             order=list(extra),
         )
+    return steps, route
+
+
+def propose(
+    scenario, text, extra=(), branch=None, revision=None, thread="", request_id=None
+):
+    with database() as db:
+        if revision is not None:
+            if extra or branch:
+                raise ValueError("版本任务不可覆盖步骤")
+            config = workspace.get(db, scenario, revision)
+            extra, branch = config["extra"], config["branch"]
+        memory = workspace.recent(db, scenario, thread)
+    steps, route = resolve(scenario, text, extra, branch)
     data = dict(policy=SCENARIOS[scenario], text=text, scenario=scenario)
+    data["memory"] = memory
     data["evidence"] = dispatch("retriever", data)
     data["plan"] = dispatch("planner", data)
     review = dispatch("reviewer", data)
     verdict = review["verdict"]
     context = dict(
         branch=route,
+        revision=revision,
+        thread=thread,
+        memory=memory,
         reason=review["reason"],
         citation=data["plan"]["citation"],
         source=data["evidence"]["source"],
@@ -82,7 +100,7 @@ def propose(scenario, text, extra=(), branch=None):
     if action not in TOOLS or action != data["policy"]["tool"]:
         raise ValueError("动作不匹配")
     with database() as db:
-        return record(db, text, action, verdict, (scenario, steps), context)
+        return record(db, text, action, verdict, (scenario, steps), context, request_id)
 
 
 def inspect_job(job):

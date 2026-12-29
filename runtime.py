@@ -1,6 +1,6 @@
 """Local tool agents. All writes share a single SQLite transaction."""
 
-import workflows
+import workflows, workspace
 import argparse
 import json
 import sqlite3
@@ -12,7 +12,8 @@ from business.actions import TOOLS, SCHEMA, ticket, note, report
 def connect(path):
     db = sqlite3.connect(path)
     db.executescript(
-        workflows.SCHEMA
+        workspace.SCHEMA
+        + workflows.SCHEMA
         + SCHEMA
         + """
     CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, body TEXT, action TEXT,
@@ -82,9 +83,15 @@ def submit(db, text, model=None, action=None):
     return record(db, text, action, verdict)
 
 
-def record(db, text, action, verdict, plan=None, context=None):
+def record(db, text, action, verdict, plan=None, context=None, request_id=None):
     with db:
         db.execute("BEGIN IMMEDIATE")
+        if request_id:
+            prior = db.execute(
+                "SELECT job FROM receipts WHERE request=?", (request_id,)
+            ).fetchone()
+            if prior:
+                return prior[0]
         if plan:
             workflows.check(db, plan[1])
         job = db.execute(
@@ -94,6 +101,12 @@ def record(db, text, action, verdict, plan=None, context=None):
         if plan:
             db.execute(
                 "INSERT INTO plans VALUES(?,?,?)", (job, plan[0], json.dumps(plan[1]))
+            )
+        if request_id:
+            db.execute("INSERT INTO receipts VALUES(?,?)", (request_id, job))
+        if context and context.get("thread"):
+            db.execute(
+                "INSERT INTO messages VALUES(?,?,?)", (job, plan[0], context["thread"])
             )
         if context:
             db.execute(

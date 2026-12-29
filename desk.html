@@ -204,7 +204,7 @@
   </style>
   <header>
     <div>
-      <small>ENTERPRISE AGENT　/　05.4</small>
+      <small>ENTERPRISE AGENT　/　05.5</small>
       <h1>流程工作台</h1>
     </div>
     <form class="row" id="login">
@@ -226,6 +226,18 @@
         <h2>01　编排任务</h2>
         <select id="flow" aria-label="业务场景"></select>
         <p id="goal"></p>
+        <div class="row">
+          <select id="version" aria-label="流程版本"></select
+          ><button disabled id="publish">存为新版</button
+          ><button disabled id="restore">恢复此版</button>
+        </div>
+        <p><small id="revisionHint"></small></p>
+        <input
+          id="thread"
+          maxlength="48"
+          placeholder="会话编号（可选）"
+          aria-label="会话编号"
+        />
         <textarea id="text" aria-label="任务内容"></textarea>
         <p><small>复核通过并获批后，按下列顺序执行</small></p>
         <div id="nodes"></div>
@@ -495,10 +507,73 @@
       );
       $("send").disabled =
         !can("submitter") || names.some((k) => !tools[k].enabled);
+      $("restore").disabled =
+        !can("admin") ||
+        !$("version").value ||
+        Number($("version").value) === versions[0]?.revision;
+      $("revisionHint").textContent = selectedVersion()
+        ? "将提交版本 " + selectedVersion()
+        : "当前为草稿，提交时保存步骤快照";
       $("estimate").textContent =
         "预计 " + names.reduce((sum, k) => sum + tools[k].units, 0) + " 模拟点";
     }
-    function choose() {
+    let versions = [];
+    function config() {
+      return { extra, branch: extra.length ? branch() : null };
+    }
+    function selectedVersion() {
+      const saved = versions.find(
+        (v) => v.revision === Number($("version").value),
+      );
+      if (!saved) return null;
+      const a = saved.config,
+        b = config();
+      return JSON.stringify(a.extra) === JSON.stringify(b.extra) &&
+        JSON.stringify(a.branch) === JSON.stringify(b.branch)
+        ? saved.revision
+        : null;
+    }
+    function loadVersion() {
+      const v = versions.find((x) => x.revision === Number($("version").value));
+      positions = {};
+      lanes = {};
+      const c = v?.config;
+      extra = [...(c?.extra || [])];
+      $("keyword").value = c?.branch?.contains || "";
+      for (const lane of ["yes", "no"])
+        for (const k of c?.branch?.[lane] || []) lanes[k] = lane;
+      draw();
+    }
+    async function versionsForFlow() {
+      versions = await api("/versions/" + $("flow").value);
+      $("version").replaceChildren(
+        ...versions.map(
+          (v) =>
+            new Option(
+              "版本 " +
+                v.revision +
+                (v.restored ? " · 恢复自 " + v.restored : ""),
+              v.revision,
+            ),
+        ),
+        new Option("空白草稿", ""),
+      );
+      $("publish").disabled = !can("admin");
+      loadVersion();
+    }
+    async function publish(restore) {
+      const expected = versions[0]?.revision || 0;
+      const body = restore
+        ? { expected, restore: Number($("version").value) }
+        : { expected, ...config() };
+      await api("/versions/" + $("flow").value, body);
+      await versionsForFlow();
+    }
+    $("version").onchange = loadVersion;
+    $("publish").onclick = () => run(() => publish(false));
+    $("restore").onclick = () => run(() => publish(true));
+
+    async function choose() {
       const s = flows[$("flow").value];
       $("goal").textContent = s.goal;
       $("text").value = s.example;
@@ -506,12 +581,14 @@
       positions = {};
       lanes = {};
       $("keyword").value = "";
-      draw();
+      await versionsForFlow();
     }
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
-      $("role").textContent = roles[role];
+      $("role").textContent = [o.space, roles[role]]
+        .filter(Boolean)
+        .join(" · ");
       const m = o.metrics;
       $("stats").replaceChildren(
         ...[
@@ -558,6 +635,10 @@
       $("trace").textContent = [
         "#" + j.id + "　" + states[j.status],
         j.text,
+        j.context?.revision ? "流程版本 " + j.context.revision : "自定义步骤",
+        ...(j.context?.memory || []).map(
+          (m) => "此前完成 #" + m.job + " · " + m.text,
+        ),
         ...(j.context?.reason ? [j.context.reason] : []),
         steps.join(" → "),
         ...(j.context
@@ -652,12 +733,15 @@
           "goal",
         ])
           $(id).replaceChildren();
-        $("text").value = "";
+        $("text").value = $("thread").value = $("id").value = "";
+        $("version").replaceChildren();
+        versions = [];
+        $("restore").disabled = $("publish").disabled = true;
         flows = await api("/scenarios");
         for (const [k, s] of Object.entries(flows))
           $("flow").add(new Option(s.title, k));
         await refresh();
-        choose();
+        await choose();
       });
     }
     $("login").onsubmit = (e) => {
@@ -673,7 +757,7 @@
       $("trace").textContent = "";
     };
     $("keyword").oninput = $("text").oninput = draw;
-    $("flow").onchange = choose;
+    $("flow").onchange = () => run(choose);
     $("refresh").onclick = () => run(refresh);
     $("send").onclick = () =>
       run(async () => {
@@ -681,8 +765,8 @@
           await api("/jobs", {
             scenario: $("flow").value,
             text: $("text").value,
-            extra,
-            branch: extra.length ? branch() : null,
+            thread: $("thread").value.trim(),
+            ...(selectedVersion() ? { revision: selectedVersion() } : config()),
           }),
         );
         await refresh();
