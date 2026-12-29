@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>上架审核台 · Listing Lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1110px;
+      padding: 3vw;
+      background: #f5f5f0;
+      color: #1a3534;
+      font: 16px/1.65 system-ui;
+    }
+    header,
+    nav,
+    footer,
+    .pair {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    strong {
+      letter-spacing: 3px;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      margin: 26px 0 6px;
+      letter-spacing: -1px;
+    }
+    small,
+    footer {
+      font-size: 14px;
+      color: #526866;
+    }
+    button,
+    select,
+    input {
+      border: 1px solid #c8d3cd;
+      background: white;
+      color: inherit;
+      font: inherit;
+      padding: 10px 16px;
+      border-radius: 9px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #116151;
+    }
+    .primary {
+      background: #16564f;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+      margin: 18px 0;
+    }
+    section {
+      background: white;
+      border: 1px solid #dce4df;
+      border-radius: 18px;
+      padding: 24px;
+      min-width: 0;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+    }
+    #kpi {
+      padding: 16px 0;
+      color: #176257;
+    }
+    #notice {
+      background: #ffedd5;
+      padding: 14px;
+      color: #8b4607;
+      border-radius: 10px;
+    }
+    #notice:empty {
+      display: none;
+    }
+    #queue {
+      max-height: 465px;
+      overflow: auto;
+    }
+    #queue button {
+      width: 100%;
+      margin: 4px 0;
+      text-align: left;
+    }
+    figure {
+      margin: 0;
+      background: #f6f8f6;
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+    }
+    img {
+      width: 100%;
+      max-width: 190px;
+    }
+    figcaption {
+      font-size: 13px;
+    }
+    #audit {
+      white-space: pre-line;
+      font: 13px/2 monospace;
+      color: #375652;
+    }
+    #reason {
+      color: #a24519;
+    }
+    #accept {
+      background: #16564f;
+      color: white;
+    }
+    footer {
+      margin-top: 18px;
+    }
+    @media (max-width: 740px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      section {
+        padding: 16px;
+      }
+    }
+  </style>
+  <header><strong>LISTING LAB　/　04</strong><small id="mode"></small></header>
+  <h1>新品上架审核台</h1>
+  <p>选择货号生成提案，检查图片和来源，再决定是否放入模拟货架。</p>
+  <nav>
+    <select aria-label="商品" id="sku"></select
+    ><button class="primary" id="submit">生成提案</button
+    ><select aria-label="角色" id="role">
+      <option value="operator">运营</option>
+      <option value="reviewer">审核员</option></select
+    ><input id="key" type="password" hidden placeholder="当前角色密钥" />
+  </nav>
+  <div id="kpi"></div>
+  <div id="notice" role="status"></div>
+  <main>
+    <section>
+      <h2 id="title">先试 OR-101，再对比 OR-102</h2>
+      <div id="reason"></div>
+      <div class="pair" id="images"></div>
+      <p id="copy"></p>
+      <h2>商品依据</h2>
+      <div id="facts">核对同款资料，来源冲突时暂停。</div>
+      <p id="audit"></p>
+      <nav>
+        <button id="accept" disabled>批准模拟上架</button
+        ><button id="reject" disabled>退回</button>
+      </nav>
+    </section>
+    <section>
+      <h2>处理记录</h2>
+      <div id="queue"></div>
+    </section>
+  </main>
+  <footer>
+    仅使用模拟商品 · 计算成本按运行秒数折算，未含人工、存储和模型服务费。
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const states = {
+      listed: "已上架",
+      pending: "待审核",
+      rejected: "已退回",
+      blocked: "已拦截",
+    };
+    let job,
+      secure = false,
+      busy = false,
+      requestId;
+    function sync() {
+      const pending =
+        job?.status === "pending" && $("role").value === "reviewer" && !busy;
+      $("accept").disabled = $("reject").disabled = !pending;
+      $("submit").disabled = busy || $("role").value !== "operator";
+      $("sku").disabled = $("role").disabled = busy;
+    }
+    async function api(path, body) {
+      const r = await fetch(
+        path,
+        body
+          ? {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: secure
+                  ? "Bearer " + $("key").value
+                  : "Demo " + $("role").value,
+              },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      if (!r.ok)
+        throw Error(
+          (await r.json().catch(() => ({}))).detail ||
+            "处理失败，请检查模型与服务日志",
+        );
+      return r.json();
+    }
+    function paint(row) {
+      job = row;
+      $("title").textContent =
+        "#" + row.id + "　" + row.sku + "　" + states[row.status];
+      $("reason").textContent = row.reason || "";
+      $("images").replaceChildren();
+      if (row.after)
+        for (const [src, label] of [
+          [row.before, "原始样本"],
+          [row.after, "扩散校正"],
+        ]) {
+          const f = document.createElement("figure"),
+            im = document.createElement("img"),
+            c = document.createElement("figcaption");
+          im.src = "data:image/png;base64," + src;
+          im.alt = c.textContent = label;
+          f.append(im, c);
+          $("images").append(f);
+        }
+      $("copy").textContent = row.title || "未生成标题";
+      $("facts").textContent =
+        row.sources
+          .map((x) => [x.source, x.material, x.finish].join(" · "))
+          .join(" ／ ") || "无匹配来源";
+      $("audit").textContent = [
+        row.engine + " · " + row.copy_mode + " · " + row.ms + " ms",
+        ...row.events.map(
+          (e) => e.created + " UTC  " + e.actor + " → " + states[e.decision],
+        ),
+      ].join("\n");
+    }
+    async function refresh() {
+      const rows = await api("/jobs");
+      const n = (s) => rows.filter((x) => x.status === s).length;
+      $("kpi").textContent =
+        "提案 " +
+        rows.length +
+        "　规则放行 " +
+        (rows.length
+          ? Math.round(100 * (1 - n("blocked") / rows.length)) + "%"
+          : "—") +
+        "　已上架 " +
+        n("listed") +
+        "　计算估算 ¥" +
+        rows.reduce((a, r) => a + r.estimate, 0).toFixed(5);
+      $("queue").replaceChildren();
+      for (const r of rows) {
+        const b = document.createElement("button");
+        b.textContent = "#" + r.id + "　" + r.sku + "　" + states[r.status];
+        b.onclick = () => act("/jobs/" + r.id);
+        $("queue").append(b);
+      }
+    }
+    async function act(path, body) {
+      if (busy) return;
+      busy = true;
+      sync();
+      $("notice").textContent = "处理中…";
+      try {
+        paint(await api(path, body));
+        requestId = null;
+        await refresh();
+        $("notice").textContent = "";
+      } catch (e) {
+        $("notice").textContent = e.message;
+      } finally {
+        busy = false;
+        sync();
+      }
+    }
+    $("role").onchange = () => {
+      $("key").value = "";
+      sync();
+    };
+    $("sku").onchange = () => {
+      requestId = null;
+    };
+    $("submit").onclick = () =>
+      act("/jobs", {
+        sku: $("sku").value,
+        request_id: (requestId ??= crypto.randomUUID()),
+      });
+    for (const k of ["accept", "reject"])
+      $(k).onclick = () =>
+        act("/jobs/" + job.id + "/review", { approve: k === "accept" });
+    async function start() {
+      const data = await api("/catalog");
+      secure = data.secure;
+      $("key").hidden = !secure;
+      $("mode").textContent = secure ? "写操作需密钥" : "本地演示 · 可切换角色";
+      for (const p of data.items)
+        $("sku").add(new Option(p.sku + " · " + p.name, p.sku));
+      await refresh();
+      sync();
+    }
+    start().catch((e) => ($("notice").textContent = e.message));
+  </script>
+</html>

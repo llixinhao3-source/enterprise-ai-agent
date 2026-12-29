@@ -1,0 +1,109 @@
+{
+  "simulated": true,
+  "approval": "scripted",
+  "requests": 5,
+  "eligible": 2,
+  "cases": [
+    {
+      "id": 1,
+      "status": "listed",
+      "sku": "OR-101",
+      "name": "晨雾",
+      "channel": "模拟旗舰店",
+      "sources": [
+        {
+          "sku": "OR-101",
+          "material": "陶瓷",
+          "finish": "细砂表面",
+          "source": "样品卡 A11"
+        }
+      ],
+      "engine": "bge-zh",
+      "reason": null,
+      "copy_mode": "qwen2.5:3b",
+      "title": "细砂表面 · 晨雾系列 陶瓷吊坠",
+      "ms": 5167.8,
+      "estimate": 0.0034452
+    },
+    {
+      "id": 2,
+      "status": "blocked",
+      "sku": "OR-102",
+      "name": "落日",
+      "channel": "模拟旗舰店",
+      "sources": [
+        {
+          "sku": "OR-102",
+          "material": "树脂",
+          "finish": "柔光表面",
+          "source": "样品卡 A12"
+        },
+        {
+          "sku": "OR-102",
+          "material": "铜合金",
+          "finish": "柔光表面",
+          "source": "旧目录 B02"
+        }
+      ],
+      "engine": "bge-zh",
+      "reason": "材质冲突，联系商品负责人核实",
+      "copy_mode": "未生成",
+      "ms": 50.0,
+      "estimate": 3.33e-05
+    },
+    {
+      "id": 3,
+      "status": "blocked",
+      "sku": "OR-103",
+      "name": "潮汐",
+      "channel": "模拟旗舰店",
+      "sources": [],
+      "engine": "bge-zh",
+      "reason": "没有同款证据，补录商品资料",
+      "copy_mode": "未生成",
+      "ms": 52.3,
+      "estimate": 3.49e-05
+    },
+    {
+      "id": 4,
+      "status": "rejected",
+      "sku": "OR-104",
+      "name": "云海",
+      "channel": "模拟旗舰店",
+      "sources": [
+        {
+          "sku": "OR-104",
+          "material": "陶瓷",
+          "finish": "镜面抛光",
+          "source": "样品卡 A14"
+        }
+      ],
+      "engine": "bge-zh",
+      "reason": null,
+      "copy_mode": "qwen2.5:3b",
+      "title": "镜面抛光 · 云海系列 陶瓷吊坠",
+      "ms": 600.3,
+      "estimate": 0.0004002
+    },
+    {
+      "id": 5,
+      "status": "blocked",
+      "sku": "OR-105",
+      "name": "暮光",
+      "channel": "模拟旗舰店",
+      "sources": [
+        {
+          "sku": "OR-105",
+          "material": "玻璃",
+          "finish": "半透明",
+          "source": "样品卡 A15"
+        }
+      ],
+      "engine": "bge-zh",
+      "reason": "缺少同款图片，申请补拍",
+      "copy_mode": "未生成",
+      "ms": 48.2,
+      "estimate": 3.21e-05
+    }
+  ]
+}

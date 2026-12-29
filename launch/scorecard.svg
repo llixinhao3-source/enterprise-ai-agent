@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="322" viewBox="0 0 1040 322" font-family="system-ui,sans-serif">
+<rect width="1040" height="322" fill="#0f302e" rx="16"/>
+<g fill="#9ee0c1" font-size="16" letter-spacing="3"><text x="40" y="45">LISTING LAB   /   04</text><text x="1000" y="45" text-anchor="end">SIMULATED  ·  05 SKUs</text></g>
+<text x="40" y="105" font-size="43" font-weight="700" fill="white">Which products can go live?</text>
+<g transform="translate(40 144)">
+<g fill="#284743"><rect width="960" height="66" rx="8"/></g>
+<g fill="#9ee0c1"><rect width="184" height="66" rx="8"/></g>
+<g fill="#f4cd94"><rect x="194" width="184" height="66" rx="8"/><rect x="388" width="184" height="66" rx="8"/><rect x="776" width="184" height="66" rx="8"/></g>
+<rect x="582" width="184" height="66" rx="8" fill="#c4d8ed"/>
+<g font-size="19" font-weight="700" text-anchor="middle" fill="#143b38"><text x="92" y="40">01 · Listed</text><text x="286" y="40">02 · Blocked</text><text x="480" y="40">03 · Blocked</text><text x="674" y="40">04 · Returned</text><text x="868" y="40">05 · Blocked</text></g>
+<g fill="#f4faf7" font-size="16" text-anchor="middle"><text x="92" y="100">Approved</text><text x="286" y="100">Material conflict</text><text x="480" y="100">No source</text><text x="674" y="100">Review decision</text><text x="868" y="100">Missing image</text></g>
+<path d="M0 124H960" stroke="#63817b"/><text y="154" font-size="15" fill="#a2c0ba">Evidence retrieval   /   Conditional diffusion   /   Constrained copy   /   Approval   /   SQLite</text>
+</g></svg>

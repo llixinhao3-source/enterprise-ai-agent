@@ -1,0 +1,21 @@
+{
+  "channel":"模拟旗舰店",
+  "catalog":[
+    {"sku":"OR-101","name":"晨雾","material":"陶瓷","image":81},
+    {"sku":"OR-102","name":"落日","material":"树脂","image":82},
+    {"sku":"OR-103","name":"潮汐","material":"玻璃","image":83},
+    {"sku":"OR-104","name":"云海","material":"陶瓷","image":84},
+    {"sku":"OR-105","name":"暮光","material":"玻璃","image":null}
+  ],
+  "evidence":[
+    {"sku":"OR-101","material":"陶瓷","finish":"细砂表面","source":"样品卡 A11"},
+    {"sku":"OR-102","material":"树脂","finish":"柔光表面","source":"样品卡 A12"},
+    {"sku":"OR-102","material":"铜合金","finish":"柔光表面","source":"旧目录 B02"},
+    {"sku":"OR-104","material":"陶瓷","finish":"镜面抛光","source":"样品卡 A14"},
+    {"sku":"OR-105","material":"玻璃","finish":"半透明","source":"样品卡 A15"}
+  ],
+  "templates":["{name} · {material}圆环吊坠｜{finish}","{finish} · {name}系列 {material}吊坠"],
+  "forbidden":["纯金","永久","防过敏","保值"],
+  "limit":32,
+  "assumed_compute_per_hour":2.4
+}
