@@ -43,3 +43,12 @@ def status(job: int):
 @app.post("/jobs/{job}/decision")
 def decision(job: int, body: Decision):
     return s.review(job, body.approved)
+
+
+from business.registry import catalog
+CATALOG = catalog(s.SCENARIOS)
+
+
+@app.get("/tools")
+def tools():
+    return CATALOG

@@ -38,3 +38,37 @@ class ScenarioReuse(unittest.TestCase):
             with service.database() as db:
                 rows = db.execute("SELECT body FROM notes").fetchall()
                 self.assertEqual(rows, [(training["example"],)])
+
+    def test_catalog(self):
+        from business.registry import catalog, tool
+        from api import app
+        from fastapi.testclient import TestClient
+
+        with TestClient(app) as client:
+            tools = client.get("/tools").json()
+            self.assertEqual(tools["shipment"]["scenarios"], ["运输异常"])
+            self.assertEqual(client.post("/tools").status_code, 405)
+        with self.assertRaises(ValueError):
+            tool("note", "duplicate")(lambda db, text: None)
+        with self.assertRaises(ValueError):
+            catalog({"bad": {"tool": "missing"}})
+
+    def test_logistics(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.dict(os.environ, TASK_DB=os.path.join(tmp, "db"), LOCAL_MODEL=""),
+        ):
+            self.assertEqual(
+                service.inspect_job(service.propose("logistics", "快递到了"))["status"],
+                "held",
+            )
+            job = service.propose("logistics", "外箱破损")
+            with service.database() as db:
+                self.assertEqual(db.execute("SELECT * FROM shipments").fetchall(), [])
+            service.review(job, True)
+            with self.assertRaises(ValueError):
+                service.review(job, True)
+            with service.database() as db:
+                self.assertEqual(
+                    db.execute("SELECT * FROM shipments").fetchall(), [("外箱破损",)]
+                )

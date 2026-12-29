@@ -76,7 +76,15 @@
   <pre id="trace"></pre>
   <button id="yes" disabled>批准写入</button>
   <button id="no" disabled>退回</button>
+  <details><summary>工具目录与适用流程</summary><div id="catalog"></div></details>
   <script>
+    fetch("/tools").then(r=>r.json()).then(data=>{
+      for(const [name,tool] of Object.entries(data)){
+        const line=document.createElement("p");
+        line.textContent=name+" · "+tool.description+" ｜ "+(tool.scenarios.join("、")||"未绑定流程");
+        document.getElementById("catalog").append(line);
+      }
+    }).catch(()=>document.getElementById("catalog").textContent="目录暂不可用");
     const $ = (id) => document.getElementById(id);
     let current;
     function lock() {

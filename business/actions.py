@@ -1,12 +1,5 @@
-TOOLS = {}
-
-
-def tool(name, description):
-    def register(fn):
-        TOOLS[name] = (description, fn)
-        return fn
-    return register
-
+from .registry import TOOLS, tool, schemas
+from . import logistics  # trusted plugin list
 
 @tool("ticket", "报修、故障或支持请求")
 def ticket(db, text):
@@ -29,3 +22,5 @@ SCHEMA = """
     CREATE TABLE IF NOT EXISTS notes(body TEXT);
     CREATE TABLE IF NOT EXISTS tickets(body TEXT);
 """
+
+SCHEMA += "".join(schemas)

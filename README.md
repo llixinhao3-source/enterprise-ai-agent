@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## 同一套审批流程能接入哪些业务？
+
+打开服务首页，展开「工具目录与适用流程」，或请求 `GET /tools` 查看绑定关系。目录只展示元数据，不能直接执行工具。
+
+- **复用工具** · 培训归档和运营复盘都写入笔记，各自的复核关键词由 [场景配置](business/scenarios.json) 定义。
+- **增加工具** · 运输异常使用[独立插件](business/logistics.py)和单独的数据表。提交「快递到了」会被拦截，提交「外箱破损」需人工批准后才落表。
+- **扩展边界** · 在 [actions.py](business/actions.py) 显式导入可信模块，再配置场景，重启服务。插件与服务共享进程及数据库权限。关键词检查无法判断否定语义。
+
 ## 一次请求如何完成
 
 ```mermaid
