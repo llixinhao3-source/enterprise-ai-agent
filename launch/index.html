@@ -142,8 +142,184 @@
         padding: 16px;
       }
     }
+    details {
+      margin-top: 20px;
+      border-block: 1px solid #c8d3cd;
+    }
+    summary {
+      cursor: pointer;
+      padding: 14px 0;
+      font-weight: 650;
+    }
+    summary span {
+      font: 14px system-ui;
+      color: #386557;
+    }
+    fieldset {
+      border: 0;
+      padding: 0 0 18px;
+      margin: 0;
+      min-width: 0;
+    }
+    .editorhead,
+    .params,
+    .track,
+    #steps,
+    .fixed,
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .editorhead {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .editorhead strong {
+      letter-spacing: 0;
+    }
+    .track {
+      padding: 22px 0;
+      gap: 0;
+    }
+    #steps {
+      flex: 1;
+      gap: 0;
+    }
+    .step,
+    .fixed {
+      padding: 12px 15px;
+      justify-content: space-between;
+    }
+    .step {
+      flex: 1;
+      background: #fff;
+      cursor: grab;
+      border: 1px solid #6f9b90;
+      border-radius: 10px;
+    }
+    .step:hover {
+      background: #f5fffa;
+    }
+    .step button {
+      padding: 3px 10px;
+      font-size: 20px;
+    }
+    .step button:hover {
+      background: #d4ebe1;
+    }
+    .fixed {
+      background: #dfeae4;
+      color: #214a41;
+      border-radius: 9px;
+    }
+    .fixed small {
+      font-size: 12px;
+    }
+    .track:before,
+    .track:after,
+    #steps:before,
+    #steps:after,
+    #steps .wire {
+      height: 1px;
+      background: #71958b;
+    }
+    #steps:before,
+    #steps:after,
+    #steps .wire {
+      content: "";
+      width: clamp(10px, 2.4vw, 30px);
+    }
+    .params {
+      align-items: end;
+    }
+    .params label {
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+    .params label:last-child {
+      flex: 2;
+    }
+    .params input,
+    .params select {
+      width: 100%;
+      font-size: 16px;
+    }
+    #builder p,
+    #hint {
+      font-size: 14px;
+      color: #405f59;
+    }
+    #hint {
+      display: block;
+      margin-top: 12px;
+    }
+    #report div {
+      display: grid;
+      grid-template-columns: 80px 1fr 1.25fr;
+      padding: 8px 0;
+      border-bottom: 1px solid #d2dcd6;
+      gap: 10px;
+      font-size: 14px;
+    }
+    #report b {
+      font-variant-numeric: tabular-nums;
+    }
+    #report small {
+      overflow-wrap: anywhere;
+    }
+    #report strong {
+      letter-spacing: 0;
+      display: block;
+      margin: 14px 0;
+    }
+    :focus-visible {
+      outline: 3px solid #167c69;
+      outline-offset: 3px;
+    }
+    ::selection {
+      color: #102824;
+      background: #b5ebd4;
+    }
+    input::placeholder {
+      color: #596e68;
+    }
+    @media (max-width: 760px) {
+      .track,
+      #steps {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #steps:before,
+      #steps:after,
+      #steps .wire {
+        height: 12px;
+        width: 1px;
+        margin: auto;
+      }
+      .params {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .params label:last-child {
+        grid-column: 1/-1;
+      }
+      #report div {
+        grid-template-columns: 70px 1fr;
+      }
+      #report small {
+        grid-column: 2;
+      }
+      .step,
+      .fixed {
+        padding: 7px 12px;
+      }
+    }
   </style>
-  <header><strong>LISTING LAB　/　04</strong><small id="mode"></small></header>
+  <header><strong>LISTING LAB</strong><small id="mode"></small></header>
   <h1>新品上架审核台</h1>
   <p>选择货号生成提案，检查图片和来源，再决定是否放入模拟货架。</p>
   <nav>
@@ -154,6 +330,55 @@
       <option value="reviewer">审核员</option></select
     ><input id="key" type="password" hidden placeholder="当前角色密钥" />
   </nav>
+  <details id="editor">
+    <summary>编辑工作流　<span id="rev"></span></summary>
+    <fieldset id="builder">
+      <div class="editorhead">
+        <strong>新品提案流程</strong
+        ><label
+          >载入版本
+          <select id="history"></select
+        ></label>
+      </div>
+      <div class="track">
+        <span class="fixed">资料核验<small>必经</small></span>
+        <div id="steps"></div>
+        <span class="fixed">人工审核<small>必经</small></span>
+      </div>
+      <div class="params">
+        <label
+          >商品图片<select id="photo">
+            <option value="yes">扩散校正</option>
+            <option value="no">使用原图</option>
+          </select></label
+        >
+        <label
+          >标题字数上限<input
+            required
+            type="number"
+            min="1"
+            max="32"
+            id="limit"
+        /></label>
+        <label
+          >额外限制词<input
+            id="words"
+            placeholder="例如：镜面，细砂"
+            maxlength="500"
+        /></label>
+      </div>
+      <p>
+        拖动中间节点，或用箭头交换顺序。先检查标题可以省去被拦截商品的图片处理。
+      </p>
+      <nav>
+        <button id="trial" class="primary">试跑全部样品</button
+        ><button id="publish" disabled>发布新版</button
+        ><button id="reset">放弃修改</button>
+      </nav>
+      <small id="hint" role="status"></small>
+      <div id="report"></div>
+    </fieldset>
+  </details>
   <div id="kpi"></div>
   <div id="notice" role="status"></div>
   <main>
@@ -191,8 +416,12 @@
       busy = false,
       requestId;
     function sync() {
+      controls();
       const pending =
-        job?.status === "pending" && $("role").value === "reviewer" && !busy;
+        job?.status === "pending" &&
+        (job.revision ?? 0) === current()?.revision &&
+        $("role").value === "reviewer" &&
+        !busy;
       $("accept").disabled = $("reject").disabled = !pending;
       $("submit").disabled = busy || $("role").value !== "operator";
       $("sku").disabled = $("role").disabled = busy;
@@ -229,7 +458,7 @@
       if (row.after)
         for (const [src, label] of [
           [row.before, "原始样本"],
-          [row.after, "扩散校正"],
+          [row.after, row.retouched === false ? "保留原图" : "扩散校正"],
         ]) {
           const f = document.createElement("figure"),
             im = document.createElement("img"),
@@ -245,6 +474,7 @@
           .map((x) => [x.source, x.material, x.finish].join(" · "))
           .join(" ／ ") || "无匹配来源";
       $("audit").textContent = [
+        "流程 v" + (row.revision ?? 0) + "　" + (row.trace || []).join(" → "),
         row.engine + " · " + row.copy_mode + " · " + row.ms + " ms",
         ...row.events.map(
           (e) => e.created + " UTC  " + e.actor + " → " + states[e.decision],
@@ -305,6 +535,199 @@
     for (const k of ["accept", "reject"])
       $(k).onclick = () =>
         act("/jobs/" + job.id + "/review", { approve: k === "accept" });
+    let versions = [],
+      order = [],
+      tested = "",
+      dragFrom = null;
+    function current() {
+      return versions.at(-1);
+    }
+    function draft() {
+      return {
+        base: current().revision,
+        plan: {
+          order: [...order],
+          retouch: $("photo").value === "yes",
+          title_limit: Number($("limit").value),
+          extra_bans: $("words")
+            .value.split(/[,，]/)
+            .map((w) => w.trim())
+            .filter(Boolean),
+        },
+      };
+    }
+    function controls() {
+      if (!versions.length) return;
+      const changed =
+        JSON.stringify(draft().plan) !== JSON.stringify(current().plan);
+      const ready = tested === JSON.stringify(draft());
+      const operator = $("role").value === "operator";
+      $("builder").disabled = busy;
+      $("trial").disabled = !operator;
+      $("publish").disabled = operator || !ready || !changed;
+      $("rev").textContent =
+        "生效 v" + current().revision + (changed ? " · 未发布修改" : "");
+      $("hint").textContent = !changed
+        ? "载入旧版后可以重新发布，历史记录保留。"
+        : !ready
+          ? "请以运营身份先试跑，不写入提案。"
+          : operator
+            ? "切换审核员查看结果并发布。"
+            : "发布后，旧版待审提案必须重新生成。";
+    }
+    function change() {
+      tested = "";
+      $("report").replaceChildren();
+      controls();
+    }
+    function swap() {
+      if (busy) return;
+      order.reverse();
+      draw();
+      change();
+    }
+    function draw() {
+      const parent = $("steps");
+      parent.replaceChildren();
+      order.forEach((step, i) => {
+        const el = document.createElement("div"),
+          label = document.createElement("span"),
+          btn = document.createElement("button");
+        el.className = "step";
+        el.draggable = true;
+        label.textContent =
+          step === "title"
+            ? "标题校验"
+            : $("photo").value === "yes"
+              ? "扩散校正"
+              : "保留原图";
+        btn.textContent = matchMedia("(max-width:760px)").matches
+          ? i
+            ? "↑"
+            : "↓"
+          : i
+            ? "←"
+            : "→";
+        btn.setAttribute(
+          "aria-label",
+          (i ? "提前" : "后移") + label.textContent,
+        );
+        btn.onclick = () => {
+          swap();
+          parent.querySelectorAll("button")[1 - i].focus();
+        };
+        el.ondragstart = (e) => {
+          dragFrom = i;
+          e.dataTransfer.setData("text/plain", step);
+        };
+        el.ondragend = () => {
+          dragFrom = null;
+        };
+        el.ondragover = (e) => e.preventDefault();
+        el.ondrop = (e) => {
+          e.preventDefault();
+          if (dragFrom !== null && dragFrom !== i) swap();
+          dragFrom = null;
+        };
+        el.append(label, btn);
+        parent.append(el);
+        if (!i) {
+          const wire = document.createElement("span");
+          wire.className = "wire";
+          parent.append(wire);
+        }
+      });
+    }
+    function loadVersion(v) {
+      order = v.plan.order.slice();
+      $("photo").value = v.plan.retouch ? "yes" : "no";
+      $("limit").value = v.plan.title_limit;
+      $("words").value = v.plan.extra_bans.join("，");
+      $("history").value = String(v.revision);
+      draw();
+      change();
+    }
+    function install(list) {
+      versions = list;
+      $("history").replaceChildren();
+      for (const v of list.slice().reverse())
+        $("history").add(
+          new Option(
+            "v" + v.revision + (v === current() ? " · 生效中" : ""),
+            String(v.revision),
+          ),
+        );
+      loadVersion(current());
+    }
+    $("history").onchange = () =>
+      loadVersion(
+        versions.find((v) => v.revision === Number($("history").value)),
+      );
+    $("reset").onclick = () => loadVersion(current());
+    $("photo").onchange = () => {
+      draw();
+      change();
+    };
+    $("limit").oninput = $("words").oninput = change;
+    function report(rows) {
+      const box = $("report"),
+        title = document.createElement("strong");
+      box.replaceChildren();
+      title.textContent =
+        rows.length +
+        " 款试跑 · " +
+        rows.filter((r) => !r.reason).length +
+        " 款待审 · " +
+        rows.filter((r) => r.retouched).length +
+        " 次扩散校正";
+      box.append(title);
+      for (const r of rows) {
+        const line = document.createElement("div");
+        for (const [tag, text] of [
+          ["b", r.sku],
+          ["span", r.reason || r.title],
+          ["small", r.trace.join(" → ")],
+        ]) {
+          const node = document.createElement(tag);
+          node.textContent = text;
+          line.append(node);
+        }
+        box.append(line);
+      }
+    }
+    async function edit(publish) {
+      if (busy) return;
+      if (!$("limit").reportValidity()) return;
+      const body = draft();
+      if (publish && tested !== JSON.stringify(body)) return;
+      busy = true;
+      sync();
+      $("notice").textContent = "";
+      $("hint").textContent = publish ? "发布中…" : "正在试跑全部样品…";
+      try {
+        const data = await api(
+          "/workflow/" + (publish ? "publish" : "preview"),
+          body,
+        );
+        if (publish) {
+          install(data);
+          requestId = null;
+          $("notice").textContent =
+            "已发布 v" + current().revision + "，请按新版生成提案。";
+        } else {
+          report(data);
+          tested = JSON.stringify(body);
+        }
+      } catch (e) {
+        tested = "";
+        $("notice").textContent = e.message;
+      } finally {
+        busy = false;
+        sync();
+      }
+    }
+    $("trial").onclick = () => edit(false);
+    $("publish").onclick = () => edit(true);
     async function start() {
       const data = await api("/catalog");
       secure = data.secure;
@@ -312,6 +735,9 @@
       $("mode").textContent = secure ? "写操作需密钥" : "本地演示 · 可切换角色";
       for (const p of data.items)
         $("sku").add(new Option(p.sku + " · " + p.name, p.sku));
+      const setup = await api("/workflow");
+      $("limit").max = setup.limit;
+      install(setup.versions);
       await refresh();
       sync();
     }

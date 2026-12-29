@@ -1,0 +1,131 @@
+[
+  {
+    "plan": {
+      "order": [
+        "image",
+        "title"
+      ],
+      "retouch": true,
+      "title_limit": 32,
+      "extra_bans": [
+        "镜面"
+      ]
+    },
+    "image_calls": 2,
+    "cases": [
+      {
+        "sku": "OR-101",
+        "reason": null,
+        "trace": [
+          "核对商品资料",
+          "扩散校正",
+          "标题校验",
+          "等待人工审核"
+        ],
+        "retouched": true
+      },
+      {
+        "sku": "OR-102",
+        "reason": "材质冲突，联系商品负责人核实",
+        "trace": [
+          "核对商品资料",
+          "暂停"
+        ],
+        "retouched": false
+      },
+      {
+        "sku": "OR-103",
+        "reason": "没有同款证据，补录商品资料",
+        "trace": [
+          "核对商品资料",
+          "暂停"
+        ],
+        "retouched": false
+      },
+      {
+        "sku": "OR-104",
+        "reason": "标题不符合渠道规则",
+        "trace": [
+          "核对商品资料",
+          "扩散校正",
+          "标题校验",
+          "暂停"
+        ],
+        "retouched": true
+      },
+      {
+        "sku": "OR-105",
+        "reason": "缺少同款图片，申请补拍",
+        "trace": [
+          "核对商品资料",
+          "暂停"
+        ],
+        "retouched": false
+      }
+    ]
+  },
+  {
+    "plan": {
+      "order": [
+        "title",
+        "image"
+      ],
+      "retouch": true,
+      "title_limit": 32,
+      "extra_bans": [
+        "镜面"
+      ]
+    },
+    "image_calls": 1,
+    "cases": [
+      {
+        "sku": "OR-101",
+        "reason": null,
+        "trace": [
+          "核对商品资料",
+          "标题校验",
+          "扩散校正",
+          "等待人工审核"
+        ],
+        "retouched": true
+      },
+      {
+        "sku": "OR-102",
+        "reason": "材质冲突，联系商品负责人核实",
+        "trace": [
+          "核对商品资料",
+          "暂停"
+        ],
+        "retouched": false
+      },
+      {
+        "sku": "OR-103",
+        "reason": "没有同款证据，补录商品资料",
+        "trace": [
+          "核对商品资料",
+          "暂停"
+        ],
+        "retouched": false
+      },
+      {
+        "sku": "OR-104",
+        "reason": "标题不符合渠道规则",
+        "trace": [
+          "核对商品资料",
+          "标题校验",
+          "暂停"
+        ],
+        "retouched": false
+      },
+      {
+        "sku": "OR-105",
+        "reason": "缺少同款图片，申请补拍",
+        "trace": [
+          "核对商品资料",
+          "暂停"
+        ],
+        "retouched": false
+      }
+    ]
+  }
+]

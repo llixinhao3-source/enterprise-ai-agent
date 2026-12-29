@@ -90,3 +90,56 @@ class Flow(unittest.TestCase):
     def test_unknown_sku(self):
         with self.assertRaises(ValueError):
             store.prepare("unknown", "abc")
+
+    def test_edit(self):
+        writer = {"Authorization": "Bearer writer"}
+        checker = {"Authorization": "Bearer checker"}
+        versions = self.client.get("/workflow").json()["versions"]
+        default = versions[0]["plan"]
+        job = store.prepare("OR-101", "old")
+        plan = dict(default, extra_bans=["镜面"])
+        edit = dict(base=0, plan=plan)
+
+        def preview():
+            return self.client.post("/workflow/preview", json=edit, headers=writer)
+
+        def publish(headers=checker):
+            return self.client.post("/workflow/publish", json=edit, headers=headers)
+
+        self.assertEqual(publish().status_code, 409)
+        first = preview().json()
+        self.assertEqual(sum(r["retouched"] for r in first), 2)
+        plan["order"] = ["title", "image"]
+        self.assertEqual(publish().status_code, 409)
+        second = preview().json()
+        self.assertEqual(sum(r["retouched"] for r in second), 1)
+        self.assertEqual([r["reason"] for r in first], [r["reason"] for r in second])
+        self.assertEqual(len(store.summary()), 1)
+        self.assertEqual(publish(writer).status_code, 403)
+        self.assertEqual(publish().status_code, 200)
+        self.assertEqual(publish().status_code, 409)
+        with self.assertRaises(ValueError):
+            store.review(job["id"], True)
+        self.assertEqual(store.prepare("OR-104", "new")["status"], "blocked")
+        edit.update(base=1, plan=default)
+        self.assertEqual(preview().status_code, 200)
+        self.assertEqual(publish().json()[-1]["revision"], 2)
+        self.assertEqual(store.prepare("OR-104", "restored")["status"], "pending")
+
+    def test_policy_boundaries(self):
+        plan = self.client.get("/workflow").json()["versions"][0]["plan"]
+        for change in [
+            dict(order=["title"]),
+            dict(order=["image", "image"]),
+            dict(approve=True),
+            dict(title_limit=33),
+            dict(extra_bans=[None]),
+        ]:
+            r = self.client.post(
+                "/workflow/preview",
+                json=dict(base=0, plan=dict(plan, **change)),
+                headers={"Authorization": "Bearer writer"},
+            )
+            self.assertEqual(r.status_code, 409)
+        proposal = pipeline.run(pipeline.config(), "OR-101", dict(plan, retouch=False))
+        self.assertEqual(proposal["before"], proposal["after"])

@@ -4,11 +4,26 @@
 
 如果一份资料写“树脂”，另一份写“铜合金”，你会让 AI 按检索第一名写标题吗？这个项目把冲突留给运营核对，在调用图片模型前就暂停流程。
 
-**[下载单文件交互演示](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/launch/demo.html)**　·　[五款商品回执](launch/replay.json)　·　[业务配置](business/listings.json)　·　[七项集成测试](launch/checks.py)
+**[下载单文件交互演示](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/launch/demo.html)**　·　[五款商品回执](launch/replay.json)　·　[业务配置](business/listings.json)　·　[九项集成测试](launch/checks.py)
 
 将链接另存为 demo.html 后打开。切换审核员批准 OR-101，再切回运营提交 OR-102，检查两份矛盾的资料。离线页面回放预先生成的结果，刷新清空操作。下方服务版实时运行模型并保存记录。
 
-### 一次验收，五种结果
+### 可视化流程编辑 · 先检查标题，能少跑几次图像模型？
+
+展开 **编辑工作流**。以运营身份添加额外限制词「镜面」，试跑五款商品。拖动标题校验节点或点箭头，把它移到图片处理之前，再试跑一次。
+
+| 同一批样本、同一套规则 | 调用扩散模型 | 待人工审核 | 暂停 |
+|---|---:|---:|---:|
+| 先校正图片 | 2 次 | 1 款 | 4 款 |
+| 先校验标题 | 1 次 | 1 款 | 4 款 |
+
+OR-104 的两个标题都含「镜面」。先检查标题可跳过这款商品的图像生成。[逐款轨迹](launch/comparison.json) 和 [复现实验](launch/compare.py) 只说明本组样品少调用一次模型，无法推断生产成本降幅。
+
+**业务配置**　可调整两个节点的顺序、选用原图、缩短标题上限或追加限制词。资料核验和人工审批固定，流程不能放宽渠道规则。[默认流程](business/workflow.json) · [后端校验](launch/workflow.py)
+
+**上线与恢复**　试跑不会新增提案，但会执行所选模型。服务端核对试跑记录、业务配置与基础版本，审核员才能发布。历史版本可以载入，试跑后作为新版发布。旧版待审提案不能直接批准。网页草稿保留在当前页面，发布记录保存在 SQLite。离线回放使用预计算图片，刷新后重置。
+
+### 原始默认配置下的五种结果
 
 | 模拟货号 | 处理结果 | 为什么 |
 |---|---|---|
@@ -43,6 +58,7 @@ python -m pip install -r enterprise-ai-agent/launch/requirements.txt
 cd enterprise-ai-agent
 python -m unittest launch.checks
 python -m launch.benchmark
+python -m launch.compare
 python -m uvicorn launch.api:app --host 127.0.0.1 --port 8000
 ```
 

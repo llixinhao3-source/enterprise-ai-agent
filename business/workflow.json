@@ -1,0 +1,6 @@
+{
+  "order": ["image", "title"],
+  "retouch": true,
+  "title_limit": 32,
+  "extra_bans": []
+}
