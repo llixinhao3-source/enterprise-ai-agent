@@ -1,0 +1,34 @@
+# 业务案例与接入方式
+
+[返回通用框架](../README.md)
+
+| 场景 | 业务条件 | 实现方式 |
+| --- | --- | --- |
+| 设备报修 | 说明故障设备 | [support 配置](scenarios.json) 绑定 ticket 工具 |
+| 运营纪要 | 说明星期信息 | [operations 配置](scenarios.json) 绑定 note 工具 |
+| 培训记录 | 说明课程或培训事项 | [独立测试](../test_scenarios.py) 临时注册场景，复用 note |
+| [新品上架审核台](../launch/README.md) | 交叉核对来源，检查图片和标题，批准后模拟发布 | 独立扩展示例，使用专门的业务流程和存储 |
+
+## 用已有工具接一个新部门
+
+在 scenarios.json 最外层对象中增加一个唯一的场景键，重启服务。下面的示例可以先用 `python -m unittest test_scenarios` 在临时数据库验证。
+
+```json
+{
+  "training": {
+    "title": "培训记录",
+    "goal": "归档培训内容",
+    "example": "培训结束，课程资料已归档",
+    "required": ["课程", "培训"],
+    "tool": "note"
+  }
+}
+```
+
+required 中的词满足一个即可。批准后由 [note](actions.py) 写入笔记表。若部门需要独立数据表、权限或外部接口，需要另行实现工具和权限检查。
+
+## 独立演示
+
+[工单路由网页](../index.html) 可下载到本地体验，刷新清空数据。运行 `node --test test.cjs` 检查前端逻辑。
+
+[商品上架交互回放](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/launch/demo.html) 可另存为 HTML。完整模型流程和试跑结果见[案例文档](../launch/README.md)。
