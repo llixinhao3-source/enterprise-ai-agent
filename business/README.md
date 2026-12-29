@@ -6,19 +6,20 @@
 | --- | --- | --- |
 | 设备报修 | 说明故障设备 | [support 配置](scenarios.json) 绑定 ticket 工具 |
 | 运营纪要 | 说明星期信息 | [operations 配置](scenarios.json) 绑定 note 工具 |
-| 培训记录 | 说明课程或培训事项 | [独立测试](../test_scenarios.py) 临时注册场景，复用 note |
+| 培训记录 | 说明课程或培训事项 | [training 配置](scenarios.json) 复用 note |
+| 运输异常 | 说明破损或延误 | [独立插件](logistics.py) 写入 shipments 表 |
 | [新品上架审核台](../launch/README.md) | 交叉核对来源，检查图片和标题，批准后模拟发布 | 独立扩展示例，使用专门的业务流程和存储 |
 
 ## 用已有工具接一个新部门
 
-在 scenarios.json 最外层对象中增加一个唯一的场景键，重启服务。下面的示例可以先用 `python -m unittest test_scenarios` 在临时数据库验证。
+在 scenarios.json 最外层对象中增加一个唯一的场景键，重启服务。下面的培训场景已内置，无需重复添加。可以用 `python -m unittest test_scenarios` 在临时数据库验证。
 
 ```json
 {
   "training": {
-    "title": "培训记录",
-    "goal": "归档培训内容",
-    "example": "培训结束，课程资料已归档",
+    "title": "培训归档",
+    "goal": "记录培训内容",
+    "example": "入职培训已完成，资料已归档",
     "required": ["课程", "培训"],
     "tool": "note"
   }

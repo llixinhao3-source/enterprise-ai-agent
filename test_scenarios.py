@@ -10,19 +10,12 @@ import service
 
 class ScenarioReuse(unittest.TestCase):
     def test_training(self):
-        training = dict(
-            title="培训记录",
-            goal="归档培训内容",
-            example="培训结束，课程资料已归档",
-            required=["课程", "培训"],
-            tool="note",
-        )
+        training = service.SCENARIOS["training"]
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.dict(
                 os.environ, TASK_DB=os.path.join(tmp, "tasks.db"), LOCAL_MODEL=""
             ),
-            patch.dict(service.SCENARIOS, training=training),
         ):
             held = service.propose("training", "资料已归档")
             self.assertEqual(service.inspect_job(held)["status"], "held")

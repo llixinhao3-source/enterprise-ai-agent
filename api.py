@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, StrictBool
 import service as s
+from business.registry import catalog
 
 app = FastAPI()
 
@@ -45,7 +46,6 @@ def decision(job: int, body: Decision):
     return s.review(job, body.approved)
 
 
-from business.registry import catalog
 CATALOG = catalog(s.SCENARIOS)
 
 
