@@ -867,7 +867,7 @@
         const entry=item("article","");
         entry.append(item("strong",turn.question));
         for(const d of turn.citations){
-          entry.append(item("p",d.text),item("small",scopeNames[d.kind]+" · "+d.title+" · 第 "+d.line+" 行"));
+          entry.append(item("p",d.text),item("small",scopeNames[d.kind]+" · "+d.title+(d.kind==="file"?"":" · 第 "+d.line+" 行")));
         }
         if(turn.removed)entry.append(item("p","部分资料已移除，相关引文不再显示。"));
         else if(!turn.citations.length)entry.append(item("p","没找到可引用的原文。请检查业务范围，或换个关键词。"));
