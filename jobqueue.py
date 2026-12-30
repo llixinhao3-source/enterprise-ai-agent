@@ -9,6 +9,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
+import batches
 import budget
 import service
 import workspace
@@ -47,6 +48,7 @@ def init():
             # Serialize first-use DDL when several API processes start together.
             sql("SELECT pg_advisory_xact_lock(561202)")
         sql(DDL)
+        sql(batches.DDL)
         sql("""CREATE TABLE IF NOT EXISTS proposal_keys(
             space TEXT NOT NULL, client_key TEXT NOT NULL, request TEXT NOT NULL,
             PRIMARY KEY(space,client_key))""")
@@ -113,10 +115,7 @@ def claim():
         return row
 
 
-def once():
-    row = claim()
-    if not row:
-        return False
+def process(row):
     key, name, payload, attempt = row
     token = workspace.scope.set(name)
     job = None
@@ -144,6 +143,27 @@ def once():
     finally:
         workspace.scope.reset(token)
     retry_at = time.time() + (2, 8)[attempt] if state == "queued" else None
+    return state, job, retry_at
+
+
+def batch_once():
+    with transaction() as sql:
+        batch = batches.claim(sql)
+    if not batch:
+        return False
+    key, generation, item = batch
+    outcome = process(item)
+    with transaction() as sql:
+        batches.finish(sql, key, generation, *outcome)
+    return True
+
+
+def once():
+    row = claim()
+    if not row:
+        return False
+    key, _, _, attempt = row
+    state, job, retry_at = process(row)
     with transaction() as sql:
         sql(
             "UPDATE proposal_queue SET state=?,job=?,lease=? WHERE id=? AND tries=?",
@@ -155,5 +175,6 @@ def once():
 if __name__ == "__main__":
     init()
     while True:
-        if not once():
+        single = once()
+        if not batch_once() and not single:
             time.sleep(0.5)

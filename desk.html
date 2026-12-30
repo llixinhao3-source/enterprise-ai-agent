@@ -205,10 +205,16 @@
     #funds p {overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
     #funds meter {display:block;width:100%;height:18px}
     #funds [hidden], #funds[hidden] {display:none}
+    #bulk [hidden], #bulk[hidden] {display:none}
+    #bulk progress {width:100%;accent-color:#a0f4cd}
+    #bulk select {width:100%;margin:12px 0}
+    #batchInfo {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    #batchJobs {max-height:180px;overflow:auto;margin-top:12px}
+    #batchJobs button {font-size:14px;padding:5px 9px}
   </style>
   <header>
     <div>
-      <small>ENTERPRISE AGENT　/　05.7</small>
+      <small>ENTERPRISE AGENT　/　05.8</small>
       <h1>流程工作台</h1>
     </div>
     <form class="row" id="login">
@@ -264,6 +270,21 @@
         <button id="send" disabled class="primary">提交审批</button>
         <small id="estimate"></small>
       </section>
+      <details id="bulk" hidden>
+        <summary>批量处理 · 进度与恢复</summary>
+        <div id="bulkCreate">
+          <p><small>沿用上方场景、流程和会话。每行一份，最多 100 份。生成任务后仍需逐单审批。</small></p>
+          <textarea id="batchLines" aria-label="批量资料" placeholder="粘贴资料，每行一份"></textarea>
+          <button id="batchStart" class="primary">提交批次</button>
+        </div>
+        <select id="batchList" aria-label="最近批次"></select>
+        <div class="row"><button id="batchReload">刷新批次</button></div>
+        <p id="batchInfo" aria-live="polite"></p>
+        <progress id="batchProgress" value="0" max="1" hidden></progress>
+        <div class="row" id="batchActions"></div>
+        <small>需启动队列进程。暂停或取消将在当前项结束后生效。已生成的任务会保留，点击编号可查看。</small>
+        <div class="row" id="batchJobs"></div>
+      </details>
       <details id="funds" hidden>
         <summary id="budgetTitle">部门模型预算</summary>
         <meter id="gauge" aria-label="已用及预留占比" min="0" max="1" hidden></meter>
@@ -338,11 +359,12 @@
       if (primary) b.className = "primary";
       return b;
     }
-    async function api(path, body, method = body ? "POST" : "GET") {
+    async function api(path, body, method = body ? "POST" : "GET", headers = {}) {
       const res = await fetch(path, {
         method,
         headers: {
           "Content-Type": "application/json",
+          ...headers,
           ...(key ? { Authorization: "Bearer " + key } : {}),
         },
         body: JSON.stringify(body),
@@ -642,6 +664,8 @@
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      $("bulk").hidden=false;
+      $("bulkCreate").hidden=!can("submitter");
       showBudget(o.budget);
       $("role").textContent = [o.space, roles[role]]
         .filter(Boolean)
@@ -769,11 +793,90 @@
         await refresh();
       });
     }
+    const batchLabels = {
+      queued:"等待处理",running:"处理中",pausing:"正在暂停",paused:"已暂停",
+      cancelling:"正在取消",cancelled:"已取消",completed:"全部生成",
+      failed:"处理失败",budget_blocked:"预算不足"
+    };
+    let batchRequest = null, watch = 0;
+    function resetBatch() {
+      watch++;
+      $("batchProgress").hidden = true;
+      for (const id of ["batchJobs","batchInfo","batchActions"]) $(id).replaceChildren();
+    }
+    async function inspectBatch() {
+      const id = $("batchList").value;
+      resetBatch();
+      if (!id) { $("batchInfo").textContent = "当前部门暂无批次"; return; }
+      const seq = watch;
+      const paint = async () => {
+        const data = await api("/batches/" + id);
+        if (seq !== watch) return;
+        const state = batchLabels[data.state];
+        $("batchList").selectedOptions[0].textContent = id.slice(0,10)+" · "+state+" · "+data.total+" 份";
+        $("batchInfo").textContent = state + " · 已生成 " + data.completed + " / " + data.total +
+          (["budget_blocked","failed"].includes(data.state) ? " · 处理原因后从第 "+(data.completed+1)+" 份恢复" : "");
+        const progress = $("batchProgress");
+        progress.hidden=false; progress.max=data.total; progress.value=data.completed;
+        $("batchActions").replaceChildren();
+        if (can("submitter")) for (const action of data.actions) {
+          const label = {pause:"暂停",resume:"继续处理",cancel:"取消剩余"}[action];
+          $("batchActions").append(button(label,()=>run(async()=>{
+            if (action==="cancel" && !confirm("取消后无法继续，已生成的任务仍保留。确认取消？")) return;
+            await api("/batches/"+id+"/"+action,{});
+            await inspectBatch();
+          })));
+        }
+        $("batchJobs").replaceChildren(...data.jobs.map((job,i)=>button((i+1)+" · #"+job,()=>read(job))));
+        if (["queued","running","pausing","cancelling"].includes(data.state)) {
+          setTimeout(()=>{
+            if (seq===watch && $("bulk").open)
+              paint().catch(e=>{ if(seq===watch) $("alert").textContent=e.message; });
+          },1500);
+        }
+      };
+      await paint();
+    }
+    async function listBatches(preferred) {
+      const id=preferred||$("batchList").value;
+      resetBatch();
+      const rows=await api("/batches");
+      $("batchList").replaceChildren(...rows.map(b=>new Option(
+        b.id.slice(0,10)+" · "+batchLabels[b.state]+" · "+b.total+" 份",b.id)));
+      if(rows.some(b=>b.id===id)) $("batchList").value=id;
+      await inspectBatch();
+    }
+    $("bulk").ontoggle=()=>{
+      if ($("bulk").open) run(()=>listBatches());
+      else watch++;
+    };
+    $("batchReload").onclick=()=>run(()=>listBatches());
+    $("batchList").onchange=()=>run(inspectBatch);
+    $("batchStart").onclick=()=>run(async()=>{
+      const lines=$("batchLines").value.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
+      if (!lines.length || lines.length>100) throw Error("请填写 1 到 100 行资料");
+      const revision=selectedVersion();
+      const options=revision ? {revision} : config();
+      const items=lines.map(text=>({scenario:$("flow").value,thread:$("thread").value.trim(),text,...options}));
+      const signature=JSON.stringify(items);
+      if(batchRequest?.signature!==signature)
+        batchRequest={signature,key:Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")};
+      const result=await api("/batches",{items},"POST",{"Idempotency-Key":batchRequest.key});
+      batchRequest=null;
+      $("batchLines").value="";
+      await listBatches(result.id);
+    });
     function connect() {
       run(async () => {
         key = $("key").value;
         $("key").value = "";
         role = "";
+        resetBatch();
+        batchRequest=null;
+        $("bulk").hidden=true;
+        $("bulk").open=false;
+        $("batchList").replaceChildren();
+        $("batchLines").value="";
         $("funds").hidden = true;
         $("stageCosts").replaceChildren();
         $("budgetTitle").textContent = "部门模型预算";

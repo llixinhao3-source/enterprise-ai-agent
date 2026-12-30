@@ -2,8 +2,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, FastAPI, Header
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel, StrictBool
+from pydantic import BaseModel, Field, StrictBool
 
+import batches
 import budget
 import jobqueue
 import service as s
@@ -198,6 +199,58 @@ def enqueue(
 def queue_status(key: str):
     jobqueue.init()
     return jobqueue.status(key)
+
+
+class BatchRequest(BaseModel):
+    items: list[RequestBody] = Field(min_length=1, max_length=100)
+
+
+@router.post("/batches", status_code=202)
+def create_batch(
+    body: BatchRequest,
+    actor: Actor,
+    idempotency_key: str = Header(
+        min_length=1, max_length=128, pattern=r"^[a-zA-Z0-9._:-]+$"
+    ),
+):
+    require(actor, "submitter")
+    entries = body.model_dump()["items"]
+    with s.database() as db:
+        for item in entries:
+            if item["thread"]:
+                workspace.recent(db, item["scenario"], item["thread"])
+            if item["revision"] is not None:
+                if item["extra"] or item["branch"]:
+                    raise ValueError("版本任务不可覆盖步骤")
+                config = workspace.get(db, item["scenario"], item["revision"])
+            else:
+                config = {"extra": item["extra"], "branch": item["branch"]}
+            s.resolve(item["scenario"], item["text"], **config)
+    jobqueue.init()
+    with jobqueue.transaction() as sql:
+        return batches.create(sql, entries, idempotency_key)
+
+
+@router.get("/batches")
+def recent_batches():
+    jobqueue.init()
+    with jobqueue.transaction() as sql:
+        return batches.recent(sql)
+
+
+@router.get("/batches/{key}")
+def batch_status(key: str):
+    jobqueue.init()
+    with jobqueue.transaction() as sql:
+        return batches.status(sql, key)
+
+
+@router.post("/batches/{key}/{action}")
+def batch_control(key: str, action: str, actor: Actor):
+    require(actor, "submitter")
+    jobqueue.init()
+    with jobqueue.transaction() as sql:
+        return batches.control(sql, key, action)
 
 
 app.include_router(router)
