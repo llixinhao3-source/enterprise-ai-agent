@@ -1,0 +1,19 @@
+{
+  "scope": "local processes, synthetic input",
+  "api_restarts": 2,
+  "manifest": {
+    "actions": [
+      "shipment",
+      "ticket",
+      "note"
+    ],
+    "units": 6
+  },
+  "attempts": 1,
+  "rows": {
+    "shipments": 1,
+    "tickets": 1,
+    "notes": 1
+  },
+  "replayed_decision_http": 409
+}

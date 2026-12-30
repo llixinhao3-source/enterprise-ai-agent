@@ -5,6 +5,7 @@ import json
 import sqlite3
 
 import governance
+import handoff
 import model_gateway
 import tool_gateway
 import workflows
@@ -27,9 +28,10 @@ __all__ = [
 
 
 def connect(path):
-    db = sqlite3.connect(path)
+    db = sqlite3.connect(path, check_same_thread=False)
     db.executescript(
-        workspace.SCHEMA
+        handoff.SCHEMA
+        + workspace.SCHEMA
         + workflows.SCHEMA
         + SCHEMA
         + """
@@ -117,15 +119,20 @@ def record(db, text, action, verdict, plan=None, context=None, request_id=None):
     return job
 
 
-def decide(db, job, approve):
+def decide(db, job, approve, revision=None, checkpoint=None):
     with tool_gateway.transaction(db, job):
         row = db.execute(
             "SELECT body,action,status FROM jobs WHERE id=?", (job,)
         ).fetchone()
         if not row or row[2] != "pending":
             raise ValueError("Not pending")
+        packet = handoff.guard(db, job, revision, checkpoint)
+        if packet and approve and packet["phase"] != "approval":
+            raise ValueError("请先等待执行端清单")
         if not governance.vote(db, job, approve):
             return None
+        if packet:
+            return handoff.resume(db, packet, "approve" if approve else "reject")
         text, action, _ = row
         plan = workflows.history(db, job)
         if approve and plan:

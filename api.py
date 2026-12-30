@@ -8,6 +8,7 @@ import batches
 import budget
 import dashboard
 import governance
+import handoff
 import jobqueue
 import model_gateway
 import planning
@@ -48,7 +49,12 @@ class RequestBody(BaseModel):
         return self.model_dump(exclude=set() if self.auto_plan else {"auto_plan"})
 
 
-class Decision(BaseModel):
+class ResumePoint(BaseModel):
+    execution_revision: int | None = Field(default=None, ge=1, strict=True)
+    checkpoint: str | None = Field(default=None, max_length=80)
+
+
+class Decision(ResumePoint):
     approved: StrictBool
 
 
@@ -176,6 +182,51 @@ def status(job: int):
     return s.inspect_job(job)
 
 
+class ExecutionRequest(BaseModel, extra="forbid"):
+    protocol: Literal["execution/1"]
+    expected: int = Field(ge=0, strict=True)
+    target: Literal["server", "desktop"]
+    device: str = Field(default="", pattern=r"^[a-zA-Z0-9_-]{0,48}$")
+
+
+class Manifest(BaseModel, extra="forbid"):
+    actions: list[str] = Field(min_length=1, max_length=8)
+    units: int = Field(ge=0, strict=True)
+
+
+class Claim(BaseModel, extra="forbid"):
+    protocol: Literal["execution/1"]
+    revision: int = Field(ge=1, strict=True)
+    device: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,48}$")
+    action: Literal["claim"]
+
+
+class Complete(Claim):
+    action: Literal["complete"]
+    lease: str = Field(pattern="^[a-f0-9]{48}$")
+    fence: int = Field(ge=1, strict=True)
+    manifest: Manifest
+
+
+@router.post("/jobs/{job}/handoff")
+def assign(job: int, body: ExecutionRequest, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return handoff.start(db, job, body.target, body.device, body.expected)
+
+
+@router.post("/jobs/{job}/worker")
+def work(
+    job: int,
+    body: Claim | Complete,
+    actor: Actor,
+    x_device_key: Annotated[str, Header()],
+):
+    require(actor, "submitter")
+    with s.database() as db:
+        return handoff.desktop(db, job, body, x_device_key)
+
+
 class Clarification(BaseModel):
     answer: str = Field(min_length=1, max_length=4000)
 
@@ -189,7 +240,7 @@ def clarify(job: int, body: Clarification, actor: Actor):
 @router.post("/jobs/{job}/decision")
 def decision(job: int, body: Decision, actor: Actor):
     require(actor, "reviewer")
-    return s.review(job, body.approved)
+    return s.review(job, body.approved, body.execution_revision, body.checkpoint)
 
 
 CATALOG = catalog(s.SCENARIOS)
@@ -259,10 +310,15 @@ def toggle(name: str, body: Toggle, actor: Actor):
 
 
 @router.post("/jobs/{job}/retry")
-def retry(job: int, actor: Actor):
+def retry(job: int, actor: Actor, body: ResumePoint | None = None):
     require(actor, "reviewer")
     with s.database() as db:
-        workflows.retry(db, job)
+        workflows.retry(
+            db,
+            job,
+            body.execution_revision if body else None,
+            body.checkpoint if body else None,
+        )
     return s.inspect_job(job)
 
 

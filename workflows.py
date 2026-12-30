@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 import governance
+import handoff
 import tool_gateway
 from business.actions import TOOLS
 
@@ -143,7 +144,7 @@ def execute(db, job, text, steps, seq):
     return json.loads(output) if output else None
 
 
-def retry(db, job):
+def retry(db, job, revision=None, checkpoint=None):
     with tool_gateway.transaction(db, job):
         row = db.execute(
             "SELECT body FROM jobs WHERE id=? AND status='failed'", (job,)
@@ -152,6 +153,8 @@ def retry(db, job):
             raise ValueError("仅允许重试已批准且失败的任务")
         governance.independent(governance.snapshot(db, job))
         governance.log(db, "retry", job)
+        if p := handoff.guard(db, job, revision, checkpoint):
+            return handoff.resume(db, p, "retry")
         plan = history(db, job)
         execute(db, job, row[0], plan["steps"], len(plan["attempts"]) + 1)
 

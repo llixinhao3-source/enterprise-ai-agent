@@ -9,6 +9,7 @@ from pathlib import Path
 import budget
 import decisions
 import governance
+import handoff
 import model_gateway
 import planning
 import quality
@@ -278,6 +279,7 @@ def inspect_job(job):
                 )
             ]
         return dict(
+            execution=handoff.view(handoff.packet(db, job)),
             children=children,
             id=job,
             approval=governance.snapshot(db, job),
@@ -325,7 +327,7 @@ def clarify(job, answer):
     )
 
 
-def review(job, approved):
+def review(job, approved, revision=None, checkpoint=None):
     with database() as db:
-        decide(db, job, approved)
+        decide(db, job, approved, revision, checkpoint)
     return inspect_job(job)

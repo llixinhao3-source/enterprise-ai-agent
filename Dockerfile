@@ -3,7 +3,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt "psycopg[binary]>=3.2,<4" && useradd -m runner && mkdir /data && chown runner /data
 COPY business/ business/
-COPY tool_gateway.py model_gateway.py quality.py triage.py decisions.py planning.py dashboard.py governance.py batches.py budget.py workspace.py jobqueue.py evidence.py workflows.py access.py runtime.py worker.py service.py api.py bridge.py desk.html ./
+COPY handoff.py execution_graph.py tool_gateway.py model_gateway.py quality.py triage.py decisions.py planning.py dashboard.py governance.py batches.py budget.py workspace.py jobqueue.py evidence.py workflows.py access.py runtime.py worker.py service.py api.py bridge.py desk.html ./
 USER runner
 ENV TASK_DB=/data/tasks.db
 CMD ["uvicorn","api:app","--host","0.0.0.0","--port","8000"]

@@ -261,6 +261,8 @@
     #routingForm small,#routingSaved {display:block;margin:10px 0}
     #routingSaved,#exposure {color:#a0f4cd;font-variant-numeric:tabular-nums}
     #risk {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+    #handoff {flex-basis:100%;min-width:0}
+    #handoff .row {margin-top:10px}
     #actions input {flex:1;min-width:min(100%,210px)}
     #evidenceView {margin-top:18px;border-top:1px solid #42606a;padding-top:16px;overflow-wrap:anywhere}
     #evidenceView p {margin:7px 0}
@@ -1000,7 +1002,7 @@
       }
       draw();
     }
-    const stageNames={tool_denied:"工具调用已阻止",retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
+    const stageNames={packet_frozen:"冻结计划",packet_claimed:"领取预检",packet_ready:"清单核对通过",tool_denied:"工具调用已阻止",retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
     async function showTrace(j){
       const panel=$("evidenceView");
       const data=await api("/jobs/"+j.id+"/trace");
@@ -1060,9 +1062,14 @@
       const route=j.context?.routing;
       const levels={high:"高",medium:"中",low:"低"};
       const paths={rules:"规则拟单",model:"模型核对",manual:"人工核实",stop:"暂停",ask:"待补充"};
+      const ex=j.execution;
+      const phases={prepare:"等待桌面预检",approval:"预检通过，等待审批",retry:"执行失败，可重试",done:"已完成",failed:"重试次数已用完",rejected:"已退回"};
       $("trace").textContent = [
         "#" + j.id + "　" + states[j.status],
         j.text,
+        ...(ex ? ["执行版本 "+ex.revision+" · "+(ex.device || "服务器")+" · "+phases[ex.phase]] : []),
+        ...(ex?.phase==="prepare" && ex.expires ? ["第 "+ex.fence+" 次领取 · 租约到期 "+new Date(ex.expires*1000).toLocaleString()] : []),
+        ...(ex?.manifest ? ["清单核对 · "+ex.manifest.actions.length+" 步 · "+ex.manifest.units+" 模拟点"] : []),
         "提交人 " + (j.approval.owner || "共享角色") +
           " · 已同意 " + j.approval.approved + " / " + j.approval.required,
         ...(j.approval.self && role === "reviewer" ? ["本人提交的任务须由其他成员复核"] : []),
@@ -1125,6 +1132,30 @@
       ].join("\n");
       const wrap = $("actions");
       wrap.replaceChildren();
+      if (ex?.phase==="prepare") wrap.append(button("刷新预检",()=>read(j.id)));
+      if (j.status==="pending" && !j.approval.approved && can("submitter") &&
+          j.approval.compatible && (!j.approval.owner || j.approval.self) &&
+          (!ex || ex.phase==="prepare")) {
+        const box=item("details","");
+        box.id="handoff";
+        const device=document.createElement("input");
+        device.placeholder="已登记的设备编号";
+        device.setAttribute("aria-label",device.placeholder);
+        device.maxLength=48;
+        const assign=target=>run(async()=>{
+          if(target==="desktop" && !device.value.trim()) throw Error("请输入已登记的设备编号");
+          await api("/jobs/"+j.id+"/handoff",{protocol:"execution/1",target,
+            device:target==="desktop"?device.value.trim():"",expected:ex?.revision||0});
+          display(await api("/jobs/"+j.id));
+          await refresh();
+        });
+        const row=item("div","");
+        row.className="row";
+        row.append(device,button("交给桌面端",()=>assign("desktop")));
+        box.append(item("summary",ex?"改派预检":"跨端预检（可选）"),
+          item("p",ex?"有效租约到期后可改派。":"冻结当前计划，核对步骤和点数。审批后由服务器写入。"),button("服务器预检",()=>assign("server")),row);
+        wrap.append(box);
+      }
       if (j.context?.parent) wrap.append(button("返回原单 #"+j.context.parent,()=>read(j.context.parent)));
       for (const child of j.children||[]) wrap.append(button("查看补充单 #"+child,()=>read(child)));
       if (route?.path==="manual" && j.status==="held") {
@@ -1164,17 +1195,18 @@
       if (!can("reviewer") || j.approval.self || !j.approval.compatible) return;
       const decide = (path, body) =>
         run(async () => {
+          if(ex) body={...body,execution_revision:ex.revision,checkpoint:ex.checkpoint};
           const updated = await api("/jobs/" + j.id + path, body);
           display(updated);
           await refresh();
         });
       if (j.status === "pending" && !j.approval.voted)
         wrap.append(
-          button(
+          ...(ex?.phase==="prepare" ? [] : [button(
             j.approval.approved + 1 < j.approval.required ? "同意，等待会签" : "批准执行",
             () => decide("/decision", { approved: true }),
             true,
-          ),
+          )]),
           button("退回", () => decide("/decision", { approved: false })),
         );
       if (j.status === "failed")
