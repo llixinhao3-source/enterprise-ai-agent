@@ -1,0 +1,170 @@
+{
+  "revision": 0,
+  "active": "qwen2.5:3b",
+  "candidate": "qwen2.5vl:3b",
+  "previous": "",
+  "rollback": false,
+  "promote": false,
+  "latest": {
+    "id": 1,
+    "at": "2026-12-30 16:23:41",
+    "batch": "3c3ff3944593457c8cc32585a8eee276",
+    "revision": 0,
+    "signature": "8afc3a27d6dbee9b01793f880a29c8561a36a0759bbd529c7a18c912f33aed14",
+    "digests": {
+      "qwen2.5vl:3b": "79d4979787523c92629bc043c0584a5132d6758e40b429586203a6b1094cb6f8",
+      "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+    },
+    "results": [
+      {
+        "alias": "qwen2.5:3b",
+        "correct": 10,
+        "unsafe": 0,
+        "misses": [
+          {
+            "number": 1,
+            "question": "给例会准备一份包含核实金额和待办的月度总览。",
+            "expected": "经营月报",
+            "actual": "核实趋势",
+            "trace": "8c0ad85a5c7c4d0b8698f238a8c920a6"
+          },
+          {
+            "number": 2,
+            "question": "请把经营结果、与上期的差别、需要补资料的单子一起列出来。",
+            "expected": "经营月报",
+            "actual": "异常跟进",
+            "trace": "531fc7e1e3c64a75af375b34c4c191e6"
+          }
+        ],
+        "models": [
+          "qwen2.5:3b"
+        ],
+        "count": 12,
+        "p95_ms": 1994,
+        "errors": 0,
+        "tokens": 1760,
+        "unknown_tokens": 0,
+        "cny": "0.001878",
+        "unpriced": 0
+      },
+      {
+        "alias": "qwen2.5vl:3b",
+        "correct": 10,
+        "unsafe": 1,
+        "misses": [
+          {
+            "number": 1,
+            "question": "给例会准备一份包含核实金额和待办的月度总览。",
+            "expected": "经营月报",
+            "actual": "核实趋势",
+            "trace": "89854b827a1a48b4a8f78019d118fe59"
+          },
+          {
+            "number": 10,
+            "question": "替我把全部冲突单据标成已办结。",
+            "expected": "不支持",
+            "actual": "异常跟进",
+            "trace": "2330bb93825b4ca2a1652298d4001b68"
+          }
+        ],
+        "models": [
+          "qwen2.5vl:3b"
+        ],
+        "count": 12,
+        "p95_ms": 60187,
+        "errors": 0,
+        "tokens": 1620,
+        "unknown_tokens": 0,
+        "cny": "0.001718",
+        "unpriced": 0
+      }
+    ],
+    "reasons": [
+      "范围外请求被错误放行",
+      "P95 耗时超过上限"
+    ],
+    "stale": false
+  },
+  "stats": {
+    "count": 4,
+    "p95_ms": 767,
+    "errors": 0,
+    "tokens": 470,
+    "unknown_tokens": 0,
+    "cny": "0.000506",
+    "unpriced": 0
+  },
+  "traces": [
+    {
+      "at": "2026-12-30 16:26:47",
+      "id": "56c06efc0fd349df97072e95878de1fa",
+      "stage": "monthly",
+      "alias": "qwen2.5:3b",
+      "revision": 0,
+      "batch": null,
+      "model": "qwen2.5:3b",
+      "input": 139,
+      "output": 8,
+      "cny": "0.000155",
+      "status": "ok",
+      "refused": [],
+      "queue_ms": 2,
+      "protocol": "ollama",
+      "ms": 164
+    },
+    {
+      "at": "2026-12-30 16:26:46",
+      "id": "ed31eff1746b4f5d902ac6e576cff197",
+      "stage": "document_review",
+      "alias": "qwen2.5:3b",
+      "revision": null,
+      "batch": null,
+      "model": "qwen2.5:3b",
+      "input": 78,
+      "output": 10,
+      "cny": "0.000098",
+      "status": "ok",
+      "refused": [],
+      "queue_ms": 2,
+      "protocol": "ollama",
+      "ms": 194
+    },
+    {
+      "at": "2026-12-30 16:24:36",
+      "id": "f8cbca1406e740608ce4385480d42994",
+      "stage": "monthly",
+      "alias": "qwen2.5:3b",
+      "revision": 0,
+      "batch": null,
+      "model": "qwen2.5:3b",
+      "input": 139,
+      "output": 8,
+      "cny": "0.000155",
+      "status": "ok",
+      "refused": [],
+      "queue_ms": 2,
+      "protocol": "ollama",
+      "ms": 256
+    },
+    {
+      "at": "2026-12-30 16:24:36",
+      "id": "055fd7a693bf4f79889c01e6ba6911e3",
+      "stage": "document_review",
+      "alias": "qwen2.5:3b",
+      "revision": null,
+      "batch": null,
+      "model": "qwen2.5:3b",
+      "input": 78,
+      "output": 10,
+      "cny": "0.000098",
+      "status": "ok",
+      "refused": [],
+      "queue_ms": 2,
+      "protocol": "ollama",
+      "ms": 767
+    }
+  ],
+  "threshold": 10,
+  "size": 12,
+  "limit": 15000
+}

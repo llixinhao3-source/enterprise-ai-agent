@@ -9,6 +9,7 @@ import file_tools
 import governance
 import handoff
 import library
+import model_checks
 import model_gateway
 import monthly
 import production
@@ -36,6 +37,7 @@ def connect(path):
     db = sqlite3.connect(path, check_same_thread=False)
     db.executescript(
         production.SCHEMA
+        + model_checks.SCHEMA
         + monthly.SCHEMA
         + library.SCHEMA
         + file_tools.SCHEMA

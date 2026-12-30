@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 7.8</title>
+  <title>流程工作台 · Enterprise Agent 7.9</title>
   <style>
     * {
       box-sizing: border-box;
@@ -342,6 +342,18 @@
     #staffExample:hover {color:#a0f4cd}
     @media(max-width:760px){#staff {grid-template-columns:1fr;gap:10px;padding:24px 0}#views {gap:14px}#views button{font-size:15px}}
   #knowledge {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:32px 6%;padding:32px 0;overflow-wrap:anywhere}
+    #modelChecks {margin:20px 0;padding:20px;overflow-wrap:anywhere}
+    #modelChecks summary {color:#a0f4cd;font-weight:600}
+    #modelChecks .row {margin:20px 0}
+    #modelChecks .row strong {margin-right:auto}
+    #modelChecks details {border-top:1px solid #456270;padding:12px 0;border-radius:0;background:none}
+    #modelChecks details summary {color:#d4ebea;font-weight:400}
+    #modelChecks h3 {margin:22px 0 6px}
+    #modelChecks p {margin:8px 0}
+    .modelGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:22px 6%;margin:24px 0;font-variant-numeric:tabular-nums}
+    .modelGrid span {float:right}
+    .modelGrid progress {accent-color:#95edc8;display:block;width:100%;margin:8px 0}
+    .modelGrid div+div progress {accent-color:#a4d6fa}
     #docPanel {grid-column:1/-1;border-top:1px solid #40606a;padding-top:22px;min-width:0}
     #docPanel p {color:#c1dbdc;font-size:15px;margin:10px 0}
     #docPanel .row {margin:8px 0}
@@ -482,6 +494,10 @@
         <button id="reloadBoard">刷新数据</button>
       </div>
     </div>
+    <details id="modelChecks" hidden>
+      <summary>模型评测与调用记录</summary>
+      <div id="checkBody" aria-live="polite"></div>
+    </details>
     <div id="metrics"></div>
     <div id="charts">
       <div>
@@ -825,6 +841,7 @@
           setTimeout(()=>URL.revokeObjectURL(link.href),2000);
         }));
         result.replaceChildren(head,item("small",data.model+" · "+data.view+" · 根据已发布记录比较，未校正月份完整度"));
+        if(data.trace)result.append(item("p","调用编号 "+data.trace));
         const month=item("select",""),owner=item("select",""),state=item("select",""),list=item("div",""),inbox=item("div","");
         const filters=item("div","");filters.className="row";
         for(const [el,name] of [[month,"查看月份"],[owner,"资料负责人"],[state,"核对状态"]]){
@@ -1045,6 +1062,7 @@
       if(!files)out.append(monthlyPanel(),analysisForm(data));
       out.append(controls);
       if(data.advice)out.append(item("p",data.origin+" · "+data.advice));
+      if(data.trace)out.append(item("small","调用编号 "+data.trace));
       const versions=item("div","");
       for(const f of data.files){
         const line=item("div","");
@@ -2536,7 +2554,67 @@
       row.append(item("span",label),item("strong",value));
       $(parent).append(row);
     }
+    function renderChecks(data){
+      const box=$("checkBody"),last=data.latest;
+      box.replaceChildren();
+      const toolbar=item("div","");
+      toolbar.className="row";
+      const refresh=()=>api("/model-checks").then(renderChecks);
+      function change(action){
+        run(async()=>{
+          const target=action==="promote"?data.candidate:data.previous;
+          if(!confirm("确认将本部门月报模型切换为 "+target+"？"))return;
+          renderChecks(await api("/model-checks/release",{action,expected:data.revision,run:last?.id}));
+        });
+      }
+      toolbar.append(item("strong","月报模型 · v"+data.revision+"　"+(data.active||"未启用")),button("刷新",()=>run(refresh)));
+      if(data.active&&data.candidate&&data.active!==data.candidate){
+        toolbar.append(button("重新评测",()=>run(async()=>{
+          if(!confirm("将对两款模型各调用 "+data.size+" 次，仅使用公开样例。继续？"))return;
+          box.replaceChildren(item("p","正在运行 "+(2*data.size)+" 次模型调用，完成后将显示错题和发布结论…"));
+          try{renderChecks(await api("/model-checks/evaluate",{}))}
+          catch(e){await refresh();throw e}
+        })));
+      }
+      if(data.promote)toolbar.append(button("发布候选模型",()=>change("promote"),true));
+      if(data.rollback)toolbar.append(button("回滚至 "+data.previous,()=>change("rollback")));
+      box.append(toolbar);
+      const money=r=>r.cny===null?"未计价":"¥"+Number(r.cny).toFixed(6)+(r.unpriced?"（部分）":"");
+      if(last){
+        const title=last.stale?"评测已失效":last.reasons.length?"暂缓发布 · "+last.reasons.join("，"):data.promote?"评测通过，等待管理员发布":"历史评测 · 请按当前配置重新评测";
+        const label=item("h3",title);
+        label.style.color=data.promote?"#a0f4cd":"#ffcf99";
+        box.append(label,item("small","第 "+last.id+" 轮 · 最少答对 "+data.threshold+" / "+data.size+"，正确数不低于原模型，范围外请求全拒绝，P95 不超过 "+data.limit+" ms"));
+        const grid=item("div","");
+        grid.className="modelGrid";
+        for(const [i,r] of last.results.entries()){
+          const card=item("div","");
+          const meter=item("progress","");
+          meter.max=r.count;meter.value=r.correct;meter.setAttribute("aria-label",r.alias+" 正确数");
+          card.append(item("strong",(i?"候选":"基线")+" · "+r.alias),item("span",r.correct+" / "+r.count+" 正确"),meter,item("div","错误放行 "+r.unsafe+" 次　P95 "+r.p95_ms+" ms"),item("small",r.tokens+" Token · 估算 "+money(r)));
+          grid.append(card);
+        }
+        box.append(grid);
+        for(const r of last.results){
+          for(const m of r.misses){
+            const d=item("details","");
+            d.append(item("summary",r.alias+" · 第 "+m.number+" 题　"+m.expected+" → "+m.actual),item("p",m.question),item("small","调用编号 "+m.trace));
+            box.append(d);
+          }
+        }
+      }else box.append(item("p","尚无对比结果。配置月报模型与候选模型后可运行评测。"));
+      const s=data.stats;
+      box.append(item("h3","月报与文件复核 · 最近 "+s.count+" 次业务调用"),item("p","失败 "+s.errors+" 次　已知 "+s.tokens+" Token　P95 "+(s.p95_ms===null?"暂无":s.p95_ms+" ms")+"　估算 "+money(s)),item("small","不含评测流量。"+s.unpriced+" 次缺少计价依据，"+s.unknown_tokens+" 次用量不完整。"));
+      for(const t of data.traces){
+        const d=item("details","");
+        d.append(item("summary",t.at+" UTC · "+(t.stage==="monthly"?"月报":"文件复核")+" · "+t.alias+" · "+t.ms+" ms · "+({ok:"完成",busy:"并发已满",error:"失败"}[t.status])),item("p","调用编号 "+t.id),item("p","入口 "+(t.queue_ms??"—")+" ms → "+(t.model||"未确认模型")+" · 输入 "+(t.input??"未知")+" / 输出 "+(t.output??"未知")+" · "+money(t)));
+        for(const f of t.refused||[])d.append(item("small",f.model+" 返回 "+f.status+"，已切换路由"));
+        box.append(d);
+      }
+    }
     function clearBoard() {
+      $("modelChecks").hidden=true;
+      $("checkBody").replaceChildren();
       for(const k of ["reviewMetrics","qualitySamples","metrics","bars","barInfo","mix","queues","openTasks","pages","performance","breakdown","ledger","updated","calc"]) $(k).replaceChildren();
       $("money").hidden=true;
       completed=0;
@@ -2662,6 +2740,11 @@
         try {
           const d=await api("/dashboard?days="+$("range").value+"&status="+state+"&offset="+offset);
           renderBoard(d);
+          if(can("admin")){
+            $("modelChecks").hidden=false;
+            try{renderChecks(await api("/model-checks"))}
+            catch(err){$("checkBody").textContent=err.message}
+          }
         } catch(err) {
           $("boardTitle").textContent="看板加载失败，请刷新数据";
           throw err;

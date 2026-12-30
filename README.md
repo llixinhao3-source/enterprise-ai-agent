@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V7.9 · 同样答对 10/12，为什么没有换模型？
+
+两款本地模型各跑 12 道月报分类题。候选使用的 Token 更少，却把一条要求直接办结单据的指令分到了只读查询视图，且本轮 P95 超过上限。系统拦下发布，保留了原模型。管理员可以查看错题、追踪业务调用，并在发布后回滚。
+
+[复现实验与限制](MODEL_CHECKS.md) · [本地结果](experiments/model-checks/local.json) · [公开题库](business/model_checks.json) · [发布与回滚测试](test_model_checks.py)
+
+![两款模型的月报意图评测与错误拒答案例](experiments/model-checks/desk.png)
+
 ## V7.8 · 月报里的异常，谁接手，何时能办结？
 
 模拟订单中，本月核实金额 100 元，上月 80 元，去年同期 50 元。另有三组异常未计入。点击月份可以按负责人和核对状态查看依据。管理员将争议订单转给同事后，即使同事提交了说明，系统仍会检查修订后的资料，金额冲突时拒绝办结。

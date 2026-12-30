@@ -19,6 +19,7 @@ import handoff
 import jobqueue
 import library
 import media_release
+import model_checks
 import model_gateway
 import model_policy
 import monthly
@@ -668,6 +669,35 @@ def files_view(scene: str, actor: Actor):
         return data_center.view(db, scene, actor in ("admin", "demo"))
 
 
+class CheckRelease(BaseModel, extra="forbid"):
+    action: Literal["promote", "rollback"]
+    expected: int = Field(strict=True, ge=0)
+    run: int | None = Field(default=None, strict=True, ge=1)
+
+
+@router.get("/model-checks")
+def model_status(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return model_checks.dashboard(db)
+
+
+@router.post("/model-checks/evaluate")
+def compare_models(actor: Actor):
+    require(actor, "admin")
+    model_checks.evaluate(s.database)
+    return model_status(actor)
+
+
+@router.post("/model-checks/release")
+def change_monthly(body: CheckRelease, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db, db:
+        model_checks.release(db, **body.model_dump())
+    return model_status(actor)
+
+
 class MonthQuery(BaseModel, extra="forbid"):
     period: str = Field(pattern="^[0-9]{4}-[0-9]{2}$")
     question: str = Field(default="", max_length=160)
@@ -690,10 +720,12 @@ class CaseAction(BaseModel, extra="forbid"):
 def monthly_report(scene: str, body: MonthQuery):
     data_center.rule(scene)
     monthly.shift(body.period, -12)
-    view, model = monthly.intent(body.question.strip(), s.database)
+    view, model, trace = monthly.intent(body.question.strip(), s.database)
     with s.database() as db:
         db.execute("BEGIN")
-        return monthly.overview(db, scene, body.period, view, model)
+        return dict(
+            **monthly.overview(db, scene, body.period, view, model), trace=trace
+        )
 
 
 @router.get("/library/{scene}/files/cases")
@@ -759,20 +791,22 @@ def files_review(scene: str):
     model = os.getenv("DOCUMENT_MODEL", "")
     selected = next(iter(actions), None)
     origin = "规则"
+    trace = None
     if model and len(actions) > 1:
-        usage = []
-        with model_gateway.admission(s.database, "document_review"):
-            selected = model_gateway.generate(
-                model,
-                "从异常中选一类优先复核，优先处理冲突。仅返回 decision。"
-                + json.dumps(report["counts"]),
-                list(actions),
-                usage,
-            )
-        origin = usage[-1]["model"]
+        selected, event = model_checks.call(
+            s.database,
+            "document_review",
+            model,
+            "从异常中选一类优先复核，优先处理冲突。仅返回 decision。"
+            + json.dumps(report["counts"]),
+            list(actions),
+        )
+        origin = event["model"]
+        trace = event["id"]
     return dict(
         **result,
         priority=selected,
+        trace=trace,
         advice=actions.get(
             selected, "当前无待复核项" if report["rows"] else "请先导入资料"
         ),

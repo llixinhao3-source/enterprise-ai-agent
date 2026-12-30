@@ -11,7 +11,7 @@ from decimal import Decimal
 import data_center as dc
 import document_analysis as da
 import governance
-import model_gateway
+import model_checks
 import workspace
 
 CONFIG = json.loads((dc.ROOT / "business/monthly.json").read_text())
@@ -88,26 +88,10 @@ def change(now, base):
 
 
 def intent(question, database):
-    alias = os.getenv("MONTHLY_MODEL", "")
     if not question:
-        return "经营月报", "规则"
-    if not alias:
-        raise ValueError("未启用月报模型，请直接查看经营月报")
-    choices = CONFIG["intents"]
-    usage = []
-    with model_gateway.admission(database, "monthly"):
-        decision = model_gateway.generate(
-            alias,
-            "根据用户问题选择最匹配的只读报告视图。月份由界面指定。只返回 decision。"
-            + json.dumps(choices, ensure_ascii=False)
-            + "\n用户问题："
-            + question,
-            list(choices),
-            usage,
-        )
-    if decision == "不支持":
-        raise ValueError("仅支持所选月份的核实趋势、异常跟进和综合月报")
-    return decision, usage[-1]["model"]
+        return "经营月报", "规则", None
+    answer, event = model_checks.live(database, question)
+    return answer, event["model"], event["id"]
 
 
 def members():
