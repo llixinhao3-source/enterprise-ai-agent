@@ -10,6 +10,7 @@ from pathlib import Path
 import httpx
 
 import governance
+import media_acceptance
 import production
 import service
 import workspace
@@ -156,7 +157,12 @@ def once(db):
             result = comfy(db, key, engine, raw, prompt)
         else:
             raise ValueError("unknown engine")
-        state = "done"
+        reason = media_acceptance.inspect(result, engine == "studio")
+        if reason:
+            state = "rework"
+            result = None
+        else:
+            state = "done"
     except (
         OSError,
         ValueError,
@@ -193,6 +199,8 @@ def once(db):
         )
         if not updated.rowcount:
             return False
+        if state in ("done", "rework"):
+            db.execute("INSERT INTO media_checks VALUES(?,?)", (key, reason))
         production.propagate(db, key, state, result)
         governance.log(db, "production_" + state, job, production=key, attempt=attempt)
     return True

@@ -88,6 +88,11 @@ def configure_budget(body: BudgetPolicy, actor: Actor):
         return budget.configure(db, body.expected, body.limit_cny, body.reserve_cny)
 
 
+@app.exception_handler(model_gateway.Busy)
+async def media_busy(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=429)
+
+
 @app.exception_handler(ValueError)
 async def invalid(request, error):
     return JSONResponse({"detail": str(error)}, status_code=409)
@@ -682,6 +687,8 @@ class ProductionRequest(BaseModel, extra="forbid"):
 
 
 class MediaBrief(BaseModel, extra="forbid"):
+    mode: Literal["auto", "model", "rules"] = "auto"
+    priority: Literal["ask", "quality", "cost", "speed"] = "ask"
     text: str = Field(min_length=1, max_length=240)
     digest: str = Field(pattern="^[0-9a-f]{64}$")
     size: int = Field(ge=1, le=1048576, strict=True)

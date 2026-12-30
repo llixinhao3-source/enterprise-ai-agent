@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V7.4 · “白平衡偏蓝，调回来再做视频”会漏掉校色吗？
+
+员工预览动作顺序，缺少文案时补充信息。后台检查生成结果，明显异常的图片转入返工，关联视频暂停。可选的质量、成本和速度取舍使用模拟参数。
+
+同一组 30 条自编请求，规则、模型参与和自动分流分别答对 **17、23、26** 条。自动分流在追加的 12 条中答对 **8 条**，其中一条漏掉了修图步骤。保留人工确认和分单审批。
+
+[试用、方法与局限](MEDIA_PLANNING.md) · [配置](business/media_policy.json) · [错误样本](experiments/production/planning.json) · [成品检查](experiments/production/acceptance.json)
+
 ## V7.3 · “先修好这张图，再用它做一条新品视频”
 
 一次上传，分别审批。员工预览修图和视频两项申请，确认后分单。修图成功才开放视频审批。第二次批准后，后台将修复图交给视频工作台，无需下载再上传。

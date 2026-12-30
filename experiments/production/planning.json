@@ -1,0 +1,187 @@
+{
+  "model_name": "qwen2.5:3b",
+  "cases": 30,
+  "rules": {
+    "correct": 17,
+    "correct_by_group": {
+      "直接": 6,
+      "口语": 0,
+      "边界": 6,
+      "新题": 5
+    },
+    "calls": 0,
+    "elapsed_ms": 0,
+    "errors": [
+      {
+        "text": "照片偏黄，白色调回中性",
+        "expected": "color",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "暗部太黑了，把阴影里的细节找回来",
+        "expected": "restore",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "把这张照片变成一段动态竖屏展示",
+        "expected": "clip",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "白平衡偏蓝，调回来再做视频",
+        "expected": "color_clip",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "画面曝光不足，拉亮后做一条短片",
+        "expected": "restore_clip",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "照片发灰，帮我还原暗部层次",
+        "expected": "restore",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "墙面本来是白的，现在看着泛蓝，请还原一下",
+        "expected": "color",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "人物背光，帮我把脸上的阴影拉回来",
+        "expected": "restore",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "色温偏暖，先调回正常，再剪成短片",
+        "expected": "color_clip",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "把暗处细节提出来，再做培训视频",
+        "expected": "restore_clip",
+        "actual": "clip",
+        "via": "rules"
+      },
+      {
+        "text": "请将图片转成动态展示",
+        "expected": "clip",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "调整白平衡",
+        "expected": "color",
+        "actual": "ask",
+        "via": "rules"
+      },
+      {
+        "text": "将照片整体美化一下",
+        "expected": "enhance",
+        "actual": "ask",
+        "via": "rules"
+      }
+    ]
+  },
+  "model": {
+    "correct": 23,
+    "correct_by_group": {
+      "直接": 4,
+      "口语": 6,
+      "边界": 6,
+      "新题": 7
+    },
+    "calls": 23,
+    "elapsed_ms": 6610,
+    "errors": [
+      {
+        "text": "制作培训短片",
+        "expected": "clip",
+        "actual": "ask",
+        "via": "disagree"
+      },
+      {
+        "text": "先修图再制作宣传片",
+        "expected": "restore_clip",
+        "actual": "ask",
+        "via": "disagree"
+      },
+      {
+        "text": "墙面本来是白的，现在看着泛蓝，请还原一下",
+        "expected": "color",
+        "actual": "restore",
+        "via": "model"
+      },
+      {
+        "text": "把暗处细节提出来，再做培训视频",
+        "expected": "restore_clip",
+        "actual": "ask",
+        "via": "disagree"
+      },
+      {
+        "text": "修图后做视频",
+        "expected": "restore_clip",
+        "actual": "ask",
+        "via": "disagree"
+      },
+      {
+        "text": "帮我处理好",
+        "expected": "ask",
+        "actual": "enhance",
+        "via": "model"
+      },
+      {
+        "text": "请将图片转成动态展示",
+        "expected": "clip",
+        "actual": "ask",
+        "via": "model"
+      }
+    ]
+  },
+  "auto": {
+    "correct": 26,
+    "correct_by_group": {
+      "直接": 6,
+      "口语": 6,
+      "边界": 6,
+      "新题": 8
+    },
+    "calls": 14,
+    "elapsed_ms": 3809,
+    "errors": [
+      {
+        "text": "墙面本来是白的，现在看着泛蓝，请还原一下",
+        "expected": "color",
+        "actual": "restore",
+        "via": "model"
+      },
+      {
+        "text": "把暗处细节提出来，再做培训视频",
+        "expected": "restore_clip",
+        "actual": "clip",
+        "via": "rules"
+      },
+      {
+        "text": "帮我处理好",
+        "expected": "ask",
+        "actual": "enhance",
+        "via": "model"
+      },
+      {
+        "text": "请将图片转成动态展示",
+        "expected": "clip",
+        "actual": "ask",
+        "via": "model"
+      }
+    ]
+  }
+}

@@ -22,12 +22,16 @@ class ProductionTests(unittest.TestCase):
                 TASK_DB=tmp + "/db",
                 LOCAL_MODEL="",
                 AGENT_RAG="tags",
+                MEDIA_MODEL="",
                 PRODUCTION_GOALS="clip,color",
             )
         )
         for k in list(os.environ):
             if k.startswith("WORKFLOW_"):
                 del os.environ[k]
+        self.check = self.enterContext(
+            patch("production_worker.media_acceptance.inspect", return_value="")
+        )
         self.client = self.enterContext(TestClient(app))
         self.base = "/jobs/1/production"
         self.raw = base64.b64decode(
@@ -253,3 +257,59 @@ class ProductionTests(unittest.TestCase):
             self.base + "/confirm", {**brief, "revision": preview["revision"]}, 409
         )
         self.assertEqual(len(self.call(self.base)["items"]), 19)
+
+    def test_model_once(self):
+        brief = {**self.brief(), "text": "这张照片太黑了", "mode": "auto"}
+        os.environ["MEDIA_MODEL"] = "demo"
+        with patch("model_gateway.generate", return_value="restore") as model:
+            plan = self.call(self.base + "/preview", brief)
+            self.assertEqual(plan["via"], "model")
+            payload = {**brief, "revision": plan["revision"]}
+            self.call(self.base + "/confirm", {**payload, "text": "其他"}, 409)
+            self.call(self.base + "/confirm", payload)
+            self.assertEqual(model.call_count, 1)
+
+    def test_priority(self):
+        brief = {**self.brief(), "text": "优化图片"}
+        self.call(self.base + "/preview", brief, 409)
+        for option, goal in [
+            ("quality", "restore"),
+            ("cost", "color"),
+            ("speed", "color"),
+        ]:
+            plan = self.call(self.base + "/preview", {**brief, "priority": option})
+            self.assertEqual(plan["steps"][0]["goal"], goal)
+            self.assertIsNone(plan["estimated_fen"])
+        self.call(self.base + "/preview", {**brief, "text": "用我的文案做视频"}, 409)
+
+    def test_bad_output(self):
+        first, second = self.chain()
+        self.call(first + "/decision", self.yes)
+        self.call(first + "/submit", self.body)
+        self.check.return_value = "画面过暗"
+        with (
+            service.database() as db,
+            patch("production_worker.comfy", return_value=b"black"),
+        ):
+            production_worker.once(db)
+            self.assertFalse(production_worker.once(db))
+        child, parent = self.call(self.base)["items"]
+        self.assertEqual(
+            (child["state"], parent["state"], parent["reason"]),
+            ("blocked", "rework", "画面过暗"),
+        )
+        self.call(first + "/output", status=409)
+        self.call(second + "/decision", self.yes, 409)
+        self.assertEqual(
+            self.call("/production/summary")["media"][0]["quality_holds"], 1
+        )
+        brief = {"text": "修图", "size": len(self.raw), "digest": self.plan["digest"]}
+        preview = self.call(self.base + "/preview", brief)
+        self.call(self.base + "/confirm", {**brief, "revision": preview["revision"]})
+
+    def test_expired(self):
+        brief = self.brief()
+        rev = self.call(self.base + "/preview", brief)["revision"]
+        with service.database() as db, db:
+            db.execute("UPDATE media_previews SET expires=0")
+        self.call(self.base + "/confirm", {**brief, "revision": rev}, 409)

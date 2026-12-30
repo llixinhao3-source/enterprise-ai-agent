@@ -5,15 +5,20 @@ import json
 import os
 import time
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 
 import file_tools
 import governance
+import media_planning as planner
 import media_probe
+import model_gateway
 import model_policy
 
 RULES = json.loads((Path(__file__).parent / "business/production.json").read_text())
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS media_previews(revision TEXT PRIMARY KEY,choice TEXT,via TEXT,model TEXT,expires REAL);
+CREATE TABLE IF NOT EXISTS media_checks(id TEXT PRIMARY KEY,reason TEXT);
 CREATE TABLE IF NOT EXISTS productions(
  id TEXT PRIMARY KEY,job INTEGER,goal TEXT,engine TEXT,template INTEGER,caption TEXT,
  digest TEXT,size INTEGER,price INTEGER,state TEXT,attempt INTEGER DEFAULT 0,
@@ -41,7 +46,7 @@ def catalog(db, job):
     if not row:
         raise ValueError("请先完成原单")
     cursor = db.execute(
-        "SELECT id,goal,engine,caption,digest,size,state,attempt,price,adopted,parent FROM productions LEFT JOIN production_feedback USING(id) LEFT JOIN production_links ON child=id WHERE job=? ORDER BY productions.rowid DESC",
+        "SELECT id,goal,engine,caption,digest,size,state,attempt,price,adopted,parent,reason FROM productions LEFT JOIN media_checks USING(id) LEFT JOIN production_feedback USING(id) LEFT JOIN production_links ON child=id WHERE job=? ORDER BY productions.rowid DESC",
         (job,),
     )
     return {
@@ -53,29 +58,32 @@ def catalog(db, job):
     }
 
 
-INTAKE = json.loads((Path(__file__).parent / "business/media_intake.json").read_text())
+INTAKE = planner.INTAKE
 
 
-def plan(db, job, text, digest, size, caption=""):
+def plan(
+    db, job, text, digest, size, caption="", mode="auto", priority="ask", cached=None
+):
     scene = file_tools.context(db, job)
-    positions = {}
-    for goal, words in INTAKE["goals"].items():
-        hits = [text.index(w) for w in words if w in text]
-        if hits:
-            positions[goal] = min(hits)
-    goals = sorted(positions, key=positions.get)
-    if (
-        not goals
-        or any(w in text for w in INTAKE["clarify"])
-        or (len(goals) > 1 and (len(goals) != 2 or goals[-1] != "clip"))
-    ):
-        raise ValueError(
-            "请明确选择校色或修图，视频可单独制作或接在修图后。其他要求请分开处理。"
-        )
     rules = options(scene)
-    if not all(k in rules for k in goals):
-        raise ValueError("当前场景未开放计划中的全部工具")
+    if cached is None:
+        usage = []
+        if mode != "rules" and os.getenv("MEDIA_MODEL"):
+            with model_gateway.admission(lambda: nullcontext(db), "media"):
+                choice, via = planner.classify(text, mode, usage)
+        else:
+            choice, via = planner.classify(text, mode, usage)
+        model = usage[-1]["model"] if usage else ""
+    else:
+        choice, via, model = cached
+    goals = planner.resolve(choice, priority, rules)
     caption = caption.strip()
+    if (
+        "clip" in goals
+        and not caption
+        and planner.match(text, planner.POLICY["needs_copy"])
+    ):
+        raise ValueError("请把指定的短片文案填入文案框，每行一个镜头。")
     if "clip" in goals:
         if not caption:
             caption = next(
@@ -99,6 +107,17 @@ def plan(db, job, text, digest, size, caption=""):
     ]
     preview = {
         "steps": steps,
+        "via": via,
+        "model": model,
+        "priority": priority,
+        "mode": mode,
+        "simulated": {
+            k: planner.POLICY["simulated"][k]
+            for k in ("color", "restore")
+            if k in rules
+        }
+        if choice.startswith("enhance")
+        else {},
         "caption": caption,
         "estimated_fen": sum(s["estimate_fen"] for s in steps)
         if all(s["estimate_fen"] is not None for s in steps)
@@ -108,6 +127,13 @@ def plan(db, job, text, digest, size, caption=""):
         [job, scene, governance.owner(), text, digest, size, preview], sort_keys=True
     )
     preview["revision"] = hashlib.sha256(snapshot.encode()).hexdigest()
+    if cached is None:
+        with db:
+            db.execute("DELETE FROM media_previews WHERE expires<=?", (time.time(),))
+            db.execute(
+                "INSERT OR REPLACE INTO media_previews VALUES(?,?,?,?,?)",
+                (preview["revision"], choice, via, model, time.time() + 900),
+            )
     return preview
 
 
@@ -120,9 +146,16 @@ def validate_caption(caption):
 def confirm(db, job, revision, **payload):
     with db:
         db.execute("BEGIN IMMEDIATE")
-        preview = plan(db, job, **payload)
+        cached = db.execute(
+            "SELECT choice,via,model FROM media_previews WHERE revision=? AND expires>?",
+            (revision, time.time()),
+        ).fetchone()
+        if not cached:
+            raise ValueError("预览已过期或已提交，请重新预览")
+        preview = plan(db, job, cached=cached, **payload)
         if preview["revision"] != revision:
             raise ValueError("计划已变化，请重新预览")
+        db.execute("DELETE FROM media_previews WHERE revision=?", (revision,))
         steps = preview["steps"]
         ids = []
         for step in steps:
@@ -138,7 +171,16 @@ def confirm(db, job, revision, **payload):
                 parent,
             )
             ids.append(key)
-        governance.log(db, "production_confirmed", job, revision=revision, items=ids)
+        governance.log(
+            db,
+            "production_confirmed",
+            job,
+            revision=revision,
+            items=ids,
+            via=preview["via"],
+            model=preview["model"],
+            priority=preview["priority"],
+        )
         return {"ids": ids}
 
 
@@ -159,7 +201,7 @@ def propagate(db, key, state, result=None):
         governance.log(
             db, "production_linked", job, production=child, parent=key, digest=digest
         )
-    elif state in ("deleted", "failed", "uncertain", "rejected"):
+    elif state in ("deleted", "failed", "uncertain", "rejected", "rework"):
         db.execute(
             "UPDATE productions SET state='blocked',source=NULL,updated=? WHERE id=?",
             (time.time(), child),
@@ -193,7 +235,7 @@ def insert(db, job, goal, digest, size, caption, parent=None):
     if (
         not parent
         and db.execute(
-            "SELECT 1 FROM productions WHERE job=? AND goal=? AND digest=? AND caption=? AND state NOT IN ('rejected','failed','deleted')",
+            "SELECT 1 FROM productions WHERE job=? AND goal=? AND digest=? AND caption=? AND state NOT IN ('rejected','failed','deleted','rework')",
             (job, goal, digest, caption),
         ).fetchone()
     ):
@@ -243,6 +285,7 @@ def change(db, job, key, action, data=None):
             "queued",
             "uncertain",
             "waiting",
+            "rework",
         ):
             target = "deleted"
         elif action == "reject" and state == "pending":
@@ -329,7 +372,7 @@ def summary(db):
 
 def media_metrics(db):
     rows = db.execute(
-        """SELECT engine,count(*),sum(artifact IS NOT NULL),sum(attempt),sum(completed),sum(completed*coalesce(price,0)),sum(completed*(price IS NULL)),sum(adopted IS 1),sum(adopted IS 0) FROM productions LEFT JOIN production_feedback USING(id) GROUP BY engine"""
+        """SELECT engine,count(*),sum(artifact IS NOT NULL),sum(attempt),sum(completed),sum(completed*coalesce(price,0)),sum(completed*(price IS NULL)),sum(adopted IS 1),sum(adopted IS 0),sum(state='rework') FROM productions LEFT JOIN production_feedback USING(id) GROUP BY engine"""
     )
     return [
         dict(
@@ -344,6 +387,7 @@ def media_metrics(db):
                     "unpriced",
                     "adopted",
                     "rework",
+                    "quality_holds",
                 ),
                 r,
                 strict=True,

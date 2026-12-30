@@ -1,0 +1,12 @@
+{
+  "png_black": "采样画面全部过暗",
+  "png_white": "采样画面全部过亮",
+  "png_gray": "pass",
+  "webm_black": "采样画面全部过暗",
+  "webm_white": "采样画面全部过亮",
+  "webm_gray": "pass",
+  "injected_black_png": {
+    "clip": "blocked",
+    "restore": "rework"
+  }
+}
