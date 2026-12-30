@@ -256,6 +256,12 @@
     #openTasks button span:last-child {font-size:14px;color:#ffd09d;flex-shrink:0}
     #pages {margin-top:14px}
     #roi {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:14px;margin:14px 0}
+    #routingForm label,#risk label {display:block;margin:12px 0 5px}
+    #routingForm input:not([type=checkbox]),#routingForm select,#risk input {width:100%;display:block;margin-top:5px}
+    #routingForm small,#routingSaved {display:block;margin:10px 0}
+    #routingSaved,#exposure {color:#a0f4cd;font-variant-numeric:tabular-nums}
+    #risk {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+    #actions input {flex:1;min-width:min(100%,210px)}
     #roi input {width:100%;margin-top:6px}
     #board output {color:#a0f4cd}
     #board button:focus-visible,#views button:focus-visible {outline:2px solid #a0f4cd;outline-offset:3px}
@@ -329,6 +335,14 @@
           <label>每小时成本（元）<input type="number" min="0" step="any" id="hour" required></label>
           <label>总投入（元）<input type="number" min="0.000001" step="any" id="cost" required></label>
         </form>
+        <form id="risk">
+          <label>误送审批数<input type="number" id="wrongCount" value="0" min="0" required></label>
+          <label>每次误送损失（元）<input type="number" id="wrongPrice" value="0" step="any" min="0" required></label>
+          <label>漏办数<input type="number" id="missCount" value="0" min="0" required></label>
+          <label>每次漏办损失（元）<input type="number" id="missPrice" value="0" min="0" step="any" required></label>
+        </form>
+        <small>按同一时段的人工抽检结果填写。损失只计总投入以外的增量，没有额外损失时请填零。</small>
+        <p id="exposure"></p>
         <output id="calc" aria-live="polite"></output>
       </div>
     </div>
@@ -392,6 +406,20 @@
         <div class="row" id="batchJobs"></div>
         <small id="batchHistory"></small>
       </details>
+      <details id="routesPanel" hidden>
+        <summary>混合决策规则</summary>
+        <form id="routingForm">
+          <label>业务场景<select id="routeScene"></select></label>
+          <label><input type="checkbox" id="hybridOn"> 在智能规划中启用混合决策</label>
+          <small>仅影响本部门此场景后续规划。规则或模型提出计划后仍需审批。</small>
+          <label>优先暂停词<input id="pauseWords" placeholder="例如 查询、预估"></label>
+          <label>明确办理词<input id="directWords" placeholder="例如 报修、维修"></label>
+          <small>办理词需放在句首或紧跟“请”“帮我”。暂停优先，清空办理词会交给模型核对。用顿号分隔，每组最多 20 项，每项最多 24 字。</small>
+          <div class="row"><button class="primary" id="saveRoute">保存规则</button>
+          <button type="button" id="reloadRoute">重新加载</button></div>
+          <output id="routingSaved" aria-live="polite"></output>
+        </form>
+      </details>
       <details id="auditPanel" hidden>
         <summary>部门操作审计</summary>
         <form class="row" id="auditForm">
@@ -433,6 +461,8 @@
         /><button>查询</button
         ><button type="button" id="refresh">刷新列表</button>
       </form>
+      <div id="myInbox" hidden><p>需要我处理</p><div class="row" id="inboxItems"></div>
+        <button id="moreInbox" hidden>加载更早的任务</button></div>
       <div id="recent" class="row"></div>
       <pre id="trace">提交任务或选择最近的记录，查看审批内容。</pre>
       <div id="actions" class="row"></div>
@@ -795,14 +825,61 @@
       });
     };
     $("policy").oninput = () => { $("saved").textContent = ""; };
+    let loadedRoute=null;
+    function renderRule(scene,data) {
+      if ($("routeScene").value!==scene) return;
+      loadedRoute={scene,revision:data.revision};
+      $("hybridOn").checked=data.enabled;
+      $("directWords").value=data.direct.join("、");
+      $("pauseWords").value=data.pause.join("、");
+      $("routingSaved").textContent="当前版本 "+data.revision+" · "+(data.enabled?"已启用":"未启用");
+      $("saveRoute").disabled=false;
+    }
+    async function loadRule(){
+      const scene=$("routeScene").value;
+      loadedRoute=null;
+      $("saveRoute").disabled=true;
+      $("routingSaved").textContent="正在读取规则";
+      $("directWords").value=$("pauseWords").value="";
+      $("hybridOn").checked=false;
+      renderRule(scene,await api("/routing/"+scene));
+    }
+    $("routeScene").onchange=$("reloadRoute").onclick=()=>run(loadRule);
+    $("routingForm").oninput=()=>{$("routingSaved").textContent="有未保存的修改";};
+    $("routingForm").onsubmit=e=>{
+      e.preventDefault();
+      run(async()=>{
+        if (!loadedRoute || loadedRoute.scene!==$("routeScene").value) throw Error("请先重新加载规则");
+        const words=id=>$(id).value.split(/[、,，\n]/).map(s=>s.trim()).filter(Boolean);
+        const scene=loadedRoute.scene;
+        renderRule(scene,await api("/routing/"+scene,{expected:loadedRoute.revision,enabled:$("hybridOn").checked,
+          direct:words("directWords"),pause:words("pauseWords")},"PUT"));
+      });
+    };
+    let inboxCursor=null;
+    async function loadInbox(before=null) {
+      const inbox=await api("/inbox"+(before?"?before="+before:""));
+      if (!before) $("inboxItems").replaceChildren();
+      for(const [id,name,kind] of inbox.items)
+        $("inboxItems").append(button("#"+id+" "+scopeLabel(name)+(kind==="review"?" · 核实":" · 补充"),()=>read(id)));
+      inboxCursor=inbox.before;
+      $("moreInbox").hidden=!inboxCursor;
+      $("myInbox").hidden=!$("inboxItems").childElementCount;
+    }
+    $("moreInbox").onclick=()=>run(()=>loadInbox(inboxCursor));
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      await loadInbox();
       $("views").hidden=false;
       $("bulk").hidden=false;
       $("bulkCreate").hidden=!can("submitter");
       showBudget(o.budget);
-      $("auditPanel").hidden = !can("admin");
+      $("auditPanel").hidden = $("routesPanel").hidden = !can("admin");
+      if (can("admin") && !$("routeScene").options.length) {
+        for (const [name,flow] of Object.entries(flows)) $("routeScene").add(new Option(flow.title,name));
+        await loadRule();
+      }
       $("role").textContent = [o.space, o.member, roles[role]]
         .filter(Boolean)
         .join(" · ");
@@ -849,6 +926,9 @@
       const steps = (j.steps || [[j.action, 0]]).map(
         ([k]) => tools[k]?.description || k,
       );
+      const route=j.context?.routing;
+      const levels={high:"高",medium:"中",low:"低"};
+      const paths={rules:"规则拟单",model:"模型核对",manual:"人工核实",stop:"暂停",ask:"待补充"};
       $("trace").textContent = [
         "#" + j.id + "　" + states[j.status],
         j.text,
@@ -857,6 +937,7 @@
         ...(j.approval.self && role === "reviewer" ? ["本人提交的任务须由其他成员复核"] : []),
         ...(j.approval.voted && j.status === "pending" ? ["你已表决，等待其他审批人"] : []),
         ...(!j.approval.compatible ? ["请使用原身份模式处理此单"] : []),
+        ...(route ? [paths[route.path]+" · 置信等级"+levels[route.level]+" · 规则版本 "+route.revision,route.reason] : []),
         ...(j.context?.parent ? ["补充自 #" + j.context.parent] : []),
         j.context?.revision ? "流程版本 " + j.context.revision : j.context?.intent ? "智能规划" : "自定义步骤",
         ...(j.context?.intent?.extras?.length ? ["原话中识别的附加事项 · " +
@@ -869,7 +950,7 @@
           "模型规划 · " + j.context.selection.model + " · " + j.context.selection.choice,
           "计划共 " + j.steps.reduce((sum,step)=>sum+step[1],0) + " 模拟点"
         ] : []),
-        ...(j.context?.reason && !j.context.audit ? [j.context.reason] : []),
+        ...(j.context?.reason && !j.context.audit && j.context.reason!==route?.reason ? [j.context.reason] : []),
         ...(j.status === "held" ? ["已暂停，未提交审批"] : [steps.join(" → ")]),
         ...(j.context
           ? [
@@ -913,6 +994,21 @@
       ].join("\n");
       const wrap = $("actions");
       wrap.replaceChildren();
+      if (j.context?.parent) wrap.append(button("返回原单 #"+j.context.parent,()=>read(j.context.parent)));
+      for (const child of j.children||[]) wrap.append(button("查看补充单 #"+child,()=>read(child)));
+      if (route?.path==="manual" && j.status==="held") {
+        if (j.context.question) wrap.append(item("p","复核人提问 · "+j.context.question));
+        else if (can("reviewer") && !j.approval.self && j.approval.compatible) {
+          const ask=document.createElement("input");
+          ask.id="manualAsk"; ask.placeholder="向提交人核实哪项信息？"; ask.maxLength=200;
+          ask.setAttribute("aria-label","复核问题");
+          wrap.append(ask,button("发起追问",()=>run(async()=>{
+            if(!ask.value.trim()) throw Error("请填写需要核实的问题");
+            display(await api("/jobs/"+j.id+"/refer",{question:ask.value.trim()}));
+            await loadInbox();
+          }),true));
+        } else wrap.append(item("small","等待独立复核人提出问题。"));
+      }
       if (j.status === "held" && j.context?.question && can("submitter") &&
           j.approval.compatible && (!j.approval.owner || j.approval.self)) {
         const answer = document.createElement("input");
@@ -1075,11 +1171,16 @@
     function calculate() {
       const form=$("roi");
       const mins=$("mins").valueAsNumber, hour=$("hour").valueAsNumber, cost=$("cost").valueAsNumber;
-      const saved=completed*mins/60, net=saved*hour-cost, ratio=100*net/cost;
-      $("calc").textContent=!completed?"暂无已完成任务":!form.checkValidity()||!Number.isFinite(ratio)
+      const loss=$("wrongCount").valueAsNumber*$("wrongPrice").valueAsNumber+$("missCount").valueAsNumber*$("missPrice").valueAsNumber;
+      const valid=$("risk").checkValidity()&&Number.isFinite(loss);
+      $("exposure").textContent=valid?"预计额外损失 ¥"+loss.toFixed(2):"请填写非负金额，次数须为整数";
+      const saved=completed*mins/60, net=saved*hour-cost-loss, ratio=100*net/cost;
+      $("calc").textContent=!completed?"暂无已完成任务":!valid||!form.checkValidity()||!Number.isFinite(ratio)
         ?"填写三项后可查看估算值，总投入须大于零。"
         : "预计节省 "+saved.toFixed(1)+" 小时 · 净收益 ¥"+net.toFixed(2)+" · ROI "+ratio.toFixed(1)+"%";
     }
+    $("risk").oninput=calculate;
+    $("risk").onsubmit=e=>e.preventDefault();
     $("roi").oninput=calculate;
     $("roi").onsubmit=e=>e.preventDefault();
     function reading(parent,label,value) {
@@ -1202,19 +1303,27 @@
     }
     $("boardTab").onclick=()=>openBoard(filterState);
     $("workTab").onclick=()=>{if(!busy)viewBoard(false);};
-    $("range").onchange=()=>{$("roi").reset();openBoard(filterState);};
+    $("range").onchange=()=>{$("roi").reset();$("risk").reset();openBoard(filterState);};
     $("reloadBoard").onclick=()=>openBoard(filterState,pageStart);
     function connect() {
       return run(async () => {
         key = $("key").value;
         $("key").value = "";
         role = "";
+        $("myInbox").hidden=true;
+        $("inboxItems").replaceChildren();
+        $("routesPanel").hidden=true;
+        $("routesPanel").open=false;
+        $("routingForm").reset();
+        $("routeScene").replaceChildren();
+        $("routingSaved").textContent="";
+        loadedRoute=null;
         $("autoPlan").checked=false;
         $("planSwitch").hidden=$("planHint").hidden=true;
         $("views").hidden=true;
         viewBoard(false);
         clearBoard();
-        $("roi").reset();
+        $("roi").reset();$("risk").reset();
         filterState="pending";
         $("range").value="7";
         resetBatch();

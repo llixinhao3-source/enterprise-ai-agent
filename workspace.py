@@ -8,10 +8,12 @@ from pathlib import Path
 
 import budget
 import governance
+import triage
 
 scope = ContextVar("department", default="")
 SCHEMA = (
-    governance.SCHEMA
+    triage.SCHEMA
+    + governance.SCHEMA
     + budget.SCHEMA
     + """
 CREATE TABLE IF NOT EXISTS versions(scenario TEXT, revision INTEGER, config TEXT, restored INTEGER, PRIMARY KEY(scenario,revision));

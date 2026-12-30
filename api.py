@@ -11,6 +11,7 @@ import governance
 import jobqueue
 import planning
 import service as s
+import triage
 import workflows
 import workspace
 from access import require, role
@@ -85,6 +86,49 @@ def home():
             "流程工作台</h1>", "流程工作台 <small>模拟数据</small></h1>"
         )
     return page
+
+
+@router.get("/inbox")
+def inbox(actor: Actor, before: int | None = None):
+    with s.database() as db:
+        return triage.inbox(db, actor, before)
+
+
+class Routing(BaseModel):
+    expected: int = Field(ge=0)
+    enabled: StrictBool
+    direct: list[str]
+    pause: list[str]
+
+
+@router.get("/routing/{scenario}")
+def routing(scenario: str, actor: Actor):
+    require(actor, "admin")
+    if scenario not in s.SCENARIOS:
+        raise ValueError("未知场景")
+    with s.database() as db:
+        return triage.current(db, scenario)
+
+
+@router.put("/routing/{scenario}")
+def save_routing(scenario: str, body: Routing, actor: Actor):
+    require(actor, "admin")
+    if scenario not in s.SCENARIOS:
+        raise ValueError("未知场景")
+    with s.database() as db:
+        return triage.save(db, scenario, **body.model_dump())
+
+
+class Followup(BaseModel):
+    question: str = Field(min_length=1, max_length=200)
+
+
+@router.post("/jobs/{job}/refer")
+def refer(job: int, body: Followup, actor: Actor):
+    require(actor, "reviewer")
+    with s.database() as db:
+        triage.refer(db, job, body.question)
+    return s.inspect_job(job)
 
 
 @router.get("/scenarios")

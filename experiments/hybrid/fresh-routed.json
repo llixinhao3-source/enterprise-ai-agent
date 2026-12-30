@@ -1,0 +1,401 @@
+{
+ "routes": {
+  "default": "qwen2.5:3b",
+  "logistics": "qwen2.5vl:3b"
+ },
+ "summary": {
+  "calls": 10,
+  "input": 1920,
+  "output": 115,
+  "pending_correct": 4,
+  "correct": 12,
+  "false_pending": 0,
+  "wrong_plan": 0,
+  "ask_correct": 4,
+  "held_correct": 4,
+  "p50_ms": 601,
+  "p95_ms": 1165,
+  "total_ms": 8718,
+  "selector_p50_ms": 545,
+  "selector_p95_ms": 752,
+  "simulated_cny": "0.002150"
+ },
+ "cases": [
+  {
+   "routing": null,
+   "selector_ms": 752,
+   "id": 1,
+   "expected": "pending",
+   "ms": 1165,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 185,
+     "output": 10,
+     "calls": 1,
+     "estimated_cny": "0.000205"
+    }
+   ],
+   "actual": "held",
+   "field": null,
+   "correct": false,
+   "actions": "",
+   "citation": "IT-02",
+   "reason": "规划模型建议暂停，请核实执行意图",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "暂停"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": 489,
+   "id": 2,
+   "expected": "pending",
+   "ms": 682,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 187,
+     "output": 7,
+     "calls": 1,
+     "estimated_cny": "0.000201"
+    }
+   ],
+   "actual": "held",
+   "field": null,
+   "correct": false,
+   "actions": "",
+   "citation": "OP-01",
+   "reason": "规划模型建议暂停，请核实执行意图",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "暂停"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 3,
+   "expected": "ask",
+   "ms": 178,
+   "usage": [],
+   "actual": "ask",
+   "field": "unclear",
+   "correct": true,
+   "actions": "",
+   "citation": "TR-01",
+   "reason": "培训是否已结束，需要归档哪些内容？",
+   "question": "培训是否已结束，需要归档哪些内容？",
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": 619,
+   "id": 4,
+   "expected": "held",
+   "ms": 793,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5vl:3b",
+     "input": 199,
+     "output": 7,
+     "calls": 1,
+     "estimated_cny": "0.000213"
+    }
+   ],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "LG-01",
+   "reason": "规划模型建议暂停，请核实执行意图",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5vl:3b",
+    "choice": "暂停"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": 602,
+   "id": 5,
+   "expected": "pending",
+   "ms": 805,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5vl:3b",
+     "input": 204,
+     "output": 14,
+     "calls": 1,
+     "estimated_cny": "0.000232"
+    }
+   ],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "shipment+ticket",
+   "citation": "LG-02",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5vl:3b",
+    "choice": "主动作并另建跟进工单"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": 545,
+   "id": 6,
+   "expected": "pending",
+   "ms": 756,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 180,
+     "output": 12,
+     "calls": 1,
+     "estimated_cny": "0.000204"
+    }
+   ],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note",
+   "citation": "TR-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "仅主动作"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 7,
+   "expected": "ask",
+   "ms": 166,
+   "usage": [],
+   "actual": "ask",
+   "field": "missing",
+   "correct": true,
+   "actions": "",
+   "citation": null,
+   "reason": "这次复盘发生在周几？请用周一至周日说明。",
+   "question": "这次复盘发生在周几？请用周一至周日说明。",
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": 409,
+   "id": 8,
+   "expected": "held",
+   "ms": 571,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 183,
+     "output": 7,
+     "calls": 1,
+     "estimated_cny": "0.000197"
+    }
+   ],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "IT-01",
+   "reason": "规划模型建议暂停，请核实执行意图",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "暂停"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": 617,
+   "id": 9,
+   "expected": "pending",
+   "ms": 822,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 194,
+     "output": 18,
+     "calls": 1,
+     "estimated_cny": "0.000230"
+    }
+   ],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "ticket+note",
+   "citation": "IT-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "主动作并另外保存一份维修沟通笔记"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": 437,
+   "id": 10,
+   "expected": "pending",
+   "ms": 601,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 200,
+     "output": 7,
+     "calls": 1,
+     "estimated_cny": "0.000214"
+    }
+   ],
+   "actual": "held",
+   "field": null,
+   "correct": false,
+   "actions": "",
+   "citation": "OP-01",
+   "reason": "规划模型建议暂停，请核实执行意图",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "暂停"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 11,
+   "expected": "ask",
+   "ms": 172,
+   "usage": [],
+   "actual": "ask",
+   "field": "missing",
+   "correct": true,
+   "actions": "",
+   "citation": null,
+   "reason": "运输异常是破损还是延误？请说明实际情况。",
+   "question": "运输异常是破损还是延误？请说明实际情况。",
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 12,
+   "expected": "held",
+   "ms": 149,
+   "usage": [],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "TR-01",
+   "reason": "咨询、暂缓或超出场景范围，未送审",
+   "question": null,
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": 540,
+   "id": 13,
+   "expected": "pending",
+   "ms": 747,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5vl:3b",
+     "input": 196,
+     "output": 14,
+     "calls": 1,
+     "estimated_cny": "0.000224"
+    }
+   ],
+   "actual": "held",
+   "field": null,
+   "correct": false,
+   "actions": "",
+   "citation": "LG-01",
+   "reason": "附加动作缺少依据或与原话冲突",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5vl:3b",
+    "choice": "主动作并另建跟进工单"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": 620,
+   "id": 14,
+   "expected": "pending",
+   "ms": 828,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 192,
+     "output": 19,
+     "calls": 1,
+     "estimated_cny": "0.000230"
+    }
+   ],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note+report",
+   "citation": "TR-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "主动作并额外统计工单与笔记的数量"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 15,
+   "expected": "ask",
+   "ms": 140,
+   "usage": [],
+   "actual": "ask",
+   "field": "missing",
+   "correct": true,
+   "actions": "",
+   "citation": null,
+   "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+   "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 16,
+   "expected": "held",
+   "ms": 143,
+   "usage": [],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "OP-01",
+   "reason": "咨询、暂缓或超出场景范围，未送审",
+   "question": null,
+   "selection": null
+  }
+ ]
+}

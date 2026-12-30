@@ -1,0 +1,301 @@
+{
+ "routes": {
+  "default": "qwen2.5:3b",
+  "logistics": "qwen2.5vl:3b"
+ },
+ "summary": {
+  "calls": 2,
+  "input": 366,
+  "output": 22,
+  "pending_correct": 6,
+  "correct": 12,
+  "false_pending": 0,
+  "wrong_plan": 0,
+  "ask_correct": 3,
+  "held_correct": 3,
+  "p50_ms": 204,
+  "p95_ms": 1474,
+  "total_ms": 3897,
+  "selector_p50_ms": 387,
+  "selector_p95_ms": 1235,
+  "simulated_cny": "0.000410"
+ },
+ "cases": [
+  {
+   "routing": {
+    "revision": 1,
+    "path": "rules",
+    "level": "high",
+    "reason": "明确办理词 · 报修"
+   },
+   "selector_ms": null,
+   "id": 1,
+   "expected": "pending",
+   "ms": 218,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "ticket",
+   "citation": "IT-01",
+   "reason": "",
+   "question": null,
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "rules",
+    "level": "high",
+    "reason": "明确办理词 · 保存"
+   },
+   "selector_ms": null,
+   "id": 2,
+   "expected": "pending",
+   "ms": 221,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note",
+   "citation": "TR-01",
+   "reason": "",
+   "question": null,
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "ask",
+    "level": "low",
+    "reason": "这次复盘发生在周几？请用周一至周日说明。"
+   },
+   "selector_ms": null,
+   "id": 3,
+   "expected": "ask",
+   "ms": 145,
+   "usage": [],
+   "actual": "ask",
+   "field": "missing",
+   "correct": true,
+   "actions": "",
+   "citation": null,
+   "reason": "这次复盘发生在周几？请用周一至周日说明。",
+   "question": "这次复盘发生在周几？请用周一至周日说明。",
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "model",
+    "level": "medium",
+    "reason": "需规划模型核对"
+   },
+   "selector_ms": 387,
+   "id": 4,
+   "expected": "held",
+   "ms": 531,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 186,
+     "output": 10,
+     "calls": 1,
+     "estimated_cny": "0.000206"
+    }
+   ],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "IT-01",
+   "reason": "规划模型建议暂停，请核实执行意图",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "暂停"
+   }
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "rules",
+    "level": "high",
+    "reason": "明确办理词 · 登记"
+   },
+   "selector_ms": null,
+   "id": 5,
+   "expected": "pending",
+   "ms": 204,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "shipment+ticket",
+   "citation": "LG-01",
+   "reason": "",
+   "question": null,
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "rules",
+    "level": "high",
+    "reason": "明确办理词 · 记录"
+   },
+   "selector_ms": null,
+   "id": 6,
+   "expected": "pending",
+   "ms": 204,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note+report",
+   "citation": "OP-01",
+   "reason": "",
+   "question": null,
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "ask",
+    "level": "low",
+    "reason": "培训是否已结束，需要归档哪些内容？"
+   },
+   "selector_ms": null,
+   "id": 7,
+   "expected": "ask",
+   "ms": 145,
+   "usage": [],
+   "actual": "ask",
+   "field": "unclear",
+   "correct": true,
+   "actions": "",
+   "citation": "TR-01",
+   "reason": "培训是否已结束，需要归档哪些内容？",
+   "question": "培训是否已结束，需要归档哪些内容？",
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "stop",
+    "level": "low",
+    "reason": "暂停办理 · 了解"
+   },
+   "selector_ms": null,
+   "id": 8,
+   "expected": "held",
+   "ms": 162,
+   "usage": [],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "LG-02",
+   "reason": "暂停办理 · 了解",
+   "question": null,
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "rules",
+    "level": "high",
+    "reason": "明确办理词 · 维修"
+   },
+   "selector_ms": null,
+   "id": 9,
+   "expected": "pending",
+   "ms": 240,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "ticket+note",
+   "citation": "IT-02",
+   "reason": "",
+   "question": null,
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "model",
+    "level": "medium",
+    "reason": "需规划模型核对"
+   },
+   "selector_ms": 1235,
+   "id": 10,
+   "expected": "pending",
+   "ms": 1474,
+   "usage": [
+    {
+     "kind": "generation",
+     "model": "qwen2.5:3b",
+     "input": 180,
+     "output": 12,
+     "calls": 1,
+     "estimated_cny": "0.000204"
+    }
+   ],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note",
+   "citation": "TR-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "qwen2.5:3b",
+    "choice": "仅主动作"
+   }
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "ask",
+    "level": "low",
+    "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。"
+   },
+   "selector_ms": null,
+   "id": 11,
+   "expected": "ask",
+   "ms": 170,
+   "usage": [],
+   "actual": "ask",
+   "field": "missing",
+   "correct": true,
+   "actions": "",
+   "citation": null,
+   "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+   "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+   "selection": null
+  },
+  {
+   "routing": {
+    "revision": 1,
+    "path": "stop",
+    "level": "low",
+    "reason": "暂停办理"
+   },
+   "selector_ms": null,
+   "id": 12,
+   "expected": "held",
+   "ms": 183,
+   "usage": [],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "OP-01",
+   "reason": "暂停办理",
+   "question": null,
+   "selection": null
+  }
+ ]
+}

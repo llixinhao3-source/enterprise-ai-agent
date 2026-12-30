@@ -10,6 +10,7 @@ import budget
 import decisions
 import governance
 import planning
+import triage
 import workflows
 import workspace
 from evidence import price
@@ -119,6 +120,7 @@ def propose(
                 raise ValueError("版本任务不可覆盖步骤")
             config = workspace.get(db, scenario, revision)
             extra, branch = config["extra"], config["branch"]
+        config63 = triage.current(db, scenario) if auto_plan else None
         memory = workspace.recent(db, scenario, thread)
     steps, route = resolve(scenario, text, extra, branch)
     data = {"policy": SCENARIOS[scenario], "text": text, "scenario": scenario}
@@ -134,26 +136,43 @@ def propose(
     if intent and intent["intent"] != "request":
         review["reason"] = intent.get("question", "咨询、暂缓或超出场景范围，未送审")
         verdict = "hold"
+    routing = None
+    if config63 and config63["enabled"]:
+        routing = triage.classify(config63, text, intent, verdict == "pass")
+        if (
+            routing["path"] == "manual"
+            and dialogue
+            and not any(t in dialogue["answer"] for t in triage.DEFAULTS["uncertain"])
+        ):
+            routing.update(path="model", level="medium", reason="补充后由模型复核")
+        if routing["path"] in ("stop", "manual", "ask"):
+            verdict = "hold"
+            if routing["path"] != "ask":
+                intent = {**intent, "intent": "pause", "question": None}
+                review["reason"] = routing["reason"]
     if auto_plan and verdict == "pass":
         model = planning.route(scenario)
         options = planning.choices(scenario)
-        result = metered(
-            "selector",
-            {
-                "model": model,
-                "text": text,
-                "scenario": scenario,
-                "extras": intent["extras"],
-                "dialogue": dialogue,
-                "goal": data["policy"]["goal"],
-                "source": data["evidence"]["source"]["text"],
-            },
-        )
-        choice = result.get("choice")
-        if not isinstance(choice, str) or choice not in options:
-            raise ValueError("规划结果不在候选列表中")
-        selection = {"model": model, "choice": choice}
-        usage += result["usage"]
+        if routing and routing["path"] == "rules":
+            choice = next(k for k, v in options.items() if v == intent["extras"])
+        else:
+            result = metered(
+                "selector",
+                {
+                    "model": model,
+                    "text": text,
+                    "scenario": scenario,
+                    "extras": intent["extras"],
+                    "dialogue": dialogue,
+                    "goal": data["policy"]["goal"],
+                    "source": data["evidence"]["source"]["text"],
+                },
+            )
+            choice = result.get("choice")
+            if not isinstance(choice, str) or choice not in options:
+                raise ValueError("规划结果不在候选列表中")
+            selection = {"model": model, "choice": choice}
+            usage += result["usage"]
         if options[choice] is None:
             verdict = "hold"
             review["reason"] = "规划模型建议暂停，请核实执行意图"
@@ -171,7 +190,16 @@ def propose(
             if not audit["pass"]:
                 verdict = "hold"
                 review["reason"] = audit["reason"]
+    if (
+        routing
+        and verdict == "hold"
+        and routing["path"] in ("model", "rules")
+        and audit
+        and not audit["pass"]
+    ):
+        routing.update(path="manual", level="low", reason=audit["reason"])
     context = {
+        "routing": routing,
         "branch": route,
         "revision": revision,
         "thread": thread,
@@ -204,7 +232,23 @@ def inspect_job(job):
         log = db.execute(
             "SELECT agent,detail FROM events WHERE job=? ORDER BY rowid", (job,)
         )
+        history = workflows.history(db, job)
+        follow = db.execute(
+            "SELECT question FROM followups WHERE job=?", (job,)
+        ).fetchone()
+        if follow:
+            history["context"]["question"] = follow[0]
+        children = []
+        if (history.get("context") or {}).get("routing"):
+            children = [
+                r[0]
+                for r in db.execute(
+                    "SELECT job FROM context WHERE json_extract(payload,'$.parent')=? ORDER BY job",
+                    (job,),
+                )
+            ]
         return dict(
+            children=children,
             id=job,
             approval=governance.snapshot(db, job),
             text=row[0],
@@ -212,7 +256,7 @@ def inspect_job(job):
             status=row[2],
             result=row[3],
             events=[list(event) for event in log],
-            **workflows.history(db, job),
+            **history,
         )
 
 

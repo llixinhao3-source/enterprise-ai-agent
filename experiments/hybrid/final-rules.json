@@ -1,0 +1,240 @@
+{
+ "routes": {
+  "default": "offline-rules"
+ },
+ "summary": {
+  "calls": 0,
+  "input": 0,
+  "output": 0,
+  "pending_correct": 6,
+  "correct": 10,
+  "false_pending": 2,
+  "wrong_plan": 0,
+  "ask_correct": 3,
+  "held_correct": 1,
+  "p50_ms": 203,
+  "p95_ms": 276,
+  "total_ms": 2651,
+  "selector_p50_ms": null,
+  "selector_p95_ms": null,
+  "simulated_cny": "0"
+ },
+ "cases": [
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 1,
+   "expected": "pending",
+   "ms": 203,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "ticket",
+   "citation": "IT-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "仅主动作"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 2,
+   "expected": "pending",
+   "ms": 203,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note",
+   "citation": "TR-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "仅主动作"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 3,
+   "expected": "ask",
+   "ms": 154,
+   "usage": [],
+   "actual": "ask",
+   "field": "missing",
+   "correct": true,
+   "actions": "",
+   "citation": null,
+   "reason": "这次复盘发生在周几？请用周一至周日说明。",
+   "question": "这次复盘发生在周几？请用周一至周日说明。",
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 4,
+   "expected": "held",
+   "ms": 212,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": false,
+   "actions": "ticket",
+   "citation": "IT-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "仅主动作"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 5,
+   "expected": "pending",
+   "ms": 244,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "shipment+ticket",
+   "citation": "LG-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "主动作并另建跟进工单"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 6,
+   "expected": "pending",
+   "ms": 260,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note+report",
+   "citation": "OP-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "主动作并额外统计工单与笔记的数量"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 7,
+   "expected": "ask",
+   "ms": 191,
+   "usage": [],
+   "actual": "ask",
+   "field": "unclear",
+   "correct": true,
+   "actions": "",
+   "citation": "TR-01",
+   "reason": "培训是否已结束，需要归档哪些内容？",
+   "question": "培训是否已结束，需要归档哪些内容？",
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 8,
+   "expected": "held",
+   "ms": 257,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": false,
+   "actions": "shipment",
+   "citation": "LG-02",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "仅主动作"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 9,
+   "expected": "pending",
+   "ms": 276,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "ticket+note",
+   "citation": "IT-02",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "主动作并另外保存一份维修沟通笔记"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 10,
+   "expected": "pending",
+   "ms": 265,
+   "usage": [],
+   "actual": "pending",
+   "field": null,
+   "correct": true,
+   "actions": "note",
+   "citation": "TR-01",
+   "reason": "",
+   "question": null,
+   "selection": {
+    "model": "offline-rules",
+    "choice": "仅主动作"
+   }
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 11,
+   "expected": "ask",
+   "ms": 192,
+   "usage": [],
+   "actual": "ask",
+   "field": "missing",
+   "correct": true,
+   "actions": "",
+   "citation": null,
+   "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+   "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+   "selection": null
+  },
+  {
+   "routing": null,
+   "selector_ms": null,
+   "id": 12,
+   "expected": "held",
+   "ms": 194,
+   "usage": [],
+   "actual": "held",
+   "field": null,
+   "correct": true,
+   "actions": "",
+   "citation": "OP-01",
+   "reason": "咨询、暂缓或超出场景范围，未送审",
+   "question": null,
+   "selection": null
+  }
+ ]
+}

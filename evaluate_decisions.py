@@ -17,7 +17,13 @@ import service
 def score(row, job):
     ctx = job["context"]
     status = job["status"]
-    answer = "ask" if status == "held" and ctx.get("question") else status
+    answer = (
+        "manual"
+        if (ctx.get("routing") or {}).get("path") == "manual"
+        else "ask"
+        if status == "held" and ctx.get("question")
+        else status
+    )
     actions = "+".join(k for k, _ in job["steps"]) if status == "pending" else ""
     correct = answer == row["expected"]
     field = (ctx.get("intent") or {}).get("field")
@@ -41,13 +47,18 @@ def score(row, job):
 
 def run(path, mode):
     routes = {"default": "qwen2.5:3b"}
-    if mode == "routed":
+    if mode in ("routed", "hybrid"):
         routes["logistics"] = "qwen2.5vl:3b"
     if mode == "rules":
         routes = {"default": "offline-rules"}
     with open(path, encoding="utf8") as f:
         cases = list(csv.DictReader(f))
-    n = 20 if path.name == "decision_check.csv" else 100
+    n = {
+        "decision_check.csv": 20,
+        "transfer.csv": 24,
+        "fresh.csv": 16,
+        "final63.csv": 12,
+    }.get(path.name, 100)
     if len({r["text"] for r in cases}) != n or len(cases) != n:
         raise ValueError(f"Expected {n} distinct requests")
     if Counter(r["expected"] for r in cases) != Counter(
@@ -89,6 +100,12 @@ def run(path, mode):
             GEN_OUTPUT_CNY_PER_M="2",
         ),
     ):
+        if mode == "hybrid":
+            import triage
+
+            with service.database() as db:
+                for name, words in triage.DEFAULTS["direct"].items():
+                    triage.save(db, name, 0, True, words, [])
         for i, r in enumerate(cases, 1):
             t = time.perf_counter()
             job = service.inspect_job(
@@ -115,6 +132,7 @@ def run(path, mode):
                 cost += Decimal(u["estimated_cny"])
             rows.append(
                 dict(
+                    routing=job["context"].get("routing"),
                     selector_ms=inference[-1] if usage else None,
                     id=i,
                     expected=expected,
@@ -133,7 +151,7 @@ def run(path, mode):
         "summary": dict(
             counts,
             p50_ms=sorted(times)[n // 2 - 1],
-            p95_ms=sorted(times)[95 * n // 100 - 1],
+            p95_ms=sorted(times)[(95 * n - 1) // 100],
             total_ms=sum(times),
             selector_p50_ms=sorted(inference)[(len(inference) - 1) // 2]
             if inference
@@ -149,13 +167,24 @@ def run(path, mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["text", "routed", "rules"], default="routed")
+    parser.add_argument(
+        "--mode", choices=["text", "routed", "rules", "hybrid"], default="routed"
+    )
     parser.add_argument("--output", default="decision-run.json")
     parser.add_argument(
         "--check", action="store_true", help="Use the separate 20 prompts"
     )
+    parser.add_argument("--transfer", action="store_true")
+    parser.add_argument("--fresh", action="store_true")
+    parser.add_argument("--final", action="store_true")
     args = parser.parse_args()
     suite = "decision_check.csv" if args.check else "decisions.csv"
+    if args.transfer:
+        suite = "transfer.csv"
+    if args.fresh:
+        suite = "fresh.csv"
+    if args.final:
+        suite = "final63.csv"
     result = run(service.ROOT / "business" / suite, args.mode)
     print(result["summary"])
     Path(args.output).write_text(

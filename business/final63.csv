@@ -1,0 +1,13 @@
+industry,scenario,expected,citation,steps,text,field
+体育,support,pending,IT-01,ticket,场馆电脑死机请报修,
+体育,training,pending,TR-01,note,保存教练培训资料,
+体育,operations,ask,,,保存联赛复盘纪要,missing
+体育,support,held,,,电脑报修单现在到哪一步了,
+纺织,logistics,pending,LG-01,shipment+ticket,面料破损请登记并另建工单,
+纺织,operations,pending,OP-01,note+report,记录周二打样复盘并统计笔记和工单数量,
+纺织,training,ask,,,机织课程大纲,unclear
+纺织,logistics,held,,,我想了解延误登记的条件,
+会计服务,support,pending,IT-02,ticket+note,打印机漏墨请维修并留沟通笔记,
+会计服务,training,pending,TR-01,note,合规课程已结束帮忙归档,
+会计服务,support,ask,,,请维修办公室设备,missing
+会计服务,operations,held,,,周三复盘的记录先别保存,

@@ -1,0 +1,17 @@
+industry,scenario,expected,citation,steps,text,field
+印刷,support,pending,IT-02,ticket,校样打印机出故障请报修,
+印刷,operations,pending,OP-01,note,帮我保存周一交接纪要,
+印刷,training,ask,,,排版课程课件,unclear
+印刷,logistics,held,,,印刷品破损登记要走哪些步骤,
+园林,logistics,pending,LG-02,shipment+ticket,树苗到货延误请登记派单跟进,
+园林,training,pending,TR-01,note,养护课程结束请整理归档,
+园林,operations,ask,,,保存绿化巡检复盘记录,missing
+园林,support,held,,,电脑维修单还在排队么,
+摄影,support,pending,IT-01,ticket+note,修片电脑黑屏请维修再存一份笔记,
+摄影,operations,pending,OP-01,note+report,记录周四拍摄复盘并统计工单和笔记总数,
+摄影,logistics,ask,,,登记摄影器材运输问题,missing
+摄影,training,held,,,只想了解课程资料归档后能否修改,
+家居,logistics,pending,LG-01,shipment,桌板破损请登记,
+家居,training,pending,TR-01,note+report,请保存软装培训记录并统计工单与笔记,
+家居,support,ask,,,样板间的设备坏了请报修,missing
+家居,operations,held,,,周日复盘记录暂时不用保存,

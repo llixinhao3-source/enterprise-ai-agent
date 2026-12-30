@@ -13,6 +13,7 @@ RULES = json.loads(
 LIMIT = 3
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS context(job INTEGER PRIMARY KEY, payload TEXT);
+CREATE INDEX IF NOT EXISTS parent_job ON context(json_extract(payload,'$.parent'));
 CREATE TABLE IF NOT EXISTS plans(job INTEGER PRIMARY KEY, scenario TEXT, steps TEXT);
 CREATE TABLE IF NOT EXISTS disabled(name TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS attempts(job INTEGER, seq INTEGER, ok INTEGER, ms REAL, units INTEGER, detail TEXT, PRIMARY KEY(job,seq));
