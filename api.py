@@ -1,10 +1,17 @@
-from fastapi import FastAPI, Depends, APIRouter
-from access import role, require
-import workflows, workspace, jobqueue
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, FastAPI, Header
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, StrictBool
+
+import jobqueue
 import service as s
+import workflows
+import workspace
+from access import require, role
 from business.registry import catalog
+
+Actor = Annotated[str, Depends(role)]
 
 app = FastAPI()
 router = APIRouter(dependencies=[Depends(role)])
@@ -48,7 +55,7 @@ def scenarios():
 
 
 @router.post("/jobs", status_code=201)
-def submit(body: RequestBody, actor=Depends(role)):
+def submit(body: RequestBody, actor: Actor):
     require(actor, "submitter")
     return s.inspect_job(
         s.propose(
@@ -68,7 +75,7 @@ def status(job: int):
 
 
 @router.post("/jobs/{job}/decision")
-def decision(job: int, body: Decision, actor=Depends(role)):
+def decision(job: int, body: Decision, actor: Actor):
     require(actor, "reviewer")
     return s.review(job, body.approved)
 
@@ -91,7 +98,7 @@ class Toggle(BaseModel):
 
 
 @router.put("/tools/{name}")
-def toggle(name: str, body: Toggle, actor=Depends(role)):
+def toggle(name: str, body: Toggle, actor: Actor):
     require(actor, "admin")
     with s.database() as db:
         workflows.toggle(db, name, body.enabled)
@@ -99,7 +106,7 @@ def toggle(name: str, body: Toggle, actor=Depends(role)):
 
 
 @router.post("/jobs/{job}/retry")
-def retry(job: int, actor=Depends(role)):
+def retry(job: int, actor: Actor):
     require(actor, "reviewer")
     with s.database() as db:
         workflows.retry(db, job)
@@ -107,17 +114,17 @@ def retry(job: int, actor=Depends(role)):
 
 
 @router.get("/overview")
-def overview(actor=Depends(role)):
+def overview(actor: Actor):
     with s.database() as db:
         recent = db.execute(
             "SELECT id,status FROM jobs ORDER BY id DESC LIMIT 12"
         ).fetchall()
-        return dict(
-            space=workspace.scope.get(),
-            role=actor,
-            metrics=workflows.stats(db),
-            recent=recent,
-        )
+        return {
+            "space": workspace.scope.get(),
+            "role": actor,
+            "metrics": workflows.stats(db),
+            "recent": recent,
+        }
 
 
 class Version(BaseModel):
@@ -134,23 +141,31 @@ def history(scenario: str):
 
 
 @router.post("/versions/{scenario}")
-def save_version(scenario: str, body: Version, actor=Depends(role)):
+def save_version(scenario: str, body: Version, actor: Actor):
     require(actor, "admin")
     config = body.model_dump(include={"branch", "extra"})
     with s.database() as db:
         if body.restore is not None:
             config = workspace.get(db, scenario, body.restore)
         s.resolve(scenario, "preview", **config)
-        return dict(
-            revision=workspace.save(db, scenario, body.expected, config, body.restore)
-        )
+        return {
+            "revision": workspace.save(
+                db, scenario, body.expected, config, body.restore
+            )
+        }
 
 
 @router.post("/queue", status_code=202)
-def enqueue(body: RequestBody, actor=Depends(role)):
+def enqueue(
+    body: RequestBody,
+    actor: Actor,
+    idempotency_key: str | None = Header(
+        default=None, min_length=1, max_length=128, pattern=r"^[a-zA-Z0-9._:-]+$"
+    ),
+):
     require(actor, "submitter")
     jobqueue.init()
-    return jobqueue.enqueue(body.model_dump())
+    return jobqueue.enqueue(body.model_dump(), idempotency_key)
 
 
 @router.get("/queue/{key}")

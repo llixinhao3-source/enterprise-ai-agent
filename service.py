@@ -1,12 +1,14 @@
 import json
-import workflows, workspace
-from evidence import price
 import os
 import subprocess
 import sys
 from contextlib import closing
 from pathlib import Path
-from runtime import connect, record, decide, TOOLS
+
+import workflows
+import workspace
+from evidence import price
+from runtime import TOOLS, connect, decide, record
 
 ROOT = Path(__file__).parent
 SCENARIOS = json.loads((ROOT / "business/scenarios.json").read_text())
@@ -16,11 +18,17 @@ def database():
     return closing(connect(workspace.path()))
 
 
+class WorkerUnavailable(ValueError):
+    """Retryable at the proposal queue boundary."""
+
+
 def dispatch(role, payload):
     try:
         return _dispatch(role, payload)
     except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as exc:
-        raise ValueError(f"{role} 工作进程不可用，请检查依赖及本地模型配置") from exc
+        raise WorkerUnavailable(
+            f"{role} 工作进程不可用，请检查依赖及本地模型配置"
+        ) from exc
 
 
 def _dispatch(role, payload):
@@ -58,13 +66,13 @@ def resolve(scenario, text, extra=(), branch=None):
         matched = trigger in text
         skip = options[int(matched)]
         steps = [pair for pair in steps if pair[0] not in skip]
-        route = dict(
-            contains=trigger,
-            matched=matched,
-            yes=options[0],
-            no=options[1],
-            order=list(extra),
-        )
+        route = {
+            "contains": trigger,
+            "matched": matched,
+            "yes": options[0],
+            "no": options[1],
+            "order": list(extra),
+        }
     return steps, route
 
 
@@ -79,23 +87,23 @@ def propose(
             extra, branch = config["extra"], config["branch"]
         memory = workspace.recent(db, scenario, thread)
     steps, route = resolve(scenario, text, extra, branch)
-    data = dict(policy=SCENARIOS[scenario], text=text, scenario=scenario)
+    data = {"policy": SCENARIOS[scenario], "text": text, "scenario": scenario}
     data["memory"] = memory
     data["evidence"] = dispatch("retriever", data)
     data["plan"] = dispatch("planner", data)
     review = dispatch("reviewer", data)
     verdict = review["verdict"]
-    context = dict(
-        branch=route,
-        revision=revision,
-        thread=thread,
-        memory=memory,
-        reason=review["reason"],
-        citation=data["plan"]["citation"],
-        source=data["evidence"]["source"],
-        method=data["evidence"]["method"],
-        usage=price(data["evidence"]["usage"] + review["usage"]),
-    )
+    context = {
+        "branch": route,
+        "revision": revision,
+        "thread": thread,
+        "memory": memory,
+        "reason": review["reason"],
+        "citation": data["plan"]["citation"],
+        "source": data["evidence"]["source"],
+        "method": data["evidence"]["method"],
+        "usage": price(data["evidence"]["usage"] + review["usage"]),
+    }
     action = data["plan"]["tool"]
     if action not in TOOLS or action != data["policy"]["tool"]:
         raise ValueError("动作不匹配")
