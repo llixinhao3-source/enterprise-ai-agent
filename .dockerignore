@@ -5,3 +5,4 @@
 !*.py
 !requirements.txt
 !desk.html
+!studio_render.cjs

@@ -11,6 +11,9 @@ on:
       - "*.py"
       - "requirements.txt"
       - "Dockerfile"
+      - ".dockerignore"
+      - "studio_render.cjs"
+      - "desk.html"
 permissions:
   contents: read
 jobs:
