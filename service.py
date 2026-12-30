@@ -140,6 +140,8 @@ def propose(
     auto_plan=False,
     parent=None,
     dialogue=None,
+    *,
+    prepare_only=False,
 ):
     trace = quality.Trace(database)
     if auto_plan:
@@ -260,8 +262,11 @@ def propose(
     action = data["plan"]["tool"]
     if action not in TOOLS or action != data["policy"]["tool"]:
         raise ValueError("动作不匹配")
+    prepared = (text, action, verdict, (scenario, steps), context, request_id)
+    if prepare_only:
+        return prepared
     with database() as db:
-        return record(db, text, action, verdict, (scenario, steps), context, request_id)
+        return record(db, *prepared)
 
 
 def inspect_job(job):

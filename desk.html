@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 6.1</title>
+  <title>流程工作台 · Enterprise Agent 7.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -296,6 +296,35 @@
       #roi {grid-template-columns:1fr}
       #bars button {font-size:11px}
     }
+    #staff {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);padding:36px 0;align-items:start}
+    #staff section {padding:clamp(18px,3vw,32px);overflow-wrap:anywhere}
+    #staff h2 {font-size:22px;margin:0}
+    #staff h3 {font-size:18px;margin:16px 0 10px}
+    #staff p {margin:10px 0;color:#c3dcde}
+    #staff aside {min-width:0;overflow-wrap:anywhere}
+    #staff aside>.row {justify-content:space-between;margin-bottom:16px}
+    #staff button {min-height:44px}
+    #staff button:focus-visible,#staff input:focus-visible,#staff textarea:focus-visible {outline:2px solid #a0f4cd;outline-offset:3px}
+    #staff :is(textarea,input) {caret-color:#a0f4cd}
+    #staff ::selection {background:#a0f4cd;color:#10232b}
+    #requestText {min-height:96px;margin:10px 0 12px;padding:15px;display:block}
+    #staffRecent button {width:100%;display:flex;justify-content:space-between;gap:12px;padding:14px 0;text-align:left;border:0;border-top:1px solid #42606a;border-radius:0;background:transparent}
+    #staffRecent button:hover {background:#18343f}
+    #staffRecent button span:last-child,.planLine span {color:#a0f4cd}
+    #staff label {display:block;margin:20px 0}
+    #staff input {display:block;width:100%;margin:10px 0}
+    #staffDetail button,#proposal button {margin:6px 8px 4px 0}
+    .planLine {border-top:1px solid #42606a;padding:15px 0}
+    .planLine p {font-size:15px}
+    #staff[aria-busy=true] {cursor:progress}
+    #staffExample {border:0;background:transparent;color:#b9d2d4;text-decoration:underline;text-underline-offset:4px}
+    #staff:has(#previewRequest[hidden]) #staffExample {display:none}
+    #staff:has(#previewRequest[hidden]) #requestText {min-height:78px}
+    #staff:has(#previewRequest[hidden]) #staffIntro {display:none}
+    #staff[aria-busy=true] #progress70 {display:block}
+    #progress70 {display:none;color:#a0f4cd}
+    #staffExample:hover {color:#a0f4cd}
+    @media(max-width:760px){#staff {grid-template-columns:1fr;gap:10px;padding:24px 0}#views {gap:14px}#views button{font-size:15px}}
   </style>
   <header>
     <div>
@@ -314,9 +343,24 @@
   </header>
   <div id="alert" role="alert"></div>
   <nav id="views" class="row" hidden aria-label="工作台视图">
+    <button id="staffTab" aria-pressed="false" hidden>员工办理</button>
     <button id="workTab" aria-pressed="true">任务处理</button>
     <button id="boardTab" aria-pressed="false">运营看板</button>
   </nav>
+  <div id="staff" hidden>
+    <section>
+      <h2><label for="requestText" style="margin:0">今天要办什么？</label></h2>
+      <p id="staffIntro">支持设备报修、运营复盘、培训归档和运输异常。多项需求可以分行写。</p>
+      <textarea id="requestText" maxlength="4000" placeholder="例如，打印机卡纸了，请帮我报修"></textarea>
+      <div class="row"><button class="primary" id="previewRequest">预览办理计划</button>
+      <button id="staffExample">试试一次办两件事</button></div>
+      <div id="progress70" role="status">正在处理，请稍候…</div>
+      <div id="proposal" aria-live="polite"></div>
+    </section>
+    <aside><div class="row"><h2>最近办理</h2><button id="staffRefresh">刷新</button></div>
+      <div id="staffDetail" aria-live="polite"></div><div id="staffRecent"></div>
+    </aside>
+  </div>
   <div id="board" hidden>
     <div class="row" id="scopeRow">
       <div><h2 id="boardTitle">运营看板</h2><small id="updated"></small></div>
@@ -595,6 +639,8 @@
     async function run(fn) {
       if (busy) return;
       busy = true;
+      $("staff").inert=true;
+      $("staff").setAttribute("aria-busy","true");
       $("alert").textContent = "";
       document.querySelector("main").inert = true;
       try {
@@ -603,9 +649,112 @@
         $("alert").textContent = e.message;
       } finally {
         document.querySelector("main").inert = false;
+        $("staff").inert=false;
+        $("staff").setAttribute("aria-busy","false");
         busy = false;
       }
     }
+    let draftToken=null;
+    function resetPreview(){
+      draftToken=null;
+      $("proposal").replaceChildren();
+      $("previewRequest").hidden=false;
+      $("previewRequest").textContent="预览办理计划";
+    }
+    function staffView(){
+      viewBoard(false);
+      for(const el of [$("stats"),document.querySelector("main"),$("workNote")])el.hidden=true;
+      $("staff").hidden=false;
+      $("staffTab").setAttribute("aria-pressed","true");
+      $("workTab").setAttribute("aria-pressed","false");
+    }
+    function staffHistory(o){
+      $("staffRecent").replaceChildren();
+      if(!o.recent.length)$("staffRecent").append(item("p","还没有任务。提交后，可以在这里跟踪每一项的审批进度。"));
+      for(const [id,status] of o.recent){
+        const link=button("",()=>run(()=>staffDetail(id)));
+        link.append(item("span","#"+id+"　"+(flows[o.recent_scenes[id]]?.title||"任务")),item("span",states[status]));
+        $("staffRecent").append(link);
+      }
+    }
+    async function staffDetail(id){
+      const j=await api("/jobs/"+id),box=$("staffDetail");
+      box.replaceChildren(item("h3","#"+id+" · "+states[j.status]),item("p",j.text));
+      box.append(item("p",(j.steps||[]).map(([k])=>flows[j.scenario]?.action_labels?.[k]||tools[k]?.description||k).join(" → ")));
+      if(j.status==="pending")box.append(item("p","已同意 "+j.approval.approved+" / "+j.approval.required+" 人"));
+      if(j.status==="done" && j.approval.compatible && (!j.approval.owner||j.approval.self)){
+        const form=item("form",""),feedback=j.outcome;
+        const note=item("input",""),minutes=item("input","");
+        minutes.type="number";minutes.min=-1440;minutes.max=1440;minutes.placeholder="净省分钟（可填负数）";
+        minutes.value=feedback?.minutes??"";
+        note.placeholder="还有什么需要改进？";note.value=feedback?.note||"";note.maxLength=300;
+        for(const field of [note,minutes])field.setAttribute("aria-label",field.placeholder);
+        const sendFeedback=resolved=>run(async()=>{
+          if(!form.reportValidity())return;
+          await api("/jobs/"+id+"/outcome",{expected:feedback?.revision||0,resolved,minutes:minutes.value===""?null:minutes.valueAsNumber,note:note.value});
+          await staffDetail(id);
+        });
+        form.onsubmit=e=>e.preventDefault();
+        const measure=item("label","与手工办理相比，净省几分钟？");
+        measure.append(minutes);
+        form.append(item("strong",feedback?"已反馈 · "+(feedback.resolved?"已解决":"仍需处理"):"这次解决了你的问题吗？"),note,measure,
+          button("已解决",()=>sendFeedback(true),true),button("仍需处理",()=>sendFeedback(false)));
+        box.append(form);
+      }
+      box.append(button("查看任务详情",()=>{viewBoard(false);read(id);$("lookup").scrollIntoView({block:"start"})}));
+      box.scrollIntoView({block:"nearest"});
+    }
+    $("staffTab").onclick=()=>{if(!busy)staffView()};
+    $("staffRefresh").onclick=()=>run(async()=>{await refresh();$("staffDetail").replaceChildren()});
+    $("requestText").oninput=resetPreview;
+    $("staffExample").onclick=()=>{
+      resetPreview();
+      $("requestText").value="打印机卡纸请报修；运单延误请登记并另建工单";
+      $("requestText").focus();
+    };
+    async function previewRequest(){
+      const text=$("requestText").value.trim(),box=$("proposal");
+      resetPreview();
+      if(!text)throw Error("请填写要办理的事项");
+      const plan=await api("/intake/preview",{text});
+      if(plan.state==="stop"){box.append(item("p",plan.message));return}
+      $("previewRequest").hidden=true;
+      if(plan.state==="ask"){
+        const answers=[];
+        for(const q of plan.questions){
+          const label=item("label",q.question),field=item("input","");
+          field.value=q.text;field.maxLength=4000;
+          label.append(field);box.append(label);
+          answers.push([q.index,field]);
+        }
+        box.append(button("补充后预览",()=>run(async()=>{
+          for(const [i,field] of answers){
+            if(!field.value.trim())throw Error("请补全每一项");
+            plan.parts[i]=field.value.trim();
+          }
+          $("requestText").value=plan.parts.join("；");
+          await previewRequest();
+        }),true));
+        return;
+      }
+      draftToken=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,"0")).join("");
+      box.append(item("h3","请核对 "+plan.items.length+" 项办理计划"));
+      for(const d of plan.items){
+        const line=item("div","");line.className="planLine";
+        line.append(item("strong",d.title),item("small","　需 "+d.reviews+" 人审批"),item("p",d.text),item("span",d.actions.join(" → ")));
+        box.append(line);
+      }
+      box.append(item("p","修改原文可重新预览。每项单独审批，通过后才会执行。"),
+        button("确认提交 "+plan.items.length+" 项",()=>run(async()=>{
+          const result=await api("/intake/confirm",{text,signature:plan.signature,token:draftToken});
+          resetPreview();$("requestText").value="";
+          box.append(item("h3","已提交 "+result.jobs.length+" 项，等待审批"));
+          result.jobs.forEach((id,i)=>box.append(button(plan.items[i].title+" #"+id,()=>run(()=>staffDetail(id)))));
+          $("staffDetail").replaceChildren();
+          await refresh();
+        }),true));
+    }
+    $("previewRequest").onclick=()=>run(previewRequest);
     let lanes = {},
       positions = {};
     function branch() {
@@ -1153,6 +1302,8 @@
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      $("staffTab").hidden=!can("submitter");
+      if(can("submitter")) staffHistory(o);
       $("fileAdmin").hidden=!can("admin");
       fileCatalog=await api("/file-tools");
       $("deliveries").hidden=!(can("admin")||can("reviewer"));
@@ -1274,6 +1425,7 @@
       $("trace").textContent = [
         "#" + j.id + "　" + states[j.status],
         j.text,
+        ...(j.outcome?["员工反馈 · "+(j.outcome.resolved?"已解决":"仍需处理")+" · "+j.outcome.note]:[]),
         ...(delivery ? ["后台调度 · "+progress[delivery.state]+" · "+["普通","优先","紧急"][delivery.priority]+
           (delivery.worker?" · "+delivery.worker+" 第 "+delivery.generation+" 次领取":delivery.preferred?" · 首选 "+delivery.preferred:""),
           ...(delivery.reason?[delivery.reason]:[])] : []),
@@ -1601,6 +1753,8 @@
       completed=0;
     }
     function viewBoard(on) {
+      $("staff").hidden=true;
+      $("staffTab").setAttribute("aria-pressed","false");
       $("board").hidden=!on;
       for(const el of [$("stats"),document.querySelector("main"),$("workNote")]) el.hidden=on;
       $("workTab").setAttribute("aria-pressed",String(!on));
@@ -1678,6 +1832,11 @@
       reading("performance","输入 / 输出 Token",t.input+" / "+t.output+(t.unknown?"（"+t.unknown+" 条计数不全）":""));
       if(e.failures.length) $("breakdown").append(item("p","失败原因 · 按尝试次数"));
       for(const [reason,n] of e.failures) reading("breakdown",reason,n+" 次");
+      const feedback=d.outcomes;
+      reading("performance","任务完成率",d.total?(100*completed/d.total).toFixed(1)+"%":"暂无任务");
+      reading("reviewMetrics","员工确认解决 / 已反馈",feedback.count?feedback.resolved+" / "+feedback.count:"暂无反馈");
+      reading("reviewMetrics","员工自报净省时间",feedback.timed?feedback.minutes+" 分钟 · "+feedback.timed+" 单":"暂无记录");
+      for(const id of feedback.unresolved)$("qualitySamples").append(button("#"+id+" 仍需处理",()=>{viewBoard(false);read(id);$("lookup").scrollIntoView({block:"start"})}));
       const q=d.quality;
       reading("reviewMetrics","已抽检 / 总任务",q.reviewed+" / "+d.total);
       reading("reviewMetrics","抽检符合预期",q.reviewed?q.aligned+" / "+q.reviewed:"暂无反馈");
@@ -1727,6 +1886,10 @@
         key = $("key").value;
         $("key").value = "";
         role = "";
+        resetPreview();
+        $("requestText").value="";
+        $("staffDetail").replaceChildren();
+        $("staffRecent").replaceChildren();
         $("deliveries").hidden=true;
         $("deliveries").open=false;
         for(const id of ["fleet","workerStats","outstanding"]) $(id).replaceChildren();
@@ -1800,6 +1963,7 @@
           $("flow").add(new Option(s.title, k));
         await refresh();
         await choose();
+        if(can("submitter") && location.hash!=="#dashboard" && location.hash!=="#work")staffView();
       });
     }
     $("login").onsubmit = (e) => {

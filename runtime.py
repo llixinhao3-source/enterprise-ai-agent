@@ -78,48 +78,54 @@ def submit(db, text, model=None, action=None):
 def record(db, text, action, verdict, plan=None, context=None, request_id=None):
     with db:
         db.execute("BEGIN IMMEDIATE")
-        if request_id:
-            prior = db.execute(
-                "SELECT job FROM receipts WHERE request=?", (request_id,)
-            ).fetchone()
-            if prior:
-                return prior[0]
-        if plan:
-            workflows.check(db, plan[1])
-        job = db.execute(
-            "INSERT INTO jobs(body,action,status) VALUES (?,?,?)",
-            (text, action, "pending" if verdict == "pass" else "held"),
-        ).lastrowid
-        if plan:
-            db.execute(
-                "INSERT INTO plans VALUES(?,?,?)", (job, plan[0], json.dumps(plan[1]))
-            )
-        governance.register(
-            db,
-            job,
-            plan[0] if plan else None,
-            "pending" if verdict == "pass" else "held",
-            request_id,
+        return record_locked(db, text, action, verdict, plan, context, request_id)
+
+
+def record_locked(db, text, action, verdict, plan=None, context=None, request_id=None):
+    if not db.in_transaction:
+        raise RuntimeError("Task creation requires a transaction")
+    if request_id:
+        prior = db.execute(
+            "SELECT job FROM receipts WHERE request=?", (request_id,)
+        ).fetchone()
+        if prior:
+            return prior[0]
+    if plan:
+        workflows.check(db, plan[1])
+    job = db.execute(
+        "INSERT INTO jobs(body,action,status) VALUES (?,?,?)",
+        (text, action, "pending" if verdict == "pass" else "held"),
+    ).lastrowid
+    if plan:
+        db.execute(
+            "INSERT INTO plans VALUES(?,?,?)", (job, plan[0], json.dumps(plan[1]))
         )
-        if request_id:
-            db.execute("INSERT INTO receipts VALUES(?,?)", (request_id, job))
-        if context and context.get("thread"):
-            db.execute(
-                "INSERT INTO messages VALUES(?,?,?)", (job, plan[0], context["thread"])
-            )
-        if context:
-            db.execute(
-                "INSERT INTO context VALUES(?,?)",
-                (job, json.dumps(context, ensure_ascii=False)),
-            )
-            db.execute(
-                "INSERT INTO events(job,agent,detail) VALUES(?,?,?)",
-                (job, "retriever", context["citation"] or "no match"),
-            )
-        db.executemany(
-            "INSERT INTO events(job,agent,detail) VALUES (?,?,?)",
-            [(job, "planner", action), (job, "reviewer", verdict)],
+    governance.register(
+        db,
+        job,
+        plan[0] if plan else None,
+        "pending" if verdict == "pass" else "held",
+        request_id,
+    )
+    if request_id:
+        db.execute("INSERT INTO receipts VALUES(?,?)", (request_id, job))
+    if context and context.get("thread"):
+        db.execute(
+            "INSERT INTO messages VALUES(?,?,?)", (job, plan[0], context["thread"])
         )
+    if context:
+        db.execute(
+            "INSERT INTO context VALUES(?,?)",
+            (job, json.dumps(context, ensure_ascii=False)),
+        )
+        db.execute(
+            "INSERT INTO events(job,agent,detail) VALUES(?,?,?)",
+            (job, "retriever", context["citation"] or "no match"),
+        )
+    db.executemany(
+        "INSERT INTO events(job,agent,detail) VALUES (?,?,?)",
+        [(job, "planner", action), (job, "reviewer", verdict)],
+    )
     return job
 
 

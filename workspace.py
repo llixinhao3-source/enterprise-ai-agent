@@ -24,6 +24,10 @@ SCHEMA = (
     + governance.SCHEMA
     + budget.SCHEMA
     + """
+CREATE TABLE IF NOT EXISTS intake_receipts(owner TEXT, token TEXT, signature TEXT, jobs TEXT, PRIMARY KEY(owner,token));
+CREATE TABLE IF NOT EXISTS employee_feedback(job INTEGER,revision INTEGER,resolved INTEGER,minutes INTEGER,note TEXT,at REAL,PRIMARY KEY(job,revision));
+"""
+    + """
 CREATE TABLE IF NOT EXISTS versions(scenario TEXT, revision INTEGER, config TEXT, restored INTEGER, PRIMARY KEY(scenario,revision));
 CREATE TABLE IF NOT EXISTS messages(job INTEGER PRIMARY KEY, scenario TEXT, thread TEXT);
 CREATE INDEX IF NOT EXISTS conversation ON messages(scenario,thread,job);

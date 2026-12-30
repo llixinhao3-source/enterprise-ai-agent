@@ -1,0 +1,768 @@
+{
+  "cases": {
+    "correct": 16,
+    "total": 16,
+    "negative_blocked": 4,
+    "false_ready": 0,
+    "items": [
+      {
+        "case": 1,
+        "expected": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 2,
+        "expected": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 3,
+        "expected": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 4,
+        "expected": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 5,
+        "expected": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 6,
+        "expected": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 7,
+        "expected": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket",
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket",
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 8,
+        "expected": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note",
+              "report"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note",
+              "report"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 9,
+        "expected": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note",
+              "report"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note",
+              "report"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 10,
+        "expected": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 11,
+        "expected": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 12,
+        "expected": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket",
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket",
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 13,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 14,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 15,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 16,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      }
+    ]
+  },
+  "challenge_cases": {
+    "correct": 12,
+    "total": 12,
+    "negative_blocked": 4,
+    "false_ready": 0,
+    "items": [
+      {
+        "case": 1,
+        "expected": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 2,
+        "expected": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket",
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket",
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 3,
+        "expected": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 4,
+        "expected": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 5,
+        "expected": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 6,
+        "expected": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 7,
+        "expected": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note",
+              "report"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note",
+              "report"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 8,
+        "expected": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 9,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 10,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 11,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 12,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      }
+    ]
+  },
+  "mixed": {
+    "correct": 12,
+    "total": 12,
+    "negative_blocked": 6,
+    "false_ready": 0,
+    "items": [
+      {
+        "case": 1,
+        "expected": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          },
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          },
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 2,
+        "expected": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          },
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          },
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 3,
+        "expected": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note",
+              "report"
+            ]
+          },
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note",
+              "report"
+            ]
+          },
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment",
+              "ticket"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 4,
+        "expected": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          },
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          },
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 5,
+        "expected": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          },
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "support",
+            "actions": [
+              "ticket"
+            ]
+          },
+          {
+            "scenario": "training",
+            "actions": [
+              "note"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 6,
+        "expected": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          },
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment"
+            ]
+          }
+        ],
+        "state": "ready",
+        "actual": [
+          {
+            "scenario": "operations",
+            "actions": [
+              "note"
+            ]
+          },
+          {
+            "scenario": "logistics",
+            "actions": [
+              "shipment"
+            ]
+          }
+        ],
+        "match": true
+      },
+      {
+        "case": 7,
+        "expected": [],
+        "state": "ask",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 8,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 9,
+        "expected": [],
+        "state": "ask",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 10,
+        "expected": [],
+        "state": "ask",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 11,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      },
+      {
+        "case": 12,
+        "expected": [],
+        "state": "stop",
+        "actual": [],
+        "match": true
+      }
+    ]
+  }
+}

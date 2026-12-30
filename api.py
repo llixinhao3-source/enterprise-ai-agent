@@ -8,6 +8,7 @@ import batches
 import budget
 import dashboard
 import delivery_queue
+import employee
 import file_tools
 import governance
 import handoff
@@ -183,7 +184,11 @@ def submit_feedback(job: int, body: Feedback, actor: Actor):
 
 @router.get("/jobs/{job}")
 def status(job: int):
-    return s.inspect_job(job)
+    result = s.inspect_job(job)
+    with s.database() as db:
+        if outcome := employee.latest(db, job):
+            result["outcome"] = outcome
+    return result
 
 
 class ExecutionRequest(BaseModel, extra="forbid"):
@@ -405,6 +410,13 @@ def overview(actor: Actor):
             "metrics": workflows.stats(db),
             "budget": budget.summary(db),
             "recent": recent,
+            "recent_scenes": {
+                str(job): scenario
+                for job, scenario in db.execute(
+                    "SELECT job,scenario FROM plans WHERE job IN (SELECT id FROM jobs WHERE (?='' OR id IN (SELECT job FROM custody WHERE owner=?)) ORDER BY id DESC LIMIT 12)",
+                    (governance.private(), governance.private()),
+                )
+            },
         }
 
 
@@ -568,6 +580,42 @@ def execute_file(job: int, key: str, body: FileInput, actor: Actor):
     require(actor, "submitter")
     with s.database() as db:
         return file_tools.run(db, job, key, body.text)
+
+
+class Intake(BaseModel, extra="forbid"):
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class ConfirmIntake(Intake):
+    token: str = Field(pattern=r"^[A-Za-z0-9_-]{16,64}$")
+    signature: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class Outcome(BaseModel, extra="forbid"):
+    expected: int = Field(ge=0, strict=True)
+    resolved: StrictBool
+    minutes: int | None = Field(default=None, ge=-1440, le=1440, strict=True)
+    note: str = Field(default="", max_length=300)
+
+
+@router.post("/intake/preview")
+def preview_intake(body: Intake, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return employee.preview(db, body.text)
+
+
+@router.post("/intake/confirm")
+def confirm_intake(body: ConfirmIntake, actor: Actor):
+    require(actor, "submitter")
+    return {"jobs": employee.submit(**body.model_dump())}
+
+
+@router.post("/jobs/{job}/outcome")
+def outcome(job: int, body: Outcome, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return employee.feedback(db, job, **body.model_dump())
 
 
 app.include_router(router)

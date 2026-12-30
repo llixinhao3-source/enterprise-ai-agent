@@ -107,7 +107,22 @@ def report(db, days, status, offset, now=None):
                 tokens["unknown"] += 1
             for field in ("input", "output"):
                 tokens[field] += row.get(field) or 0
+    responses = db.execute(
+        """SELECT f.job,f.resolved,f.minutes FROM employee_feedback f
+        JOIN jobs j ON j.id=f.job WHERE f.revision=(SELECT max(x.revision) FROM employee_feedback x WHERE x.job=f.job)
+        AND """
+        + cohort
+        + " ORDER BY f.at DESC",
+        params,
+    ).fetchall()
     return {
+        "outcomes": {
+            "count": len(responses),
+            "resolved": sum(r[1] for r in responses),
+            "timed": sum(r[2] is not None for r in responses),
+            "minutes": sum(r[2] or 0 for r in responses),
+            "unresolved": [job for job, ok, _ in responses if not ok][:8],
+        },
         "as_of": now.isoformat(timespec="seconds"),
         "days": days,
         "personal": bool(scope[0]),
