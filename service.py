@@ -15,6 +15,7 @@ import handoff
 import model_gateway
 import model_policy
 import planning
+import production
 import quality
 import triage
 import workflows
@@ -300,6 +301,9 @@ def inspect_job(job):
             children=children,
             id=job,
             approval=governance.snapshot(db, job),
+            production=production.catalog(db, job)
+            if row[2] == "done" and governance.snapshot(db, job)["compatible"]
+            else None,
             file_checks=file_tools.history(db, job) if row[2] == "done" else [],
             text=row[0],
             action=row[1],

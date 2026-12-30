@@ -10,6 +10,7 @@ import governance
 import handoff
 import library
 import model_gateway
+import production
 import tool_gateway
 import workflows
 import workspace
@@ -33,7 +34,8 @@ __all__ = [
 def connect(path):
     db = sqlite3.connect(path, check_same_thread=False)
     db.executescript(
-        library.SCHEMA
+        production.SCHEMA
+        + library.SCHEMA
         + file_tools.SCHEMA
         + delivery_queue.SCHEMA
         + handoff.SCHEMA

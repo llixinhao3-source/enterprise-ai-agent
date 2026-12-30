@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, StrictBool
 
 import batches
@@ -17,6 +17,7 @@ import library
 import model_gateway
 import model_policy
 import planning
+import production
 import quality
 import service as s
 import tool_gateway
@@ -317,6 +318,8 @@ def gateways(actor: Actor):
         return {
             "model_policies": {k: model_policy.current(db, k) for k in s.SCENARIOS},
             "model_metrics": model_policy.metrics(db),
+            "production_metrics": production.media_metrics(db),
+            "production_routes": {k: production.options(k) for k in s.SCENARIOS},
             "prices": model_policy.rates(),
             "concurrency": model_gateway.limit(),
             "active": slots,
@@ -669,6 +672,83 @@ def forget_history(scene: str):
     with s.database() as db:
         library.clear(db, scene)
         return {"cleared": True}
+
+
+class ProductionRequest(BaseModel, extra="forbid"):
+    goal: str = Field(min_length=1, max_length=50)
+    digest: str = Field(pattern="^[a-f0-9]{64}$")
+    size: int = Field(ge=1, le=1048576, strict=True)
+    caption: str = Field(default="", max_length=50)
+
+
+@router.get("/production/summary")
+def production_summary(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return production.summary(db)
+
+
+@router.get("/jobs/{job}/production")
+def production_list(job: int):
+    with s.database() as db:
+        return production.catalog(db, job)
+
+
+@router.post("/jobs/{job}/production")
+def production_new(job: int, body: ProductionRequest, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return production.request(db, job, **body.model_dump())
+
+
+@router.post("/jobs/{job}/production/{key}/decision")
+def production_decide(job: int, key: str, body: FileDecision, actor: Actor):
+    require(actor, "reviewer")
+    with s.database() as db:
+        return production.change(db, job, key, "approve" if body.approved else "reject")
+
+
+@router.post("/jobs/{job}/production/{key}/submit")
+def production_submit(job: int, key: str, body: FileInput, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return production.change(db, job, key, "submit", body.text)
+
+
+@router.delete("/jobs/{job}/production/{key}")
+def production_delete(job: int, key: str, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return production.change(db, job, key, "delete")
+
+
+class ProductionFeedback(BaseModel, extra="forbid"):
+    adopted: StrictBool
+
+
+@router.post("/jobs/{job}/production/{key}/feedback")
+def production_feedback(job: int, key: str, body: ProductionFeedback, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return production.feedback(db, job, key, body.adopted)
+
+
+@router.get("/jobs/{job}/production/{key}/output")
+def production_output(job: int, key: str, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        file_tools.context(db, job)
+        row = db.execute(
+            "SELECT engine,artifact FROM productions WHERE id=? AND job=? AND state='done'",
+            (key, job),
+        ).fetchone()
+        if not row:
+            raise ValueError("成品不可用")
+        return Response(
+            row[1],
+            media_type="video/webm" if row[0] == "studio" else "image/png",
+            headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+        )
 
 
 app.include_router(router)

@@ -1,0 +1,64 @@
+{
+  "color": {
+    "engine": "PortfolioColorAdapter",
+    "bytes": 4183,
+    "codec_name": "png",
+    "width": 96,
+    "height": 96,
+    "nb_read_frames": "1"
+  },
+  "restore": {
+    "engine": "PortfolioResidualDiffusion",
+    "bytes": 7968,
+    "codec_name": "png",
+    "width": 96,
+    "height": 96,
+    "nb_read_frames": "1"
+  },
+  "clip": {
+    "engine": "studio",
+    "bytes": 341644,
+    "codec_name": "vp8",
+    "width": 540,
+    "height": 960,
+    "nb_read_frames": "89"
+  },
+  "usage": {
+    "text": {},
+    "media": [
+      {
+        "engine": "PortfolioColorAdapter",
+        "requests": 1,
+        "available": 1,
+        "attempts": 1,
+        "completed": 1,
+        "estimated_fen": 0,
+        "unpriced": 1,
+        "adopted": 0,
+        "rework": 0
+      },
+      {
+        "engine": "PortfolioResidualDiffusion",
+        "requests": 1,
+        "available": 1,
+        "attempts": 1,
+        "completed": 1,
+        "estimated_fen": 0,
+        "unpriced": 1,
+        "adopted": 0,
+        "rework": 0
+      },
+      {
+        "engine": "studio",
+        "requests": 1,
+        "available": 1,
+        "attempts": 1,
+        "completed": 1,
+        "estimated_fen": 0,
+        "unpriced": 1,
+        "adopted": 0,
+        "rework": 0
+      }
+    ]
+  }
+}

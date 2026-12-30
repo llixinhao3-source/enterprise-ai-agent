@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 7.1</title>
+  <title>流程工作台 · Enterprise Agent 7.2</title>
   <style>
     * {
       box-sizing: border-box;
@@ -271,6 +271,13 @@
     #evidenceView textarea {width:100%;height:80px;min-height:72px;margin:8px 0}
     #evidenceView select {width:100%;margin-top:10px}
     #qualitySamples {margin-top:12px}
+    .production {flex-basis:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+    .production article {padding:16px 0;border-top:1px solid #42606a;margin-top:14px}
+    .production input,.production select,.production textarea {display:block;width:100%;min-width:0;margin-bottom:12px}
+    .production small {display:block;margin-top:6px}
+    .production button[aria-pressed=true] {color:#a0f4cd;border-color:currentColor}
+    .production button {margin:10px 8px 0 0}
+    .production p {white-space:pre-line}
     #filePanel {flex-basis:100%;min-width:0;overflow-wrap:anywhere}
     #filePanel input,#filePanel select {display:block;width:100%;min-width:0;margin-bottom:10px}
     #filePanel small {display:block;margin-bottom:10px}
@@ -593,6 +600,7 @@
         </form>
         <form id="gatewayForm" hidden>
           <h2>模型与工具网关</h2>
+          <div id="productionMetrics" style="overflow-wrap:anywhere"></div>
           <div id="gatewayModels"></div>
           <label>工具策略<select id="gatewayTool"></select></label>
           <label>每日成功调用上限<input id="gatewayLimit" type="number" min="0" max="1000000" step="1" placeholder="留空不限次数"></label>
@@ -841,6 +849,7 @@
         form.append(item("strong",feedback?"已反馈 · "+(feedback.resolved?"已解决":"仍需处理"):"这次解决了你的问题吗？"),note,measure,
           button("已解决",()=>sendFeedback(true),true),button("仍需处理",()=>sendFeedback(false)));
         box.append(form);
+        productionPanel(j,box);
       }
       box.append(button("查看任务详情",()=>{viewBoard(false);read(id);$("lookup").scrollIntoView({block:"start"})}));
       box.scrollIntoView({block:"nearest"});
@@ -1254,6 +1263,89 @@
         $("fileRules").append(section);
       }
     });
+    function productionPanel(j,wrap){
+      const data=j.production;
+      if(!data||(!data.items.length&&!Object.keys(data.options).length))return;
+      const owner=can("submitter")&&(!j.approval.owner||j.approval.self);
+      const review=can("reviewer")&&!j.approval.self;
+      const base="/jobs/"+j.id+"/production",panel=item("details","");
+      panel.className="production";
+      panel.append(item("summary","素材制作 · 单独审批"));
+      const list=item("div",""),file=item("input","");
+      list.setAttribute("aria-live","polite");
+      file.type="file";file.accept=".png";file.setAttribute("aria-label","原图 PNG");
+      async function bytes(){
+        const f=file.files[0];
+        if(!f?.size||f.size>1048576)throw Error("请选择 1 MiB 以内的 PNG");
+        const raw=new Uint8Array(await f.arrayBuffer());
+        const view=new DataView(raw.buffer);
+        if(raw.length<24||view.getUint32(0)!==0x89504e47||view.getUint32(16)>1024||view.getUint32(20)>1024)throw Error("请使用宽高均不超过 1024 像素的 PNG");
+        return raw;
+      }
+      const states={pending:"等待审批",approved:"已批准，请核对原图",queued:"排队中",sending:"正在提交",processing:"制作中",uncertain:"结果未知，请联系管理员核对",done:"制作完成",rejected:"已退回",failed:"制作失败",deleted:"已清除"};
+      if(owner&&Object.keys(data.options).length){
+        const goal=item("select",""),caption=item("textarea","");
+        goal.setAttribute("aria-label","制作目标");
+        for(const [id,opt] of Object.entries(data.options))goal.add(new Option(opt.title,id));
+        caption.placeholder="每行一个镜头，最多 3 行，每行 14 字";
+        caption.setAttribute("aria-label","短片文案");
+        goal.onchange=()=>{caption.hidden=data.options[goal.value].engine!=="studio"};
+        goal.onchange();
+        panel.append(item("p","PNG 不超过 1 MiB，宽高各不超过 1024 像素。申请时发送指纹、大小和文案，批准后再上传原图。"),goal,caption,file,
+          button("申请制作",()=>run(async()=>{
+            const raw=await bytes();
+            const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),b=>b.toString(16).padStart(2,"0")).join("");
+            await api(base,{digest,goal:goal.value,size:raw.length,caption:caption.hidden?"":caption.value});
+            await reload();
+          }),true));
+      }
+      async function reload(){draw((await api(base)).items)}
+      function draw(items){
+        list.replaceChildren();
+        for(const d of items){
+          const url=base+"/"+d.id,row=item("article","");
+          row.append(item("strong",(data.options[d.goal]?.title||d.goal)+" · "+states[d.state]));
+          if(d.caption)row.append(item("p",d.caption));
+          row.append(item("small",d.size+" 字节 · "+(d.price==null?"未计价":"预计 ¥"+(d.price/100).toFixed(2))+" · 已尝试 "+d.attempt+" 次"));
+          if(["pending","approved"].includes(d.state))row.append(item("small","SHA-256 "+d.digest));
+          if(review&&d.state==="pending")for(const approved of [true,false]){
+            row.append(button(approved?"批准制作":"退回申请",()=>run(async()=>{
+              await api(url+"/decision",{approved});await reload();
+            })));
+          }
+          if(owner&&d.state==="approved")row.append(button("上传原图并制作",()=>run(async()=>{
+            const raw=await bytes(),parts=[];
+            for(let i=0;i<raw.length;i+=16384)parts.push(String.fromCharCode(...raw.subarray(i,i+16384)));
+            await api(url+"/submit",{text:btoa(parts.join(""))});file.value="";await reload();
+          }),true));
+          if(owner&&d.state==="done")row.append(button("下载成品",()=>run(async()=>{
+            const res=await fetch(url+"/output",{headers:key?{Authorization:"Bearer "+key}:{}});
+            if(!res.ok)throw Error("成品不可用，请刷新");
+            const a=item("a","");a.href=URL.createObjectURL(await res.blob());
+            a.download=d.id+(d.engine==="studio"?".webm":".png");a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+          }),true));
+          if(owner&&d.state==="done"){
+            const buttons=item("div","");
+            for(const adopted of [true,false]){
+              const btn=button(adopted?"已采用":"需返工",()=>run(async()=>{
+                await api(url+"/feedback",{adopted});await reload();
+              }));
+              btn.setAttribute("aria-pressed",String(d.adopted===Number(adopted)));
+              buttons.append(btn);
+            }
+            row.append(buttons);
+          }
+          if(owner&&["pending","approved","queued","done","failed","uncertain"].includes(d.state))row.append(button("清除",()=>run(async()=>{
+            if(!confirm("清除平台内的素材并停止排队？外部服务副本需单独处理。"))return;
+            await api(url,undefined,"DELETE");await reload();
+          })));
+          list.append(row);
+        }
+      }
+      panel.append(button("刷新制作进度",()=>run(reload)),list);
+      draw(data.items);
+      wrap.append(panel);
+    }
     function filePanel(j,wrap){
       const owner=can("submitter") && j.approval.compatible && (!j.approval.owner||j.approval.self);
       const allowed=fileCatalog.filter(t=>t.allowed.includes(j.scenario));
@@ -1345,6 +1437,20 @@
           item("small","输入 "+m.input+" / 输出 "+m.output+" Token · 用量不全 "+m.missing_tokens+" 次 · 已计价 ¥"+m.cny+" · 未计价 "+m.unpriced+" 次"));
       }
       if(!report.children.length)report.append(item("p","暂无规划模型记录"));
+      showProductionStats(data);
+    }
+    function showProductionStats(data){
+      const report=$("productionMetrics");
+      report.replaceChildren();
+      report.append(item("h3","素材制作 · 本部门累计"));
+      for(const [scene,options] of Object.entries(data.production_routes)){
+        for(const rule of Object.values(options))report.append(item("div",flows[scene].title+" · "+rule.title+" → "+rule.engine));
+      }
+      for(const m of data.production_metrics){
+        report.append(item("p",m.engine+" · 申请 "+m.requests+" 项 · 尝试 "+m.attempts+" 次 · 完成 "+m.completed+" 项 · 采用 "+m.adopted+" 项 · 返工 "+m.rework+" 项"),
+          item("small","可下载 "+m.available+" 项 · 已计价估算 ¥"+(m.estimated_fen/100).toFixed(2)+" · 未计价 "+m.unpriced+" 项"));
+      }
+      if(!data.production_metrics.length)report.append(item("small","暂无制作记录"));
     }
     function showModelPaths(){
       const paths=$("modelPaths");
@@ -1707,7 +1813,7 @@
         await showTrace(j);
         $("evidenceView").scrollIntoView({block:"nearest"});
       })));
-      if(j.status==="done")filePanel(j,wrap);
+      if(j.status==="done"){productionPanel(j,wrap);filePanel(j,wrap)}
       if (!can("reviewer") || j.approval.self || !j.approval.compatible) return;
       const decide = (path, body) =>
         run(async () => {
@@ -2052,6 +2158,7 @@
         $("fileRules").replaceChildren();
         gatewayData=null;
         $("pluginPanel").open=false;
+        $("productionMetrics").replaceChildren();
         $("modelPolicy").hidden=true;
         for(const id of ["modelScene","simpleAlias","complexAlias","modelSaved","modelResults","modelPaths"]) $(id).replaceChildren();
         $("gatewayForm").hidden=true;

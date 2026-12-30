@@ -1,0 +1,5 @@
+{
+  "color": {"title":"校正图片色彩","engine":"PortfolioColorAdapter","scenes":["operations","training"],"estimate_fen":null},
+  "restore": {"title":"修复图片亮度","engine":"PortfolioResidualDiffusion","scenes":["operations","training"],"estimate_fen":null},
+  "clip": {"title":"生成无声竖版短片","engine":"studio","scenes":["operations","training"],"templates":{"training":1,"operations":0},"estimate_fen":null}
+}
