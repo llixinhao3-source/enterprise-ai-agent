@@ -1,0 +1,15 @@
+{
+  "goals": [
+    "restore",
+    "clip"
+  ],
+  "caption": "新品展示",
+  "input_sha256": "1a4f59330d4c6e2e99e2ae4ed2266f4681237455d2a5e27890159da6f08dac6a",
+  "image_output_sha256": "1ef3a3e370207b29a1f905f31347559658a96a13409470f384f90e08e5bbd721",
+  "video_input_sha256": "1ef3a3e370207b29a1f905f31347559658a96a13409470f384f90e08e5bbd721",
+  "frame_rgb_mae": {
+    "original": 34.179,
+    "restored": 5.306
+  },
+  "video_bytes": 353518
+}

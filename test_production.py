@@ -154,3 +154,102 @@ class ProductionTests(unittest.TestCase):
                 db.execute("SELECT state,source FROM productions").fetchone(),
                 ("uncertain", None),
             )
+
+    def brief(self):
+        os.environ["PRODUCTION_GOALS"] = "restore,color,clip"
+        self.call("/jobs", {"scenario": "training", "text": "培训完成请归档"}, 201)
+        self.call("/jobs/1/decision", self.yes, key="bob")
+        return {
+            "text": "帮我修复这张商品图，再制作一条新品宣传视频。",
+            "size": len(self.raw),
+            "digest": self.plan["digest"],
+        }
+
+    def chain(self):
+        brief = self.brief()
+        preview = self.call(self.base + "/preview", brief)
+        self.assertEqual([x["goal"] for x in preview["steps"]], ["restore", "clip"])
+        self.assertEqual(self.call(self.base)["items"], [])
+        payload = {**brief, "revision": preview["revision"]}
+        self.call(self.base + "/confirm", {**payload, "caption": "改动"}, 409)
+        result = self.call(self.base + "/confirm", payload)
+        self.call(self.base + "/confirm", payload, 409)
+        return [self.base + "/" + k for k in result["ids"]]
+
+    def test_chain(self):
+        first, second = self.chain()
+        self.call(second + "/decision", self.yes, 409)
+        self.call(first + "/decision", self.yes)
+        self.call(first + "/submit", self.body)
+        with (
+            service.database() as db,
+            patch("production_worker.comfy", return_value=b"corrected"),
+        ):
+            self.assertTrue(production_worker.once(db))
+            self.assertFalse(production_worker.once(db))
+        child = self.call(self.base)["items"][0]
+        self.assertEqual(child["digest"], hashlib.sha256(b"corrected").hexdigest())
+        self.assertEqual(child["state"], "pending")
+        self.call(second + "/submit", self.body, 409)
+        self.call(second + "/decision", self.yes)
+        self.call(second + "/decision", self.yes, 409)
+        with (
+            service.database() as db,
+            patch("production_worker.render", return_value=b"clip") as render,
+        ):
+            self.assertTrue(production_worker.once(db))
+            render.assert_called_once_with(b"corrected", 1, "新品展示")
+            self.assertFalse(production_worker.once(db))
+
+    def test_block(self):
+        first, second = self.chain()
+        self.call(first + "/decision", {"approved": False})
+        self.assertEqual(self.call(self.base)["items"][0]["state"], "blocked")
+        self.call(second + "/decision", self.yes, 409)
+
+    def test_retract(self):
+        first, second = self.chain()
+        self.call(first + "/decision", self.yes)
+        self.call(first + "/submit", self.body)
+        with (
+            service.database() as db,
+            patch("production_worker.comfy", return_value=b"corrected"),
+        ):
+            production_worker.once(db)
+        self.call(second + "/decision", self.yes)
+        self.call(first, method="DELETE")
+        with service.database() as db:
+            self.assertFalse(production_worker.once(db))
+            self.assertEqual(
+                db.execute(
+                    "SELECT state,source FROM productions WHERE goal='clip'"
+                ).fetchone(),
+                ("blocked", None),
+            )
+
+    def test_clarify(self):
+        brief = self.brief()
+        for text in [
+            "只修图不要视频",
+            "校色还是修复",
+            "发到朋友圈",
+            "先做视频再修图",
+            "帮忙处理一下",
+        ]:
+            self.call(self.base + "/preview", {**brief, "text": text}, 409)
+        os.environ["PRODUCTION_GOALS"] = "restore"
+        self.call(self.base + "/preview", brief, 409)
+        self.assertEqual(self.call(self.base)["items"], [])
+
+    def test_rollback(self):
+        brief = self.brief()
+        preview = self.call(self.base + "/preview", brief)
+        with service.database() as db, db:
+            db.executemany(
+                "INSERT INTO productions(id,job,goal,state) VALUES(?,1,'color','deleted')",
+                [(str(i),) for i in range(19)],
+            )
+        self.call(
+            self.base + "/confirm", {**brief, "revision": preview["revision"]}, 409
+        )
+        self.assertEqual(len(self.call(self.base)["items"]), 19)

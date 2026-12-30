@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS productions(
  id TEXT PRIMARY KEY,job INTEGER,goal TEXT,engine TEXT,template INTEGER,caption TEXT,
  digest TEXT,size INTEGER,price INTEGER,state TEXT,attempt INTEGER DEFAULT 0,
  updated REAL,source BLOB,artifact BLOB,prompt TEXT,completed INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS production_links(child TEXT PRIMARY KEY,parent TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS production_feedback(id TEXT PRIMARY KEY,adopted INTEGER);
 CREATE INDEX IF NOT EXISTS production_job ON productions(job);
 CREATE INDEX IF NOT EXISTS production_queue ON productions(state,updated);
@@ -40,7 +41,7 @@ def catalog(db, job):
     if not row:
         raise ValueError("请先完成原单")
     cursor = db.execute(
-        "SELECT id,goal,engine,caption,digest,size,state,attempt,price,adopted FROM productions LEFT JOIN production_feedback USING(id) WHERE job=? ORDER BY productions.rowid DESC",
+        "SELECT id,goal,engine,caption,digest,size,state,attempt,price,adopted,parent FROM productions LEFT JOIN production_feedback USING(id) LEFT JOIN production_links ON child=id WHERE job=? ORDER BY productions.rowid DESC",
         (job,),
     )
     return {
@@ -52,52 +53,174 @@ def catalog(db, job):
     }
 
 
+INTAKE = json.loads((Path(__file__).parent / "business/media_intake.json").read_text())
+
+
+def plan(db, job, text, digest, size, caption=""):
+    scene = file_tools.context(db, job)
+    positions = {}
+    for goal, words in INTAKE["goals"].items():
+        hits = [text.index(w) for w in words if w in text]
+        if hits:
+            positions[goal] = min(hits)
+    goals = sorted(positions, key=positions.get)
+    if (
+        not goals
+        or any(w in text for w in INTAKE["clarify"])
+        or (len(goals) > 1 and (len(goals) != 2 or goals[-1] != "clip"))
+    ):
+        raise ValueError(
+            "请明确选择校色或修图，视频可单独制作或接在修图后。其他要求请分开处理。"
+        )
+    rules = options(scene)
+    if not all(k in rules for k in goals):
+        raise ValueError("当前场景未开放计划中的全部工具")
+    caption = caption.strip()
+    if "clip" in goals:
+        if not caption:
+            caption = next(
+                (s["caption"] for s in INTAKE["suggestions"] if s["contains"] in text),
+                INTAKE["defaults"][scene],
+            )
+        validate_caption(caption)
+    elif caption:
+        raise ValueError("仅处理图片时请清空短片文案")
+    steps = [
+        {
+            "goal": k,
+            "title": rules[k]["title"],
+            "engine": rules[k]["engine"],
+            "estimate_fen": rules[k]["estimate_fen"],
+            "template": rules[k].get("templates", {}).get(scene),
+            "source": "上一步成品" if i else "上传原图",
+            "approval": "单独审批",
+        }
+        for i, k in enumerate(goals)
+    ]
+    preview = {
+        "steps": steps,
+        "caption": caption,
+        "estimated_fen": sum(s["estimate_fen"] for s in steps)
+        if all(s["estimate_fen"] is not None for s in steps)
+        else None,
+    }
+    snapshot = json.dumps(
+        [job, scene, governance.owner(), text, digest, size, preview], sort_keys=True
+    )
+    preview["revision"] = hashlib.sha256(snapshot.encode()).hexdigest()
+    return preview
+
+
+def validate_caption(caption):
+    lines = caption.split("\n")
+    if len(lines) > 3 or any(not x.strip() or len(x) > 14 for x in lines):
+        raise ValueError("请填写 1 至 3 行文案，每行最多 14 字")
+
+
+def confirm(db, job, revision, **payload):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        preview = plan(db, job, **payload)
+        if preview["revision"] != revision:
+            raise ValueError("计划已变化，请重新预览")
+        steps = preview["steps"]
+        ids = []
+        for step in steps:
+            goal = step["goal"]
+            parent = ids[0] if ids else None
+            key = insert(
+                db,
+                job,
+                goal,
+                payload["digest"] if not parent else "",
+                payload["size"] if not parent else 0,
+                preview["caption"] if goal == "clip" else "",
+                parent,
+            )
+            ids.append(key)
+        governance.log(db, "production_confirmed", job, revision=revision, items=ids)
+        return {"ids": ids}
+
+
+def propagate(db, key, state, result=None):
+    row = db.execute(
+        "SELECT id,job FROM productions JOIN production_links ON child=id WHERE parent=? AND state IN ('waiting','pending','queued')",
+        (key,),
+    ).fetchone()
+    if not row:
+        return
+    child, job = row
+    if state == "done":
+        digest = hashlib.sha256(result).hexdigest()
+        db.execute(
+            "UPDATE productions SET state='pending',digest=?,size=?,updated=? WHERE id=? AND state='waiting'",
+            (digest, len(result), time.time(), child),
+        )
+        governance.log(
+            db, "production_linked", job, production=child, parent=key, digest=digest
+        )
+    elif state in ("deleted", "failed", "uncertain", "rejected"):
+        db.execute(
+            "UPDATE productions SET state='blocked',source=NULL,updated=? WHERE id=?",
+            (time.time(), child),
+        )
+        governance.log(
+            db, "production_blocked", job, production=child, parent=key, reason=state
+        )
+
+
 def request(db, job, goal, digest, size, caption):
     with db:
         db.execute("BEGIN IMMEDIATE")
-        scene = file_tools.context(db, job)
-        rule = options(scene).get(goal)
-        if not rule:
-            raise ValueError("该业务未开放此目标")
-        caption = caption.strip()
-        if rule["engine"] == "studio":
-            lines = caption.split("\n")
-            if len(lines) > 3 or any(not x.strip() or len(x) > 14 for x in lines):
-                raise ValueError("请填写 1 至 3 行文案，每行最多 14 字")
-        elif caption:
-            raise ValueError("图片校正无需文案")
-        if (
-            db.execute(
-                "SELECT count(*) FROM productions WHERE job=?", (job,)
-            ).fetchone()[0]
-            >= 20
-        ):
-            raise ValueError("每单最多 20 项制作申请")
-        if db.execute(
+        return {"id": insert(db, job, goal, digest, size, caption)}
+
+
+def insert(db, job, goal, digest, size, caption, parent=None):
+    scene = file_tools.context(db, job)
+    rule = options(scene).get(goal)
+    if not rule:
+        raise ValueError("该业务未开放此目标")
+    caption = caption.strip()
+    if rule["engine"] == "studio":
+        validate_caption(caption)
+    elif caption:
+        raise ValueError("图片校正无需文案")
+    if (
+        db.execute("SELECT count(*) FROM productions WHERE job=?", (job,)).fetchone()[0]
+        >= 20
+    ):
+        raise ValueError("每单最多 20 项制作申请")
+    if (
+        not parent
+        and db.execute(
             "SELECT 1 FROM productions WHERE job=? AND goal=? AND digest=? AND caption=? AND state NOT IN ('rejected','failed','deleted')",
             (job, goal, digest, caption),
-        ).fetchone():
-            raise ValueError("相同制作申请已存在")
-        key = uuid.uuid4().hex
-        db.execute(
-            "INSERT INTO productions(id,job,goal,engine,template,caption,digest,size,price,state,updated) VALUES(?,?,?,?,?,?,?,?,?,'pending',?)",
-            (
-                key,
-                job,
-                goal,
-                rule["engine"],
-                rule.get("templates", {}).get(scene),
-                caption,
-                digest,
-                size,
-                rule["estimate_fen"],
-                time.time(),
-            ),
-        )
-        governance.log(
-            db, "production_requested", job, production=key, goal=goal, digest=digest
-        )
-    return {"id": key}
+        ).fetchone()
+    ):
+        raise ValueError("相同制作申请已存在")
+    key = uuid.uuid4().hex
+    db.execute(
+        "INSERT INTO productions(id,job,goal,engine,template,caption,digest,size,price,state,updated) VALUES(?,?,?,?,?,?,?,?,?,'pending',?)",
+        (
+            key,
+            job,
+            goal,
+            rule["engine"],
+            rule.get("templates", {}).get(scene),
+            caption,
+            digest,
+            size,
+            rule["estimate_fen"],
+            time.time(),
+        ),
+    )
+    if parent:
+        db.execute("INSERT INTO production_links VALUES(?,?)", (key, parent))
+        db.execute("UPDATE productions SET state='waiting' WHERE id=?", (key,))
+    governance.log(
+        db, "production_requested", job, production=key, goal=goal, digest=digest
+    )
+    return key
 
 
 def change(db, job, key, action, data=None):
@@ -119,6 +242,7 @@ def change(db, job, key, action, data=None):
             "pending",
             "queued",
             "uncertain",
+            "waiting",
         ):
             target = "deleted"
         elif action == "reject" and state == "pending":
@@ -133,6 +257,31 @@ def change(db, job, key, action, data=None):
                 raise ValueError("业务策略已变化，请重新申请")
             if state == "pending" and action == "approve":
                 target = "approved"
+                parent = db.execute(
+                    "SELECT parent FROM production_links WHERE child=?", (key,)
+                ).fetchone()
+                if parent:
+                    src = db.execute(
+                        "SELECT artifact FROM productions WHERE job=? AND id=? AND state='done'",
+                        (job, parent[0]),
+                    ).fetchone()
+                    if (
+                        not src
+                        or not src[0]
+                        or len(src[0]) != size
+                        or hashlib.sha256(src[0]).hexdigest() != digest
+                    ):
+                        raise ValueError("上游成品已变化")
+                    raw = src[0]
+                    target = "queued"
+                    governance.log(
+                        db,
+                        "production_approved",
+                        job,
+                        production=key,
+                        parent=parent[0],
+                        digest=digest,
+                    )
             elif state == "approved" and action == "submit":
                 raw, fmt = media_probe.decode(data, False)
                 if (
@@ -152,6 +301,7 @@ def change(db, job, key, action, data=None):
             "UPDATE productions SET state=?,updated=?,source=?,artifact=NULL WHERE id=?",
             (target, time.time(), raw, key),
         )
+        propagate(db, key, target)
         governance.log(db, "production_" + target, job, production=key)
     return {"state": target}
 

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 7.2</title>
+  <title>流程工作台 · Enterprise Agent 7.3</title>
   <style>
     * {
       box-sizing: border-box;
@@ -272,6 +272,9 @@
     #evidenceView select {width:100%;margin-top:10px}
     #qualitySamples {margin-top:12px}
     .production {flex-basis:100%;max-width:100%;min-width:0;overflow-wrap:anywhere}
+    .production ol {padding-left:24px}
+    .production li {margin:10px 0}
+    .production li::marker {color:#a0f4cd}
     .production article {padding:16px 0;border-top:1px solid #42606a;margin-top:14px}
     .production input,.production select,.production textarea {display:block;width:100%;min-width:0;margin-bottom:12px}
     .production small {display:block;margin-top:6px}
@@ -1282,22 +1285,61 @@
         if(raw.length<24||view.getUint32(0)!==0x89504e47||view.getUint32(16)>1024||view.getUint32(20)>1024)throw Error("请使用宽高均不超过 1024 像素的 PNG");
         return raw;
       }
-      const states={pending:"等待审批",approved:"已批准，请核对原图",queued:"排队中",sending:"正在提交",processing:"制作中",uncertain:"结果未知，请联系管理员核对",done:"制作完成",rejected:"已退回",failed:"制作失败",deleted:"已清除"};
+      const states={waiting:"等待修图完成",blocked:"上一步未交付，已停止",pending:"等待审批",approved:"已批准，请核对原图",queued:"排队中",sending:"正在提交",processing:"制作中",uncertain:"结果未知，请联系管理员核对",done:"制作完成",rejected:"已退回",failed:"制作失败",deleted:"已清除"};
       if(owner&&Object.keys(data.options).length){
-        const goal=item("select",""),caption=item("textarea","");
-        goal.setAttribute("aria-label","制作目标");
+        const goal=item("select",""),caption=item("textarea",""),brief=item("textarea",""),preview=item("div","");
+        goal.setAttribute("aria-label","制作方式");
+        goal.add(new Option("一句话安排制作","auto"));
         for(const [id,opt] of Object.entries(data.options))goal.add(new Option(opt.title,id));
-        caption.placeholder="每行一个镜头，最多 3 行，每行 14 字";
+        brief.placeholder="例如：先修复图片，再制作一条新品宣传视频";
+        brief.setAttribute("aria-label","制作需求");
+        brief.maxLength=240;
+        brief.rows=2;
+        caption.placeholder="短片文案（可选），每行一个镜头，最多 3 行，每行 14 字";
         caption.setAttribute("aria-label","短片文案");
-        goal.onchange=()=>{caption.hidden=data.options[goal.value].engine!=="studio"};
+        caption.rows=2;
+        preview.setAttribute("aria-live","polite");
+        let revision="";
+        function resetPlan(){
+          revision="";
+          preview.replaceChildren();
+          send.textContent=goal.value==="auto"?"预览制作计划":"申请制作";
+        }
+        const price=n=>n==null?"未计价":"¥"+(n/100).toFixed(2);
+        const send=button("预览制作计划",()=>run(async()=>{
+          const raw=await bytes();
+          const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),b=>b.toString(16).padStart(2,"0")).join("");
+          const payload={digest,size:raw.length,caption:caption.hidden?"":caption.value};
+          if(goal.value!=="auto"){
+            await api(base,{...payload,goal:goal.value});
+          }else if(!revision){
+            const plan=await api(base+"/preview",{...payload,text:brief.value});
+            caption.value=plan.caption;
+            const steps=item("ol","");
+            for(const s of plan.steps){
+              const line=item("li","");
+              line.append(item("strong",s.title),item("small",s.source+" · "+s.approval+" · "+price(s.estimate_fen)));
+              steps.append(line);
+            }
+            preview.replaceChildren(steps,item("small","预计合计 "+price(plan.estimated_fen)+(plan.steps.length>1?"。修图成功后，视频另行审批，通过后自动制作。":"。审批通过后请上传原图。")));
+            revision=plan.revision;
+            send.textContent="确认并提交 "+plan.steps.length+" 项申请";
+            return;
+          }else{
+            await api(base+"/confirm",{...payload,text:brief.value,revision});
+          }
+          brief.value=caption.value="";
+          resetPlan();
+          await reload();
+        }),true);
+        goal.onchange=()=>{
+          brief.hidden=goal.value!=="auto";
+          caption.hidden=brief.hidden&&data.options[goal.value].engine!=="studio";
+          resetPlan();
+        };
+        brief.oninput=caption.oninput=file.onchange=resetPlan;
         goal.onchange();
-        panel.append(item("p","PNG 不超过 1 MiB，宽高各不超过 1024 像素。申请时发送指纹、大小和文案，批准后再上传原图。"),goal,caption,file,
-          button("申请制作",()=>run(async()=>{
-            const raw=await bytes();
-            const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),b=>b.toString(16).padStart(2,"0")).join("");
-            await api(base,{digest,goal:goal.value,size:raw.length,caption:caption.hidden?"":caption.value});
-            await reload();
-          }),true));
+        panel.append(item("p","选择 PNG 原图，最大 1 MiB，宽高各不超过 1024 像素。审批通过后再上传。"),goal,brief,caption,file,preview,send);
       }
       async function reload(){draw((await api(base)).items)}
       function draw(items){
@@ -1305,11 +1347,13 @@
         for(const d of items){
           const url=base+"/"+d.id,row=item("article","");
           row.append(item("strong",(data.options[d.goal]?.title||d.goal)+" · "+states[d.state]));
+          if(d.parent)row.append(item("small","素材来自修图单 "+d.parent.slice(0,8)));
+          else if(items.some(v=>v.parent===d.id))row.append(item("small","修图单 "+d.id.slice(0,8)+" · 成品将交给视频任务"));
           if(d.caption)row.append(item("p",d.caption));
-          row.append(item("small",d.size+" 字节 · "+(d.price==null?"未计价":"预计 ¥"+(d.price/100).toFixed(2))+" · 已尝试 "+d.attempt+" 次"));
+          row.append(item("small",(d.size?d.size+" 字节 · ":"")+(d.price==null?"未计价":"预计 ¥"+(d.price/100).toFixed(2))+" · 已尝试 "+d.attempt+" 次"));
           if(["pending","approved"].includes(d.state))row.append(item("small","SHA-256 "+d.digest));
           if(review&&d.state==="pending")for(const approved of [true,false]){
-            row.append(button(approved?"批准制作":"退回申请",()=>run(async()=>{
+            row.append(button(approved?(d.parent?"批准并制作视频":"批准制作"):"退回申请",()=>run(async()=>{
               await api(url+"/decision",{approved});await reload();
             })));
           }
@@ -1335,7 +1379,7 @@
             }
             row.append(buttons);
           }
-          if(owner&&["pending","approved","queued","done","failed","uncertain"].includes(d.state))row.append(button("清除",()=>run(async()=>{
+          if(owner&&["waiting","pending","approved","queued","done","failed","uncertain"].includes(d.state))row.append(button("清除",()=>run(async()=>{
             if(!confirm("清除平台内的素材并停止排队？外部服务副本需单独处理。"))return;
             await api(url,undefined,"DELETE");await reload();
           })));

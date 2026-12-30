@@ -13,6 +13,7 @@ on:
       - "production.py"
       - "production_worker.py"
       - "business/production.json"
+      - "business/media_intake.json"
       - "test_production.py"
       - "studio_render.cjs"
       - "business/library.json"

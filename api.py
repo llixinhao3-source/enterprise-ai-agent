@@ -681,6 +681,31 @@ class ProductionRequest(BaseModel, extra="forbid"):
     caption: str = Field(default="", max_length=50)
 
 
+class MediaBrief(BaseModel, extra="forbid"):
+    text: str = Field(min_length=1, max_length=240)
+    digest: str = Field(pattern="^[0-9a-f]{64}$")
+    size: int = Field(ge=1, le=1048576, strict=True)
+    caption: str = Field(default="", max_length=50)
+
+
+class MediaConfirmation(MediaBrief):
+    revision: str = Field(pattern="^[0-9a-f]{64}$")
+
+
+@router.post("/jobs/{job}/production/preview")
+def preview_media(job: int, body: MediaBrief, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return production.plan(db, job, **body.model_dump())
+
+
+@router.post("/jobs/{job}/production/confirm")
+def confirm_media(job: int, body: MediaConfirmation, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return production.confirm(db, job, **body.model_dump())
+
+
 @router.get("/production/summary")
 def production_summary(actor: Actor):
     require(actor, "admin")

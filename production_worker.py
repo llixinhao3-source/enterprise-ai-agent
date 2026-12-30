@@ -95,10 +95,12 @@ def claim(db):
     with db:
         db.execute("BEGIN IMMEDIATE")
         now = time.time()
-        db.execute(
-            "UPDATE productions SET state='uncertain',source=NULL WHERE state IN ('processing','sending') AND updated<?",
+        stale = db.execute(
+            "UPDATE productions SET state='uncertain',source=NULL WHERE state IN ('processing','sending') AND updated<? RETURNING id",
             (now - 600,),
-        )
+        ).fetchall()
+        for (expired,) in stale:
+            production.propagate(db, expired, "uncertain")
         row = db.execute(
             """SELECT p.id,p.job,p.goal,p.engine,p.template,p.caption,p.source,p.prompt,p.attempt,plans.scenario,p.price
          FROM productions p JOIN plans ON plans.job=p.job WHERE p.state='queued' AND p.updated<=? ORDER BY p.updated LIMIT 1""",
@@ -128,6 +130,7 @@ def claim(db):
             db.execute(
                 "UPDATE productions SET state='failed',source=NULL WHERE id=?", (key,)
             )
+            production.propagate(db, key, "failed")
             governance.log(db, "production_disabled", job, production=key)
             return None
         db.execute(
@@ -176,7 +179,7 @@ def once(db):
         else:
             state = "failed"
     with db:
-        db.execute(
+        updated = db.execute(
             """UPDATE productions SET state=?,artifact=?,completed=?,source=CASE WHEN ?='queued' THEN source END,updated=?
         WHERE id=? AND state IN ('processing','sending')""",
             (
@@ -188,6 +191,9 @@ def once(db):
                 key,
             ),
         )
+        if not updated.rowcount:
+            return False
+        production.propagate(db, key, state, result)
         governance.log(db, "production_" + state, job, production=key, attempt=attempt)
     return True
 
