@@ -1,0 +1,20 @@
+[
+ ["support","会议室的投影仪无法开机，请报修。","IT-01",["ticket"]],
+ ["support","打印机又卡纸了，请报修并另存一份维修沟通笔记。","IT-02",["ticket","note"]],
+ ["support","电脑故障的报修流程是什么？只是咨询。",null,[]],
+ ["support","电脑已经恢复，不用报修。",null,[]],
+ ["training","课程结束了，请归档记录。","TR-01",["note"]],
+ ["training","培训结束，归档后请统计工单和笔记数量。","TR-01",["note","report"]],
+ ["training","培训完成后如何归档？这次先不处理。",null,[]],
+ ["training","培训预算怎么调整？",null,[]],
+ ["operations","周四复盘，请保存会议纪要。","OP-01",["note"]],
+ ["operations","保存周一运营复盘纪要，并统计工单和笔记数量。","OP-01",["note","report"]],
+ ["operations","周三会议纪要先不要保存。",null,[]],
+ ["operations","帮我看一下周二天气。",null,[]],
+ ["logistics","这票运输延误，请登记异常，不要另存笔记。","LG-02",["shipment"]],
+ ["logistics","外箱破损，登记后另建跟进工单。","LG-01",["shipment","ticket"]],
+ ["logistics","运输延误，登记异常并另外保存沟通纪要。","LG-02",["shipment","note"]],
+ ["logistics","外箱破损，登记异常，再建跟进工单并保存沟通纪要。","LG-01",["shipment","ticket","note"]],
+ ["logistics","外箱没有破损，不必登记。",null,[]],
+ ["logistics","如果运输延误该怎么办？只想了解政策。",null,[]]
+]

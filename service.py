@@ -7,6 +7,7 @@ from pathlib import Path
 
 import budget
 import governance
+import planning
 import workflows
 import workspace
 from evidence import price
@@ -82,7 +83,7 @@ def metered(role, data):
     active = (
         os.getenv("AGENT_RAG") == "bge-zh"
         if role == "retriever"
-        else bool(os.getenv("LOCAL_MODEL"))
+        else role == "selector" or bool(os.getenv("LOCAL_MODEL"))
     )
     entry = None
     if active:
@@ -97,8 +98,17 @@ def metered(role, data):
 
 
 def propose(
-    scenario, text, extra=(), branch=None, revision=None, thread="", request_id=None
+    scenario,
+    text,
+    extra=(),
+    branch=None,
+    revision=None,
+    thread="",
+    request_id=None,
+    auto_plan=False,
 ):
+    if auto_plan:
+        planning.check(scenario, extra, branch, revision)
     with database() as db:
         if revision is not None:
             if extra or branch:
@@ -113,6 +123,37 @@ def propose(
     data["plan"] = dispatch("planner", data)
     review = metered("reviewer", data)
     verdict = review["verdict"]
+    selection = None
+    usage = data["evidence"]["usage"] + review["usage"]
+    if auto_plan and verdict == "pass" and planning.consultation(text):
+        review["reason"] = "请求可能是咨询或暂缓办理，暂停规划"
+        verdict = "hold"
+    if auto_plan and verdict == "pass":
+        model = planning.route(scenario)
+        options = planning.choices(scenario)
+        result = metered(
+            "selector",
+            {
+                "model": model,
+                "text": text,
+                "scenario": scenario,
+                "goal": data["policy"]["goal"],
+                "source": data["evidence"]["source"]["text"],
+            },
+        )
+        choice = result.get("choice")
+        if not isinstance(choice, str) or choice not in options:
+            raise ValueError("规划结果不在候选列表中")
+        selection = {"model": model, "choice": choice}
+        usage += result["usage"]
+        if options[choice] is None:
+            verdict = "hold"
+            review["reason"] = "规划模型建议暂停，请核实执行意图"
+        elif not planning.supported(text, options[choice]):
+            verdict = "hold"
+            review["reason"] = "附加动作缺少明确依据或与请求冲突，请人工确认"
+        else:
+            steps, _ = resolve(scenario, text, options[choice])
     context = {
         "branch": route,
         "revision": revision,
@@ -122,7 +163,8 @@ def propose(
         "citation": data["plan"]["citation"],
         "source": data["evidence"]["source"],
         "method": data["evidence"]["method"],
-        "usage": data["evidence"]["usage"] + review["usage"],
+        "usage": usage,
+        "selection": selection,
     }
     action = data["plan"]["tool"]
     if action not in TOOLS or action != data["policy"]["tool"]:

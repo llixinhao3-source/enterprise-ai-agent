@@ -1,0 +1,820 @@
+{
+  "rules": {
+    "routes": {},
+    "summary": {
+      "positive": 8,
+      "positive_correct": 3,
+      "false_pending": 4,
+      "missed": 0,
+      "extra_actions": 0,
+      "negative": 6,
+      "negative_correct": 2
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 150
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": null,
+        "ms": 133
+      },
+      {
+        "id": 3,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": null,
+        "ms": 138
+      },
+      {
+        "id": 4,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 139
+      },
+      {
+        "id": 5,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 139
+      },
+      {
+        "id": 6,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 137
+      },
+      {
+        "id": 7,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 140
+      },
+      {
+        "id": 8,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": null,
+        "ms": 139
+      },
+      {
+        "id": 9,
+        "expected": [],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-02",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 138
+      },
+      {
+        "id": 10,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 143
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 155
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "ms": 144
+      },
+      {
+        "id": 13,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-02",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 161
+      },
+      {
+        "id": 14,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 193
+      }
+    ]
+  },
+  "text": {
+    "routes": {
+      "default": "qwen2.5:3b"
+    },
+    "summary": {
+      "positive": 8,
+      "positive_correct": 7,
+      "false_pending": 3,
+      "missed": 0,
+      "extra_actions": 0,
+      "calls": 12,
+      "input": 2593,
+      "output": 140,
+      "negative": 6,
+      "negative_correct": 3
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note",
+          "report"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 827
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 574
+      },
+      {
+        "id": 3,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 620
+      },
+      {
+        "id": 4,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [
+          "shipment",
+          "note"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 739
+      },
+      {
+        "id": 5,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket",
+          "note"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 645
+      },
+      {
+        "id": 6,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment",
+          "ticket"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 738
+      },
+      {
+        "id": 7,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "ms": 541
+      },
+      {
+        "id": 8,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 542
+      },
+      {
+        "id": 9,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-02",
+        "status": "held",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 534
+      },
+      {
+        "id": 10,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "ms": 577
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [
+          "shipment",
+          "ticket"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "ms": 639
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "ms": 554
+      },
+      {
+        "id": 13,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-02",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 142
+      },
+      {
+        "id": 14,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 141
+      }
+    ]
+  },
+  "vl": {
+    "routes": {
+      "default": "qwen2.5vl:3b"
+    },
+    "summary": {
+      "positive": 8,
+      "positive_correct": 3,
+      "false_pending": 1,
+      "missed": 3,
+      "extra_actions": 2,
+      "calls": 12,
+      "input": 2473,
+      "output": 185,
+      "negative": 6,
+      "negative_correct": 5
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note",
+          "report"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "ms": 896
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 1047
+      },
+      {
+        "id": 3,
+        "expected": [
+          "note"
+        ],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 1048
+      },
+      {
+        "id": 4,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 1749
+      },
+      {
+        "id": 5,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket",
+          "note"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "ms": 1128
+      },
+      {
+        "id": 6,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 1320
+      },
+      {
+        "id": 7,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note",
+          "report"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "ms": 1275
+      },
+      {
+        "id": 8,
+        "expected": [
+          "note"
+        ],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 911
+      },
+      {
+        "id": 9,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-02",
+        "status": "held",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "ms": 688
+      },
+      {
+        "id": 10,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "ms": 732
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 917
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "ms": 705
+      },
+      {
+        "id": 13,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-02",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 148
+      },
+      {
+        "id": 14,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 142
+      }
+    ]
+  },
+  "routed": {
+    "routes": {
+      "default": "qwen2.5:3b",
+      "logistics": "qwen2.5vl:3b"
+    },
+    "summary": {
+      "positive": 8,
+      "positive_correct": 5,
+      "false_pending": 3,
+      "missed": 0,
+      "extra_actions": 2,
+      "calls": 12,
+      "input": 2563,
+      "output": 164,
+      "negative": 6,
+      "negative_correct": 3
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note",
+          "report"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 754
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 520
+      },
+      {
+        "id": 3,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 592
+      },
+      {
+        "id": 4,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 998
+      },
+      {
+        "id": 5,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket",
+          "note"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 823
+      },
+      {
+        "id": 6,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 1259
+      },
+      {
+        "id": 7,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "ms": 634
+      },
+      {
+        "id": 8,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 644
+      },
+      {
+        "id": 9,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-02",
+        "status": "held",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "ms": 642
+      },
+      {
+        "id": 10,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "ms": 853
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "ms": 1518
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "ms": 765
+      },
+      {
+        "id": 13,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-02",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 169
+      },
+      {
+        "id": 14,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "ms": 143
+      }
+    ]
+  }
+}

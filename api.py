@@ -9,6 +9,7 @@ import budget
 import dashboard
 import governance
 import jobqueue
+import planning
 import service as s
 import workflows
 import workspace
@@ -28,12 +29,19 @@ class Branch(BaseModel):
 
 
 class RequestBody(BaseModel):
+    auto_plan: StrictBool = False
     revision: int | None = None
     thread: str = ""
     branch: Branch | None = None
     extra: list[str] = []
     scenario: str
     text: str
+
+    def payload(self):
+        if self.auto_plan:
+            planning.check(self.scenario, self.extra, self.branch, self.revision)
+        # Preserve pre-6.1 queue idempotency for manual submissions.
+        return self.model_dump(exclude=set() if self.auto_plan else {"auto_plan"})
 
 
 class Decision(BaseModel):
@@ -73,14 +81,20 @@ async def invalid(request, error):
 def home():
     page = (s.ROOT / "desk.html").read_text()
     if getattr(app.state, "synthetic", False):
-        return page.replace("流程工作台</h1>", "流程工作台 <small>模拟数据</small></h1>")
+        return page.replace(
+            "流程工作台</h1>", "流程工作台 <small>模拟数据</small></h1>"
+        )
     return page
 
 
 @router.get("/scenarios")
 def scenarios():
     return {
-        k: dict(v, optional=workflows.RULES["optional"].get(k, []))
+        k: {
+            **v,
+            "optional": workflows.RULES["optional"].get(k, []),
+            "planner": planning.route(k),
+        }
         for k, v in s.SCENARIOS.items()
     }
 
@@ -88,16 +102,7 @@ def scenarios():
 @router.post("/jobs", status_code=201)
 def submit(body: RequestBody, actor: Actor):
     require(actor, "submitter")
-    return s.inspect_job(
-        s.propose(
-            body.scenario,
-            body.text,
-            body.extra,
-            body.branch.model_dump() if body.branch else None,
-            body.revision,
-            body.thread,
-        )
-    )
+    return s.inspect_job(s.propose(**body.payload()))
 
 
 @router.get("/jobs/{job}")
@@ -210,7 +215,7 @@ def enqueue(
 ):
     require(actor, "submitter")
     jobqueue.init()
-    return jobqueue.enqueue(body.model_dump(), idempotency_key)
+    return jobqueue.enqueue(body.payload(), idempotency_key)
 
 
 @router.get("/queue/{key}")
@@ -232,7 +237,7 @@ def create_batch(
     ),
 ):
     require(actor, "submitter")
-    entries = body.model_dump()["items"]
+    entries = [item.payload() for item in body.items]
     with s.database() as db:
         for item in entries:
             if item["thread"]:

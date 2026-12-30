@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V6.1 · 一条运输异常，是否还要开工单、记纪要？
+
+业务人员配置可选步骤和判断依据，模型按请求原话建议计划，审批人核对后再执行。工作台、API、异步队列和批量提交均可按需启用，默认关闭。
+
+在 14 条新样例上，按场景切换两款本地模型，8 条办理请求中有 4 条计划完整，6 条应暂停请求中拦住 5 条。固定使用 VL 模型同样答对 9 条，但误暂停了 5 条办理请求。当前结果支持人工复核，尚未证明切换模型更优。
+
+[试跑与失败分析](PLANNING.md) · [业务规则](business/plan_limits.json) · [规划实现](planning.py) · [逐题记录](experiments/planning/plan-guarded-final.json)
+
 ## V6.0 · 本周处理了多少请求，哪些还卡在审批？
 
 在工作台选择「运营看板」。管理者看处理量和月度预算，业务负责人从积压列表打开原单，技术负责人查看失败原因、重试结果与模型用量。成员模式下，提交人只看到自己的任务统计。
@@ -133,7 +141,7 @@ python evaluate_agent.py --unseen
 
 独立检索环境可用 `RAG_PYTHON` 指向其 Python。当前每个请求重建场景内存索引，BGE 计量包含两条制度和一次查询，按实际传入模型的 Token 数统计。16 题输入 1,056 Token，8 题输入 586 Token。耗时包含进程启动和模型加载，无缓存。
 
-可选 Ollama 复核读取 `prompt_eval_count` 与 `eval_count`。本轮只以模拟响应测试生成用量解析，未实测生成模型。每百万 Token 的人民币单价分别用 `EMBED_INPUT_CNY_PER_M`、`GEN_INPUT_CNY_PER_M`、`GEN_OUTPUT_CNY_PER_M` 设置。任务详情仅对有计数和单价的调用显示估算费用，未设置时显示未计价。工作台顶部的模拟点数单独统计。
+可选 Ollama 复核读取 `prompt_eval_count` 与 `eval_count`。复核阶段的用量解析使用模拟响应测试，V6.1 的规划阶段另有本地模型实测。每百万 Token 的人民币单价分别用 `EMBED_INPUT_CNY_PER_M`、`GEN_INPUT_CNY_PER_M`、`GEN_OUTPUT_CNY_PER_M` 设置。任务详情仅对有计数和单价的调用显示估算费用，未设置时显示未计价。工作台顶部的模拟点数单独统计。
 
 ## V5.3 · 如果创建工单失败，运输异常会重复登记吗？
 

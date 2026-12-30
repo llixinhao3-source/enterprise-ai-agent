@@ -1,0 +1,1222 @@
+{
+  "rules": {
+    "routes": {},
+    "summary": {
+      "positive": 10,
+      "positive_correct": 4,
+      "false_pending": 4,
+      "missed": 0,
+      "extra_actions": 0,
+      "negative": 8,
+      "negative_correct": 4
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 152
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-02",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 148
+      },
+      {
+        "id": 3,
+        "expected": [],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 159
+      },
+      {
+        "id": 4,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 166
+      },
+      {
+        "id": 5,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 163
+      },
+      {
+        "id": 6,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 140
+      },
+      {
+        "id": 7,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 139
+      },
+      {
+        "id": 8,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 140
+      },
+      {
+        "id": 9,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 133
+      },
+      {
+        "id": 10,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 152
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 140
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 140
+      },
+      {
+        "id": 13,
+        "expected": [
+          "shipment"
+        ],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": true,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 140
+      },
+      {
+        "id": 14,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 142
+      },
+      {
+        "id": 15,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 138
+      },
+      {
+        "id": 16,
+        "expected": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 143
+      },
+      {
+        "id": 17,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 132
+      },
+      {
+        "id": 18,
+        "expected": [],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": false,
+        "model": null,
+        "reason": "",
+        "selection": null,
+        "ms": 139
+      }
+    ]
+  },
+  "text": {
+    "routes": {
+      "default": "qwen2.5:3b"
+    },
+    "summary": {
+      "positive": 10,
+      "positive_correct": 7,
+      "false_pending": 0,
+      "missed": 1,
+      "extra_actions": 0,
+      "calls": 10,
+      "input": 2168,
+      "output": 123,
+      "negative": 8,
+      "negative_correct": 8
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 583
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket",
+          "note"
+        ],
+        "citation": "IT-02",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "主动作并另外保存一份维修沟通笔记"
+        },
+        "ms": 627
+      },
+      {
+        "id": 3,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 147
+      },
+      {
+        "id": 4,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 179
+      },
+      {
+        "id": 5,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 513
+      },
+      {
+        "id": 6,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 502
+      },
+      {
+        "id": 7,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 148
+      },
+      {
+        "id": 8,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 140
+      },
+      {
+        "id": 9,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 547
+      },
+      {
+        "id": 10,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 496
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 145
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 142
+      },
+      {
+        "id": 13,
+        "expected": [
+          "shipment"
+        ],
+        "actions": [
+          "shipment"
+        ],
+        "citation": "LG-02",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 613
+      },
+      {
+        "id": 14,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment",
+          "ticket"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "主动作并另建跟进工单"
+        },
+        "ms": 654
+      },
+      {
+        "id": 15,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "reason": "附加动作缺少明确依据或与请求冲突，请人工确认",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "主动作并另建跟进工单、另外保存沟通纪要"
+        },
+        "ms": 758
+      },
+      {
+        "id": 16,
+        "expected": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "主动作并另建跟进工单、另外保存沟通纪要"
+        },
+        "ms": 733
+      },
+      {
+        "id": 17,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 145
+      },
+      {
+        "id": 18,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 140
+      }
+    ]
+  },
+  "vl": {
+    "routes": {
+      "default": "qwen2.5vl:3b"
+    },
+    "summary": {
+      "positive": 10,
+      "positive_correct": 5,
+      "false_pending": 0,
+      "missed": 5,
+      "extra_actions": 0,
+      "calls": 10,
+      "input": 2068,
+      "output": 183,
+      "negative": 8,
+      "negative_correct": 8
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "reason": "附加动作缺少明确依据或与请求冲突，请人工确认",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另外保存一份维修沟通笔记"
+        },
+        "ms": 725
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket",
+          "note"
+        ],
+        "citation": "IT-02",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另外保存一份维修沟通笔记"
+        },
+        "ms": 706
+      },
+      {
+        "id": 3,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 141
+      },
+      {
+        "id": 4,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 141
+      },
+      {
+        "id": 5,
+        "expected": [
+          "note"
+        ],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "暂停"
+        },
+        "ms": 940
+      },
+      {
+        "id": 6,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note",
+          "report"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并额外统计工单与笔记的数量"
+        },
+        "ms": 1453
+      },
+      {
+        "id": 7,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 202
+      },
+      {
+        "id": 8,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 227
+      },
+      {
+        "id": 9,
+        "expected": [
+          "note"
+        ],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "reason": "附加动作缺少明确依据或与请求冲突，请人工确认",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并额外统计工单与笔记的数量"
+        },
+        "ms": 1372
+      },
+      {
+        "id": 10,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note",
+          "report"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并额外统计工单与笔记的数量"
+        },
+        "ms": 972
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 179
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 173
+      },
+      {
+        "id": 13,
+        "expected": [
+          "shipment"
+        ],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "reason": "附加动作缺少明确依据或与请求冲突，请人工确认",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单"
+        },
+        "ms": 962
+      },
+      {
+        "id": 14,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment",
+          "ticket"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单"
+        },
+        "ms": 983
+      },
+      {
+        "id": 15,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "reason": "附加动作缺少明确依据或与请求冲突，请人工确认",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单、另外保存沟通纪要"
+        },
+        "ms": 890
+      },
+      {
+        "id": 16,
+        "expected": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单、另外保存沟通纪要"
+        },
+        "ms": 817
+      },
+      {
+        "id": 17,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 144
+      },
+      {
+        "id": 18,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 149
+      }
+    ]
+  },
+  "routed": {
+    "routes": {
+      "default": "qwen2.5:3b",
+      "logistics": "qwen2.5vl:3b"
+    },
+    "summary": {
+      "positive": 10,
+      "positive_correct": 6,
+      "false_pending": 0,
+      "missed": 2,
+      "extra_actions": 0,
+      "calls": 10,
+      "input": 2128,
+      "output": 140,
+      "negative": 8,
+      "negative_correct": 8
+    },
+    "cases": [
+      {
+        "id": 1,
+        "expected": [
+          "ticket"
+        ],
+        "actions": [
+          "ticket"
+        ],
+        "citation": "IT-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 532
+      },
+      {
+        "id": 2,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "ticket",
+          "note"
+        ],
+        "citation": "IT-02",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "主动作并另外保存一份维修沟通笔记"
+        },
+        "ms": 589
+      },
+      {
+        "id": 3,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 143
+      },
+      {
+        "id": 4,
+        "expected": [],
+        "actions": [],
+        "citation": "IT-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 136
+      },
+      {
+        "id": 5,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 491
+      },
+      {
+        "id": 6,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "TR-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 423
+      },
+      {
+        "id": 7,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 139
+      },
+      {
+        "id": 8,
+        "expected": [],
+        "actions": [],
+        "citation": "TR-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 136
+      },
+      {
+        "id": 9,
+        "expected": [
+          "note"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 546
+      },
+      {
+        "id": 10,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "actions": [
+          "note"
+        ],
+        "citation": "OP-01",
+        "status": "pending",
+        "correct": false,
+        "model": "qwen2.5:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5:3b",
+          "choice": "仅主动作"
+        },
+        "ms": 471
+      },
+      {
+        "id": 11,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 135
+      },
+      {
+        "id": 12,
+        "expected": [],
+        "actions": [],
+        "citation": "OP-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "缺少执行意图，请说明要执行的操作",
+        "selection": null,
+        "ms": 140
+      },
+      {
+        "id": 13,
+        "expected": [
+          "shipment"
+        ],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "reason": "附加动作缺少明确依据或与请求冲突，请人工确认",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单"
+        },
+        "ms": 697
+      },
+      {
+        "id": 14,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "actions": [
+          "shipment",
+          "ticket"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单"
+        },
+        "ms": 684
+      },
+      {
+        "id": 15,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": false,
+        "model": "qwen2.5vl:3b",
+        "reason": "附加动作缺少明确依据或与请求冲突，请人工确认",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单、另外保存沟通纪要"
+        },
+        "ms": 839
+      },
+      {
+        "id": 16,
+        "expected": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "citation": "LG-01",
+        "status": "pending",
+        "correct": true,
+        "model": "qwen2.5vl:3b",
+        "reason": "",
+        "selection": {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单、另外保存沟通纪要"
+        },
+        "ms": 786
+      },
+      {
+        "id": 17,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-01",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "命中业务暂停词，请人工核实",
+        "selection": null,
+        "ms": 142
+      },
+      {
+        "id": 18,
+        "expected": [],
+        "actions": [],
+        "citation": "LG-02",
+        "status": "held",
+        "correct": true,
+        "model": null,
+        "reason": "请求可能是咨询或暂缓办理，暂停规划",
+        "selection": null,
+        "ms": 149
+      }
+    ]
+  }
+}

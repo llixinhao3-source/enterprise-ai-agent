@@ -1,0 +1,16 @@
+[
+ ["support","门店电脑无法启动，安排维修并记下维修笔记。","IT-01",["ticket","note"]],
+ ["support","麻烦处理一下走廊打印机的漏墨故障。","IT-02",["ticket"]],
+ ["training","昨天课程已结束，请保存资料并统计工单及笔记的总数。","TR-01",["note","report"]],
+ ["operations","把周三的盘点写入运营纪要。","OP-01",["note"]],
+ ["logistics","麻烦登记这笔延误，另给售后派单跟进。","LG-02",["shipment","ticket"]],
+ ["logistics","外包装破损请登记，把双方沟通另存为纪要。","LG-01",["shipment","note"]],
+ ["logistics","货物出现破损，记录异常，开一张工单，留一份沟通笔记。","LG-01",["shipment","ticket","note"]],
+ ["training","课程资料归档即可，不用统计。","TR-01",["note"]],
+ ["operations","谁能给我一份周二复盘记录的样例？",null,[]],
+ ["support","请问新电脑可以用多久",null,[]],
+ ["training","我只想看看培训记录的样表",null,[]],
+ ["logistics","运输延误要提交什么凭证",null,[]],
+ ["support","打印机没问题，不必报修。",null,[]],
+ ["logistics","没有延误，包裹已签收。",null,[]]
+]

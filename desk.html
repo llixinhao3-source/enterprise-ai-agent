@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 6.0</title>
+  <title>流程工作台 · Enterprise Agent 6.1</title>
   <style>
     * {
       box-sizing: border-box;
@@ -353,6 +353,8 @@
           aria-label="会话编号"
         />
         <textarea id="text" aria-label="任务内容"></textarea>
+        <label id="planSwitch" hidden><input type="checkbox" id="autoPlan"> 让模型建议附加步骤</label>
+        <p id="planHint" hidden><small id="planRoute"></small></p>
         <p><small>复核通过并获批后，按下列顺序执行</small></p>
         <div id="nodes"></div>
         <div id="extras" class="row"></div>
@@ -598,6 +600,16 @@
     function draw() {
       const s = flows[$("flow").value];
       if (!s) return;
+      const automatic=$("autoPlan").checked;
+      $("planSwitch").hidden=!s.planner || !can("submitter");
+      $("autoPlan").disabled=!!extra.length || !!$("version").value;
+      $("planHint").hidden=$("planSwitch").hidden;
+      $("planRoute").textContent=$("autoPlan").disabled ?
+        "选择空白草稿并移除手工步骤，即可开启智能规划。" :
+        s.planner + " · " + (automatic ? "提交后查看计划。模型可建议暂停，执行仍需审批。" : "仅在勾选后调用规划模型。");
+      $("extras").hidden=automatic;
+      $("version").disabled=automatic;
+      $("publish").disabled=automatic || !can("admin");
       $("editor").hidden = !extra.length;
       const names = [s.tool, ...board()];
       $("nodes").replaceChildren();
@@ -668,10 +680,16 @@
       $("revisionHint").textContent = selectedVersion()
         ? "将提交版本 " + selectedVersion()
         : "当前为草稿，提交时保存步骤快照";
-      $("estimate").textContent =
+      $("estimate").textContent = automatic ? "生成计划后核对步骤与点数" :
         "预计 " + names.reduce((sum, k) => sum + tools[k].units, 0) + " 模拟点";
     }
     let versions = [];
+    $("autoPlan").onchange=draw;
+    function submission() {
+      if ($("autoPlan").checked) return {auto_plan:true};
+      const revision=selectedVersion();
+      return revision ? {revision} : config();
+    }
     function config() {
       return { extra, branch: extra.length ? branch() : null };
     }
@@ -728,6 +746,7 @@
     $("restore").onclick = () => run(() => publish(true));
 
     async function choose() {
+      $("autoPlan").checked=false;
       const s = flows[$("flow").value];
       $("goal").textContent = s.goal;
       $("text").value = s.example;
@@ -748,7 +767,7 @@
         (b.enabled ? b.period + " 可用 ¥" + b.remaining_cny : "未启用");
       $("stageCosts").replaceChildren(
         ...Object.entries(b.stages || {}).map(([name, stage]) =>
-          item("p", (name === "retriever" ? "向量检索" : "生成复核") +
+          item("p", (name === "selector" ? "智能规划" : name === "retriever" ? "向量检索" : "生成复核") +
             " · " + stage.attempts + " 次 · 已估算 ¥" + stage.spent_cny +
             " · 预留 ¥" + stage.held_cny)
         )
@@ -842,6 +861,10 @@
         ...(j.context?.memory || []).map(
           (m) => "此前完成 #" + m.job + " · " + m.text,
         ),
+        ...(j.context?.selection ? [
+          "模型规划 · " + j.context.selection.model + " · " + j.context.selection.choice,
+          "计划共 " + j.steps.reduce((sum,step)=>sum+step[1],0) + " 模拟点"
+        ] : []),
         ...(j.context?.reason ? [j.context.reason] : []),
         steps.join(" → "),
         ...(j.context
@@ -980,8 +1003,7 @@
     $("batchStart").onclick=()=>run(async()=>{
       const lines=$("batchLines").value.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
       if (!lines.length || lines.length>100) throw Error("请填写 1 到 100 行资料");
-      const revision=selectedVersion();
-      const options=revision ? {revision} : config();
+      const options=submission();
       const items=lines.map(text=>({scenario:$("flow").value,thread:$("thread").value.trim(),text,...options}));
       const signature=JSON.stringify(items);
       if(batchRequest?.signature!==signature)
@@ -1136,7 +1158,7 @@
           reading("ledger",b.period+" 月额度","¥"+b.limit_cny);
           reading("ledger","已估算 / 预留","¥"+b.spent_cny+" / ¥"+b.held_cny);
           reading("ledger",+b.over_cny?"超额":"可用余额","¥"+(+b.over_cny?b.over_cny:b.remaining_cny));
-          for(const [name,s] of Object.entries(b.stages))reading("ledger",name==="reviewer"?"生成复核":"向量检索","¥"+s.spent_cny);
+          for(const [name,s] of Object.entries(b.stages))reading("ledger",name==="selector"?"智能规划":name==="reviewer"?"生成复核":"向量检索","¥"+s.spent_cny);
           $("ledger").append(item("small","当月账本单独统计，不随日期筛选变化。"));
         }
         calculate();
@@ -1167,6 +1189,8 @@
         key = $("key").value;
         $("key").value = "";
         role = "";
+        $("autoPlan").checked=false;
+        $("planSwitch").hidden=$("planHint").hidden=true;
         $("views").hidden=true;
         viewBoard(false);
         clearBoard();
@@ -1241,7 +1265,7 @@
             scenario: $("flow").value,
             text: $("text").value,
             thread: $("thread").value.trim(),
-            ...(selectedVersion() ? { revision: selectedVersion() } : config()),
+            ...submission(),
           });
         } catch (err) {
           const b = await api("/budget").catch(() => null);

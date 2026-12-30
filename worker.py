@@ -1,18 +1,24 @@
 """JSON messages across separate retrieval, planning and review processes."""
 
-import json, os, sys
-from runtime import infer
+import json
+import os
+import sys
+
+import planning
 from evidence import retrieve
+from runtime import infer
 
 
 def run(role, data):
+    if role == "selector":
+        return planning.select(data)
     policy, text = data["policy"], data["text"]
     if role == "retriever":
         return retrieve(data)
     source = data["evidence"]["source"]
-    plan = dict(
-        tool=policy["tool"], text=text, citation=source["id"] if source else None
-    )
+    plan = {
+        "tool": policy["tool"], "text": text, "citation": source["id"] if source else None
+    }
     if role == "planner":
         return plan
     if role != "reviewer":
@@ -45,11 +51,11 @@ def run(role, data):
             ["pass", "hold"],
             usage,
         )
-    return dict(
-        verdict=verdict,
-        usage=usage,
-        reason=reason or ("模型复核未通过" if verdict == "hold" else ""),
-    )
+    return {
+        "verdict": verdict,
+        "usage": usage,
+        "reason": reason or ("模型复核未通过" if verdict == "hold" else ""),
+    }
 
 
 if __name__ == "__main__":
