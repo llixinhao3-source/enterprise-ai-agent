@@ -5,6 +5,7 @@ import json
 import sqlite3
 
 import delivery_queue
+import file_tools
 import governance
 import handoff
 import model_gateway
@@ -31,7 +32,8 @@ __all__ = [
 def connect(path):
     db = sqlite3.connect(path, check_same_thread=False)
     db.executescript(
-        delivery_queue.SCHEMA
+        file_tools.SCHEMA
+        + delivery_queue.SCHEMA
         + handoff.SCHEMA
         + workspace.SCHEMA
         + workflows.SCHEMA

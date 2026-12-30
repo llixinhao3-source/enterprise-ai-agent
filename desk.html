@@ -271,6 +271,11 @@
     #evidenceView textarea {width:100%;height:80px;min-height:72px;margin:8px 0}
     #evidenceView select {width:100%;margin-top:10px}
     #qualitySamples {margin-top:12px}
+    #filePanel {flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+    #filePanel input,#filePanel select {display:block;width:100%;min-width:0;margin-bottom:10px}
+    #filePanel small {display:block;margin-bottom:10px}
+    #fileRules .row {margin-bottom:10px}
+    #fileRules small {margin-left:8px}
     #gatewayForm {margin-top:20px;border-top:1px solid #42606a;overflow-wrap:anywhere}
     #gatewayForm select,#gatewayForm input[type=number] {display:block;width:100%;margin:5px 0 12px}
     #gatewayForm fieldset {border:0;padding:0;min-width:0;margin:12px 0}
@@ -473,6 +478,12 @@
       <details id="pluginPanel">
         <summary>插件管理</summary>
         <div id="catalog"></div>
+        <div id="fileAdmin" hidden>
+          <h2>文件工具</h2>
+          <p>勾选可用场景，全部取消即停用。表格检查需要 Docker。保存后，旧授权失效。</p>
+          <button id="discoverFiles">发现 MCP 工具</button>
+          <div id="fileRules"></div>
+        </div>
         <form id="gatewayForm" hidden>
           <h2>模型与工具网关</h2>
           <div id="gatewayModels"></div>
@@ -909,6 +920,96 @@
       $("myInbox").hidden=!$("inboxItems").childElementCount;
     }
     $("moreInbox").onclick=()=>run(()=>loadInbox(inboxCursor));
+    let fileCatalog=[];
+    const fileStates={pending:"待授权",approved:"已授权",running:"核对中",done:"已完成",expired:"已过期",failed:"执行失败，请检查环境后重新申请",rejected:"已退回"};
+    $("discoverFiles").onclick=()=>run(async()=>{
+      const found=await api("/file-tools?discover=true");
+      $("fileRules").replaceChildren();
+      for(const t of found){
+        const section=item("div","");
+        section.append(item("p",t.title+" · "+(t.detected?"已发现":"未发现")+(t.changed?" · 实现已变更":"")));
+        const scopes=item("div","");
+        scopes.className="row";
+        for(const name of t.scenarios){
+          const label=item("label",""), box=item("input","");
+          box.type="checkbox";box.value=name;box.checked=t.allowed.includes(name);
+          label.append(box,document.createTextNode(" "+flows[name].title));
+          scopes.append(label);
+        }
+        const status=item("small","版本 "+t.revision);
+        section.append(scopes,button("保存授权范围",()=>run(async()=>{
+          const allowed=Array.from(scopes.querySelectorAll("input:checked"),el=>el.value);
+          const result=await api("/file-tools/"+t.name,{expected:t.revision,allowed},"PUT");
+          t.revision=result.revision;
+          status.textContent="已保存 · 版本 "+t.revision;
+          fileCatalog=await api("/file-tools");
+          if($("id").value)display(await api("/jobs/"+$("id").value));
+        })),status);
+        $("fileRules").append(section);
+      }
+    });
+    function filePanel(j,wrap){
+      const owner=can("submitter") && j.approval.compatible && (!j.approval.owner||j.approval.self);
+      const allowed=fileCatalog.filter(t=>t.allowed.includes(j.scenario));
+      if(!(owner&&allowed.length) && !j.file_checks?.length)return;
+      const box=item("details",""),base="/jobs/"+j.id+"/files";
+      box.id="filePanel";
+      box.append(item("summary","文件检查 · 单独授权"));
+      const reload=async()=>{
+        display(await api("/jobs/"+j.id));
+        if($("filePanel"))$("filePanel").open=true;
+      };
+      const file=item("input","");
+      file.type="file";file.accept=".txt,.csv";file.setAttribute("aria-label","选择待检查文件");
+      async function bytes(){
+        const f=file.files[0];
+        if(!f || !f.size || f.size>65536)throw Error("请选择 1 至 65536 字节的文件");
+        return f.arrayBuffer();
+      }
+      if(owner && allowed.length){
+        const selection=item("select","");
+        selection.setAttribute("aria-label","文件工具");
+        for(const t of allowed)selection.add(new Option(t.title+" "+t.suffix,t.name));
+        box.append(item("p","仅限 UTF-8，最大 64 KiB。申请只发送文件指纹和大小，授权后请重新选择同一文件。"),
+          file,selection,button("申请检查",()=>run(async()=>{
+            const data=await bytes();
+            if(!crypto.subtle)throw Error("请使用本机地址或 HTTPS");
+            const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",data)),n=>n.toString(16).padStart(2,"0")).join("");
+            await api(base,{name:selection.value,digest,size:data.byteLength});
+            await reload();
+          })));
+      }
+      for(const entry of j.file_checks||[]){
+        const row=item("div",""),url=base+"/"+entry.id;
+        const t=allowed.find(t=>t.name===entry.name);
+        const stale=(!t||t.revision!==entry.revision)&&["approved","pending"].includes(entry.state);
+        row.append(item("p",(t?.title||entry.name)+" · "+entry.size+" 字节 · "+(stale?"策略已变更":fileStates[entry.state])),
+          item("small","SHA-256 "+entry.digest));
+        if(!stale && entry.state==="pending" && can("reviewer") && !j.approval.self && j.approval.compatible){
+          for(const approved of [true,false])row.append(button(approved?"授权一次":"拒绝授权",()=>run(async()=>{
+            await api(url+"/decision",{approved});await reload();
+          })));
+        }
+        if(!stale && entry.state==="approved" && owner){
+          row.append(button("检查所选文件",()=>run(async()=>{
+            const text=new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await bytes());
+            try{await api(url+"/run",{text})}finally{await reload()}
+          }),true));
+        }
+        if(entry.output){
+          const o=entry.output;
+          row.append(item("p","lines" in o?o.lines+" 行 · "+o.characters+" 个非空白字符":o.rows+" 行 · "+o.columns+" 列 · "+o.empty_cells+" 个空单元格"));
+          row.append(button("下载检查报告",()=>{
+            const link=item("a","");
+            link.href=URL.createObjectURL(new Blob([JSON.stringify(entry,null,2)],{type:"application/json"}));
+            link.download="check-"+j.id+"-"+entry.name+".json";link.click();
+            setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+          }));
+        }
+        box.append(row);
+      }
+      wrap.append(box);
+    }
     let gatewayData=null;
     function drawTool(){
       const k=$("gatewayTool").value,t=gatewayData.tools[k];
@@ -973,6 +1074,8 @@
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      $("fileAdmin").hidden=!can("admin");
+      fileCatalog=await api("/file-tools");
       $("deliveries").hidden=!(can("admin")||can("reviewer"));
       if(!$("deliveries").hidden && $("deliveries").open)await monitorWorkers();
       await loadInbox();
@@ -1225,6 +1328,7 @@
         await showTrace(j);
         $("evidenceView").scrollIntoView({block:"nearest"});
       })));
+      if(j.status==="done")filePanel(j,wrap);
       if (!can("reviewer") || j.approval.self || !j.approval.compatible) return;
       const decide = (path, body) =>
         run(async () => {
@@ -1549,6 +1653,9 @@
         clearTrace();
         $("myInbox").hidden=true;
         $("inboxItems").replaceChildren();
+        fileCatalog=[];
+        $("fileAdmin").hidden=true;
+        $("fileRules").replaceChildren();
         gatewayData=null;
         $("pluginPanel").open=false;
         $("gatewayForm").hidden=true;

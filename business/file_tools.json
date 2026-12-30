@@ -1,0 +1,4 @@
+{
+  "text_metrics": {"title":"文本行数与字数","suffix":".txt","scenarios":["operations","training","support"]},
+  "csv_quality": {"title":"表格完整性检查","suffix":".csv","scenarios":["operations","training","logistics"]}
+}

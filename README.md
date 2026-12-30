@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V6.8 · 批准一项任务，就能读取后续文件吗？
+
+文件检查需要单独授权。管理员按业务场景启用 MCP 工具。提交人先发文件指纹和大小，审批通过后才发送内容。替换文件、重复调用或权限变更都会被拦截。
+
+培训归档和运营复盘都通过了真实 MCP 文本统计。CSV 检查仅允许在 Docker 中运行，本机缺少 Docker 时两次请求均停止，没有输出。
+
+[试用与授权边界](FILE_TOOLS.md) · [业务配置](business/file_tools.json) · [MCP 服务](file_provider.py) · [复现实验](verify_file_tools.py) · [本机记录](experiments/file_tools/local.json)
+
 ## V6.7 · 审批通过后，执行进程突然退出了怎么办？
 
 审批人可直接执行，也可按优先级交给后台。首选执行端离线时，其他进程能接手。工作台显示领取状态、等待处理的任务、模拟点数与模型估算费用。

@@ -9,6 +9,7 @@ from pathlib import Path
 import budget
 import decisions
 import delivery_queue
+import file_tools
 import governance
 import handoff
 import model_gateway
@@ -285,6 +286,7 @@ def inspect_job(job):
             children=children,
             id=job,
             approval=governance.snapshot(db, job),
+            file_checks=file_tools.history(db, job) if row[2] == "done" else [],
             text=row[0],
             action=row[1],
             status=row[2],

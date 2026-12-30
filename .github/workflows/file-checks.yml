@@ -1,0 +1,30 @@
+name: MCP file checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/file-checks.yml"
+      - "file_provider.py"
+      - "file_tools.py"
+      - "csv_check.py"
+      - "verify_file_tools.py"
+      - "business/file_tools.json"
+permissions:
+  contents: read
+jobs:
+  file-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest test_file_tools
+      - run: docker pull python:3.12-slim
+      - name: Check both scenarios with real containers
+        run: python verify_file_tools.py --require-docker

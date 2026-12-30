@@ -8,6 +8,7 @@ import batches
 import budget
 import dashboard
 import delivery_queue
+import file_tools
 import governance
 import handoff
 import jobqueue
@@ -491,6 +492,62 @@ def audit(actor: Actor, job: int | None = None, before: int | None = None):
     require(actor, "admin")
     with s.database() as db:
         return governance.events(db, job, before)
+
+
+class Registration(BaseModel, extra="forbid"):
+    expected: int = Field(ge=0, strict=True)
+    allowed: list[str] = Field(max_length=32)
+
+
+class FileRequest(BaseModel, extra="forbid"):
+    name: str = Field(max_length=64)
+    digest: str = Field(pattern="^[0-9a-f]{64}$")
+    size: int = Field(ge=1, le=65536, strict=True)
+
+
+class FileDecision(BaseModel, extra="forbid"):
+    approved: StrictBool
+
+
+class FileInput(BaseModel, extra="forbid"):
+    text: str = Field(min_length=1, max_length=65536)
+
+
+@router.get("/file-tools")
+def file_catalog(actor: Actor, discover: bool = False):
+    if discover:
+        require(actor, "admin")
+    with s.database() as db:
+        return file_tools.catalog(db, discover)
+
+
+@router.put("/file-tools/{name}")
+def enable_file_tool(name: str, body: Registration, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return file_tools.register(db, name, body.expected, body.allowed)
+
+
+@router.post("/jobs/{job}/files")
+def propose_file(job: int, body: FileRequest, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return file_tools.request(db, job, body.name, body.digest, body.size)
+
+
+@router.post("/jobs/{job}/files/{key}/decision")
+def review_file(job: int, key: str, body: FileDecision, actor: Actor):
+    require(actor, "reviewer")
+    with s.database() as db:
+        file_tools.review(db, job, key, body.approved)
+    return {"approved": body.approved}
+
+
+@router.post("/jobs/{job}/files/{key}/run")
+def execute_file(job: int, key: str, body: FileInput, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return file_tools.run(db, job, key, body.text)
 
 
 app.include_router(router)

@@ -1,0 +1,20 @@
+{
+  "detected": 2,
+  "results": {
+    "training/text_metrics": {
+      "lines": 2,
+      "characters": 5,
+      "bytes": 16
+    },
+    "training/csv_quality": "blocked; no output",
+    "operations/text_metrics": {
+      "lines": 2,
+      "characters": 5,
+      "bytes": 16
+    },
+    "operations/csv_quality": "blocked; no output"
+  },
+  "before_approval_http": 409,
+  "changed_file_http": 409,
+  "replay_http": 409
+}
