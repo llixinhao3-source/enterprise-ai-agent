@@ -1,0 +1,31 @@
+{
+  "run": "https://github.com/llixinhao3-source/enterprise-ai-agent/actions/runs/52726410108",
+  "commit": "6e6a6e6ead8ebbad3ddc88e78b70845fc842d114",
+  "command": "python verify_file_tools.py --require-docker",
+  "detected": 2,
+  "results": {
+    "training/text_metrics": {
+      "lines": 2,
+      "characters": 5,
+      "bytes": 16
+    },
+    "training/csv_quality": {
+      "rows": 2,
+      "columns": 2,
+      "empty_cells": 1
+    },
+    "operations/text_metrics": {
+      "lines": 2,
+      "characters": 5,
+      "bytes": 16
+    },
+    "operations/csv_quality": {
+      "rows": 2,
+      "columns": 2,
+      "empty_cells": 1
+    }
+  },
+  "before_approval_http": 409,
+  "changed_file_http": 409,
+  "replay_http": 409
+}

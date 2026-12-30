@@ -50,6 +50,8 @@ docker pull python:3.12-slim
 python verify_file_tools.py --require-docker
 ```
 
+[Linux 严格验证](https://github.com/llixinhao3-source/enterprise-ai-agent/actions/runs/52726410108)已通过。[日志提取结果](experiments/file_tools/linux.json)显示，培训和运营各完成一次文本统计与一次真实容器检查。两次 CSV 输出均为 2 行数据、2 列、1 个空单元格。工作流还运行了 10 项文件工具测试。该实验验证了调用链及预期结果，未单独压测资源上限。
+
 [本机记录](experiments/file_tools/local.json) 使用合成资料。运营与培训分别通过真实 MCP 文本调用。未获批、替换文件和重复使用授权均返回 HTTP 409。本机缺少 Docker，两次 CSV 请求均停止且没有输出。普通验证允许 CSV 返回失败，严格验证要求两个场景都得到正确表格结果。
 
 [测试](test_file_tools.py) 还覆盖并发抢占、具名角色、策略撤销、超时清理和结果字段限制。命令参数检查及模拟超时不能证明容器实际隔离效果。

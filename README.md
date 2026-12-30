@@ -10,9 +10,9 @@
 
 文件检查需要单独授权。管理员按业务场景启用 MCP 工具。提交人先发文件指纹和大小，审批通过后才发送内容。替换文件、重复调用或权限变更都会被拦截。
 
-培训归档和运营复盘都通过了真实 MCP 文本统计。CSV 检查仅允许在 Docker 中运行，本机缺少 Docker 时两次请求均停止，没有输出。
+[GitHub Actions 实测](https://github.com/llixinhao3-source/enterprise-ai-agent/actions/runs/52726410108)通过。培训归档和运营复盘共用两个工具，4 次检查均得到预期结果。CSV 检查在 Linux Docker 容器中识别出 1 个空单元格。本机没有 Docker 时，两次 CSV 请求均停止。
 
-[试用与授权边界](FILE_TOOLS.md) · [业务配置](business/file_tools.json) · [MCP 服务](file_provider.py) · [复现实验](verify_file_tools.py) · [本机记录](experiments/file_tools/local.json)
+[试用与授权边界](FILE_TOOLS.md) · [业务配置](business/file_tools.json) · [MCP 服务](file_provider.py) · [复现实验](verify_file_tools.py) · [容器实测](experiments/file_tools/linux.json) · [本机记录](experiments/file_tools/local.json)
 
 ## V6.7 · 审批通过后，执行进程突然退出了怎么办？
 
