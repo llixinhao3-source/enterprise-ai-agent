@@ -21,6 +21,7 @@ import library
 import media_release
 import model_gateway
 import model_policy
+import monthly
 import planning
 import production
 import quality
@@ -667,6 +668,53 @@ def files_view(scene: str, actor: Actor):
         return data_center.view(db, scene, actor in ("admin", "demo"))
 
 
+class MonthQuery(BaseModel, extra="forbid"):
+    period: str = Field(pattern="^[0-9]{4}-[0-9]{2}$")
+    question: str = Field(default="", max_length=160)
+
+
+class Assignment(BaseModel, extra="forbid"):
+    period: str = Field(pattern="^[0-9]{4}-[0-9]{2}$")
+    key: str = Field(min_length=1, max_length=64)
+    fingerprint: str = Field(pattern="^[a-f0-9]{64}$")
+    assignee: str = Field(min_length=1, max_length=48)
+
+
+class CaseAction(BaseModel, extra="forbid"):
+    expected: int = Field(ge=1, strict=True)
+    action: Literal["submit", "return", "close"]
+    note: str = Field(default="", max_length=300)
+
+
+@router.post("/library/{scene}/files/monthly")
+def monthly_report(scene: str, body: MonthQuery):
+    data_center.rule(scene)
+    monthly.shift(body.period, -12)
+    view, model = monthly.intent(body.question.strip(), s.database)
+    with s.database() as db:
+        db.execute("BEGIN")
+        return monthly.overview(db, scene, body.period, view, model)
+
+
+@router.get("/library/{scene}/files/cases")
+def monthly_cases(scene: str):
+    with s.database() as db:
+        return monthly.cases(db, scene)
+
+
+@router.post("/library/{scene}/files/cases")
+def monthly_assign(scene: str, body: Assignment, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db, db:
+        return monthly.assign(db, scene, **body.model_dump())
+
+
+@router.post("/library/{scene}/files/cases/{case}")
+def monthly_action(scene: str, case: str, body: CaseAction):
+    with s.database() as db, db:
+        return monthly.advance(db, scene, case, **body.model_dump())
+
+
 class AnalysisQuestion(BaseModel, extra="forbid"):
     question: str = Field(min_length=1, max_length=160)
 
@@ -677,9 +725,9 @@ def analyze_files(scene: str, body: AnalysisQuestion):
 
 
 @router.get("/library/{scene}/files/examples")
-def files_examples(scene: str, actor: Actor):
+def files_examples(scene: str, actor: Actor, history: bool = False):
     require(actor, "admin")
-    return sample_documents.samples(scene)
+    return sample_documents.samples(scene, history)
 
 
 @router.post("/library/{scene}/files/preview")

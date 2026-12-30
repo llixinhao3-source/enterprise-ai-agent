@@ -1,0 +1,248 @@
+{
+  "scene": "operations",
+  "period": "2026-12",
+  "view": "经营月报",
+  "model": "规则",
+  "unit": "元",
+  "summary": "2026-12 核实合计 100.00元，环比 +25.00%，同比 +100.00%。本月有 3 组待核对。",
+  "months": [
+    {
+      "month": "2026-12",
+      "amount": "100.00",
+      "verified": 1,
+      "issues": 3,
+      "rows": [
+        {
+          "key": "A01",
+          "status": "verified",
+          "evidence": [
+            {
+              "name": "示例台账.xlsx",
+              "rev": 1,
+              "location": "Sheet · 第2行",
+              "text": "订单号: Ａ０１ | 金额: 100 | 业务日期: 2026-12-31 | 负责人: 陈一",
+              "value": "100.00"
+            },
+            {
+              "name": "示例回执.pdf",
+              "rev": 1,
+              "location": "第1页 · 第1行",
+              "text": "order_id: A01 | amount: 100",
+              "value": "100.00"
+            },
+            {
+              "name": "示例说明.docx",
+              "rev": 1,
+              "location": "第1段",
+              "text": "order_id: A01 | amount: 100",
+              "value": "100.00"
+            }
+          ],
+          "date": "2026-12-31",
+          "owner": "陈一",
+          "values": [
+            "100.00"
+          ],
+          "spread": null,
+          "label": "核对一致",
+          "action": "已计入核对合计",
+          "period": "2026-12",
+          "fingerprint": "2c42f66c0478c7c654ccb9151ef03a3431647337f31a0de8f5a3fd14ebb33cfc"
+        },
+        {
+          "key": "A02",
+          "status": "conflict",
+          "evidence": [
+            {
+              "name": "示例台账.xlsx",
+              "rev": 1,
+              "location": "Sheet · 第3行",
+              "text": "订单号: A02 | 金额: 20 | 业务日期: 2026-12-31 | 负责人: 林二",
+              "value": "20.00"
+            },
+            {
+              "name": "示例说明.docx",
+              "rev": 1,
+              "location": "第2段",
+              "text": "order_id: A02 | amount: 30",
+              "value": "30.00"
+            }
+          ],
+          "date": "2026-12-31",
+          "owner": "林二",
+          "values": [
+            "20.00",
+            "30.00"
+          ],
+          "spread": "10.00",
+          "label": "数值冲突",
+          "action": "请经办人核对各份原件，确认差异后发布修订版。",
+          "period": "2026-12",
+          "fingerprint": "c65081e150aa2a7f72489dd6e8087d2b749d1143c4fef659523c8a3b2b744c06"
+        },
+        {
+          "key": "A03",
+          "status": "single",
+          "evidence": [
+            {
+              "name": "示例台账.xlsx",
+              "rev": 1,
+              "location": "Sheet · 第4行",
+              "text": "订单号: A03 | 金额: 40 | 业务日期: 2026-12-31 | 负责人: 林二",
+              "value": "40.00"
+            }
+          ],
+          "date": "2026-12-31",
+          "owner": "林二",
+          "values": [
+            "40.00"
+          ],
+          "spread": null,
+          "label": "缺少第二份依据",
+          "action": "请补充另一份独立来源的记录。",
+          "period": "2026-12",
+          "fingerprint": "d6369f5104ba7266de65d8bf9dc040e7416e0eed1e7840baf16a39e658c5c694"
+        },
+        {
+          "key": "A04",
+          "status": "invalid",
+          "evidence": [
+            {
+              "name": "示例台账.xlsx",
+              "rev": 1,
+              "location": "Sheet · 第5行",
+              "text": "订单号: A04 | 金额: 待定 | 业务日期: 2026-12-31 | 负责人: 陈一",
+              "value": null
+            }
+          ],
+          "date": "2026-12-31",
+          "owner": "陈一",
+          "values": [],
+          "spread": null,
+          "label": "字段无效",
+          "action": "请补齐编号或修正数值和单位。",
+          "period": "2026-12",
+          "fingerprint": "774b0c1fad228df28269f1f4ec7cda4b5acaafbf5001da5b96e9c20d60d1d462"
+        }
+      ]
+    },
+    {
+      "month": "2026-11",
+      "amount": "80.00",
+      "verified": 1,
+      "issues": 0,
+      "rows": [
+        {
+          "key": "H2026-11",
+          "status": "verified",
+          "evidence": [
+            {
+              "name": "示例台账.xlsx",
+              "rev": 1,
+              "location": "Sheet · 第6行",
+              "text": "订单号: H2026-11 | 金额: 80 | 业务日期: 2026-11-01 | 负责人: 陈一",
+              "value": "80.00"
+            },
+            {
+              "name": "示例说明.docx",
+              "rev": 1,
+              "location": "第3段",
+              "text": "order_id: H2026-11 | amount: 80 | date: 2026-11-01",
+              "value": "80.00"
+            }
+          ],
+          "date": "2026-11-01",
+          "owner": "陈一",
+          "values": [
+            "80.00"
+          ],
+          "spread": null,
+          "label": "核对一致",
+          "action": "已计入核对合计",
+          "period": "2026-11",
+          "fingerprint": "7e09bf74ce4a7c05ad37b4f6040a59c1c5ab138d97ecb979009a5011e3dd761e"
+        }
+      ]
+    },
+    {
+      "month": "2026-10",
+      "amount": "75.00",
+      "verified": 1,
+      "issues": 0,
+      "rows": [
+        {
+          "key": "H2026-10",
+          "status": "verified",
+          "evidence": [
+            {
+              "name": "示例台账.xlsx",
+              "rev": 1,
+              "location": "Sheet · 第7行",
+              "text": "订单号: H2026-10 | 金额: 75 | 业务日期: 2026-10-01 | 负责人: 陈一",
+              "value": "75.00"
+            },
+            {
+              "name": "示例说明.docx",
+              "rev": 1,
+              "location": "第4段",
+              "text": "order_id: H2026-10 | amount: 75 | date: 2026-10-01",
+              "value": "75.00"
+            }
+          ],
+          "date": "2026-10-01",
+          "owner": "陈一",
+          "values": [
+            "75.00"
+          ],
+          "spread": null,
+          "label": "核对一致",
+          "action": "已计入核对合计",
+          "period": "2026-10",
+          "fingerprint": "ec03c0e69d47a41a2a8775621fc065ac9c8f38711a549eed757a5e920ffa7bbf"
+        }
+      ]
+    },
+    {
+      "month": "2025-12",
+      "amount": "50.00",
+      "verified": 1,
+      "issues": 0,
+      "rows": [
+        {
+          "key": "H2025-12",
+          "status": "verified",
+          "evidence": [
+            {
+              "name": "示例台账.xlsx",
+              "rev": 1,
+              "location": "Sheet · 第8行",
+              "text": "订单号: H2025-12 | 金额: 50 | 业务日期: 2025-12-01 | 负责人: 陈一",
+              "value": "50.00"
+            },
+            {
+              "name": "示例说明.docx",
+              "rev": 1,
+              "location": "第5段",
+              "text": "order_id: H2025-12 | amount: 50 | date: 2025-12-01",
+              "value": "50.00"
+            }
+          ],
+          "date": "2025-12-01",
+          "owner": "陈一",
+          "values": [
+            "50.00"
+          ],
+          "spread": null,
+          "label": "核对一致",
+          "action": "已计入核对合计",
+          "period": "2025-12",
+          "fingerprint": "1fafb5520ce2f8cf4349a2a64dc872333a1a39f5e7efdf70ef1bb7b9779df87c"
+        }
+      ]
+    }
+  ],
+  "mom": "+25.00%",
+  "yoy": "+100.00%",
+  "excluded": [],
+  "unmatched": 0
+}

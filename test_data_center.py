@@ -228,3 +228,87 @@ class Documents(unittest.TestCase):
                 else:
                     with self.assertRaises(ValueError):
                         da.parse(scene, question, date(2027, 1, 1))
+
+    def test_monthly_cases(self):
+        files = self.call("/examples?history=true")
+
+        def publish(batch):
+            token = self.call("/preview", {"files": batch})["token"]
+            self.call("/publish", {"files": batch, "token": token})
+
+        publish(files)
+        period = da.today().isoformat()[:7]
+        report = self.call("/monthly", {"period": period})
+        self.assertEqual((report["mom"], report["yoy"]), ("+25.00%", "+100.00%"))
+        self.assertFalse(
+            self.call("/monthly", {"period": period}, actor="other")["months"][0][
+                "rows"
+            ]
+        )
+        rows = report["months"][0]["rows"]
+        payload = {
+            "period": period,
+            "key": "A02",
+            "fingerprint": rows[1]["fingerprint"],
+            "assignee": "alice",
+        }
+        self.call("/cases", payload, 403, "alice")
+        self.call("/cases", dict(payload, assignee="unknown"), 409)
+        self.call(
+            "/cases", dict(payload, key="A01", fingerprint=rows[0]["fingerprint"]), 409
+        )
+        case = self.call("/cases", payload)[0]
+        self.call("/cases", payload, 409)
+        self.assertEqual(self.call("/cases", actor="alice")[0]["id"], case["id"])
+        self.assertFalse(self.call("/cases", actor="other"))
+        path = "/cases/" + case["id"]
+        action = {"action": "submit", "expected": 1, "note": "已核对"}
+        self.call(path, action, 409)
+        self.call(path, action, actor="alice")
+        self.call(path, action, 409, "alice")
+        self.call(path, {"action": "close", "expected": 2}, 409)
+        self.call(path, {"action": "return", "expected": 2, "note": "请提交修订"})
+        self.call(path, dict(action, expected=3), actor="alice")
+        doc = Document()
+        doc.add_paragraph("订单号:A02 | 金额:20")
+        buf = io.BytesIO()
+        doc.save(buf)
+        publish(
+            [
+                {
+                    "name": files[1]["name"],
+                    "content": base64.b64encode(buf.getvalue()).decode(),
+                }
+            ]
+        )
+        self.call(path, {"action": "close", "expected": 4}, 409, "alice")
+        self.assertEqual(
+            self.call(path, {"action": "close", "expected": 4})[0]["state"], "closed"
+        )
+        self.call("/cases", payload, 409)
+
+    def test_period_split(self):
+        import monthly
+
+        self.assertEqual(monthly.shift("2027-01", -1), "2026-12")
+        self.assertEqual(monthly.change("100", "0"), "基数为零")
+        self.assertEqual(monthly.change(None, "100"), "缺少核实数据")
+        docs = {
+            name: {
+                "rev": 1,
+                "lines": [
+                    ["1", "订单号:X|金额:50|日期:2026-12-01"],
+                    ["2", "订单号:X|金额:80|日期:2027-01-01"],
+                ],
+            }
+            for name in ["a", "b"]
+        }
+        docs["c"] = {"rev": 1, "lines": [["3", "订单号:X|金额:99"]]}
+        grouped, excluded = monthly.split("operations", docs)
+        self.assertEqual(excluded[0]["reason"], "跨月归属不明")
+        self.assertEqual(
+            monthly.one("operations", grouped, "2027-01")["amount"], "80.00"
+        )
+        self.assertEqual(
+            monthly.one("operations", grouped, "2026-12")["amount"], "50.00"
+        )

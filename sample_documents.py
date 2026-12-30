@@ -7,10 +7,12 @@ from data_center import rule
 from document_analysis import today
 
 
-def samples(scene):
+def samples(scene, history=False):
     from docx import Document
     from openpyxl import Workbook
     from reportlab.pdfgen.canvas import Canvas
+
+    from monthly import shift
 
     r = rule(scene)
     files = []
@@ -32,11 +34,19 @@ def samples(scene):
         ("A04", "待定", day, "陈一"),
     ]:
         book.active.append(row)
+    past = []
+    if history:
+        for n, amount in [(-1, 80), (-2, 75), (-12, 50)]:
+            month = shift(day[:7], n)
+            past.append(("H" + month, amount, month + "-01", "陈一"))
+            book.active.append(past[-1])
     add("示例台账.xlsx", book.save)
     key, value = r["key"][-1], r["value"][-1]
     doc = Document()
     doc.add_paragraph(f"{key}: A01 | {value}: 100")
     doc.add_paragraph(f"{key}: A02 | {value}: 30")
+    for code, amount, when, _ in past:
+        doc.add_paragraph(f"{key}: {code} | {value}: {amount} | date: {when}")
     add("示例说明.docx", doc.save)
 
     def pdf(buf):

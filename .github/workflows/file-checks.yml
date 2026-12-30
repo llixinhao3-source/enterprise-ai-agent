@@ -16,6 +16,8 @@ on:
       - "sample_documents.py"
       - "test_data_center.py"
       - "document_analysis.py"
+      - "monthly.py"
+      - "business/monthly.json"
       - "business/analysis.json"
       - "experiments/analysis/questions.json"
       - "production.py"

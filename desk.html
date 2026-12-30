@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 7.7</title>
+  <title>流程工作台 · Enterprise Agent 7.8</title>
   <style>
     * {
       box-sizing: border-box;
@@ -345,6 +345,17 @@
     #docPanel {grid-column:1/-1;border-top:1px solid #40606a;padding-top:22px;min-width:0}
     #docPanel p {color:#c1dbdc;font-size:15px;margin:10px 0}
     #docPanel .row {margin:8px 0}
+    #docOutput #monthly {margin-top:20px;padding:16px 0}
+    #monthly>summary {color:#a0f4cd;font-size:19px;font-weight:600}
+    #monthly input:not([type=month]) {flex:1;min-width:min(230px,100%)}
+    #monthly input,#monthly select {max-width:100%}
+    #monthly .row strong {margin-right:auto}
+    #monthly .monthBars {margin:16px 0}
+    #monthly .monthBars button {display:grid;grid-template-columns:6em 1fr 8em 6em;width:100%;align-items:center;gap:10px;text-align:right;background:none;border:1px solid transparent;padding:9px}
+    #monthly .monthBars button[aria-pressed=true] {border-color:#86dabc;background:#15363d;color:#a0f4cd}
+    #monthly .monthBars button:hover {background:#244953}
+    #monthly .monthBars progress {height:16px;accent-color:#99edcc;width:100%;min-width:0}
+    @media(max-width:640px){#monthly .monthBars button {font-size:13px;grid-template-columns:auto 1fr auto;gap:5px;padding:8px 2px}#monthly .monthBars small {grid-column:3}}
     #analysis {margin:24px 0;padding:18px 0;border-block:1px solid #50707b}
     #analysisQuestion {min-width:0;flex:1}
     #analysis .examples {gap:4px 18px;margin:4px 0}
@@ -457,6 +468,7 @@
         <input type="file" multiple hidden id="docInput" accept=".xlsx,.docx,.pdf">
         <button id="docPick" class="primary">选择文件预览</button>
         <button id="docExample">试用模拟文件</button>
+        <button id="monthDemo">试用跨月样例</button>
         <small>XLSX、DOCX、文字版 PDF，每次最多 4 份，每份 1 MiB</small>
       </div>
       <div id="docOutput" aria-live="polite"></div>
@@ -773,6 +785,137 @@
     const scopeNames={file:"部门文件",builtin:"内置",department:"部门",personal:"备忘"};
     const filesPath=()=>libPath()+"/files";
     const docLabels={verified:"一致",conflict:"数值冲突",single:"缺少第二份依据",invalid:"字段无效"};
+    function monthlyPanel(){
+      const panel=item("details",""),form=item("form",""),period=item("input",""),q=item("input",""),result=item("div","");
+      panel.id="monthly";
+      panel.append(item("summary","经营月报与异常待办"));
+      form.className="row";
+      period.type="month";
+      period.required=true;
+      period.value=new Date(Date.now()+28800000).toISOString().slice(0,7);
+      period.setAttribute("aria-label","报告月份");
+      q.placeholder="可选 · 向本地模型提问，例如“核实金额同比变化多大？”";
+      q.maxLength=160;
+      q.setAttribute("aria-label","月报问题");
+      const submit=item("button","生成月报");
+      submit.className="primary";
+      form.append(period,q,submit);
+      result.setAttribute("aria-live","polite");
+      panel.append(form,result);
+      function request(){
+        run(async()=>{
+          result.replaceChildren(item("p","正在汇总已发布资料…"));
+          try{
+            const data=await api(filesPath()+"/monthly",{period:period.value,question:q.value});
+            draw(data);
+          }catch(err){result.replaceChildren(item("p",err.message))}
+        });
+      }
+      form.onsubmit=e=>{e.preventDefault();request()};
+      period.oninput=q.oninput=()=>result.replaceChildren();
+      panel.ontoggle=()=>{if(panel.open&&!result.childElementCount)request()};
+      function draw(data){
+        const head=item("div","");
+        head.className="row";
+        head.append(item("strong",data.summary),button("下载月报",()=>{
+          const link=item("a","");
+          const {members,cases,...report}=data;
+          link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
+          link.download=data.scene+"-"+data.period+".json";link.click();
+          setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+        }));
+        result.replaceChildren(head,item("small",data.model+" · "+data.view+" · 根据已发布记录比较，未校正月份完整度"));
+        const month=item("select",""),owner=item("select",""),state=item("select",""),list=item("div",""),inbox=item("div","");
+        const filters=item("div","");filters.className="row";
+        for(const [el,name] of [[month,"查看月份"],[owner,"资料负责人"],[state,"核对状态"]]){
+          el.setAttribute("aria-label",name);
+          filters.append(el);
+        }
+        const bars=item("div","");bars.className="monthBars";
+        const max=Math.max(1,...data.months.map(m=>Number(m.amount)));
+        for(const m of data.months){
+          month.add(new Option(m.month,m.month));
+          const b=button(m.month,()=>{month.value=m.month;reset()});
+          const meter=item("progress","");
+          meter.max=max;meter.value=Number(m.amount);
+          b.append(meter,item("span",m.amount===null?"暂无核实数据":m.amount+data.unit),item("small",m.issues+" 组异常"));
+          bars.append(b);
+        }
+        result.append(bars,filters,list);
+        if(data.excluded.length||data.unmatched){
+          const warn=item("details","");
+          warn.append(item("summary","全部资料中有 "+data.excluded.length+" 条日期不明、"+data.unmatched+" 行未匹配，未纳入月报"));
+          for(const x of data.excluded)warn.append(item("p",x.name+" · "+x.location+" · "+x.reason+" · "+x.text));
+          result.append(warn);
+        }
+        result.append(inbox);
+        function update(path,payload){
+          run(async()=>{
+            data.cases=await api(filesPath()+"/cases"+path,payload);
+            showRows();showInbox();
+            inbox.scrollIntoView({block:"nearest"});
+          });
+        }
+        function showInbox(){
+          inbox.replaceChildren();
+          if(!data.cases.length)return;
+          inbox.append(item("h3","本场景待办与办结记录"));
+          for(const c of data.cases){
+            const line=item("div","");line.className="row";
+            line.append(item("strong",c.period+" · "+c.ref+" · "+c.label),item("span",c.assignee+" · "+c.original_status));
+            if(c.note)line.append(item("span",c.note));
+            if(c.can_submit||c.can_review){
+              const note=item("input","");
+              note.placeholder=c.can_submit?"填写处理说明":"退回时填写原因";
+              note.maxLength=300;note.setAttribute("aria-label",c.ref+note.placeholder);
+              line.append(note);
+              for(const [label,action] of c.can_submit?[["提交复核","submit"]]:[["退回","return"],["核实办结","close"]]){
+                line.append(button(label,()=>update("/"+c.id,{expected:c.version,action,note:note.value})));
+              }
+            }
+            inbox.append(line);
+          }
+        }
+        function reset(){
+          for(const [i,b] of Array.from(bars.children).entries())b.setAttribute("aria-pressed",String(i===month.selectedIndex));
+          const rows=data.months[month.selectedIndex].rows;
+          owner.replaceChildren(new Option("全部负责人",""));
+          for(const name of new Set(rows.map(r=>r.owner)))owner.add(new Option(name,name));
+          state.replaceChildren(new Option("全部状态",""),new Option("全部异常","exception"));
+          for(const [key,label] of Object.entries(docLabels))state.add(new Option(label,key));
+          state.value=data.view==="异常跟进"?"exception":data.view==="核实趋势"?"verified":"";
+          showRows();
+        }
+        function showRows(){
+          const rows=data.months[month.selectedIndex].rows.filter(r=>(!owner.value||r.owner===owner.value)&&(!state.value||r.status===state.value||(state.value==="exception"&&r.status!=="verified")));
+          list.replaceChildren(item("p",rows.length+" 组明细 · 筛选仅影响下方列表"));
+          for(const r of rows){
+            const entry=item("details",""),s=item("summary","");
+            s.append(item("strong",r.key||"缺少编号"),item("span",r.label+" · "+r.owner+(r.values.length?" · "+r.values.join(" / ")+data.unit:"")));
+            if(r.status==="verified")s.style.color="#a0f4cd";
+            entry.append(s,item("p",r.action));
+            for(const ref of r.evidence)entry.append(item("div",ref.name+" v"+ref.rev+" · "+ref.location+"　"+ref.text));
+            if(r.status!=="verified"&&r.key&&data.members.length){
+              const open=data.cases.find(c=>c.period===r.period&&c.ref===r.key&&c.state!=="closed");
+              if(open)entry.append(item("p","已交给 "+open.assignee+" · "+open.label));
+              else{
+                const line=item("div",""),choice=item("select","");
+                line.className="row";choice.setAttribute("aria-label","接单成员");
+                choice.add(new Option("选择部门成员",""));
+                for(const m of data.members)choice.add(new Option(m,m));
+                const send=button("确认转交",()=>update("",{period:r.period,key:r.key,fingerprint:r.fingerprint,assignee:choice.value}));
+                send.disabled=true;choice.onchange=()=>send.disabled=!choice.value;
+                line.append(choice,send);entry.append(line);
+              }
+            }
+            list.append(entry);
+          }
+        }
+        month.onchange=reset;owner.onchange=state.onchange=showRows;
+        reset();showInbox();
+      }
+      return panel;
+    }
     function analysisForm(data){
       const section=item("div","");
       section.id="analysis";
@@ -870,7 +1013,7 @@
     function showDocs(data,files){
       const out=$("docOutput"),r=data.report;
       out.replaceChildren();
-      $("docExample").hidden=role!=="demo";
+      $("monthDemo").hidden=$("docExample").hidden=role!=="demo";
       $("docImport").hidden=!can("admin")||!!files;
       $("docHint").textContent=files?"预览中，尚未发布。确认后，本部门成员可查询全部提取内容，包括异常记录。":
         "按"+r.key+"核对"+r.metric+"。表格首行填字段名，正文每行写一条，如“"+r.key+"：A01 | "+r.metric+"：100”。";
@@ -899,7 +1042,7 @@
           setTimeout(()=>URL.revokeObjectURL(link.href),2000);
         }));
       }
-      if(!files)out.append(analysisForm(data));
+      if(!files)out.append(monthlyPanel(),analysisForm(data));
       out.append(controls);
       if(data.advice)out.append(item("p",data.origin+" · "+data.advice));
       const versions=item("div","");
@@ -940,6 +1083,7 @@
     async function previewDocs(files){
       showDocs(await api(filesPath()+"/preview",{files}),files);
     }
+    $("monthDemo").onclick=()=>run(async()=>previewDocs(await api(filesPath()+"/examples?history=true")));
     $("docExample").onclick=()=>run(async()=>previewDocs(await api(filesPath()+"/examples")));
     $("docPick").onclick=()=>$("docInput").click();
     $("docInput").onchange=()=>run(async()=>{
