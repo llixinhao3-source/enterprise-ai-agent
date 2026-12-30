@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 import governance
+import tool_gateway
 from business.actions import TOOLS
 
 RULES = json.loads(
@@ -85,7 +86,7 @@ def execute(db, job, text, steps, seq):
     # Caller holds BEGIN IMMEDIATE. Keep the attempt log outside the savepoint.
     if seq > LIMIT:
         raise ValueError("重试次数已用完")
-    check(db, steps)
+    invoke = tool_gateway.authorize(db, job, text, [k for k, _ in steps])
     db.execute("SAVEPOINT writes")
     started = time.perf_counter()
     units = 0
@@ -96,7 +97,7 @@ def execute(db, job, text, steps, seq):
             units += cost
             begin = time.perf_counter()
             try:
-                results[name] = TOOLS[name][1](db, text)
+                results[name] = invoke(name)
             finally:
                 spans.append((name, round((time.perf_counter() - begin) * 1000, 3)))
         output = json.dumps(
@@ -143,8 +144,7 @@ def execute(db, job, text, steps, seq):
 
 
 def retry(db, job):
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with tool_gateway.transaction(db, job):
         row = db.execute(
             "SELECT body FROM jobs WHERE id=? AND status='failed'", (job,)
         ).fetchone()

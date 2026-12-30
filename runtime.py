@@ -3,12 +3,14 @@
 import argparse
 import json
 import sqlite3
-from urllib.request import Request, urlopen
 
 import governance
+import model_gateway
+import tool_gateway
 import workflows
 import workspace
 from business.actions import SCHEMA, TOOLS, note, report, ticket
+from model_gateway import open_local as urlopen
 
 __all__ = [
     "SCHEMA",
@@ -41,38 +43,7 @@ def connect(path):
 
 
 def infer(model, prompt, choices, usage=None):
-    body = {
-        "model": model,
-        "prompt": prompt,
-        "stream": False,
-        "format": {
-            "type": "object",
-            "properties": {"decision": {"type": "string", "enum": choices}},
-            "required": ["decision"],
-        },
-        "options": {"temperature": 0},
-    }
-    req = Request(
-        "http://127.0.0.1:11434/api/generate",
-        json.dumps(body).encode(),
-        {"Content-Type": "application/json"},
-    )
-    with urlopen(req, timeout=90) as response:
-        result = json.load(response)
-        value = json.loads(result["response"])["decision"]
-        if usage is not None:
-            usage.append(
-                {
-                    "kind": "generation",
-                    "model": model,
-                    "input": result.get("prompt_eval_count"),
-                    "output": result.get("eval_count"),
-                    "calls": 1,
-                }
-            )
-    if value not in choices:
-        raise ValueError("Unexpected response")
-    return value
+    return model_gateway.generate(model, prompt, choices, usage, opener=urlopen)
 
 
 def submit(db, text, model=None, action=None):
@@ -147,8 +118,7 @@ def record(db, text, action, verdict, plan=None, context=None, request_id=None):
 
 
 def decide(db, job, approve):
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with tool_gateway.transaction(db, job):
         row = db.execute(
             "SELECT body,action,status FROM jobs WHERE id=?", (job,)
         ).fetchone()
@@ -164,9 +134,10 @@ def decide(db, job, approve):
                 (job, "reviewer", "approved"),
             )
             return workflows.execute(db, job, text, plan["steps"], 1)
+        result = None
         if approve:
-            workflows.check(db, [(action, 0)])
-        result = TOOLS[action][1](db, text) if approve else None
+            invoke = tool_gateway.authorize(db, job, text, [action])
+            result = invoke(action)
         status = "done" if approve else "rejected"
         db.execute(
             "UPDATE jobs SET status=?,result=? WHERE id=?",

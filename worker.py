@@ -5,6 +5,7 @@ import os
 import sys
 
 import decisions
+import model_gateway
 import planning
 from evidence import retrieve
 from runtime import infer
@@ -64,4 +65,7 @@ def run(role, data):
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(sys.argv[1], json.load(sys.stdin))))
+    try:
+        print(json.dumps(run(sys.argv[1], json.load(sys.stdin))))
+    except model_gateway.ModelError as error:
+        print(json.dumps({"model_error": str(error)}))

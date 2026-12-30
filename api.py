@@ -9,9 +9,11 @@ import budget
 import dashboard
 import governance
 import jobqueue
+import model_gateway
 import planning
 import quality
 import service as s
+import tool_gateway
 import triage
 import workflows
 import workspace
@@ -191,6 +193,47 @@ def decision(job: int, body: Decision, actor: Actor):
 
 
 CATALOG = catalog(s.SCENARIOS)
+
+
+class ToolPolicy(BaseModel):
+    expected: int = Field(ge=0)
+    allowed: list[str] | None
+    daily_limit: int | None = Field(strict=True, ge=0, le=1_000_000)
+
+
+def eligible(name):
+    return [
+        k
+        for k, v in s.SCENARIOS.items()
+        if v["tool"] == name or name in workflows.RULES["optional"].get(k, [])
+    ]
+
+
+@router.get("/gateways")
+def gateways(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        slots = db.execute(
+            "SELECT count(*) FROM model_slots WHERE expires>strftime('%s','now')"
+        ).fetchone()[0]
+        return {
+            "concurrency": model_gateway.limit(),
+            "active": slots,
+            "routes": model_gateway.routes(),
+            "planners": {name: planning.route(name) for name in s.SCENARIOS},
+            "tools": {
+                name: {**tool_gateway.policy(db, name), "eligible": eligible(name)}
+                for name in CATALOG
+            },
+        }
+
+
+@router.put("/tools/{name}/policy")
+def change_policy(name: str, body: ToolPolicy, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return tool_gateway.save(db, name, **body.model_dump(), eligible=eligible(name))
 
 
 @router.get("/tools")

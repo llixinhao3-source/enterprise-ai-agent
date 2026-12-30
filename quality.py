@@ -137,6 +137,13 @@ def detail(db, job):
     ]
     return {
         "job": job,
+        "receipts": [
+            {"tool": name, "revision": rev, "day": day}
+            for name, rev, day in db.execute(
+                "SELECT name,revision,day FROM tool_receipt WHERE job=? ORDER BY rowid",
+                (job,),
+            )
+        ],
         "signal": category(row[0], ctx),
         "trace": ctx.get("trace"),
         "parent": ctx.get("parent"),

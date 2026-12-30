@@ -1,0 +1,239 @@
+{
+  "samples": [
+    {
+      "scenario": "support",
+      "text": "打印机卡纸请报修",
+      "status": "held",
+      "choice": "暂停",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "native",
+        "protocol": "ollama",
+        "refused": [],
+        "input": 183,
+        "output": 10,
+        "calls": 1,
+        "estimated_cny": "0.000203"
+      }
+    },
+    {
+      "scenario": "support",
+      "text": "打印机卡纸请报修",
+      "status": "held",
+      "choice": "暂停",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "chat",
+        "protocol": "chat",
+        "refused": [],
+        "input": 183,
+        "output": 10,
+        "calls": 1,
+        "estimated_cny": "0.000203"
+      }
+    },
+    {
+      "scenario": "support",
+      "text": "打印机卡纸请报修",
+      "status": "held",
+      "choice": "暂停",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "backup",
+        "protocol": "chat",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "unavailable-demo-65:missing",
+            "status": 404
+          }
+        ],
+        "input": 183,
+        "output": 10,
+        "calls": 1,
+        "estimated_cny": "0.000203"
+      }
+    },
+    {
+      "scenario": "support",
+      "text": "麻烦处理一下走廊打印机的漏墨故障。",
+      "status": "held",
+      "choice": "暂停",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "native",
+        "protocol": "ollama",
+        "refused": [],
+        "input": 187,
+        "output": 10,
+        "calls": 1,
+        "estimated_cny": "0.000207"
+      }
+    },
+    {
+      "scenario": "support",
+      "text": "麻烦处理一下走廊打印机的漏墨故障。",
+      "status": "held",
+      "choice": "暂停",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "chat",
+        "protocol": "chat",
+        "refused": [],
+        "input": 187,
+        "output": 10,
+        "calls": 1,
+        "estimated_cny": "0.000207"
+      }
+    },
+    {
+      "scenario": "support",
+      "text": "麻烦处理一下走廊打印机的漏墨故障。",
+      "status": "held",
+      "choice": "暂停",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "backup",
+        "protocol": "chat",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "unavailable-demo-65:missing",
+            "status": 404
+          }
+        ],
+        "input": 187,
+        "output": 10,
+        "calls": 1,
+        "estimated_cny": "0.000207"
+      }
+    },
+    {
+      "scenario": "training",
+      "text": "课程已结束，请归档资料。",
+      "status": "pending",
+      "choice": "仅主动作",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "native",
+        "protocol": "ollama",
+        "refused": [],
+        "input": 181,
+        "output": 12,
+        "calls": 1,
+        "estimated_cny": "0.000205"
+      }
+    },
+    {
+      "scenario": "training",
+      "text": "课程已结束，请归档资料。",
+      "status": "pending",
+      "choice": "仅主动作",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "chat",
+        "protocol": "chat",
+        "refused": [],
+        "input": 181,
+        "output": 12,
+        "calls": 1,
+        "estimated_cny": "0.000205"
+      }
+    },
+    {
+      "scenario": "training",
+      "text": "课程已结束，请归档资料。",
+      "status": "pending",
+      "choice": "仅主动作",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "backup",
+        "protocol": "chat",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "unavailable-demo-65:missing",
+            "status": 404
+          }
+        ],
+        "input": 181,
+        "output": 12,
+        "calls": 1,
+        "estimated_cny": "0.000205"
+      }
+    },
+    {
+      "scenario": "logistics",
+      "text": "货物破损请登记并开一张跟进工单",
+      "status": "pending",
+      "choice": "主动作并另建跟进工单",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "native",
+        "protocol": "ollama",
+        "refused": [],
+        "input": 216,
+        "output": 14,
+        "calls": 1,
+        "estimated_cny": "0.000244"
+      }
+    },
+    {
+      "scenario": "logistics",
+      "text": "货物破损请登记并开一张跟进工单",
+      "status": "pending",
+      "choice": "主动作并另建跟进工单",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "chat",
+        "protocol": "chat",
+        "refused": [],
+        "input": 216,
+        "output": 14,
+        "calls": 1,
+        "estimated_cny": "0.000244"
+      }
+    },
+    {
+      "scenario": "logistics",
+      "text": "货物破损请登记并开一张跟进工单",
+      "status": "pending",
+      "choice": "主动作并另建跟进工单",
+      "usage": {
+        "kind": "generation",
+        "model": "qwen2.5:3b",
+        "alias": "backup",
+        "protocol": "chat",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "unavailable-demo-65:missing",
+            "status": 404
+          }
+        ],
+        "input": 216,
+        "output": 14,
+        "calls": 1,
+        "estimated_cny": "0.000244"
+      }
+    }
+  ],
+  "usage": {
+    "selector": {
+      "attempts": 12,
+      "spent_cny": "0.002577",
+      "held_cny": "0"
+    }
+  }
+}

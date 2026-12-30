@@ -269,6 +269,13 @@
     #evidenceView textarea {width:100%;height:80px;min-height:72px;margin:8px 0}
     #evidenceView select {width:100%;margin-top:10px}
     #qualitySamples {margin-top:12px}
+    #gatewayForm {margin-top:20px;border-top:1px solid #42606a;overflow-wrap:anywhere}
+    #gatewayForm select,#gatewayForm input[type=number] {display:block;width:100%;margin:5px 0 12px}
+    #gatewayForm fieldset {border:0;padding:0;min-width:0;margin:12px 0}
+    #gatewayForm legend {padding:0;margin-bottom:6px}
+    #gatewayForm output {display:block;margin-top:12px;color:#a0f4cd}
+    #gatewayForm input[type=checkbox] {accent-color:#a0f4cd}
+    #gatewayModels {font-size:14px;line-height:1.7;margin:8px 0 14px}
     #roi input {width:100%;margin-top:6px}
     #board output {color:#a0f4cd}
     #board button:focus-visible,#views button:focus-visible {outline:2px solid #a0f4cd;outline-offset:3px}
@@ -454,9 +461,22 @@
         </form>
         <small id="saved" role="status"></small>
       </details>
-      <details>
+      <details id="pluginPanel">
         <summary>插件管理</summary>
         <div id="catalog"></div>
+        <form id="gatewayForm" hidden>
+          <h2>模型与工具网关</h2>
+          <div id="gatewayModels"></div>
+          <label>工具策略<select id="gatewayTool"></select></label>
+          <label>每日成功调用上限<input id="gatewayLimit" type="number" min="0" max="1000000" step="1" placeholder="留空不限次数"></label>
+          <small>部门共用，北京时间零点重算。填 0 禁止执行，失败回滚不扣次数。</small>
+          <fieldset><legend>允许使用的场景</legend>
+          <label><input type="checkbox" id="gatewayAll"> 全部已注册场景，含以后新增</label>
+          <div class="row" id="gatewayScope"></div></fieldset>
+          <div class="row"><button class="primary" id="gatewaySave">保存策略</button>
+          <button type="button" id="gatewayReload">重新读取</button></div>
+          <output id="gatewayStatus" aria-live="polite"></output>
+        </form>
       </details>
     </div>
     <section>
@@ -879,6 +899,53 @@
       $("myInbox").hidden=!$("inboxItems").childElementCount;
     }
     $("moreInbox").onclick=()=>run(()=>loadInbox(inboxCursor));
+    let gatewayData=null;
+    function drawTool(){
+      const k=$("gatewayTool").value,t=gatewayData.tools[k];
+      $("gatewayLimit").value=t.daily_limit??"";
+      $("gatewayAll").checked=t.allowed===null;
+      $("gatewayScope").replaceChildren();
+      for(const name of t.eligible){
+        const box=document.createElement("input"),label=item("label","");
+        box.type="checkbox";box.value=name;box.checked=t.allowed?.includes(name)??false;
+        label.append(box,document.createTextNode(" "+flows[name].title));
+        $("gatewayScope").append(label);
+      }
+      $("gatewayScope").hidden=$("gatewayAll").checked;
+      $("gatewayStatus").textContent="版本 "+t.revision+" · 今日已用 "+t.used+" / "+(t.daily_limit??"不限");
+    }
+    async function loadGateways(){
+      const name=$("gatewayTool").value;
+      gatewayData=await api("/gateways");
+      const data=gatewayData;
+      $("gatewayModels").replaceChildren(item("strong","部门模型并发占用 "+data.active+" / "+data.concurrency));
+      for(const [scenario,alias] of Object.entries(data.planners)){
+        if (!alias) continue;
+        const path=data.routes[alias]?.map(r=>r.model+" ("+r.protocol+")").join(" → ")||alias+" (ollama)";
+        $("gatewayModels").append(item("div",flows[scenario].title+" · "+path));
+      }
+      $("gatewayTool").replaceChildren(...Object.keys(data.tools).map(k=>new Option(tools[k].description,k)));
+      if (data.tools[name]) $("gatewayTool").value=name;
+      drawTool();
+      $("gatewayForm").hidden=false;
+    }
+    $("gatewayTool").onchange=drawTool;
+    $("gatewayAll").onchange=()=>{$("gatewayScope").hidden=$("gatewayAll").checked;};
+    $("gatewayReload").onclick=()=>run(loadGateways);
+    $("gatewayForm").oninput=()=>{$("gatewayStatus").textContent="尚未保存";};
+    $("gatewayForm").onsubmit=e=>{
+      e.preventDefault();
+      run(async()=>{
+        const k=$("gatewayTool").value;
+        const allowed=$("gatewayAll").checked?null:Array.from($("gatewayScope").querySelectorAll("input:checked"),b=>b.value);
+        const daily_limit=$("gatewayLimit").value===""?null:$("gatewayLimit").valueAsNumber;
+        gatewayData.tools[k]={...gatewayData.tools[k],...await api("/tools/"+k+"/policy",{expected:gatewayData.tools[k].revision,daily_limit,allowed},"PUT")};
+        drawTool();
+      });
+    };
+    $("pluginPanel").ontoggle=()=>{
+      if ($("pluginPanel").open && can("admin") && !gatewayData)run(loadGateways);
+    };
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
@@ -933,7 +1000,7 @@
       }
       draw();
     }
-    const stageNames={retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
+    const stageNames={tool_denied:"工具调用已阻止",retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
     async function showTrace(j){
       const panel=$("evidenceView");
       const data=await api("/jobs/"+j.id+"/trace");
@@ -952,11 +1019,15 @@
         line("规划总耗时",data.trace.planning_ms+" ms");
         for(const s of data.trace.stages){
           line(stageNames[s.stage]||s.stage,s.ms+" ms");
-          for(const u of s.usage) panel.append(item("small",u.model+" · "+u.calls+" 次 · 输入 "+(u.input??"未知")+" / 输出 "+(u.output??"未知")+" · "+(u.estimated_cny==null?"未计价":"¥"+u.estimated_cny)));
+          for(const u of s.usage){
+            for(const fail of u.refused||[])panel.append(item("p",fail.model+" · "+fail.protocol+" · HTTP "+fail.status+"，已切换"));
+            panel.append(item("small",u.model+(u.protocol?" · "+u.protocol:"")+" · "+u.calls+" 次 · 输入 "+(u.input??"未知")+" / 输出 "+(u.output??"未知")+" · "+(u.estimated_cny==null?"未计价":"¥"+u.estimated_cny)));
+          }
         }
       }
       for(const t of data.trail) line(stageNames[t.action]||t.action,t.at+" UTC");
       for(const t of data.tools) line("第 "+t.attempt+" 次 · "+(tools[t.tool]?.description||t.tool),(stageNames[t.outcome]||t.outcome)+" · "+t.ms+" ms");
+      for(const r of data.receipts||[])line(r.tool+" · 已计次","策略版本 "+r.revision+" · "+r.day);
       panel.append(item("h2","人工反馈"));
       for(const f of data.feedback){
         panel.append(item("p","第 "+f.revision+" 版 · "+data.labels[f.label]+(f.correction?" · "+f.correction:"")));
@@ -1203,7 +1274,7 @@
       const labels = {
         submitted:"提交任务",approved:"同意",rejected:"退回",executed:"执行",
         retry:"申请重试",budget_changed:"调整预算",tool_changed:"更改工具",
-        version_saved:"保存流程版本"
+        tool_denied:"工具调用已阻止",tool_policy_changed:"更新工具策略",version_saved:"保存流程版本"
       };
       const rows = $("auditRows");
       rows.replaceChildren();
@@ -1218,6 +1289,8 @@
           " 元，单阶段 " + (d.previous?.reserve_cny ?? "未启用") + " → " + d.reserve_cny + " 元");
         if(e.action==="approved") lines.push(d.count+"/"+d.required);
         if(e.action==="executed") lines.push("第 "+d.attempt+" 次 · "+states[d.status]+" · "+d.steps.join(" → "));
+        if(e.action==="tool_denied")lines.push(d.reason);
+        if(e.action==="tool_policy_changed")lines.push(d.tool+" · 日限额 "+(d.daily_limit??"不限")+" · "+(d.allowed===null?"全部场景":d.allowed.join("、")||"无可用场景"));
         if(e.action==="tool_changed") lines.push(d.tool+(d.enabled?" 启用":" 停用"));
         if(d.request_id) lines.push("来源 "+d.request_id);
         if(d.scenario) lines.push(flows[d.scenario]?.title || d.scenario);
@@ -1389,6 +1462,11 @@
         clearTrace();
         $("myInbox").hidden=true;
         $("inboxItems").replaceChildren();
+        gatewayData=null;
+        $("pluginPanel").open=false;
+        $("gatewayForm").hidden=true;
+        $("gatewayForm").reset();
+        for (const id of ["gatewayTool","gatewayModels","gatewayScope","gatewayStatus"]) $(id).replaceChildren();
         $("routesPanel").hidden=true;
         $("routesPanel").open=false;
         $("routingForm").reset();

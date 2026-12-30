@@ -9,6 +9,7 @@ from pathlib import Path
 import budget
 import decisions
 import governance
+import model_gateway
 import planning
 import quality
 import triage
@@ -32,7 +33,15 @@ class WorkerUnavailable(ValueError):
 def dispatch(role, payload):
     try:
         return _dispatch(role, payload)
+    except subprocess.TimeoutExpired as exc:
+        if role in ("selector", "reviewer"):
+            raise model_gateway.ModelError("模型阶段超时，请人工核实") from exc
+        raise WorkerUnavailable("工作进程超时") from exc
     except (subprocess.SubprocessError, OSError, json.JSONDecodeError) as exc:
+        if role == "selector" or (role == "reviewer" and os.getenv("LOCAL_MODEL")):
+            raise model_gateway.ModelError(
+                "模型工作进程未确认结果，请核实后再试"
+            ) from exc
         raise WorkerUnavailable(
             f"{role} 工作进程不可用，请检查依赖及本地模型配置"
         ) from exc
@@ -53,7 +62,10 @@ def _dispatch(role, payload):
         check=True,
         timeout=100,
     )
-    return json.loads(result.stdout)
+    response = json.loads(result.stdout)
+    if "model_error" in response:
+        raise model_gateway.ModelError(response["model_error"])
+    return response
 
 
 def resolve(scenario, text, extra=(), branch=None):
@@ -89,6 +101,16 @@ def metered(role, data):
         if role == "retriever"
         else role == "selector" or bool(os.getenv("LOCAL_MODEL"))
     )
+    if active:
+        try:
+            with model_gateway.admission(database, role):
+                return _metered(role, data, True)
+        except model_gateway.Busy as exc:
+            raise WorkerUnavailable(str(exc)) from exc
+    return _metered(role, data, False)
+
+
+def _metered(role, data, active):
     entry = None
     if active:
         with database() as db:
@@ -174,7 +196,10 @@ def propose(
             choice = result.get("choice")
             if not isinstance(choice, str) or choice not in options:
                 raise ValueError("规划结果不在候选列表中")
-            selection = {"model": model, "choice": choice}
+            actual = result["usage"][-1]["model"] if result["usage"] else model
+            selection = {"model": actual, "choice": choice}
+            if model != actual:
+                selection["alias"] = model
             usage += result["usage"]
         if options[choice] is None:
             verdict = "hold"
