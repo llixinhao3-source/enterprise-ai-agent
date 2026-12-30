@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V7.5 · 新策略多答对 4 道题，仍被拒绝发布
+
+员工问“色温是什么意思？”，候选策略却拟了一张校色单。即使总分从 43/52 升到 47/52，这道题的退步也阻止了灰度发布。管理员可以把员工纠正和返工记录整理成回归题，重新回放后按部门逐步投放，也能回滚。
+
+修订后，Qwen 2.5 3B 配合规则在 52 道回归题上全部答对，模型调用从 25 次降至 5 次。另测 12 道留出题，两版均答对 8 道。完整报告同时保留误判、模拟费用和延迟变化。
+
+[工作台与实验复现](MEDIA_RELEASE.md) · [被拦截的发布](experiments/release/blocked.json) · [模型对照](experiments/release/final.json) · [留出题](experiments/release/unseen.json) · [灰度与回滚测试](test_media_release.py)
+
 ## V7.4 · “白平衡偏蓝，调回来再做视频”会漏掉校色吗？
 
 员工预览动作顺序，缺少文案时补充信息。后台检查生成结果，明显异常的图片转入返工，关联视频暂停。可选的质量、成本和速度取舍使用模拟参数。

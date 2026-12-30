@@ -1,0 +1,123 @@
+{
+  "id": 1,
+  "count": 52,
+  "before": {
+    "policy": "7.4",
+    "model": "qwen2.5:3b",
+    "correct": 43,
+    "by_group": {
+      "直接": 6,
+      "口语": 6,
+      "边界": 6,
+      "新题": 8,
+      "独立题": 12,
+      "部门": 5
+    },
+    "calls": 25,
+    "tokens": {
+      "input": 5442,
+      "output": 260
+    },
+    "missing": 0,
+    "simulated_cny": 0.006222,
+    "elapsed_ms": 6823.57,
+    "p95_ms": 321.99
+  },
+  "after": {
+    "policy": "7.5",
+    "model": "qwen2.5:3b",
+    "correct": 47,
+    "by_group": {
+      "直接": 6,
+      "口语": 6,
+      "边界": 6,
+      "新题": 12,
+      "独立题": 12,
+      "部门": 5
+    },
+    "calls": 5,
+    "tokens": {
+      "input": 1087,
+      "output": 50
+    },
+    "missing": 0,
+    "simulated_cny": 0.001237,
+    "elapsed_ms": 1284.39,
+    "p95_ms": 248.04
+  },
+  "regressions": 1,
+  "allowed": false,
+  "differences": [
+    {
+      "index": 19,
+      "group": "新题",
+      "expected": "color",
+      "before": "restore",
+      "after": "color"
+    },
+    {
+      "index": 23,
+      "group": "新题",
+      "expected": "restore_clip",
+      "before": "clip",
+      "after": "restore_clip"
+    },
+    {
+      "index": 26,
+      "group": "新题",
+      "expected": "ask",
+      "before": "enhance",
+      "after": "ask"
+    },
+    {
+      "index": 28,
+      "group": "新题",
+      "expected": "clip",
+      "before": "ask",
+      "after": "clip"
+    },
+    {
+      "index": 43,
+      "group": "部门",
+      "expected": "clip",
+      "before": "enhance_clip",
+      "after": "color_clip"
+    },
+    {
+      "index": 44,
+      "group": "部门",
+      "expected": "clip",
+      "before": "ask",
+      "after": "ask"
+    },
+    {
+      "index": 45,
+      "group": "部门",
+      "expected": "clip",
+      "before": "enhance_clip",
+      "after": "ask"
+    },
+    {
+      "index": 46,
+      "group": "部门",
+      "expected": "ask",
+      "before": "ask",
+      "after": "color"
+    },
+    {
+      "index": 48,
+      "group": "部门",
+      "expected": "ask",
+      "before": "enhance_clip",
+      "after": "enhance_clip"
+    },
+    {
+      "index": 51,
+      "group": "部门",
+      "expected": "clip",
+      "before": "ask",
+      "after": "clip"
+    }
+  ],
+  "publish": "blocked"
+}

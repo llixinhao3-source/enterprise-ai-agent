@@ -12,11 +12,14 @@ import file_tools
 import governance
 import media_planning as planner
 import media_probe
+import media_release as release
 import model_gateway
 import model_policy
 
 RULES = json.loads((Path(__file__).parent / "business/production.json").read_text())
-SCHEMA = """
+SCHEMA = (
+    release.SCHEMA
+    + """
 CREATE TABLE IF NOT EXISTS media_previews(revision TEXT PRIMARY KEY,choice TEXT,via TEXT,model TEXT,expires REAL);
 CREATE TABLE IF NOT EXISTS media_checks(id TEXT PRIMARY KEY,reason TEXT);
 CREATE TABLE IF NOT EXISTS productions(
@@ -28,6 +31,7 @@ CREATE TABLE IF NOT EXISTS production_feedback(id TEXT PRIMARY KEY,adopted INTEG
 CREATE INDEX IF NOT EXISTS production_job ON productions(job);
 CREATE INDEX IF NOT EXISTS production_queue ON productions(state,updated);
 """
+)
 
 
 def options(scene):
@@ -59,20 +63,33 @@ def catalog(db, job):
 
 
 INTAKE = planner.INTAKE
+CONFIRMATION = json.loads((planner.ROOT / "media_confirmation.json").read_text())
 
 
 def plan(
     db, job, text, digest, size, caption="", mode="auto", priority="ask", cached=None
 ):
     scene = file_tools.context(db, job)
+    if planner.match(text, CONFIRMATION["pause"]):
+        raise ValueError("已暂停拟单。准备好后请重新说明制作需求。")
+    if planner.match(text, CONFIRMATION["inquiry"]):
+        raise ValueError("你是在咨询还是要申请制作？如需制作，请改为明确的制作要求。")
     rules = options(scene)
+    version, candidate = release.route(db, job)
     if cached is None:
         usage = []
-        if mode != "rules" and os.getenv("MEDIA_MODEL"):
-            with model_gateway.admission(lambda: nullcontext(db), "media"):
-                choice, via = planner.classify(text, mode, usage)
-        else:
-            choice, via = planner.classify(text, mode, usage)
+        try:
+            if mode != "rules" and os.getenv("MEDIA_MODEL"):
+                with model_gateway.admission(lambda: nullcontext(db), "media"):
+                    choice, via = planner.classify(
+                        text, mode, usage, candidate=candidate
+                    )
+            else:
+                choice, via = planner.classify(text, mode, usage, candidate=candidate)
+        except model_gateway.ModelError:
+            if candidate and mode == "auto":
+                release.incident(db, version, job)
+            raise
         model = usage[-1]["model"] if usage else ""
     else:
         choice, via, model = cached
@@ -107,6 +124,9 @@ def plan(
     ]
     preview = {
         "steps": steps,
+        "release": version,
+        "policy": planner.RELEASE["candidate" if candidate else "stable"],
+        "choice": choice,
         "via": via,
         "model": model,
         "priority": priority,
@@ -171,10 +191,16 @@ def confirm(db, job, revision, **payload):
                 parent,
             )
             ids.append(key)
+        db.executemany(
+            "INSERT INTO media_origins VALUES(?,?,?)",
+            [(key, preview["choice"], preview["release"]) for key in ids],
+        )
         governance.log(
             db,
             "production_confirmed",
-            job,
+            policy=preview["policy"],
+            release=preview["release"],
+            job=job,
             revision=revision,
             items=ids,
             via=preview["via"],
@@ -362,6 +388,8 @@ def feedback(db, job, key, adopted):
             "INSERT OR REPLACE INTO production_feedback VALUES(?,?)",
             (key, int(adopted)),
         )
+        if not adopted:
+            release.flag(db, job, key, "feedback")
         governance.log(db, "production_feedback", job, production=key, adopted=adopted)
     return {"adopted": adopted}
 
@@ -395,3 +423,25 @@ def media_metrics(db):
         )
         for r in rows
     ]
+
+
+def correction(db, job, revision, suggestion, **payload):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        cached = db.execute(
+            "SELECT choice,via,model FROM media_previews WHERE revision=? AND expires>?",
+            (revision, time.time()),
+        ).fetchone()
+        if (
+            not cached
+            or plan(db, job, cached=cached, **payload)["revision"] != revision
+        ):
+            raise ValueError("请重新预览后再纠正")
+        if suggestion not in planner.POLICY["choices"] or suggestion == cached[0]:
+            raise ValueError("请选择不同的预期动作")
+        release.add(
+            db, job, revision, "correction", cached[0], payload["text"], suggestion
+        )
+        db.execute("DELETE FROM media_previews WHERE revision=?", (revision,))
+        governance.log(db, "media_correction", job, suggestion=suggestion)
+    return {"saved": True}

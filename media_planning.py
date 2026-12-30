@@ -15,7 +15,31 @@ def match(text, words):
     return any(w in text for w in words)
 
 
-def classify(text, mode, usage):
+RELEASE = json.loads((ROOT / "media_release.json").read_text())
+
+
+def classify(text, mode, usage, *, candidate=False, model=None):
+    limits = RELEASE.get("safeguards") if candidate else None
+    if limits:
+        if match(text, limits["ask"]):
+            return "ask", "guard"
+        cuts = [
+            text.index(tag) for tag in limits["copy"] + limits["topic"] if tag in text
+        ]
+        if (
+            cuts
+            and match(text, POLICY["motion"])
+            and match(text[: min(cuts)], limits["make"])
+        ):
+            if match(text, limits["deny"]):
+                return "ask", "guard"
+            # Exclude quoted subjects from tool selection. Keep explicit preceding actions.
+            text = text[: min(cuts)] + "视频"
+    terms = {**INTAKE["goals"], "enhance": POLICY["generic"]}
+    if candidate:
+        if text.strip(" 。！?？") in RELEASE["ask"]:
+            return "ask", "guard"
+        terms = {k: words + RELEASE["extra_goals"][k] for k, words in terms.items()}
     check = text
     for phrase in POLICY["exceptions"]:
         check = check.replace(phrase, "")
@@ -26,14 +50,15 @@ def classify(text, mode, usage):
     ):
         return "ask", "guard"
     positions = {}
-    for goal, words in {**INTAKE["goals"], "enhance": POLICY["generic"]}.items():
+    for goal, words in terms.items():
         hits = [text.index(w) for w in words if w in text]
         if hits:
             positions[goal] = min(hits)
     route = "_".join(sorted(positions, key=positions.get))
     if route and route not in POLICY["choices"]:
         return "ask", "guard"
-    model = os.getenv("MEDIA_MODEL", "")
+    if model is None:
+        model = os.getenv("MEDIA_MODEL", "")
     motion = match(text, POLICY["motion"])
     image = match(text, POLICY["image_signals"])
     ambiguous = (route == "clip" and image) or (

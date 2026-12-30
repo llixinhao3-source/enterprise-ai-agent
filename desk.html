@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 7.4</title>
+  <title>流程工作台 · Enterprise Agent 7.5</title>
   <style>
     * {
       box-sizing: border-box;
@@ -292,6 +292,12 @@
     #gatewayForm legend {padding:0;margin-bottom:6px}
     #gatewayForm output {display:block;margin-top:12px;color:#a0f4cd}
     #gatewayForm input[type=checkbox] {accent-color:#a0f4cd}
+    #releaseBody {overflow-wrap:anywhere}
+    #releaseBody small {display:block;margin:4px 0 12px}
+    #releaseBody button {margin:6px 10px 6px 0}
+    #releaseBody textarea,#releaseBody select {display:block;width:100%;margin:10px 0}
+    #releaseBody details {padding:12px 0;margin:8px 0;border-top:1px solid #42606a;border-radius:0}
+    #releaseNote {color:#a0f4cd}
     #modelPolicy {min-width:0;overflow-wrap:anywhere}
     #modelPolicy select {width:100%;display:block;margin:6px 0 12px}
     #modelPolicy output {display:block;margin-top:10px;color:#a0f4cd}
@@ -578,6 +584,11 @@
           <button>保存预算</button>
         </form>
         <small id="saved" role="status"></small>
+      </details>
+      <details id="releasePanel" hidden>
+        <summary>制作策略评测与发布</summary>
+        <output id="releaseNote" role="status"></output>
+        <div id="releaseBody"></div>
       </details>
       <details id="pluginPanel">
         <summary>插件管理</summary>
@@ -1266,6 +1277,70 @@
         $("fileRules").append(section);
       }
     });
+    const planNames={color:"校色",restore:"修复亮度",clip:"制作短片",color_clip:"校色后制作短片",restore_clip:"修复后制作短片",enhance:"优化图片",enhance_clip:"优化后制作短片",ask:"先追问"};
+    function planMenu(label,selected){
+      const el=item("select","");
+      el.setAttribute("aria-label",label);
+      el.add(new Option(label,""));
+      for(const [id,title] of Object.entries(planNames))el.add(new Option(title,id));
+      el.value=selected||"";
+      return el;
+    }
+    async function loadRelease(){
+      const data=await api("/media-release"),r=data.report,box=$("releaseBody");
+      box.replaceChildren(item("h3","本部门 · 版本 "+data.version),
+        item("p","稳定策略 7.4 占 "+(100-data.effective)+"%　候选策略 7.5 占 "+data.effective+"%"));
+      if(data.percent!==data.effective)box.append(item("p","配置或题库已更新，当前使用稳定策略。请重新回放。"));
+      const action=(label,fn,primary=false)=>button(label,()=>run(async()=>{await fn();await loadRelease()}),primary);
+      const start=action("回放并比较",async()=>{
+        $("releaseNote").textContent="正在逐题比较，不会生成素材。";
+        try{await api("/media-release/replay",{})}finally{$("releaseNote").textContent=""}
+      },true);
+      box.append(start,action("刷新",async()=>{}));
+      if(r){
+        box.append(item("h3","回放 #"+r.id+" · "+r.count+" 题"),
+          item("p",!data.valid?"报告失效，请重新回放":r.allowed?"满足灰度条件":"未通过发布检查"));
+        for(const m of [r.before,r.after]){
+          box.append(item("strong",m.policy+"　"+m.correct+" / "+r.count+" 正确"),
+            item("small",m.model+" · "+m.calls+" 次调用 · P95 "+m.p95_ms+" ms · 模拟费用 "+(m.simulated_cny===null?"未知":"¥"+m.simulated_cny)));
+        }
+        const diff=item("details","");
+        diff.append(item("summary","查看错题对照 · 退步 "+r.regressions+" 题"));
+        for(const e of r.differences)diff.append(item("p","#"+e.index+" "+e.group+" · 预期"+planNames[e.expected]+"，"+planNames[e.before]+" → "+planNames[e.after]));
+        box.append(diff);
+        if(data.valid&&r.allowed){
+          const percent=item("select","");
+          percent.setAttribute("aria-label","候选策略比例");
+          for(const n of data.percentages)if((data.effective||n===data.percentages[0])&&n!==data.effective)percent.add(new Option("候选策略 "+n+"%",String(n)));
+          box.append(percent,action("发布策略",async()=>{
+            if(confirm("将候选策略分配给本部门约 "+percent.value+"% 的工单？未提交的旧预览需重新生成。"))await api("/media-release/rollout",{expected:data.version,percent:Number(percent.value),run:r.id});
+          }));
+        }
+      }
+      if(data.percent)box.append(action("回滚到 7.4",async()=>{
+        if(confirm("恢复稳定策略？已审批的制作任务不受影响。"))await api("/media-release/rollout",{expected:data.version,percent:0});
+      }));
+      if(data.history.length){
+        const history=item("details","");
+        history.append(item("summary","最近发布记录"));
+        for(const [id,pct,rid,why] of data.history)history.append(item("p","版本 "+id+" · "+({automatic:"异常自动回滚",manual:"手动回滚",rollout:"候选 "+pct+"% · 回放 #"+rid})[why]));
+        box.append(history);
+      }
+      box.append(item("h3","案例复核"),item("small","最多显示 50 条，待复核优先。仅收录经核对的脱敏题目。"));
+      for(const c of data.cases){
+        const entry=item("details","");
+        entry.append(item("summary","#"+c.job+" · "+({feedback:"人工返工",quality:"质检拦截",correction:"员工纠正"})[c.kind]+" · "+(c.expected?"已收录":"待复核")),
+          item("p","原判断 · "+planNames[c.actual]));
+        const text=item("textarea",""),answer=planMenu("选择预期动作",c.expected||c.suggestion);
+        text.value=c.brief;text.maxLength=240;text.placeholder="填写脱敏后的业务请求";
+        text.setAttribute("aria-label","回归题");
+        const save=async expected=>api("/media-release/cases/"+c.id,{text:text.value,expected});
+        entry.append(text,answer,action(c.expected?"更新题目":"收录回归题",()=>save(answer.value)),action("移除",async()=>{if(confirm("从本部门题库移除此记录？"))await save("dismiss")}));
+        box.append(entry);
+      }
+      if(!data.cases.length)box.append(item("p","暂无待复核或已收录的部门案例。"));
+    }
+    $("releasePanel").ontoggle=()=>{if($("releasePanel").open&&can("admin"))run(loadRelease)};
     function productionPanel(j,wrap){
       const data=j.production;
       if(!data||(!data.items.length&&!Object.keys(data.options).length))return;
@@ -1337,6 +1412,20 @@
             for(const [name,v] of Object.entries(plan.simulated)){
               preview.append(item("small","模拟 · "+data.options[name].title+"　质量分 "+v.quality+" · "+v.fen+" 分钱 · "+v.seconds+" 秒"));
             }
+            preview.append(item("small","策略 "+plan.policy+" · 发布版本 "+plan.release));
+            const edit=item("details",""),change=planMenu("我需要的动作");
+            edit.append(item("summary","计划有误？反馈并修改"),item("small","提交后，本次需求文字和建议动作会进入部门复核。请勿提交敏感内容。"),change,
+              button("提交纠正",()=>run(async()=>{
+                if(!change.value||change.value===plan.choice)throw Error("请选择不同的预期动作");
+                await api(base+"/correction",{...payload,text:brief.value,priority:priority.value,revision,suggestion:change.value});
+                if(change.value!=="ask"){
+                  brief.value=planNames[change.value];
+                  if(!change.value.endsWith("clip"))caption.value="";
+                }
+                resetPlan();
+                preview.append(item("p","纠正已送交复核。请核对需求并重新预览。"));
+              })));
+            preview.append(edit);
             revision=plan.revision;
             send.textContent="确认并提交 "+plan.steps.length+" 项申请";
             return;
@@ -1633,7 +1722,7 @@
       role = o.role;
       $("staffTab").hidden=!can("submitter");
       if(can("submitter")) staffHistory(o);
-      $("fileAdmin").hidden=!can("admin");
+      $("releasePanel").hidden=$("fileAdmin").hidden=!can("admin");
       fileCatalog=await api("/file-tools");
       $("deliveries").hidden=!(can("admin")||can("reviewer"));
       if(!$("deliveries").hidden && $("deliveries").open)await monitorWorkers();
@@ -2230,6 +2319,9 @@
         $("myInbox").hidden=true;
         $("inboxItems").replaceChildren();
         fileCatalog=[];
+        $("releasePanel").open=false;
+        $("releasePanel").hidden=true;
+        $("releaseBody").replaceChildren();
         $("fileAdmin").hidden=true;
         $("fileRules").replaceChildren();
         gatewayData=null;

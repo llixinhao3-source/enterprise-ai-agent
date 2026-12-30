@@ -1,0 +1,68 @@
+{
+  "count": 12,
+  "before": {
+    "policy": "7.4",
+    "model": "qwen2.5:3b",
+    "correct": 8,
+    "by_group": {
+      "留出题": 8
+    },
+    "calls": 5,
+    "tokens": {
+      "input": 1106,
+      "output": 53
+    },
+    "missing": 0,
+    "simulated_cny": 0.001265,
+    "elapsed_ms": 1360.98,
+    "p95_ms": 308.65
+  },
+  "after": {
+    "policy": "7.5",
+    "model": "qwen2.5:3b",
+    "correct": 8,
+    "by_group": {
+      "留出题": 8
+    },
+    "calls": 2,
+    "tokens": {
+      "input": 443,
+      "output": 21
+    },
+    "missing": 0,
+    "simulated_cny": 0.000506,
+    "elapsed_ms": 601.34,
+    "p95_ms": 333.6
+  },
+  "regressions": 0,
+  "differences": [
+    {
+      "index": 3,
+      "group": "留出题",
+      "expected": "restore",
+      "before": "ask",
+      "after": "ask"
+    },
+    {
+      "index": 6,
+      "group": "留出题",
+      "expected": "clip",
+      "before": "enhance_clip",
+      "after": "ask"
+    },
+    {
+      "index": 7,
+      "group": "留出题",
+      "expected": "ask",
+      "before": "clip",
+      "after": "clip"
+    },
+    {
+      "index": 9,
+      "group": "留出题",
+      "expected": "ask",
+      "before": "clip",
+      "after": "clip"
+    }
+  ]
+}

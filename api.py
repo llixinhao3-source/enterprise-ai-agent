@@ -14,6 +14,7 @@ import governance
 import handoff
 import jobqueue
 import library
+import media_release
 import model_gateway
 import model_policy
 import planning
@@ -711,6 +712,56 @@ def confirm_media(job: int, body: MediaConfirmation, actor: Actor):
     require(actor, "submitter")
     with s.database() as db:
         return production.confirm(db, job, **body.model_dump())
+
+
+class Correction(MediaConfirmation):
+    suggestion: str = Field(max_length=32)
+
+
+class CaseReview(BaseModel, extra="forbid"):
+    text: str = Field(max_length=240)
+    expected: str = Field(max_length=32)
+
+
+class Rollout(BaseModel, extra="forbid"):
+    expected: int = Field(ge=0, strict=True)
+    percent: int = Field(ge=0, le=100, strict=True)
+    run: int | None = Field(default=None, ge=1, strict=True)
+
+
+@router.post("/jobs/{job}/production/correction")
+def correct_media(job: int, body: Correction, actor: Actor):
+    require(actor, "submitter")
+    with s.database() as db:
+        return production.correction(db, job, **body.model_dump())
+
+
+@router.get("/media-release")
+def release_status(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return media_release.status(db)
+
+
+@router.post("/media-release/cases/{key}")
+def review_case(key: int, body: CaseReview, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return media_release.review(db, key, **body.model_dump())
+
+
+@router.post("/media-release/replay")
+def replay_cases(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return media_release.replay(db)
+
+
+@router.post("/media-release/rollout")
+def change_release(body: Rollout, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return media_release.rollout(db, **body.model_dump())
 
 
 @router.get("/production/summary")

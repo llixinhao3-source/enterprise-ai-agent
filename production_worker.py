@@ -201,6 +201,8 @@ def once(db):
             return False
         if state in ("done", "rework"):
             db.execute("INSERT INTO media_checks VALUES(?,?)", (key, reason))
+        if state == "rework":
+            production.release.flag(db, job, key, "quality")
         production.propagate(db, key, state, result)
         governance.log(db, "production_" + state, job, production=key, attempt=attempt)
     return True

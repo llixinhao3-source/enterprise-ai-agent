@@ -1,0 +1,442 @@
+[
+  {
+    "count": 52,
+    "before": {
+      "policy": "7.4",
+      "model": "rules",
+      "correct": 29,
+      "by_group": {
+        "直接": 6,
+        "口语": 0,
+        "边界": 6,
+        "新题": 5,
+        "独立题": 8,
+        "压力题": 4
+      },
+      "calls": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "missing": 0,
+      "simulated_cny": 0.0,
+      "elapsed_ms": 0.28,
+      "p95_ms": 0.01
+    },
+    "after": {
+      "policy": "7.5",
+      "model": "rules",
+      "correct": 50,
+      "by_group": {
+        "直接": 6,
+        "口语": 5,
+        "边界": 6,
+        "新题": 12,
+        "独立题": 11,
+        "压力题": 10
+      },
+      "calls": 0,
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "missing": 0,
+      "simulated_cny": 0.0,
+      "elapsed_ms": 0.47,
+      "p95_ms": 0.04
+    },
+    "regressions": 0,
+    "allowed": true,
+    "differences": [
+      {
+        "index": 7,
+        "group": "口语",
+        "expected": "color",
+        "before": "ask",
+        "after": "ask"
+      },
+      {
+        "index": 8,
+        "group": "口语",
+        "expected": "restore",
+        "before": "ask",
+        "after": "restore"
+      },
+      {
+        "index": 9,
+        "group": "口语",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 10,
+        "group": "口语",
+        "expected": "color_clip",
+        "before": "ask",
+        "after": "color_clip"
+      },
+      {
+        "index": 11,
+        "group": "口语",
+        "expected": "restore_clip",
+        "before": "ask",
+        "after": "restore_clip"
+      },
+      {
+        "index": 12,
+        "group": "口语",
+        "expected": "restore",
+        "before": "ask",
+        "after": "restore"
+      },
+      {
+        "index": 19,
+        "group": "新题",
+        "expected": "color",
+        "before": "ask",
+        "after": "color"
+      },
+      {
+        "index": 20,
+        "group": "新题",
+        "expected": "restore",
+        "before": "ask",
+        "after": "restore"
+      },
+      {
+        "index": 22,
+        "group": "新题",
+        "expected": "color_clip",
+        "before": "ask",
+        "after": "color_clip"
+      },
+      {
+        "index": 23,
+        "group": "新题",
+        "expected": "restore_clip",
+        "before": "clip",
+        "after": "restore_clip"
+      },
+      {
+        "index": 28,
+        "group": "新题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 29,
+        "group": "新题",
+        "expected": "color",
+        "before": "ask",
+        "after": "color"
+      },
+      {
+        "index": 30,
+        "group": "新题",
+        "expected": "enhance",
+        "before": "ask",
+        "after": "enhance"
+      },
+      {
+        "index": 31,
+        "group": "独立题",
+        "expected": "color",
+        "before": "ask",
+        "after": "color"
+      },
+      {
+        "index": 32,
+        "group": "独立题",
+        "expected": "restore",
+        "before": "ask",
+        "after": "restore"
+      },
+      {
+        "index": 34,
+        "group": "独立题",
+        "expected": "color_clip",
+        "before": "ask",
+        "after": "color_clip"
+      },
+      {
+        "index": 40,
+        "group": "独立题",
+        "expected": "color",
+        "before": "ask",
+        "after": "ask"
+      },
+      {
+        "index": 43,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 44,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 45,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 48,
+        "group": "压力题",
+        "expected": "ask",
+        "before": "enhance_clip",
+        "after": "ask"
+      },
+      {
+        "index": 49,
+        "group": "压力题",
+        "expected": "color",
+        "before": "ask",
+        "after": "color"
+      },
+      {
+        "index": 51,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      }
+    ]
+  },
+  {
+    "count": 52,
+    "before": {
+      "policy": "7.4",
+      "model": "qwen2.5:3b",
+      "correct": 43,
+      "by_group": {
+        "直接": 6,
+        "口语": 6,
+        "边界": 6,
+        "新题": 8,
+        "独立题": 12,
+        "压力题": 5
+      },
+      "calls": 25,
+      "tokens": {
+        "input": 5442,
+        "output": 260
+      },
+      "missing": 0,
+      "simulated_cny": 0.006222,
+      "elapsed_ms": 13044.69,
+      "p95_ms": 655.79
+    },
+    "after": {
+      "policy": "7.5",
+      "model": "qwen2.5:3b",
+      "correct": 52,
+      "by_group": {
+        "直接": 6,
+        "口语": 6,
+        "边界": 6,
+        "新题": 12,
+        "独立题": 12,
+        "压力题": 10
+      },
+      "calls": 5,
+      "tokens": {
+        "input": 1087,
+        "output": 50
+      },
+      "missing": 0,
+      "simulated_cny": 0.001237,
+      "elapsed_ms": 1404.64,
+      "p95_ms": 262.68
+    },
+    "regressions": 0,
+    "allowed": true,
+    "differences": [
+      {
+        "index": 19,
+        "group": "新题",
+        "expected": "color",
+        "before": "restore",
+        "after": "color"
+      },
+      {
+        "index": 23,
+        "group": "新题",
+        "expected": "restore_clip",
+        "before": "clip",
+        "after": "restore_clip"
+      },
+      {
+        "index": 26,
+        "group": "新题",
+        "expected": "ask",
+        "before": "enhance",
+        "after": "ask"
+      },
+      {
+        "index": 28,
+        "group": "新题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 43,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "enhance_clip",
+        "after": "clip"
+      },
+      {
+        "index": 44,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 45,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "enhance_clip",
+        "after": "clip"
+      },
+      {
+        "index": 48,
+        "group": "压力题",
+        "expected": "ask",
+        "before": "enhance_clip",
+        "after": "ask"
+      },
+      {
+        "index": 51,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      }
+    ]
+  },
+  {
+    "count": 52,
+    "before": {
+      "policy": "7.4",
+      "model": "qwen2.5vl:3b",
+      "correct": 43,
+      "by_group": {
+        "直接": 6,
+        "口语": 5,
+        "边界": 6,
+        "新题": 9,
+        "独立题": 12,
+        "压力题": 5
+      },
+      "calls": 25,
+      "tokens": {
+        "input": 5192,
+        "output": 253
+      },
+      "missing": 0,
+      "simulated_cny": 0.005951,
+      "elapsed_ms": 13766.97,
+      "p95_ms": 858.31
+    },
+    "after": {
+      "policy": "7.5",
+      "model": "qwen2.5vl:3b",
+      "correct": 52,
+      "by_group": {
+        "直接": 6,
+        "口语": 6,
+        "边界": 6,
+        "新题": 12,
+        "独立题": 12,
+        "压力题": 10
+      },
+      "calls": 5,
+      "tokens": {
+        "input": 1037,
+        "output": 48
+      },
+      "missing": 0,
+      "simulated_cny": 0.001181,
+      "elapsed_ms": 1275.62,
+      "p95_ms": 258.88
+    },
+    "regressions": 0,
+    "allowed": true,
+    "differences": [
+      {
+        "index": 9,
+        "group": "口语",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 23,
+        "group": "新题",
+        "expected": "restore_clip",
+        "before": "clip",
+        "after": "restore_clip"
+      },
+      {
+        "index": 28,
+        "group": "新题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 30,
+        "group": "新题",
+        "expected": "enhance",
+        "before": "color",
+        "after": "enhance"
+      },
+      {
+        "index": 43,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "color_clip",
+        "after": "clip"
+      },
+      {
+        "index": 44,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      },
+      {
+        "index": 45,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "color_clip",
+        "after": "clip"
+      },
+      {
+        "index": 48,
+        "group": "压力题",
+        "expected": "ask",
+        "before": "enhance_clip",
+        "after": "ask"
+      },
+      {
+        "index": 51,
+        "group": "压力题",
+        "expected": "clip",
+        "before": "ask",
+        "after": "clip"
+      }
+    ]
+  }
+]

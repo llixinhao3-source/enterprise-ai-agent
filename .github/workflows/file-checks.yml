@@ -16,6 +16,14 @@ on:
       - "business/media_intake.json"
       - "business/media_policy.json"
       - "media_planning.py"
+      - "media_release.py"
+      - "media_replay.py"
+      - "business/media_release.json"
+      - "business/media_confirmation.json"
+      - "business/media_fresh.json"
+      - "business/media_challenge.json"
+      - "verify_release.py"
+      - "test_media_release.py"
       - "media_acceptance.py"
       - "verify_acceptance.py"
       - "test_production.py"
@@ -39,8 +47,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_file_tools test_library test_production
+      - run: python -m unittest test_file_tools test_library test_production test_media_release
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python verify_release.py
       - run: python verify_acceptance.py
       - run: python verify_library.py
       - run: docker pull python:3.12-slim
