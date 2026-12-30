@@ -857,7 +857,11 @@
         ...(j.approval.self && role === "reviewer" ? ["本人提交的任务须由其他成员复核"] : []),
         ...(j.approval.voted && j.status === "pending" ? ["你已表决，等待其他审批人"] : []),
         ...(!j.approval.compatible ? ["请使用原身份模式处理此单"] : []),
-        j.context?.revision ? "流程版本 " + j.context.revision : "自定义步骤",
+        ...(j.context?.parent ? ["补充自 #" + j.context.parent] : []),
+        j.context?.revision ? "流程版本 " + j.context.revision : j.context?.intent ? "智能规划" : "自定义步骤",
+        ...(j.context?.intent?.extras?.length ? ["原话中识别的附加事项 · " +
+          j.context.intent.extras.map(k => tools[k]?.description || k).join("、")] : []),
+        ...(j.context?.audit ? ["独立规则复核 · " + j.context.audit.reason] : []),
         ...(j.context?.memory || []).map(
           (m) => "此前完成 #" + m.job + " · " + m.text,
         ),
@@ -865,8 +869,8 @@
           "模型规划 · " + j.context.selection.model + " · " + j.context.selection.choice,
           "计划共 " + j.steps.reduce((sum,step)=>sum+step[1],0) + " 模拟点"
         ] : []),
-        ...(j.context?.reason ? [j.context.reason] : []),
-        steps.join(" → "),
+        ...(j.context?.reason && !j.context.audit ? [j.context.reason] : []),
+        ...(j.status === "held" ? ["已暂停，未提交审批"] : [steps.join(" → ")]),
         ...(j.context
           ? [
               j.context.branch
@@ -909,6 +913,22 @@
       ].join("\n");
       const wrap = $("actions");
       wrap.replaceChildren();
+      if (j.status === "held" && j.context?.question && can("submitter") &&
+          j.approval.compatible && (!j.approval.owner || j.approval.self)) {
+        const answer = document.createElement("input");
+        answer.id = "answer";
+        answer.placeholder = "补充信息后将重新核对，原单保留";
+        answer.setAttribute("aria-label", j.context.question);
+        answer.maxLength = 4000 - j.text.length - 4 > 0 ? 4000 - j.text.length - 4 : 0;
+        if (answer.maxLength) {
+          wrap.append(answer, button("补充并重新规划", () => run(async () => {
+            if (!answer.value.trim()) throw Error("请填写补充信息");
+            const updated = await api("/jobs/" + j.id + "/clarify", {answer:answer.value.trim()});
+            display(updated);
+            await refresh();
+          }), true));
+        } else wrap.append(item("small","原文过长，请精简后重新提交。"));
+      }
       if (!can("reviewer") || j.approval.self || !j.approval.compatible) return;
       const decide = (path, body) =>
         run(async () => {

@@ -110,6 +110,16 @@ def status(job: int):
     return s.inspect_job(job)
 
 
+class Clarification(BaseModel):
+    answer: str = Field(min_length=1, max_length=4000)
+
+
+@router.post("/jobs/{job}/clarify")
+def clarify(job: int, body: Clarification, actor: Actor):
+    require(actor, "submitter")
+    return s.clarify(job, body.answer)
+
+
 @router.post("/jobs/{job}/decision")
 def decision(job: int, body: Decision, actor: Actor):
     require(actor, "reviewer")

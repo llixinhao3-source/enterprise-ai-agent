@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import subprocess
@@ -6,6 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 import budget
+import decisions
 import governance
 import planning
 import workflows
@@ -106,6 +108,8 @@ def propose(
     thread="",
     request_id=None,
     auto_plan=False,
+    parent=None,
+    dialogue=None,
 ):
     if auto_plan:
         planning.check(scenario, extra, branch, revision)
@@ -125,8 +129,10 @@ def propose(
     verdict = review["verdict"]
     selection = None
     usage = data["evidence"]["usage"] + review["usage"]
-    if auto_plan and verdict == "pass" and planning.consultation(text):
-        review["reason"] = "请求可能是咨询或暂缓办理，暂停规划"
+    intent = decisions.interpret(scenario, data["policy"], text) if auto_plan else None
+    audit = None
+    if intent and intent["intent"] != "request":
+        review["reason"] = intent.get("question", "咨询、暂缓或超出场景范围，未送审")
         verdict = "hold"
     if auto_plan and verdict == "pass":
         model = planning.route(scenario)
@@ -137,6 +143,8 @@ def propose(
                 "model": model,
                 "text": text,
                 "scenario": scenario,
+                "extras": intent["extras"],
+                "dialogue": dialogue,
                 "goal": data["policy"]["goal"],
                 "source": data["evidence"]["source"]["text"],
             },
@@ -149,11 +157,20 @@ def propose(
         if options[choice] is None:
             verdict = "hold"
             review["reason"] = "规划模型建议暂停，请核实执行意图"
-        elif not planning.supported(text, options[choice]):
-            verdict = "hold"
-            review["reason"] = "附加动作缺少明确依据或与请求冲突，请人工确认"
         else:
             steps, _ = resolve(scenario, text, options[choice])
+            audit = dispatch(
+                "auditor",
+                {
+                    "policy": data["policy"],
+                    "text": text,
+                    "scenario": scenario,
+                    "actions": [k for k, _ in steps],
+                },
+            )
+            if not audit["pass"]:
+                verdict = "hold"
+                review["reason"] = audit["reason"]
     context = {
         "branch": route,
         "revision": revision,
@@ -165,6 +182,10 @@ def propose(
         "method": data["evidence"]["method"],
         "usage": usage,
         "selection": selection,
+        "intent": intent,
+        "question": (intent or {}).get("question"),
+        "audit": audit,
+        "parent": parent,
     }
     action = data["plan"]["tool"]
     if action not in TOOLS or action != data["policy"]["tool"]:
@@ -193,6 +214,41 @@ def inspect_job(job):
             events=[list(event) for event in log],
             **workflows.history(db, job),
         )
+
+
+def clarify(job, answer):
+    source = inspect_job(job)
+    ctx = source.get("context") or {}
+    if source["status"] != "held" or not ctx.get("question") or not answer.strip():
+        raise ValueError("需要待补充的原单和具体回答")
+    if (
+        not source["approval"]["compatible"]
+        or source["approval"]["owner"] != governance.owner()
+    ):
+        raise ValueError("请使用原提交身份补充")
+    text = source["text"] + "\n补充：" + answer.strip()
+    key = f"clarify:{job}:" + hashlib.sha256(text.encode()).hexdigest()
+    with database() as db:
+        prior = db.execute(
+            "SELECT job FROM receipts WHERE request=?", (key,)
+        ).fetchone()
+    if prior:
+        return inspect_job(prior[0])
+    return inspect_job(
+        propose(
+            source["scenario"],
+            text,
+            thread=ctx["thread"],
+            auto_plan=True,
+            parent=job,
+            dialogue={
+                "question": ctx["question"],
+                "original": source["text"],
+                "answer": answer.strip(),
+            },
+            request_id=key,
+        )
+    )
 
 
 def review(job, approved):

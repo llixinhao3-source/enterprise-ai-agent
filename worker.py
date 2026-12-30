@@ -4,12 +4,15 @@ import json
 import os
 import sys
 
+import decisions
 import planning
 from evidence import retrieve
 from runtime import infer
 
 
 def run(role, data):
+    if role == "auditor":
+        return decisions.audit(data)
     if role == "selector":
         return planning.select(data)
     policy, text = data["policy"], data["text"]
@@ -17,7 +20,9 @@ def run(role, data):
         return retrieve(data)
     source = data["evidence"]["source"]
     plan = {
-        "tool": policy["tool"], "text": text, "citation": source["id"] if source else None
+        "tool": policy["tool"],
+        "text": text,
+        "citation": source["id"] if source else None,
     }
     if role == "planner":
         return plan
