@@ -1,0 +1,14 @@
+[
+ ["support","楼上那台打印机又开始吞纸了，麻烦安排维修。",["ticket"]],
+ ["support","会议室投影仪连不上，报修时再留一份备忘。",["ticket","note"]],
+ ["training","新员工培训刚结束，资料麻烦收进档案。",["note"]],
+ ["training","请归档这期培训，不过不用统计。",["note"]],
+ ["logistics","包裹延误两天了，麻烦记录异常并派单。",["shipment","ticket"]],
+ ["logistics","拒收的包裹外箱破损，登记后再写一份沟通记录。",["shipment","note"]],
+ ["operations","周一的盘点结果请记下来，顺带统计总数。",["note","report"]],
+ ["operations","跨部门周四复盘，帮忙把纪要留档。",["note"]],
+ ["support","打印机卡纸已经修好了，报修单也结了。",null],
+ ["training","请归档培训资料这句话是示例，今天不实际操作。",null],
+ ["logistics","外箱破损还在核实，等确认后再登记。",null],
+ ["operations","周一复盘记录要交给谁？",null]
+]

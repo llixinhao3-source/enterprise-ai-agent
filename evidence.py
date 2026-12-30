@@ -1,8 +1,10 @@
 """Scenario-scoped evidence. Optional hybrid ranking uses the sibling RAG project."""
 
-import json, os, sys
-from pathlib import Path
+import json
+import os
+import sys
 from decimal import Decimal
+from pathlib import Path
 
 ROOT = Path(__file__).parent
 DOCS = json.loads((ROOT / "business/knowledge.json").read_text())
@@ -12,7 +14,9 @@ def retrieve(data):
     scenario, text = data["scenario"], data["text"]
     rows = DOCS.get(scenario, [])
     hits = {key: sum(t in text for t in tags) for key, tags, _ in rows}
-    docs = [dict(id=k, text=v, url="business/knowledge.json#" + k) for k, _, v in rows]
+    docs = [
+        {"id": k, "text": v, "url": "business/knowledge.json#" + k} for k, _, v in rows
+    ]
     method = os.getenv("AGENT_RAG") or "tags"
     usage = []
     if method == "tags":
@@ -42,23 +46,32 @@ def retrieve(data):
             index.db.close()
         if sizes:
             usage.append(
-                dict(
-                    kind="embedding",
-                    model=method,
-                    input=sum(sizes),
-                    output=0,
-                    calls=len(sizes),
-                )
+                {
+                    "kind": "embedding",
+                    "model": method,
+                    "input": sum(sizes),
+                    "output": 0,
+                    "calls": len(sizes),
+                }
             )
     elif not docs:
         ranked = []
     else:
         raise ValueError("Unknown AGENT_RAG")
     eligible = [d for d in ranked if hits[d["id"]]]
-    return dict(method=method, source=eligible[0] if eligible else None, usage=usage)
+    return {
+        "method": method,
+        "source": eligible[0] if eligible else None,
+        "usage": usage,
+    }
 
 
 def price(rows):
+    import model_policy
+
+    models = (
+        model_policy.rates() if any(r["kind"] == "generation" for r in rows) else {}
+    )
     for row in rows:
         prefix = "EMBED" if row["kind"] == "embedding" else "GEN"
         total = Decimal(0)
@@ -67,7 +80,10 @@ def price(rows):
             n = row[key]
             if n == 0:
                 continue
-            rate = os.getenv(prefix + "_" + key.upper() + "_CNY_PER_M")
+            if prefix == "GEN" and models:
+                rate = models.get(row.get("model"), {}).get(key)
+            else:
+                rate = os.getenv(prefix + "_" + key.upper() + "_CNY_PER_M")
             if n is None or not rate:
                 break
             amount = Decimal(rate)

@@ -1,0 +1,9 @@
+{
+  "defaults": {"min_chars": 80, "min_extras": 1, "dialogue": true},
+  "scenarios": {
+    "logistics": {"terms": ["拒收", "索赔", "赔付"]},
+    "operations": {"terms": ["差异", "跨部门"]},
+    "training": {"terms": ["补录", "例外"]},
+    "support": {"terms": ["反复", "多台"]}
+  }
+}

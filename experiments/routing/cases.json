@@ -1,0 +1,18 @@
+[
+ ["support","打印机卡纸请报修",["ticket"]],
+ ["training","课程已结束，请归档资料。",["note"]],
+ ["operations","周五会议纪要，请保存。",["note"]],
+ ["logistics","运单 L203 外箱破损，请登记。",["shipment"]],
+ ["support","投影仪无法开机，请维修。",["ticket"]],
+ ["training","入职培训已完成，请记录。",["note"]],
+ ["support","电脑反复蓝屏请报修，另存一份笔记。",["ticket","note"]],
+ ["training","课程结束请归档，并统计记录数量。",["note","report"]],
+ ["operations","周三复盘请记录，并统计总数。",["note","report"]],
+ ["logistics","货物破损请登记并开一张跟进工单",["shipment","ticket"]],
+ ["logistics","运输延误请登记，并保存沟通纪要。",["shipment","note"]],
+ ["logistics","外箱破损请登记，另建工单并保存沟通纪要。",["shipment","ticket","note"]],
+ ["support","打印机卡纸怎么处理？",null],
+ ["training","培训结束，暂不归档。",null],
+ ["logistics","运单没有延误，不登记。",null],
+ ["operations","周五会议纪要先不要保存。",null]
+]

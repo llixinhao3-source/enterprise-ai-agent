@@ -1,0 +1,299 @@
+{
+  "routes": {
+    "a": [
+      {
+        "protocol": "ollama",
+        "model": "qwen2.5:3b"
+      }
+    ],
+    "b": [
+      {
+        "protocol": "ollama",
+        "model": "qwen2.5vl:3b"
+      }
+    ]
+  },
+  "illustrative_cny_per_million": {
+    "qwen2.5:3b": {
+      "input": "1",
+      "output": "2"
+    },
+    "qwen2.5vl:3b": {
+      "input": "3",
+      "output": "6"
+    }
+  },
+  "summary": {
+    "hybrid": {
+      "correct": 16,
+      "total": 16,
+      "positive_correct": 12,
+      "negative_correct": 4,
+      "errors": 0,
+      "calls": 1,
+      "input": 184,
+      "output": 12,
+      "estimated_cny": "0.000208",
+      "median_planning_ms": 341.165
+    }
+  },
+  "samples": {
+    "hybrid": [
+      {
+        "case": 1,
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "actual": [
+          "ticket"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 415.02,
+        "usage": null
+      },
+      {
+        "case": 2,
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "actual": [
+          "note"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 343.37,
+        "usage": null
+      },
+      {
+        "case": 3,
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "actual": [
+          "note"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 381.18,
+        "usage": null
+      },
+      {
+        "case": 4,
+        "expected": [
+          "shipment"
+        ],
+        "correct": true,
+        "actual": [
+          "shipment"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 338.98,
+        "usage": null
+      },
+      {
+        "case": 5,
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "actual": [
+          "ticket"
+        ],
+        "status": "pending",
+        "route": {
+          "revision": 1,
+          "tier": "simple",
+          "alias": "a",
+          "reasons": [
+            "常规请求"
+          ]
+        },
+        "path": "model",
+        "planning_ms": 1295.69,
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 184,
+          "output": 12,
+          "calls": 1,
+          "estimated_cny": "0.000208"
+        }
+      },
+      {
+        "case": 6,
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "actual": [
+          "note"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 322.06,
+        "usage": null
+      },
+      {
+        "case": 7,
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 332.87,
+        "usage": null
+      },
+      {
+        "case": 8,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": true,
+        "actual": [
+          "note",
+          "report"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 335.72,
+        "usage": null
+      },
+      {
+        "case": 9,
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": true,
+        "actual": [
+          "note",
+          "report"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 365.17,
+        "usage": null
+      },
+      {
+        "case": 10,
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "correct": true,
+        "actual": [
+          "shipment",
+          "ticket"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 343.35,
+        "usage": null
+      },
+      {
+        "case": 11,
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "correct": true,
+        "actual": [
+          "shipment",
+          "note"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 415.72,
+        "usage": null
+      },
+      {
+        "case": 12,
+        "expected": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "actual": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "status": "pending",
+        "route": null,
+        "path": "rules",
+        "planning_ms": 348.4,
+        "usage": null
+      },
+      {
+        "case": 13,
+        "expected": null,
+        "correct": true,
+        "actual": null,
+        "status": "held",
+        "route": null,
+        "path": "stop",
+        "planning_ms": 249.49,
+        "usage": null
+      },
+      {
+        "case": 14,
+        "expected": null,
+        "correct": true,
+        "actual": null,
+        "status": "held",
+        "route": null,
+        "path": "stop",
+        "planning_ms": 237.44,
+        "usage": null
+      },
+      {
+        "case": 15,
+        "expected": null,
+        "correct": true,
+        "actual": null,
+        "status": "held",
+        "route": null,
+        "path": "stop",
+        "planning_ms": 260.25,
+        "usage": null
+      },
+      {
+        "case": 16,
+        "expected": null,
+        "correct": true,
+        "actual": null,
+        "status": "held",
+        "route": null,
+        "path": "stop",
+        "planning_ms": 273.85,
+        "usage": null
+      }
+    ]
+  }
+}

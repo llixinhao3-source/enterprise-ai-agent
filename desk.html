@@ -282,6 +282,9 @@
     #gatewayForm legend {padding:0;margin-bottom:6px}
     #gatewayForm output {display:block;margin-top:12px;color:#a0f4cd}
     #gatewayForm input[type=checkbox] {accent-color:#a0f4cd}
+    #modelPolicy {min-width:0;overflow-wrap:anywhere}
+    #modelPolicy select {width:100%;display:block;margin:6px 0 12px}
+    #modelPolicy output {display:block;margin-top:10px;color:#a0f4cd}
     #gatewayModels {font-size:14px;line-height:1.7;margin:8px 0 14px}
     #roi input {width:100%;margin-top:6px}
     #board output {color:#a0f4cd}
@@ -484,6 +487,19 @@
           <button id="discoverFiles">发现 MCP 工具</button>
           <div id="fileRules"></div>
         </div>
+        <form id="modelPolicy" hidden>
+          <h2>规划模型分流</h2>
+          <p>多步骤、长请求、补充对话或命中场景关注词时使用复杂路线。两项留空可恢复默认配置。</p>
+          <label>业务场景<select id="modelScene"></select></label>
+          <label>常规请求<select id="simpleAlias"></select></label>
+          <label>复杂请求<select id="complexAlias"></select></label>
+          <div id="modelPaths"></div>
+          <div class="row"><button class="primary" id="saveModel">保存分流</button><button type="button" id="reloadModel">刷新统计</button></div>
+          <output id="modelSaved" aria-live="polite"></output>
+          <h3>最近 500 张任务单</h3>
+          <small>仅统计已写入任务的规划模型调用。耗时含进程启动，费用按调用时的单价估算。</small>
+          <div id="modelResults"></div>
+        </form>
         <form id="gatewayForm" hidden>
           <h2>模型与工具网关</h2>
           <div id="gatewayModels"></div>
@@ -689,7 +705,7 @@
       $("planHint").hidden=$("planSwitch").hidden;
       $("planRoute").textContent=$("autoPlan").disabled ?
         "选择空白草稿并移除手工步骤，即可开启智能规划。" :
-        s.planner + " · " + (automatic ? "提交后查看计划。模型可建议暂停，执行仍需审批。" : "仅在勾选后调用规划模型。");
+        automatic ? "按场景策略拟单，实际选模与结果见任务详情。执行仍需审批。" : "勾选后启用智能规划。";
       $("extras").hidden=automatic;
       $("version").disabled=automatic;
       $("publish").disabled=automatic || !can("admin");
@@ -1025,10 +1041,73 @@
       $("gatewayScope").hidden=$("gatewayAll").checked;
       $("gatewayStatus").textContent="版本 "+t.revision+" · 今日已用 "+t.used+" / "+(t.daily_limit??"不限");
     }
+    function showModelStats(data){
+      const report=$("modelResults");
+      report.replaceChildren();
+      for(const [name,m] of Object.entries(data.model_metrics)){
+        report.append(item("p",name+" · "+m.calls+" 次 · 平均 "+m.mean_ms+" ms · 备选接手 "+m.fallbacks+" 次"),
+          item("small","输入 "+m.input+" / 输出 "+m.output+" Token · 用量不全 "+m.missing_tokens+" 次 · 已计价 ¥"+m.cny+" · 未计价 "+m.unpriced+" 次"));
+      }
+      if(!report.children.length)report.append(item("p","暂无规划模型记录"));
+    }
+    function showModelPaths(){
+      const paths=$("modelPaths");
+      paths.replaceChildren();
+      for(const [id,label] of [["simpleAlias","常规"],["complexAlias","复杂"]]){
+        const alias=$(id).value;
+        if(!alias)continue;
+        const chain=gatewayData.routes[alias];
+        if(!Array.isArray(chain))continue;
+        paths.append(item("p",label+" · "+chain.map(x=>{
+          const price=gatewayData.prices[x.model];
+          return x.model+" ("+x.protocol+")"+(price?" 输入 / 输出 ¥"+price.input+" / ¥"+price.output+" 每百万 Token":"");
+        }).join(" → ")));
+      }
+    }
+    $("simpleAlias").onchange=$("complexAlias").onchange=()=>{
+      showModelPaths();
+      $("modelSaved").textContent="尚未保存";
+    };
+    function drawModelPolicy(){
+      const k=$("modelScene").value;
+      if(!k)return;
+      const policy=gatewayData.model_policies[k];
+      for(const [id,alias] of [["simpleAlias",policy.simple],["complexAlias",policy.complex_route]]){
+        const select=$(id);
+        select.replaceChildren(new Option("默认 · "+gatewayData.planners[k],""));
+        for(const name of Object.keys(gatewayData.routes)){
+          select.add(new Option(name,name));
+        }
+        if(alias && !Object.hasOwn(gatewayData.routes,alias))select.add(new Option("已移除 · "+alias,alias));
+        select.value=alias;
+      }
+      showModelPaths();
+      $("modelSaved").textContent="策略版本 "+policy.revision;
+    }
+    $("modelScene").onchange=drawModelPolicy;
+    $("reloadModel").onclick=()=>run(async()=>showModelStats(await api("/gateways")));
+    $("modelPolicy").onsubmit=e=>{
+      e.preventDefault();
+      run(async()=>{
+        const k=$("modelScene").value;
+        const updated=await api("/gateways/planners/"+k,{
+          expected:gatewayData.model_policies[k].revision,simple:$("simpleAlias").value,complex_route:$("complexAlias").value
+        },"PUT");
+        gatewayData.model_policies[k]=updated;
+        drawModelPolicy();
+        $("modelSaved").textContent="已保存 · 版本 "+updated.revision;
+      });
+    };
     async function loadGateways(){
       const name=$("gatewayTool").value;
       gatewayData=await api("/gateways");
       const data=gatewayData;
+      const scene=$("modelScene").value;
+      $("modelScene").replaceChildren(...Object.keys(data.planners).filter(k=>data.planners[k]).map(k=>new Option(flows[k].title,k)));
+      if(data.planners[scene])$("modelScene").value=scene;
+      $("modelPolicy").hidden=!$("modelScene").value;
+      drawModelPolicy();
+      showModelStats(data);
       $("gatewayModels").replaceChildren(item("strong","部门模型并发占用 "+data.active+" / "+data.concurrency));
       for(const [scenario,alias] of Object.entries(data.planners)){
         if (!alias) continue;
@@ -1184,7 +1263,7 @@
       clearTrace();
       $("id").value = j.id;
       const steps = (j.steps || [[j.action, 0]]).map(
-        ([k]) => tools[k]?.description || k,
+        ([k]) => flows[j.scenario]?.action_labels?.[k] || tools[k]?.description || k,
       );
       const route=j.context?.routing;
       const levels={high:"高",medium:"中",low:"低"};
@@ -1211,11 +1290,12 @@
         ...(j.context?.parent ? ["补充自 #" + j.context.parent] : []),
         j.context?.revision ? "流程版本 " + j.context.revision : j.context?.intent ? "智能规划" : "自定义步骤",
         ...(j.context?.intent?.extras?.length ? ["原话中识别的附加事项 · " +
-          j.context.intent.extras.map(k => tools[k]?.description || k).join("、")] : []),
+          j.context.intent.extras.map(k => flows[j.scenario]?.action_labels?.[k] || tools[k]?.description || k).join("、")] : []),
         ...(j.context?.audit ? ["独立规则复核 · " + j.context.audit.reason] : []),
         ...(j.context?.memory || []).map(
           (m) => "此前完成 #" + m.job + " · " + m.text,
         ),
+        ...(j.context?.model_route ? ["分流版本 "+j.context.model_route.revision+" · "+j.context.model_route.reasons.join("、")+" → "+j.context.model_route.alias] : []),
         ...(j.context?.selection ? [
           "模型规划 · " + j.context.selection.model + " · " + j.context.selection.choice,
           "计划共 " + j.steps.reduce((sum,step)=>sum+step[1],0) + " 模拟点"
@@ -1658,6 +1738,8 @@
         $("fileRules").replaceChildren();
         gatewayData=null;
         $("pluginPanel").open=false;
+        $("modelPolicy").hidden=true;
+        for(const id of ["modelScene","simpleAlias","complexAlias","modelSaved","modelResults","modelPaths"]) $(id).replaceChildren();
         $("gatewayForm").hidden=true;
         $("gatewayForm").reset();
         for (const id of ["gatewayTool","gatewayModels","gatewayScope","gatewayStatus"]) $(id).replaceChildren();

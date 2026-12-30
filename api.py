@@ -13,6 +13,7 @@ import governance
 import handoff
 import jobqueue
 import model_gateway
+import model_policy
 import planning
 import quality
 import service as s
@@ -149,6 +150,7 @@ def scenarios():
             **v,
             "optional": workflows.RULES["optional"].get(k, []),
             "planner": planning.route(k),
+            "action_labels": planning.LABELS.get(k, {}),
         }
         for k, v in s.SCENARIOS.items()
     }
@@ -307,6 +309,9 @@ def gateways(actor: Actor):
             "SELECT count(*) FROM model_slots WHERE expires>strftime('%s','now')"
         ).fetchone()[0]
         return {
+            "model_policies": {k: model_policy.current(db, k) for k in s.SCENARIOS},
+            "model_metrics": model_policy.metrics(db),
+            "prices": model_policy.rates(),
             "concurrency": model_gateway.limit(),
             "active": slots,
             "routes": model_gateway.routes(),
@@ -316,6 +321,21 @@ def gateways(actor: Actor):
                 for name in CATALOG
             },
         }
+
+
+class PlannerPolicy(BaseModel, extra="forbid"):
+    expected: int = Field(ge=0, strict=True)
+    simple: str = Field(max_length=128)
+    complex_route: str = Field(max_length=128)
+
+
+@router.put("/gateways/planners/{scenario}")
+def set_planner(scenario: str, body: PlannerPolicy, actor: Actor):
+    require(actor, "admin")
+    if scenario not in s.SCENARIOS or (body.simple and not planning.route(scenario)):
+        raise ValueError("请先为场景配置默认规划模型")
+    with s.database() as db:
+        return model_policy.save(db, scenario, **body.model_dump())
 
 
 @router.put("/tools/{name}/policy")

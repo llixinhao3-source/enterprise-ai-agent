@@ -13,6 +13,7 @@ import file_tools
 import governance
 import handoff
 import model_gateway
+import model_policy
 import planning
 import quality
 import triage
@@ -105,6 +106,8 @@ def metered(role, data):
         else role == "selector" or bool(os.getenv("LOCAL_MODEL"))
     )
     if active:
+        if role in ("selector", "reviewer"):
+            model_policy.rates()
         try:
             with model_gateway.admission(database, role):
                 return _metered(role, data, True)
@@ -147,6 +150,7 @@ def propose(
                 raise ValueError("版本任务不可覆盖步骤")
             config = workspace.get(db, scenario, revision)
             extra, branch = config["extra"], config["branch"]
+        policy69 = model_policy.current(db, scenario) if auto_plan else None
         config63 = triage.current(db, scenario) if auto_plan else None
         memory = workspace.recent(db, scenario, thread)
     steps, route = resolve(scenario, text, extra, branch)
@@ -157,6 +161,7 @@ def propose(
     review = trace.call(metered, "reviewer", data)
     verdict = review["verdict"]
     selection = None
+    model_route = None
     usage = data["evidence"]["usage"] + review["usage"]
     intent = decisions.interpret(scenario, data["policy"], text) if auto_plan else None
     audit = None
@@ -183,6 +188,9 @@ def propose(
         if routing and routing["path"] == "rules":
             choice = next(k for k, v in options.items() if v == intent["extras"])
         else:
+            model, model_route = model_policy.select(
+                policy69, scenario, text, intent["extras"], dialogue, model
+            )
             result = trace.call(
                 metered,
                 "selector",
@@ -243,6 +251,7 @@ def propose(
         "method": data["evidence"]["method"],
         "usage": usage,
         "selection": selection,
+        "model_route": model_route,
         "intent": intent,
         "question": (intent or {}).get("question"),
         "audit": audit,
