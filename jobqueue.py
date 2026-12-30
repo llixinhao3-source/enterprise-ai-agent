@@ -11,6 +11,7 @@ from pathlib import Path
 
 import batches
 import budget
+import governance
 import service
 import workspace
 
@@ -49,6 +50,8 @@ def init():
             sql("SELECT pg_advisory_xact_lock(561202)")
         sql(DDL)
         sql(batches.DDL)
+        sql(batches.HISTORY)
+        sql(governance.QUEUE_SCHEMA)
         sql("""CREATE TABLE IF NOT EXISTS proposal_keys(
             space TEXT NOT NULL, client_key TEXT NOT NULL, request TEXT NOT NULL,
             PRIMARY KEY(space,client_key))""")
@@ -57,6 +60,7 @@ def init():
 def enqueue(data, client_key=None):
     key = uuid.uuid4().hex
     space = workspace.scope.get()
+    client_key = governance.scoped_key(client_key)
     payload = json.dumps(data, sort_keys=True)
     with transaction() as sql:
         if client_key is not None:
@@ -80,11 +84,13 @@ def enqueue(data, client_key=None):
             "INSERT INTO proposal_queue(id,space,payload,state,created) VALUES(?,?,?,'queued',?)",
             (key, space, payload, time.time()),
         )
+        governance.attach(sql, key)
     return {"id": key, "state": "queued"}
 
 
 def status(key):
     with transaction() as sql:
+        governance.check_queue(sql, key)
         row = sql(
             "SELECT state,tries,job,lease FROM proposal_queue WHERE id=? AND space=?",
             (key, workspace.scope.get()),
@@ -117,6 +123,9 @@ def claim():
 
 def process(row):
     key, name, payload, attempt = row
+    with transaction() as sql:
+        member = governance.queue_member(sql, key)
+    origin = governance.identity.set((member, "submitter"))
     token = workspace.scope.set(name)
     job = None
     try:
@@ -141,6 +150,7 @@ def process(row):
         )
         state = "queued" if attempt < 2 else "failed"
     finally:
+        governance.identity.reset(origin)
         workspace.scope.reset(token)
     retry_at = time.time() + (2, 8)[attempt] if state == "queued" else None
     return state, job, retry_at

@@ -1,12 +1,27 @@
 """Local tool agents. All writes share a single SQLite transaction."""
 
-import workflows, workspace
 import argparse
 import json
 import sqlite3
 from urllib.request import Request, urlopen
 
-from business.actions import TOOLS, SCHEMA, ticket, note, report
+import governance
+import workflows
+import workspace
+from business.actions import SCHEMA, TOOLS, note, report, ticket
+
+__all__ = [
+    "SCHEMA",
+    "TOOLS",
+    "connect",
+    "decide",
+    "infer",
+    "note",
+    "record",
+    "report",
+    "submit",
+    "ticket",
+]
 
 
 def connect(path):
@@ -26,17 +41,17 @@ def connect(path):
 
 
 def infer(model, prompt, choices, usage=None):
-    body = dict(
-        model=model,
-        prompt=prompt,
-        stream=False,
-        format={
+    body = {
+        "model": model,
+        "prompt": prompt,
+        "stream": False,
+        "format": {
             "type": "object",
             "properties": {"decision": {"type": "string", "enum": choices}},
             "required": ["decision"],
         },
-        options={"temperature": 0},
-    )
+        "options": {"temperature": 0},
+    }
     req = Request(
         "http://127.0.0.1:11434/api/generate",
         json.dumps(body).encode(),
@@ -47,13 +62,13 @@ def infer(model, prompt, choices, usage=None):
         value = json.loads(result["response"])["decision"]
         if usage is not None:
             usage.append(
-                dict(
-                    kind="generation",
-                    model=model,
-                    input=result.get("prompt_eval_count"),
-                    output=result.get("eval_count"),
-                    calls=1,
-                )
+                {
+                    "kind": "generation",
+                    "model": model,
+                    "input": result.get("prompt_eval_count"),
+                    "output": result.get("eval_count"),
+                    "calls": 1,
+                }
             )
     if value not in choices:
         raise ValueError("Unexpected response")
@@ -102,6 +117,13 @@ def record(db, text, action, verdict, plan=None, context=None, request_id=None):
             db.execute(
                 "INSERT INTO plans VALUES(?,?,?)", (job, plan[0], json.dumps(plan[1]))
             )
+        governance.register(
+            db,
+            job,
+            plan[0] if plan else None,
+            "pending" if verdict == "pass" else "held",
+            request_id,
+        )
         if request_id:
             db.execute("INSERT INTO receipts VALUES(?,?)", (request_id, job))
         if context and context.get("thread"):
@@ -132,6 +154,8 @@ def decide(db, job, approve):
         ).fetchone()
         if not row or row[2] != "pending":
             raise ValueError("Not pending")
+        if not governance.vote(db, job, approve):
+            return None
         text, action, _ = row
         plan = workflows.history(db, job)
         if approve and plan:

@@ -4,6 +4,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_CEILING, Decimal
 
+import governance
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS budget_policy(
  id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL,
@@ -52,6 +54,16 @@ def configure(db, expected, limit_cny, reserve_cny):
         db.execute(
             "INSERT OR REPLACE INTO budget_policy VALUES(1,?,?,?)",
             (expected + 1, limit, reserve),
+        )
+        governance.log(
+            db,
+            "budget_changed",
+            revision=expected + 1,
+            previous={"limit_cny": yuan(current[1]), "reserve_cny": yuan(current[2])}
+            if current
+            else None,
+            limit_cny=yuan(limit),
+            reserve_cny=yuan(reserve),
         )
     return summary(db)
 

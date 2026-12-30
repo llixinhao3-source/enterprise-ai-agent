@@ -34,3 +34,7 @@ required 中的词满足一个即可。批准后由 [note](actions.py) 写入笔
 [工单路由网页](../index.html) 可下载到本地体验，刷新清空数据。运行 `node --test test.cjs` 检查前端逻辑。
 
 [商品上架交互回放](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/launch/demo.html) 可另存为 HTML。完整模型流程和试跑结果见[案例文档](../launch/README.md)。
+
+## 配置审批人数
+
+在[审批配置](approvals.json)的 scenarios 中填写场景键和人数，范围为 1 至 10。未列出的场景使用 default。当前演示将运输异常设为两人会签，其他场景一人复核。业务方可按风险调整。启用成员模式并重启 API 和消费进程后生效。请预先安排足够的独立审批人，提交人不计在内。变更只影响后续生成的任务，尚未生成任务的排队项使用消费时的规则。

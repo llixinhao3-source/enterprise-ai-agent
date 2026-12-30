@@ -5,6 +5,7 @@ import os
 import time
 import uuid
 
+import governance
 import workspace
 
 DDL = """CREATE TABLE IF NOT EXISTS batches(
@@ -13,6 +14,20 @@ DDL = """CREATE TABLE IF NOT EXISTS batches(
  jobs TEXT NOT NULL, due DOUBLE PRECISION NOT NULL, created DOUBLE PRECISION NOT NULL,
  tries INTEGER NOT NULL DEFAULT 0, generation INTEGER NOT NULL DEFAULT 0,
  UNIQUE(space, client_key))"""
+
+HISTORY = """CREATE TABLE IF NOT EXISTS batch_controls(
+ batch TEXT, seq INTEGER, member TEXT, action TEXT, state TEXT,
+ created DOUBLE PRECISION, PRIMARY KEY(batch,seq))"""
+
+
+def remember(sql, key, action, state):
+    # Called while holding the batch row or during the creating transaction.
+    sql(
+        """INSERT INTO batch_controls
+        SELECT ?,coalesce(max(seq),0)+1,?,?,?,? FROM batch_controls WHERE batch=?""",
+        (key, governance.owner() or "shared", action, state, time.time(), key),
+    )
+
 
 CHANGES = {
     "pause": {"queued": "paused", "running": "pausing"},
@@ -33,21 +48,25 @@ def lock():
 
 
 def create(sql, entries, client_key):
+    client_key = governance.scoped_key(client_key)
     key = uuid.uuid4().hex
     space = workspace.scope.get()
     payload = json.dumps(entries, sort_keys=True)
     now = time.time()
-    sql(
+    inserted = sql(
         """INSERT INTO batches(id,space,client_key,payload,state,total,jobs,due,created)
         VALUES(?,?,?,?,'queued',?,'[]',?,?) ON CONFLICT(space,client_key) DO NOTHING""",
         (key, space, client_key, payload, len(entries), now, now),
-    )
+    ).rowcount
     key, original = sql(
         "SELECT id,payload FROM batches WHERE space=? AND client_key=?",
         (space, client_key),
     ).fetchone()
     if payload != original:
         raise ValueError("批次提交编号已用于其他内容")
+    if inserted:
+        governance.attach(sql, key)
+        remember(sql, key, "create", "queued")
     return status(sql, key)
 
 
@@ -55,13 +74,15 @@ def recent(sql):
     return [
         {"id": key, "state": state, "total": total}
         for key, state, total in sql(
-            "SELECT id,state,total FROM batches WHERE space=? ORDER BY created DESC LIMIT 20",
-            (workspace.scope.get(),),
+            "SELECT id,state,total FROM batches WHERE space=? "
+            "AND (?='' OR id IN (SELECT request FROM ownership WHERE member=?)) ORDER BY created DESC LIMIT 20",
+            (workspace.scope.get(), governance.private(), governance.private()),
         )
     ]
 
 
 def status(sql, key):
+    governance.check_queue(sql, key)
     row = sql(
         "SELECT state,total,jobs,tries FROM batches WHERE id=? AND space=?",
         (key, workspace.scope.get()),
@@ -77,11 +98,19 @@ def status(sql, key):
         "completed": len(jobs),
         "jobs": jobs,
         "tries": tries,
+        "controls": [
+            {"seq": seq, "member": member, "action": action, "state": after, "at": at}
+            for seq, member, action, after, at in sql(
+                "SELECT seq,member,action,state,created FROM batch_controls WHERE batch=? ORDER BY seq DESC LIMIT 100",
+                (key,),
+            )
+        ],
         "actions": [a for a, table in CHANGES.items() if state in table],
     }
 
 
 def control(sql, key, action):
+    governance.check_queue(sql, key)
     row = sql(
         "SELECT state FROM batches WHERE id=? AND space=?" + lock(),
         (key, workspace.scope.get()),
@@ -96,6 +125,7 @@ def control(sql, key, action):
         )
     else:
         sql("UPDATE batches SET state=? WHERE id=?", (state, key))
+    remember(sql, key, action, state)
     return status(sql, key)
 
 

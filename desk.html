@@ -211,10 +211,15 @@
     #batchInfo {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     #batchJobs {max-height:180px;overflow:auto;margin-top:12px}
     #batchJobs button {font-size:14px;padding:5px 9px}
+    #auditRows {max-height:420px;overflow:auto;overflow-wrap:anywhere;font-size:14px}
+    #auditRows p {padding:10px;border-left:2px solid #a0f4cd;background:#102832}
+    #auditForm {margin:12px 0}
+    #auditJob {min-width:0;flex:1}
+    [hidden] {display:none!important}
   </style>
   <header>
     <div>
-      <small>ENTERPRISE AGENT　/　05.8</small>
+      <small>ENTERPRISE AGENT　/　05.9</small>
       <h1>流程工作台</h1>
     </div>
     <form class="row" id="login">
@@ -284,6 +289,17 @@
         <div class="row" id="batchActions"></div>
         <small>需启动队列进程。暂停或取消将在当前项结束后生效。已生成的任务会保留，点击编号可查看。</small>
         <div class="row" id="batchJobs"></div>
+        <small id="batchHistory"></small>
+      </details>
+      <details id="auditPanel" hidden>
+        <summary>部门操作审计</summary>
+        <form class="row" id="auditForm">
+          <input id="auditJob" placeholder="任务号（可选）" aria-label="审计任务号" type="number" min="1"/>
+          <button>查询记录</button>
+        </form>
+        <small>按时间倒序，时间使用 UTC。留空可查看预算和流程变更。</small>
+        <div id="auditRows"></div>
+        <button id="auditMore" hidden>更早的记录</button>
       </details>
       <details id="funds" hidden>
         <summary id="budgetTitle">部门模型预算</summary>
@@ -667,7 +683,8 @@
       $("bulk").hidden=false;
       $("bulkCreate").hidden=!can("submitter");
       showBudget(o.budget);
-      $("role").textContent = [o.space, roles[role]]
+      $("auditPanel").hidden = !can("admin");
+      $("role").textContent = [o.space, o.member, roles[role]]
         .filter(Boolean)
         .join(" · ");
       const m = o.metrics;
@@ -716,6 +733,11 @@
       $("trace").textContent = [
         "#" + j.id + "　" + states[j.status],
         j.text,
+        "提交人 " + (j.approval.owner || "共享角色") +
+          " · 已同意 " + j.approval.approved + " / " + j.approval.required,
+        ...(j.approval.self && role === "reviewer" ? ["本人提交的任务须由其他成员复核"] : []),
+        ...(j.approval.voted && j.status === "pending" ? ["你已表决，等待其他审批人"] : []),
+        ...(!j.approval.compatible ? ["请使用原身份模式处理此单"] : []),
         j.context?.revision ? "流程版本 " + j.context.revision : "自定义步骤",
         ...(j.context?.memory || []).map(
           (m) => "此前完成 #" + m.job + " · " + m.text,
@@ -764,17 +786,17 @@
       ].join("\n");
       const wrap = $("actions");
       wrap.replaceChildren();
-      if (!can("reviewer")) return;
+      if (!can("reviewer") || j.approval.self || !j.approval.compatible) return;
       const decide = (path, body) =>
         run(async () => {
           const updated = await api("/jobs/" + j.id + path, body);
           display(updated);
           await refresh();
         });
-      if (j.status === "pending")
+      if (j.status === "pending" && !j.approval.voted)
         wrap.append(
           button(
-            "批准执行",
+            j.approval.approved + 1 < j.approval.required ? "同意，等待会签" : "批准执行",
             () => decide("/decision", { approved: true }),
             true,
           ),
@@ -802,7 +824,7 @@
     function resetBatch() {
       watch++;
       $("batchProgress").hidden = true;
-      for (const id of ["batchJobs","batchInfo","batchActions"]) $(id).replaceChildren();
+      for (const id of ["batchJobs","batchInfo","batchActions","batchHistory"]) $(id).replaceChildren();
     }
     async function inspectBatch() {
       const id = $("batchList").value;
@@ -813,6 +835,9 @@
         const data = await api("/batches/" + id);
         if (seq !== watch) return;
         const state = batchLabels[data.state];
+        $("batchHistory").textContent=data.controls.slice(0,5).map(c=>
+          c.member+" · "+({create:"新建",pause:"暂停",cancel:"取消",resume:"继续"})[c.action]
+        ).join(" / ");
         $("batchList").selectedOptions[0].textContent = id.slice(0,10)+" · "+state+" · "+data.total+" 份";
         $("batchInfo").textContent = state + " · 已生成 " + data.completed + " / " + data.total +
           (["budget_blocked","failed"].includes(data.state) ? " · 处理原因后从第 "+(data.completed+1)+" 份恢复" : "");
@@ -866,12 +891,55 @@
       $("batchLines").value="";
       await listBatches(result.id);
     });
+    let auditCursor = null;
+    async function loadAudit(before) {
+      const params = new URLSearchParams();
+      if ($("auditJob").value) params.set("job", $("auditJob").value);
+      if (before) params.set("before", before);
+      const events = await api("/audit?" + params);
+      const labels = {
+        submitted:"提交任务",approved:"同意",rejected:"退回",executed:"执行",
+        retry:"申请重试",budget_changed:"调整预算",tool_changed:"更改工具",
+        version_saved:"保存流程版本"
+      };
+      const rows = $("auditRows");
+      rows.replaceChildren();
+      rows.scrollTop=0;
+      if (!events.length) rows.append(item("p","暂无记录"));
+      for (const e of events) {
+        const d=e.detail;
+        const lines=[e.utc + " · " + (e.member==="shared" ? roles[e.role] : e.member),
+          (e.job ? "#"+e.job+" " : "") + (labels[e.action] || e.action)];
+        if(e.action==="budget_changed") lines.push(
+          "月额度 " + (d.previous?.limit_cny ?? "未启用") + " → " + d.limit_cny +
+          " 元，单阶段 " + (d.previous?.reserve_cny ?? "未启用") + " → " + d.reserve_cny + " 元");
+        if(e.action==="approved") lines.push(d.count+"/"+d.required);
+        if(e.action==="executed") lines.push("第 "+d.attempt+" 次 · "+states[d.status]+" · "+d.steps.join(" → "));
+        if(e.action==="tool_changed") lines.push(d.tool+(d.enabled?" 启用":" 停用"));
+        if(d.request_id) lines.push("来源 "+d.request_id);
+        if(d.scenario) lines.push(flows[d.scenario]?.title || d.scenario);
+        if(d.revision) lines.push("版本 "+d.revision);
+        rows.append(item("p",lines.join(" · ")));
+      }
+      auditCursor=events.at(-1)?.seq;
+      $("auditMore").hidden=events.length<100;
+    }
+    $("auditPanel").ontoggle=()=>{if($("auditPanel").open) run(()=>loadAudit());};
+    $("auditForm").onsubmit=e=>{e.preventDefault(); run(()=>loadAudit());};
+    $("auditMore").onclick=()=>run(()=>loadAudit(auditCursor));
+    $("auditJob").oninput=()=>{$("auditMore").hidden=true;};
     function connect() {
       run(async () => {
         key = $("key").value;
         $("key").value = "";
         role = "";
         resetBatch();
+        $("auditPanel").hidden=true;
+        $("auditPanel").open=false;
+        $("auditJob").value="";
+        $("auditRows").replaceChildren();
+        $("auditMore").hidden=true;
+        auditCursor=null;
         batchRequest=null;
         $("bulk").hidden=true;
         $("bulk").open=false;

@@ -3,6 +3,8 @@
 import json
 import time
 from pathlib import Path
+
+import governance
 from business.actions import TOOLS
 
 RULES = json.loads(
@@ -51,6 +53,7 @@ def toggle(db, name, enabled):
             else "INSERT OR IGNORE INTO disabled VALUES(?)",
             (name,),
         )
+        governance.log(db, "tool_changed", tool=name, enabled=enabled)
         db.execute(
             "INSERT INTO events VALUES(NULL,?,?,CURRENT_TIMESTAMP)",
             ("admin", name + (" enabled" if enabled else " disabled")),
@@ -65,16 +68,16 @@ def history(db, job):
     runs = db.execute(
         "SELECT seq,ok,ms,units,detail FROM attempts WHERE job=? ORDER BY seq", (job,)
     )
-    return dict(
-        context=json.loads(meta[0]) if meta else None,
-        scenario=row[0],
-        steps=json.loads(row[1]),
-        attempts=[
-            dict(seq=n, ok=bool(ok), ms=ms, units=u, detail=d)
+    return {
+        "context": json.loads(meta[0]) if meta else None,
+        "scenario": row[0],
+        "steps": json.loads(row[1]),
+        "attempts": [
+            {"seq": n, "ok": bool(ok), "ms": ms, "units": u, "detail": d}
             for n, ok, ms, u, d in runs
         ],
-        limit=LIMIT,
-    )
+        "limit": LIMIT,
+    }
 
 
 def execute(db, job, text, steps, seq):
@@ -93,7 +96,7 @@ def execute(db, job, text, steps, seq):
         output = json.dumps(
             next(iter(results.values())) if len(steps) == 1 else results
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 -- roll back the entire plugin attempt
         db.execute("ROLLBACK TO writes")
         status, detail, output = "failed", name + " / " + type(exc).__name__, None
     else:
@@ -109,6 +112,15 @@ def execute(db, job, text, steps, seq):
         "INSERT INTO events(job,agent,detail) VALUES(?,?,?)",
         (job, "executor", status + " · " + detail),
     )
+    governance.log(
+        db,
+        "executed",
+        job,
+        attempt=seq,
+        status=status,
+        steps=[s[0] for s in steps],
+        units=units,
+    )
     return json.loads(output) if output else None
 
 
@@ -120,6 +132,8 @@ def retry(db, job):
         ).fetchone()
         if not row:
             raise ValueError("仅允许重试已批准且失败的任务")
+        governance.independent(governance.snapshot(db, job))
+        governance.log(db, "retry", job)
         plan = history(db, job)
         execute(db, job, row[0], plan["steps"], len(plan["attempts"]) + 1)
 
@@ -128,10 +142,10 @@ def stats(db):
     n, ok, ms, units = db.execute(
         "SELECT count(*),sum(ok),avg(ms),sum(units) FROM attempts"
     ).fetchone()
-    return dict(
-        attempts=n,
-        success=ok or 0,
-        rate=round(ok / n * 100, 1) if n else None,
-        mean_ms=round(ms, 3) if n else None,
-        units=units or 0,
-    )
+    return {
+        "attempts": n,
+        "success": ok or 0,
+        "rate": round(ok / n * 100, 1) if n else None,
+        "mean_ms": round(ms, 3) if n else None,
+        "units": units or 0,
+    }

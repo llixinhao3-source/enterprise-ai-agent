@@ -6,6 +6,7 @@ from contextlib import closing
 from pathlib import Path
 
 import budget
+import governance
 import workflows
 import workspace
 from evidence import price
@@ -142,6 +143,7 @@ def inspect_job(job):
         )
         return dict(
             id=job,
+            approval=governance.snapshot(db, job),
             text=row[0],
             action=row[1],
             status=row[2],

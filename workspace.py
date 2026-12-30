@@ -1,18 +1,25 @@
 """Per-department storage, immutable workflow versions and bounded history."""
 
-import json, os, re
+import json
+import os
+import re
 from contextvars import ContextVar
 from pathlib import Path
 
 import budget
+import governance
 
 scope = ContextVar("department", default="")
-SCHEMA = budget.SCHEMA + """
+SCHEMA = (
+    governance.SCHEMA
+    + budget.SCHEMA
+    + """
 CREATE TABLE IF NOT EXISTS versions(scenario TEXT, revision INTEGER, config TEXT, restored INTEGER, PRIMARY KEY(scenario,revision));
 CREATE TABLE IF NOT EXISTS messages(job INTEGER PRIMARY KEY, scenario TEXT, thread TEXT);
 CREATE INDEX IF NOT EXISTS conversation ON messages(scenario,thread,job);
 CREATE TABLE IF NOT EXISTS receipts(request TEXT PRIMARY KEY,job INTEGER UNIQUE);
 """
+)
 
 
 def path():
@@ -26,7 +33,7 @@ def path():
 
 def versions(db, scenario):
     return [
-        dict(revision=n, config=json.loads(c), restored=r)
+        {"revision": n, "config": json.loads(c), "restored": r}
         for n, c, r in db.execute(
             "SELECT revision,config,restored FROM versions WHERE scenario=? ORDER BY revision DESC",
             (scenario,),
@@ -59,6 +66,13 @@ def save(db, scenario, expected, config=None, restore=None):
             "INSERT INTO versions VALUES(?,?,?,?)",
             (scenario, current + 1, json.dumps(config), restore),
         )
+        governance.log(
+            db,
+            "version_saved",
+            scenario=scenario,
+            revision=current + 1,
+            restored=restore,
+        )
     return current + 1
 
 
@@ -69,7 +83,8 @@ def recent(db, scenario, thread):
         raise ValueError("会话编号仅允许字母、数字、汉字、下划线和短横线")
     rows = db.execute(
         """SELECT j.id,substr(j.body,1,240) FROM messages m JOIN jobs j ON j.id=m.job
-    WHERE m.scenario=? AND m.thread=? AND j.status='done' ORDER BY j.id DESC LIMIT 3""",
-        (scenario, thread),
+    WHERE m.scenario=? AND m.thread=? AND j.status='done'
+    AND (?='' OR j.id IN (SELECT job FROM custody WHERE owner=?)) ORDER BY j.id DESC LIMIT 3""",
+        (scenario, thread, governance.owner(), governance.owner()),
     )
-    return [dict(job=n, text=t) for n, t in rows][::-1]
+    return [{"job": n, "text": t} for n, t in rows][::-1]

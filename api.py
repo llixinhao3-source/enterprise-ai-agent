@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, StrictBool
 
 import batches
 import budget
+import governance
 import jobqueue
 import service as s
 import workflows
@@ -143,11 +144,13 @@ def retry(job: int, actor: Actor):
 def overview(actor: Actor):
     with s.database() as db:
         recent = db.execute(
-            "SELECT id,status FROM jobs ORDER BY id DESC LIMIT 12"
+            "SELECT id,status FROM jobs WHERE (?='' OR id IN (SELECT job FROM custody WHERE owner=?)) ORDER BY id DESC LIMIT 12",
+            (governance.private(), governance.private()),
         ).fetchall()
         return {
             "space": workspace.scope.get(),
             "role": actor,
+            "member": governance.owner(),
             "metrics": workflows.stats(db),
             "budget": budget.summary(db),
             "recent": recent,
@@ -251,6 +254,13 @@ def batch_control(key: str, action: str, actor: Actor):
     jobqueue.init()
     with jobqueue.transaction() as sql:
         return batches.control(sql, key, action)
+
+
+@router.get("/audit")
+def audit(actor: Actor, job: int | None = None, before: int | None = None):
+    require(actor, "admin")
+    with s.database() as db:
+        return governance.events(db, job, before)
 
 
 app.include_router(router)
