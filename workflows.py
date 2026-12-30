@@ -89,11 +89,16 @@ def execute(db, job, text, steps, seq):
     db.execute("SAVEPOINT writes")
     started = time.perf_counter()
     units = 0
+    spans = []
     results = {}
     try:
         for name, cost in steps:
             units += cost
-            results[name] = TOOLS[name][1](db, text)
+            begin = time.perf_counter()
+            try:
+                results[name] = TOOLS[name][1](db, text)
+            finally:
+                spans.append((name, round((time.perf_counter() - begin) * 1000, 3)))
         output = json.dumps(
             next(iter(results.values())) if len(steps) == 1 else results
         )
@@ -108,6 +113,18 @@ def execute(db, job, text, steps, seq):
         "INSERT INTO attempts VALUES(?,?,?,?,?,?)",
         (job, seq, status == "done", ms, units, detail),
     )
+    for index, (tool, duration) in enumerate(spans, 1):
+        outcome = (
+            "done"
+            if status == "done"
+            else "failed"
+            if index == len(spans)
+            else "rolled_back"
+        )
+        db.execute(
+            "INSERT INTO tool_trace VALUES(?,?,?,?,?,?)",
+            (job, seq, index, tool, outcome, duration),
+        )
     db.execute("UPDATE jobs SET status=?,result=? WHERE id=?", (status, output, job))
     db.execute(
         "INSERT INTO events(job,agent,detail) VALUES(?,?,?)",

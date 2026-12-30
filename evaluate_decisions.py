@@ -56,6 +56,7 @@ def run(path, mode):
     n = {
         "decision_check.csv": 20,
         "transfer.csv": 24,
+        "paired.csv": 24,
         "fresh.csv": 16,
         "final63.csv": 12,
     }.get(path.name, 100)

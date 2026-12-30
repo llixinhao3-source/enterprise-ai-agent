@@ -10,6 +10,7 @@ import budget
 import decisions
 import governance
 import planning
+import quality
 import triage
 import workflows
 import workspace
@@ -112,6 +113,7 @@ def propose(
     parent=None,
     dialogue=None,
 ):
+    trace = quality.Trace(database)
     if auto_plan:
         planning.check(scenario, extra, branch, revision)
     with database() as db:
@@ -125,9 +127,9 @@ def propose(
     steps, route = resolve(scenario, text, extra, branch)
     data = {"policy": SCENARIOS[scenario], "text": text, "scenario": scenario}
     data["memory"] = memory
-    data["evidence"] = metered("retriever", data)
-    data["plan"] = dispatch("planner", data)
-    review = metered("reviewer", data)
+    data["evidence"] = trace.call(metered, "retriever", data)
+    data["plan"] = trace.call(dispatch, "planner", data)
+    review = trace.call(metered, "reviewer", data)
     verdict = review["verdict"]
     selection = None
     usage = data["evidence"]["usage"] + review["usage"]
@@ -156,7 +158,8 @@ def propose(
         if routing and routing["path"] == "rules":
             choice = next(k for k, v in options.items() if v == intent["extras"])
         else:
-            result = metered(
+            result = trace.call(
+                metered,
                 "selector",
                 {
                     "model": model,
@@ -178,7 +181,8 @@ def propose(
             review["reason"] = "规划模型建议暂停，请核实执行意图"
         else:
             steps, _ = resolve(scenario, text, options[choice])
-            audit = dispatch(
+            audit = trace.call(
+                dispatch,
                 "auditor",
                 {
                     "policy": data["policy"],
@@ -199,6 +203,7 @@ def propose(
     ):
         routing.update(path="manual", level="low", reason=audit["reason"])
     context = {
+        "trace": trace.finish(),
         "routing": routing,
         "branch": route,
         "revision": revision,

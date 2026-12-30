@@ -10,6 +10,7 @@ import dashboard
 import governance
 import jobqueue
 import planning
+import quality
 import service as s
 import triage
 import workflows
@@ -147,6 +148,25 @@ def scenarios():
 def submit(body: RequestBody, actor: Actor):
     require(actor, "submitter")
     return s.inspect_job(s.propose(**body.payload()))
+
+
+class Feedback(BaseModel):
+    expected: int = Field(ge=0)
+    label: str
+    correction: str = Field(default="", max_length=300)
+
+
+@router.get("/jobs/{job}/trace")
+def trace(job: int):
+    with s.database() as db:
+        return quality.detail(db, job)
+
+
+@router.post("/jobs/{job}/feedback")
+def submit_feedback(job: int, body: Feedback, actor: Actor):
+    require(actor, "reviewer")
+    with s.database() as db:
+        return quality.feedback(db, job, **body.model_dump())
 
 
 @router.get("/jobs/{job}")

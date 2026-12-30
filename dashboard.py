@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import budget
 import governance
+import quality
 
 LOCAL = timezone(timedelta(hours=8))
 STATES = ("done", "pending", "held", "failed", "rejected")
@@ -129,5 +130,6 @@ def report(db, days, status, offset, now=None):
             "failures": list(failures),
         },
         "tokens": tokens,
+        "quality": quality.report(db, cohort, params),
         "budget": None if scope[0] else budget.summary(db),
     }

@@ -1,0 +1,10 @@
+{
+  "correct":"符合预期",
+  "missed":"应办理却暂停",
+  "false_pending":"不应送审",
+  "missing_step":"漏掉步骤",
+  "extra_step":"多余步骤",
+  "source":"依据有误",
+  "question":"追问不当",
+  "other":"其他偏差"
+}

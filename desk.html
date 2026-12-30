@@ -262,6 +262,13 @@
     #routingSaved,#exposure {color:#a0f4cd;font-variant-numeric:tabular-nums}
     #risk {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
     #actions input {flex:1;min-width:min(100%,210px)}
+    #evidenceView {margin-top:18px;border-top:1px solid #42606a;padding-top:16px;overflow-wrap:anywhere}
+    #evidenceView p {margin:7px 0}
+    #evidenceView .stage {display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #36505c;padding:8px 0;font-variant-numeric:tabular-nums}
+    #evidenceView .stage strong {text-align:right;font-weight:500;color:#a0f4cd}
+    #evidenceView textarea {width:100%;height:80px;min-height:72px;margin:8px 0}
+    #evidenceView select {width:100%;margin-top:10px}
+    #qualitySamples {margin-top:12px}
     #roi input {width:100%;margin-top:6px}
     #board output {color:#a0f4cd}
     #board button:focus-visible,#views button:focus-visible {outline:2px solid #a0f4cd;outline-offset:3px}
@@ -324,6 +331,10 @@
         <div id="performance"></div>
         <small>仅统计工具执行尝试，重试单独计次。Token 来自已建单的模型记录。</small>
         <div id="breakdown"></div>
+        <h2>质量与纠错</h2>
+        <small>人工结论按每单最新反馈统计。暂停和退回是复查线索，不能直接计为错误。</small>
+        <div id="reviewMetrics"></div>
+        <div id="qualitySamples" class="row"></div>
       </div>
     </div>
     <div id="money">
@@ -466,6 +477,7 @@
       <div id="recent" class="row"></div>
       <pre id="trace">提交任务或选择最近的记录，查看审批内容。</pre>
       <div id="actions" class="row"></div>
+      <div id="evidenceView" hidden></div>
     </section>
   </main>
   <small id="workNote"
@@ -921,7 +933,55 @@
       }
       draw();
     }
+    const stageNames={retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
+    async function showTrace(j){
+      const panel=$("evidenceView");
+      const data=await api("/jobs/"+j.id+"/trace");
+      panel.replaceChildren();
+      panel.hidden=false;
+      const line=(name,value)=>{
+        const row=item("div","");
+        row.className="stage";
+        row.append(item("span",name),item("strong",value));
+        panel.append(row);
+      };
+      panel.append(item("h2","任务 #"+j.id+" · 调用记录"));
+      if (data.signal) panel.append(item("p","复查线索 · "+data.signal));
+      if (!data.trace) panel.append(item("small","这张单没有规划计时记录。"));
+      else {
+        line("规划总耗时",data.trace.planning_ms+" ms");
+        for(const s of data.trace.stages){
+          line(stageNames[s.stage]||s.stage,s.ms+" ms");
+          for(const u of s.usage) panel.append(item("small",u.model+" · "+u.calls+" 次 · 输入 "+(u.input??"未知")+" / 输出 "+(u.output??"未知")+" · "+(u.estimated_cny==null?"未计价":"¥"+u.estimated_cny)));
+        }
+      }
+      for(const t of data.trail) line(stageNames[t.action]||t.action,t.at+" UTC");
+      for(const t of data.tools) line("第 "+t.attempt+" 次 · "+(tools[t.tool]?.description||t.tool),(stageNames[t.outcome]||t.outcome)+" · "+t.ms+" ms");
+      panel.append(item("h2","人工反馈"));
+      for(const f of data.feedback){
+        panel.append(item("p","第 "+f.revision+" 版 · "+data.labels[f.label]+(f.correction?" · "+f.correction:"")));
+      }
+      if(!data.feedback.length)panel.append(item("small","尚无人工反馈。"));
+      if(can("reviewer") && !j.approval.self && j.approval.compatible){
+        const label=item("select",""),note=item("textarea","");
+        label.id="qualityLabel";label.setAttribute("aria-label","反馈类别");
+        label.add(new Option("选择反馈类别",""));
+        for(const [key,value] of Object.entries(data.labels))label.add(new Option(value,key));
+        note.placeholder="出现偏差时，请写明预期步骤或正确处理方式";
+        note.maxLength=300;note.id="correction";note.setAttribute("aria-label","纠错说明");
+        panel.append(label,note,button("保存反馈",()=>run(async()=>{
+          if(!label.value || (label.value!=="correct" && !note.value.trim()))throw Error("请选择类别，偏差需填写纠错说明");
+          await api("/jobs/"+j.id+"/feedback",{expected:data.feedback[0]?.revision||0,label:label.value,correction:note.value.trim()});
+          await showTrace(j);
+        }),true),item("p","反馈不会修改任务或触发执行。"));
+      }
+    }
+    function clearTrace(){
+      $("evidenceView").replaceChildren();
+      $("evidenceView").hidden=true;
+    }
     function display(j) {
+      clearTrace();
       $("id").value = j.id;
       const steps = (j.steps || [[j.action, 0]]).map(
         ([k]) => tools[k]?.description || k,
@@ -1025,6 +1085,11 @@
           }), true));
         } else wrap.append(item("small","原文过长，请精简后重新提交。"));
       }
+      wrap.append(button("追踪与反馈",()=>run(async()=>{
+        if(!$("evidenceView").hidden){clearTrace();return;}
+        await showTrace(j);
+        $("evidenceView").scrollIntoView({block:"nearest"});
+      })));
       if (!can("reviewer") || j.approval.self || !j.approval.compatible) return;
       const decide = (path, body) =>
         run(async () => {
@@ -1190,7 +1255,7 @@
       $(parent).append(row);
     }
     function clearBoard() {
-      for(const k of ["metrics","bars","barInfo","mix","queues","openTasks","pages","performance","breakdown","ledger","updated","calc"]) $(k).replaceChildren();
+      for(const k of ["reviewMetrics","qualitySamples","metrics","bars","barInfo","mix","queues","openTasks","pages","performance","breakdown","ledger","updated","calc"]) $(k).replaceChildren();
       $("money").hidden=true;
       completed=0;
     }
@@ -1272,6 +1337,17 @@
       reading("performance","输入 / 输出 Token",t.input+" / "+t.output+(t.unknown?"（"+t.unknown+" 条计数不全）":""));
       if(e.failures.length) $("breakdown").append(item("p","失败原因 · 按尝试次数"));
       for(const [reason,n] of e.failures) reading("breakdown",reason,n+" 次");
+      const q=d.quality;
+      reading("reviewMetrics","已抽检 / 总任务",q.reviewed+" / "+d.total);
+      reading("reviewMetrics","抽检符合预期",q.reviewed?q.aligned+" / "+q.reviewed:"暂无反馈");
+      reading("reviewMetrics","规划 P95 · "+q.traced+" 单",q.p95_ms===null?"未计时":q.p95_ms+" ms");
+      reading("reviewMetrics","已计价调用估算","¥"+q.priced_cny+" · 未计价 "+q.unpriced+" 次");
+      for(const [name,count] of Object.entries(q.labels)) if(name!=="符合预期")reading("reviewMetrics","人工 · "+name,count+" 单");
+      for(const [stage,err,count] of q.failed_stages)reading("reviewMetrics","建单前 · "+(stageNames[stage]||stage)+" · "+err,count+" 次");
+      for(const [name,count] of Object.entries(q.signals))reading("reviewMetrics","线索 · "+name,count+" 单");
+      for (const [id,name] of q.samples) $("qualitySamples").append(button("#"+id+" "+name,()=>{
+        viewBoard(false);$("id").value=id;read(id);$("lookup").scrollIntoView({block:"start"});
+      }));
       $("money").hidden=!b;
       if(b) {
         if(!b.enabled)$("ledger").textContent="预算未启用，暂无部门计费数据。";
@@ -1310,6 +1386,7 @@
         key = $("key").value;
         $("key").value = "";
         role = "";
+        clearTrace();
         $("myInbox").hidden=true;
         $("inboxItems").replaceChildren();
         $("routesPanel").hidden=true;
@@ -1380,6 +1457,7 @@
       read($("id").value);
     };
     $("id").oninput = () => {
+      clearTrace();
       $("actions").replaceChildren();
       $("trace").textContent = "";
     };

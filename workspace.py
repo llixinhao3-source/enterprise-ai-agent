@@ -8,11 +8,13 @@ from pathlib import Path
 
 import budget
 import governance
+import quality
 import triage
 
 scope = ContextVar("department", default="")
 SCHEMA = (
-    triage.SCHEMA
+    quality.SCHEMA
+    + triage.SCHEMA
     + governance.SCHEMA
     + budget.SCHEMA
     + """
