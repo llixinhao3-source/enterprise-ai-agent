@@ -22,6 +22,41 @@ python -m uvicorn api:app --host 127.0.0.1 --port 8000
 - 默认使用 SQLite 队列。另开终端在同一目录运行 `python jobqueue.py`。若要切换 PostgreSQL，在两个环境安装 `python -m pip install 'psycopg[binary]>=3.2,<4'`，设置相同的 `QUEUE_DSN` 与共享的 `TASK_DB` 绝对路径，并在首次使用时先启动一个消费进程。队列包含请求原文，仅使用模拟数据。
 - PostgreSQL 通过 `FOR UPDATE SKIP LOCKED` 领取任务。租期 360 秒，最多尝试三次。工作进程异常退出后可重新领取。业务库内的唯一回执避免同一队列编号重复创建审批单。提交端可按下节复用编号。
 
+## 部门模型预算
+
+在工作台展开「部门模型预算」即可配置。默认关闭，首次保存开始记账。启用角色认证后只有管理员可改，部门内其他角色可查看。未配置角色的本地演示允许操作全部功能。设置沿用至下月，按北京时间自然月分别累计，旧任务不补记。月额度设为 0 可暂停新模型阶段，保留历史。
+
+在独立演示目录按 README 配好 BGE 权重与依赖后，启动一个使用临时账本的本地服务。下例用模拟单价，每百万输入 Token 1 元。不要指向已有业务数据。
+
+```sh
+export TASK_DB="$(mktemp -d)/demo.db"
+export AGENT_RAG=bge-zh EMBED_INPUT_CNY_PER_M=1 LOCAL_MODEL=''
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+另开终端，在本地演示模式运行以下请求。已启用认证时，设置预算用管理员凭据，发起任务用提交人凭据。
+
+```sh
+base=http://127.0.0.1:8000
+curl -sS -X PUT "$base/budget" -H 'Content-Type: application/json' \
+  -d '{"expected":0,"limit_cny":"0.001","reserve_cny":"0.001"}'
+for n in 1 2; do
+  curl -i "$base/jobs" -H 'Content-Type: application/json' \
+    -d '{"scenario":"support","text":"电脑故障"}'
+done
+curl -sS "$base/budget"
+```
+
+首单进入待审。成功计费后余额低于单阶段预留，第二次请求返回 429。无需模型的验证可运行 `python -m unittest -v test_budget`，覆盖并发、部门隔离、重复提交、复核受阻、缺价、超额、跨月结算及规则跳过。
+
+### 计量和处理规则
+
+- `GET /budget` 或 `GET /overview` 的 budget 字段返回当前部门本月数据。修改时将当前 revision 作为 expected 写回，过期返回 409。金额使用人民币字符串，最多六位小数。月额度非负，预留必须为正。已结算金额按阶段向上取整至百万分之一元。
+- 预留单位为一个检索或复核阶段。BGE 检索可能包含多次模型计算。启用 LOCAL_MODEL 时，在复核进程启动前检查余额，规则跳过模型并返回空用量时释放预留。纯规则模式无需预留。stages 中的 attempts 统计拿到预留的阶段次数。
+- 部门 SQLite 账本在短事务中检查额度并预留，事务外运行模型。即使队列使用 PostgreSQL，API 和消费进程也必须共享同一 TASK_DB 路径、模型和单价配置。MCP 通过默认空间的提案服务使用对应预算。独立 runtime.py CLI 与外部推理调用不受此限制。
+- `spent_cny` 为已计价估算，`held_cny` 包含运行中和无法结算的预留。失败、缺价或缺少 Token 数时保留该笔额度至当月结束，当前没有手工销账接口。重试再次启动模型阶段会重新预留。结算归属预留月份。估算超过额度时通过 over_cny 显示差额，并拦截新的模型阶段。没有接入供应商账单。
+- 已发生的检索费用在后续复核被拒时仍保留。队列返回终态 `budget_blocked`，不会自动反复尝试。调额后核对原请求，使用新提交编号发起。审批重试沿用已保存计划，不重新调用模型。工作台的业务点数单独累计。
+
 ## 重复提交与故障恢复
 
 按快速启动运行 API 和消费进程。以下命令适用于本地演示模式。启用部门认证时请另附提交角色的 Authorization 请求头。

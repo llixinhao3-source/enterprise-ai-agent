@@ -9,6 +9,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
+import budget
 import service
 import workspace
 
@@ -129,6 +130,8 @@ def once():
         elif attempt < 3:
             job = service.propose(**json.loads(payload), request_id=key)
         state = "ready" if job else "failed"
+    except budget.BudgetExceeded:
+        state = "budget_blocked"
     except service.WorkerUnavailable:
         state = "queued" if attempt < 2 else "failed"
     except ValueError:

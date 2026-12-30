@@ -4,8 +4,10 @@ import json, os, re
 from contextvars import ContextVar
 from pathlib import Path
 
+import budget
+
 scope = ContextVar("department", default="")
-SCHEMA = """
+SCHEMA = budget.SCHEMA + """
 CREATE TABLE IF NOT EXISTS versions(scenario TEXT, revision INTEGER, config TEXT, restored INTEGER, PRIMARY KEY(scenario,revision));
 CREATE TABLE IF NOT EXISTS messages(job INTEGER PRIMARY KEY, scenario TEXT, thread TEXT);
 CREATE INDEX IF NOT EXISTS conversation ON messages(scenario,thread,job);

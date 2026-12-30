@@ -201,10 +201,14 @@
       font-size: 14px;
       overflow-wrap: anywhere;
     }
+    #funds input {display:block;width:100%;margin:5px 0 10px}
+    #funds p {overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+    #funds meter {display:block;width:100%;height:18px}
+    #funds [hidden], #funds[hidden] {display:none}
   </style>
   <header>
     <div>
-      <small>ENTERPRISE AGENT　/　05.5</small>
+      <small>ENTERPRISE AGENT　/　05.7</small>
       <h1>流程工作台</h1>
     </div>
     <form class="row" id="login">
@@ -260,6 +264,19 @@
         <button id="send" disabled class="primary">提交审批</button>
         <small id="estimate"></small>
       </section>
+      <details id="funds" hidden>
+        <summary id="budgetTitle">部门模型预算</summary>
+        <meter id="gauge" aria-label="已用及预留占比" min="0" max="1" hidden></meter>
+        <p id="balance"></p>
+        <div id="stageCosts"></div>
+        <small>北京时间每月重算。模型调用前按阶段预留，返回后按用量估算。缺少计价或调用失败时保留预留。实际费用可能超过预留。</small>
+        <form id="policy" hidden>
+          <label>月额度（元）<input id="ceiling" required inputmode="decimal" placeholder="例如 100"></label>
+          <label>每个模型阶段预留（元）<input id="reserve" required inputmode="decimal" placeholder="例如 0.01"></label>
+          <button>保存预算</button>
+        </form>
+        <small id="saved" role="status"></small>
+      </details>
       <details>
         <summary>插件管理</summary>
         <div id="catalog"></div>
@@ -583,9 +600,49 @@
       $("keyword").value = "";
       await versionsForFlow();
     }
+    let budgetVersion = 0;
+    function showBudget(b) {
+      $("funds").hidden = false;
+      $("policy").hidden = !can("admin");
+      budgetVersion = b.revision;
+      $("ceiling").value = b.limit_cny ?? "";
+      $("reserve").value = b.reserve_cny ?? "";
+      $("budgetTitle").textContent = "部门模型预算 · " +
+        (b.enabled ? b.period + " 可用 ¥" + b.remaining_cny : "未启用");
+      $("stageCosts").replaceChildren(
+        ...Object.entries(b.stages || {}).map(([name, stage]) =>
+          item("p", (name === "retriever" ? "向量检索" : "生成复核") +
+            " · " + stage.attempts + " 次 · 已估算 ¥" + stage.spent_cny +
+            " · 预留 ¥" + stage.held_cny)
+        )
+      );
+      $("gauge").hidden = !b.enabled;
+      if (b.enabled) $("gauge").value = +b.limit_cny ?
+        1 - b.remaining_cny / b.limit_cny : 1;
+      $("balance").textContent = b.enabled
+        ? "月额度 ¥" + b.limit_cny + " · 已估算 ¥" + b.spent_cny +
+          " · 预留 ¥" + b.held_cny + "（" + b.unsettled + " 笔）" +
+          (+b.over_cny ? " · 超额 ¥" + b.over_cny : "") +
+          (b.can_start ? "" : " · 余额不足，暂停新模型阶段")
+        : "启用后开始记账。默认标签检索和规则复核不占模型预算。";
+    }
+    $("policy").onsubmit = (event) => {
+      event.preventDefault();
+      $("saved").textContent = "";
+      run(async () => {
+        const result = await api("/budget", {
+          expected: budgetVersion, limit_cny: $("ceiling").value.trim(),
+          reserve_cny: $("reserve").value.trim()
+        }, "PUT");
+        showBudget(result);
+        $("saved").textContent = "预算已保存";
+      });
+    };
+    $("policy").oninput = () => { $("saved").textContent = ""; };
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      showBudget(o.budget);
       $("role").textContent = [o.space, roles[role]]
         .filter(Boolean)
         .join(" · ");
@@ -717,6 +774,12 @@
         key = $("key").value;
         $("key").value = "";
         role = "";
+        $("funds").hidden = true;
+        $("stageCosts").replaceChildren();
+        $("budgetTitle").textContent = "部门模型预算";
+        $("policy").hidden = true;
+        $("saved").textContent = $("balance").textContent = "";
+        $("ceiling").value = $("reserve").value = "";
         $("editor").hidden = true;
         $("role").textContent = "未连接";
         flows = {};
@@ -761,14 +824,20 @@
     $("refresh").onclick = () => run(refresh);
     $("send").onclick = () =>
       run(async () => {
-        display(
-          await api("/jobs", {
+        let job;
+        try {
+          job = await api("/jobs", {
             scenario: $("flow").value,
             text: $("text").value,
             thread: $("thread").value.trim(),
             ...(selectedVersion() ? { revision: selectedVersion() } : config()),
-          }),
-        );
+          });
+        } catch (err) {
+          const b = await api("/budget").catch(() => null);
+          if (b) showBudget(b);
+          throw err;
+        }
+        display(job);
         await refresh();
       });
     connect();

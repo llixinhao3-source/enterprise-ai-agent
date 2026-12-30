@@ -5,6 +5,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
+import budget
 import workflows
 import workspace
 from evidence import price
@@ -76,6 +77,24 @@ def resolve(scenario, text, extra=(), branch=None):
     return steps, route
 
 
+def metered(role, data):
+    active = (
+        os.getenv("AGENT_RAG") == "bge-zh"
+        if role == "retriever"
+        else bool(os.getenv("LOCAL_MODEL"))
+    )
+    entry = None
+    if active:
+        with database() as db:
+            entry = budget.reserve_stage(db, role)
+    result = dispatch(role, data)
+    result["usage"] = price(result["usage"])
+    if entry is not None:
+        with database() as db:
+            budget.settle(db, entry, result["usage"])
+    return result
+
+
 def propose(
     scenario, text, extra=(), branch=None, revision=None, thread="", request_id=None
 ):
@@ -89,9 +108,9 @@ def propose(
     steps, route = resolve(scenario, text, extra, branch)
     data = {"policy": SCENARIOS[scenario], "text": text, "scenario": scenario}
     data["memory"] = memory
-    data["evidence"] = dispatch("retriever", data)
+    data["evidence"] = metered("retriever", data)
     data["plan"] = dispatch("planner", data)
-    review = dispatch("reviewer", data)
+    review = metered("reviewer", data)
     verdict = review["verdict"]
     context = {
         "branch": route,
@@ -102,7 +121,7 @@ def propose(
         "citation": data["plan"]["citation"],
         "source": data["evidence"]["source"],
         "method": data["evidence"]["method"],
-        "usage": price(data["evidence"]["usage"] + review["usage"]),
+        "usage": data["evidence"]["usage"] + review["usage"],
     }
     action = data["plan"]["tool"]
     if action not in TOOLS or action != data["policy"]["tool"]:

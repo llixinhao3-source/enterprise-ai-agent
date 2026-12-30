@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, FastAPI, Header
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, StrictBool
 
+import budget
 import jobqueue
 import service as s
 import workflows
@@ -34,6 +35,30 @@ class RequestBody(BaseModel):
 
 class Decision(BaseModel):
     approved: StrictBool
+
+
+@app.exception_handler(budget.BudgetExceeded)
+async def blocked(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=429)
+
+
+class BudgetPolicy(BaseModel):
+    expected: int
+    limit_cny: str
+    reserve_cny: str
+
+
+@router.get("/budget")
+def balance():
+    with s.database() as db:
+        return budget.summary(db)
+
+
+@router.put("/budget")
+def configure_budget(body: BudgetPolicy, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return budget.configure(db, body.expected, body.limit_cny, body.reserve_cny)
 
 
 @app.exception_handler(ValueError)
@@ -123,6 +148,7 @@ def overview(actor: Actor):
             "space": workspace.scope.get(),
             "role": actor,
             "metrics": workflows.stats(db),
+            "budget": budget.summary(db),
             "recent": recent,
         }
 
