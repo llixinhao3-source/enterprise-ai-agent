@@ -4,6 +4,7 @@ import base64
 from io import BytesIO
 
 from data_center import rule
+from document_analysis import today
 
 
 def samples(scene):
@@ -17,15 +18,18 @@ def samples(scene):
     def add(name, write):
         buf = BytesIO()
         write(buf)
-        files.append({"name": name, "content": base64.b64encode(buf.getvalue()).decode()})
+        files.append(
+            {"name": name, "content": base64.b64encode(buf.getvalue()).decode()}
+        )
 
+    day = today().isoformat()
     book = Workbook()
     for row in [
-        (r["key"][0], r["value"][0]),
-        ("Ａ０１", 100),
-        ("A02", 20),
-        ("A03", 40),
-        ("A04", "待定"),
+        (r["key"][0], r["value"][0], "业务日期", "负责人"),
+        ("Ａ０１", 100, day, "陈一"),
+        ("A02", 20, day, "林二"),
+        ("A03", 40, day, "林二"),
+        ("A04", "待定", day, "陈一"),
     ]:
         book.active.append(row)
     add("示例台账.xlsx", book.save)

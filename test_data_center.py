@@ -4,12 +4,14 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import date
 from unittest.mock import patch
 
 from docx import Document
 from fastapi.testclient import TestClient
 
 import data_center as dc
+import document_analysis as da
 from api import app
 
 
@@ -138,3 +140,91 @@ class Documents(unittest.TestCase):
         self.assertEqual(report["counts"]["single"], 1)
         self.assertEqual(report["counts"]["unmatched"], 1)
         self.assertEqual(report["total"], "0.00")
+
+    def test_analysis_scope(self):
+        files = self.call("/examples")
+        token = self.call("/preview", {"files": files})["token"]
+        self.call("/publish", {"files": files, "token": token})
+        query = {"question": "本月哪些订单存在金额异常，涉及多少钱，分别由谁处理？"}
+        result = self.call("/analyze", query, actor="alice")
+        self.assertEqual(
+            result["totals"], {"verified": "0.00", "single": "40.00", "spread": "10.00"}
+        )
+        self.assertEqual(result["owners"], {"林二": 2, "陈一": 1})
+        self.assertEqual([r["key"] for r in result["rows"]], ["A02", "A03", "A04"])
+        self.assertFalse(self.call("/analyze", query, actor="other")["rows"])
+        self.call("/analyze", query, 409, scene="training")
+        self.call("/analyze", dict(**query, scene="training"), 422)
+        self.assertEqual(
+            self.call("/analyze", {"question": "本月核对一致的金额合计是多少？"})[
+                "totals"
+            ]["verified"],
+            "100.00",
+        )
+
+    def test_query_boundaries(self):
+        now = date(2027, 1, 1)
+        for q in ["上个月有哪些订单不一致", "2026年12月订单冲突", "2026-12冲突"]:
+            self.assertEqual(da.parse("operations", q, now), ("2026-12", "conflict"))
+        for q in [
+            "上月和本月金额",
+            "本月冲突和单一来源",
+            "总额大于1000",
+            "去年异常",
+            "删除记录",
+            "2026年13月工单",
+            "查张三的订单",
+            "",
+        ]:
+            with self.assertRaises(ValueError):
+                da.parse("operations", q, now)
+        self.assertEqual(
+            da.parse("training", "本月培训人数合计", now), ("2027-01", "all")
+        )
+
+    def test_ambiguous_metadata(self):
+        docs = {}
+        for i, (v, d, name) in enumerate(
+            [
+                ("10.10", "2026-12-01", "甲"),
+                ("20.23", "2026-12-01", "乙"),
+                ("15.70", "", ""),
+            ]
+        ):
+            docs[str(i)] = {
+                "rev": 1,
+                "lines": [
+                    ["1", f"订单号:A|金额:{v}|日期:{d}|负责人:{name}"],
+                    ["2", "订单号:B|金额:20"],
+                    ["3", f"订单号:C|金额:2|日期:2026-12-0{i + 1}"],
+                    ["4", "订单号:D|金额:3|日期:2026-02-30"],
+                    ["5", "订单号:E|金额:9|日期:2026-11-01"],
+                ],
+            }
+        snap = {
+            "scene": "operations",
+            "report": dc.report("operations", docs),
+            "files": [],
+        }
+        answer = da.analyze(snap, "2026年12月全部记录")
+        self.assertEqual(answer["totals"]["spread"], "10.13")
+        self.assertEqual(answer["owners"], {"负责人冲突": 1})
+        self.assertEqual(
+            [r["reason"] for r in answer["excluded"]],
+            ["日期缺失", "日期冲突", "日期无效"],
+        )
+        self.assertEqual(da.analyze(snap, "全部记录")["totals"]["verified"], "34.00")
+
+    def test_question_matrix(self):
+        cases = json.loads(
+            (dc.ROOT / "experiments/analysis/questions.json").read_text()
+        )
+        for scene, question, *expected in cases:
+            with self.subTest(question=question):
+                if expected:
+                    self.assertEqual(
+                        da.parse(scene, question, date(2027, 1, 1)), tuple(expected)
+                    )
+                else:
+                    with self.assertRaises(ValueError):
+                        da.parse(scene, question, date(2027, 1, 1))

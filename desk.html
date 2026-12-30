@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 7.6</title>
+  <title>流程工作台 · Enterprise Agent 7.7</title>
   <style>
     * {
       box-sizing: border-box;
@@ -345,6 +345,18 @@
     #docPanel {grid-column:1/-1;border-top:1px solid #40606a;padding-top:22px;min-width:0}
     #docPanel p {color:#c1dbdc;font-size:15px;margin:10px 0}
     #docPanel .row {margin:8px 0}
+    #analysis {margin:24px 0;padding:18px 0;border-block:1px solid #50707b}
+    #analysisQuestion {min-width:0;flex:1}
+    #analysis .examples {gap:4px 18px;margin:4px 0}
+    #analysis .examples button {background:none;border:none;font-size:14px;padding:4px 0;color:#a0f4cd}
+    #analysis .examples button:hover {text-decoration:underline}
+    #analysis .row strong {margin-right:auto}
+    #analysis h3 {color:#a0f4cd;margin:12px 0 0}
+    #analysis .breakdown {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 6%;margin:24px 0}
+    #analysis .breakdown>div>div {display:grid;grid-template-columns:8em 1fr 3em;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+    #analysis progress {accent-color:#99edcc;width:100%;height:12px;min-width:0}
+    #analysis .breakdown>div:first-child progress {accent-color:#ffcf99}
+    #analysis summary span {white-space:normal}
     #docOutput {font-variant-numeric:tabular-nums}
     #docOutput>.row {margin:22px 0 12px}
     #docOutput>.row strong {margin-right:auto;font-size:19px;color:#a0f4cd}
@@ -761,6 +773,100 @@
     const scopeNames={file:"部门文件",builtin:"内置",department:"部门",personal:"备忘"};
     const filesPath=()=>libPath()+"/files";
     const docLabels={verified:"一致",conflict:"数值冲突",single:"缺少第二份依据",invalid:"字段无效"};
+    function analysisForm(data){
+      const section=item("div","");
+      section.id="analysis";
+      const form=item("form","");
+      form.className="row";
+      const input=item("input","");
+      input.id="analysisQuestion";
+      input.required=true;
+      input.maxLength=160;
+      input.setAttribute("aria-label","分析已发布的部门文件");
+      input.placeholder="本月有哪些异常，分别由谁处理？";
+      const submit=item("button","分析数据");
+      submit.className="primary";
+      const answer=item("div","");
+      answer.setAttribute("aria-live","polite");
+      const ask=q=>run(async()=>{
+        input.value=q;
+        answer.replaceChildren(item("p","正在核对已发布的文件…"));
+        try{
+          const result=await api(filesPath()+"/analyze",{question:q});
+          const versions=files=>JSON.stringify(files.map(f=>[f.name,f.rev]));
+          if(versions(result.files)!==versions(data.files)){
+            await loadLibrary();
+            throw Error("资料版本已更新，请重新提问。");
+          }
+          renderAnalysis(answer,result);
+        }catch(err){
+          if(!answer.isConnected)throw err;
+          answer.replaceChildren(item("p",err.message));
+        }
+      });
+      form.onsubmit=e=>{e.preventDefault();ask(input.value.trim())};
+      form.append(input,submit);
+      const examples=item("div","");
+      examples.className="row examples";
+      for(const q of ["本月有哪些异常，分别由谁处理？","全部记录","上月核对一致的合计是多少？"]){
+        examples.append(button(q,()=>ask(q)));
+      }
+      section.append(form,examples,answer);
+      return section;
+    }
+    function renderAnalysis(out,a){
+      out.replaceChildren();
+      const heading=item("div","");
+      heading.className="row";
+      heading.append(item("strong",(a.month||"全部月份")+" · "+a.rows.length+" 组记录"),button("下载分析报告",()=>{
+        const link=item("a","");
+        link.href=URL.createObjectURL(new Blob([JSON.stringify(a,null,2)],{type:"application/json"}));
+        link.download=a.scene+"-analysis.json";link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+      }));
+      out.append(heading);
+      const facts=[];
+      if(a.rows.some(r=>r.status==="verified"))facts.push("核实合计 "+a.totals.verified+a.unit);
+      if(a.rows.some(r=>r.status==="conflict"))facts.push("冲突差额 "+a.totals.spread+a.unit);
+      if(a.rows.some(r=>r.status==="single"))facts.push("单份资料记载 "+a.totals.single+a.unit);
+      if(facts.length)out.append(item("h3",facts.join("　·　")));
+      if(a.rows.some(r=>r.status!=="verified"))out.append(item("p",a.note));
+      if(!a.rows.length)out.append(item("p","没有符合条件的记录。"));
+      const chart=item("div","");
+      chart.className="breakdown";
+      for(const [title,series] of [["核对结果",a.counts],["资料中的负责人",a.owners]]){
+        const block=item("div","");
+        block.append(item("strong",title));
+        for(const [label,n] of Object.entries(series)){
+          const bar=item("div",""),meter=item("progress","");
+          meter.max=a.rows.length;meter.value=n;meter.setAttribute("aria-label",label);
+          bar.append(item("span",label),meter,item("span",n+" 组"));
+          block.append(bar);
+        }
+        chart.append(block);
+      }
+      if(a.rows.length)out.append(chart);
+      function entry(r,excluded){
+        const d=item("details",""),s=item("summary","");
+        d.open=r.status==="conflict"&&!excluded;
+        const amount=r.values?.length?" · "+r.values.join(" / ")+a.unit:"";
+        s.append(item("strong",r.key||"缺少编号"),item("span",excluded?r.reason:r.label+amount+" · "+r.owner));
+        if(!excluded&&r.status==="verified")s.style.color="#a0f4cd";
+        d.append(s);
+        if(!excluded)d.append(item("p",r.date+" · "+r.action));
+        for(const ref of r.evidence){
+          const line=item("div","");
+          line.className="row";
+          line.append(item("small",ref.name+" v"+ref.rev+" · "+ref.location),item("span",ref.text));
+          d.append(line);
+        }
+        out.append(d);
+      }
+      for(const r of a.rows)entry(r,false);
+      if(a.excluded.length)out.append(item("p",a.excluded.length+" 组日期无法确认，未纳入本次月度统计。"));
+      for(const r of a.excluded)entry(r,true);
+      if(a.unmatched_lines_in_snapshot)out.append(item("p","全部资料中另有 "+a.unmatched_lines_in_snapshot+" 行未匹配字段。"));
+    }
     function showDocs(data,files){
       const out=$("docOutput"),r=data.report;
       out.replaceChildren();
@@ -793,6 +899,7 @@
           setTimeout(()=>URL.revokeObjectURL(link.href),2000);
         }));
       }
+      if(!files)out.append(analysisForm(data));
       out.append(controls);
       if(data.advice)out.append(item("p",data.origin+" · "+data.advice));
       const versions=item("div","");

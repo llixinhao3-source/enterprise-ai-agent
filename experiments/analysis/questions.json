@@ -1,0 +1,22 @@
+[
+  ["operations","本月哪些订单存在金额异常，涉及多少钱，分别由谁处理？","2027-01","exception"],
+  ["operations","上个月有哪些订单不一致？","2026-12","conflict"],
+  ["operations","2026年11月核对一致的订单金额合计是多少？","2026-11","verified"],
+  ["operations","谁负责处理缺少第二份依据的订单？",null,"single"],
+  ["training","按负责人汇总培训人数",null,"all"],
+  ["training","本月哪些场次人数无效？","2027-01","invalid"],
+  ["training","上月参训人数有冲突吗？","2026-12","conflict"],
+  ["logistics","本月运单件数合计","2027-01","all"],
+  ["logistics","2026-12有哪些运单待复核？","2026-12","exception"],
+  ["logistics","包裹件数不一致的有几条？",null,"conflict"],
+  ["support","这个月工单设备数量合计是多少","2027-01","all"],
+  ["support","上月有哪些工单缺少依据","2026-12","single"],
+  ["operations","上月和本月金额"],
+  ["operations","上周订单"],
+  ["operations","列出金额大于500的订单"],
+  ["operations","删除异常记录"],
+  ["operations","本月冲突和单一来源"],
+  ["training","本月订单金额"],
+  ["support","2026年13月工单"],
+  ["logistics","只看张三的运单"]
+]

@@ -11,6 +11,7 @@ import budget
 import dashboard
 import data_center
 import delivery_queue
+import document_analysis
 import employee
 import file_tools
 import governance
@@ -664,6 +665,15 @@ def files_view(scene: str, actor: Actor):
     with s.database() as db:
         db.execute("BEGIN")
         return data_center.view(db, scene, actor in ("admin", "demo"))
+
+
+class AnalysisQuestion(BaseModel, extra="forbid"):
+    question: str = Field(min_length=1, max_length=160)
+
+
+@router.post("/library/{scene}/files/analyze")
+def analyze_files(scene: str, body: AnalysisQuestion):
+    return document_analysis.analyze(files_view(scene, "submitter"), body.question)
 
 
 @router.get("/library/{scene}/files/examples")

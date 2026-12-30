@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V7.7 · 本月哪些订单有异常，分别由谁处理？
+
+在知识库用中文查询已发布的文件。模拟月报中有 3 组异常。A02 的两份资料相差 10 元，A03 只有一份 40 元的记录，A04 金额待定。页面分别列出差额、单份记载和负责人，展开即可查看原件位置。
+
+[复现实验与统计口径](ANALYSIS.md) · [示例报告](experiments/analysis/local.json) · [四场景查询测试](experiments/analysis/questions.json) · [业务词表](business/analysis.json)
+
+![按核对结果与负责人分组，展开 A02 查看原文](experiments/analysis/desk.png)
+
 ## V7.6 · 跨文件核对，哪些金额能写进周报？
 
 同一笔订单，Excel 台账写 20 元，Word 说明写 30 元。复核人可以直接看到两处原文。模拟样本中，只有 A01 的三份资料一致，合计 100 元。修订 A02 后合计变为 120 元，恢复旧版后回到 100 元。
