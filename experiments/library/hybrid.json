@@ -1,0 +1,25 @@
+{
+  "search": "hybrid",
+  "source_lines_across_restart": [
+    1,
+    2
+  ],
+  "memory_after_clear": true,
+  "image_check": {
+    "samples": 1,
+    "brightness": 0,
+    "dark_samples": 1,
+    "change": 0
+  },
+  "video_check": {
+    "samples": 6,
+    "brightness": 107,
+    "dark_samples": 0,
+    "change": 21
+  },
+  "rejected_http": {
+    "before_approval": 409,
+    "wrong_bytes": 409,
+    "replay": 409
+  }
+}

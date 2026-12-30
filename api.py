@@ -13,6 +13,7 @@ import file_tools
 import governance
 import handoff
 import jobqueue
+import library
 import model_gateway
 import model_policy
 import planning
@@ -534,7 +535,7 @@ class Registration(BaseModel, extra="forbid"):
 class FileRequest(BaseModel, extra="forbid"):
     name: str = Field(max_length=64)
     digest: str = Field(pattern="^[0-9a-f]{64}$")
-    size: int = Field(ge=1, le=65536, strict=True)
+    size: int = Field(ge=1, le=1048576, strict=True)
 
 
 class FileDecision(BaseModel, extra="forbid"):
@@ -542,7 +543,7 @@ class FileDecision(BaseModel, extra="forbid"):
 
 
 class FileInput(BaseModel, extra="forbid"):
-    text: str = Field(min_length=1, max_length=65536)
+    text: str = Field(min_length=1, max_length=1398104)
 
 
 @router.get("/file-tools")
@@ -563,6 +564,10 @@ def enable_file_tool(name: str, body: Registration, actor: Actor):
 @router.post("/jobs/{job}/files")
 def propose_file(job: int, body: FileRequest, actor: Actor):
     require(actor, "submitter")
+    if body.name not in file_tools.MEDIA and body.size > 65536:
+        from fastapi import HTTPException
+
+        raise HTTPException(422, "文本上限 64 KiB")
     with s.database() as db:
         return file_tools.request(db, job, body.name, body.digest, body.size)
 
@@ -616,6 +621,54 @@ def outcome(job: int, body: Outcome, actor: Actor):
     require(actor, "submitter")
     with s.database() as db:
         return employee.feedback(db, job, **body.model_dump())
+
+
+class Source(BaseModel, extra="forbid"):
+    title: str = Field(min_length=1, max_length=80)
+    body: str = Field(min_length=1, max_length=16384)
+    department: StrictBool = False
+
+
+class Question(BaseModel, extra="forbid"):
+    question: str = Field(min_length=1, max_length=300)
+    expected: int = Field(ge=0, strict=True)
+
+
+@router.get("/library/{scene}")
+def library_view(scene: str):
+    with s.database() as db:
+        db.execute("BEGIN")
+        return library.snapshot(db, scene)
+
+
+@router.post("/library/{scene}/ask")
+def ask_library(scene: str, body: Question):
+    with s.database() as db:
+        return library.ask(db, scene, **body.model_dump())
+
+
+@router.post("/library/{scene}/sources")
+def add_source(scene: str, body: Source, actor: Actor):
+    if body.department:
+        require(actor, "admin")
+    with s.database() as db:
+        return library.store(db, scene, **body.model_dump())
+
+
+@router.delete("/library/{scene}/sources/{source}")
+def remove_source(scene: str, source: str, actor: Actor, department: bool = False):
+    if department:
+        require(actor, "admin")
+    with s.database() as db:
+        library.remove(db, scene, source, department)
+        return {"removed": True}
+
+
+@router.delete("/library/{scene}/history")
+def forget_history(scene: str):
+    with s.database() as db:
+        library.clear(db, scene)
+        return {"cleared": True}
 
 
 app.include_router(router)

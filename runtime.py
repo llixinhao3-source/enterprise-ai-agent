@@ -8,6 +8,7 @@ import delivery_queue
 import file_tools
 import governance
 import handoff
+import library
 import model_gateway
 import tool_gateway
 import workflows
@@ -32,7 +33,8 @@ __all__ = [
 def connect(path):
     db = sqlite3.connect(path, check_same_thread=False)
     db.executescript(
-        file_tools.SCHEMA
+        library.SCHEMA
+        + file_tools.SCHEMA
         + delivery_queue.SCHEMA
         + handoff.SCHEMA
         + workspace.SCHEMA

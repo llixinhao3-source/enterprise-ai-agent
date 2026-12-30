@@ -19,7 +19,7 @@ def verify(tmp):
     env.update(TASK_DB=str(Path(tmp) / "tasks.db"), LOCAL_MODEL="", AGENT_RAG="tags")
     with server(env) as client:
         tools = client.get("/file-tools?discover=true").raise_for_status().json()
-        assert len(tools) == 2 and all(t["detected"] for t in tools)
+        assert len(tools) == 4 and all(t["detected"] for t in tools)
         for t in tools:
             client.put(
                 "/file-tools/" + t["name"],

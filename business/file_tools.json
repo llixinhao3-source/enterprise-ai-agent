@@ -1,4 +1,42 @@
 {
-  "text_metrics": {"title":"文本行数与字数","suffix":".txt","scenarios":["operations","training","support"]},
-  "csv_quality": {"title":"表格完整性检查","suffix":".csv","scenarios":["operations","training","logistics"]}
+  "text_metrics": {
+    "title": "文本行数与字数",
+    "suffix": ".txt",
+    "scenarios": [
+      "operations",
+      "training",
+      "support"
+    ]
+  },
+  "csv_quality": {
+    "title": "表格完整性检查",
+    "suffix": ".csv",
+    "scenarios": [
+      "operations",
+      "training",
+      "logistics"
+    ]
+  },
+  "image_check": {
+    "title": "图片亮度检查",
+    "suffix": ".png,.jpg,.jpeg",
+    "scenarios": [
+      "operations",
+      "training",
+      "logistics",
+      "support"
+    ],
+    "binary": true
+  },
+  "video_check": {
+    "title": "视频抽帧检查",
+    "suffix": ".mp4,.webm",
+    "scenarios": [
+      "operations",
+      "training",
+      "logistics",
+      "support"
+    ],
+    "binary": true
+  }
 }

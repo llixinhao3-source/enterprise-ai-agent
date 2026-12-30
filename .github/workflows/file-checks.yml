@@ -8,6 +8,11 @@ on:
       - "file_provider.py"
       - "file_tools.py"
       - "csv_check.py"
+      - "media_probe.py"
+      - "library.py"
+      - "business/library.json"
+      - "test_library.py"
+      - "verify_library.py"
       - "verify_file_tools.py"
       - "business/file_tools.json"
 permissions:
@@ -24,7 +29,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_file_tools
+      - run: python -m unittest test_file_tools test_library
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python verify_library.py
       - run: docker pull python:3.12-slim
       - name: Check both scenarios with real containers
         run: python verify_file_tools.py --require-docker

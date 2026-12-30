@@ -9,6 +9,7 @@ import uuid
 from pathlib import Path
 
 import governance
+import media_probe
 
 ROOT = Path(__file__).resolve().parent
 RULES = json.loads((ROOT / "business/file_tools.json").read_text())
@@ -16,6 +17,9 @@ FIELDS = {
     "text_metrics": {"lines", "characters", "bytes"},
     "csv_quality": {"rows", "columns", "empty_cells"},
 }
+MEDIA = {"image_check", "video_check"}
+for tool in MEDIA:
+    FIELDS[tool] = {"samples", "brightness", "dark_samples", "change"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS file_registry(name TEXT PRIMARY KEY,revision INTEGER,scopes TEXT,signature TEXT);
 CREATE TABLE IF NOT EXISTS file_checks(
@@ -31,7 +35,12 @@ class Unavailable(ValueError):
 
 def signature(tool):
     h = hashlib.sha256(json.dumps(tool.inputSchema, sort_keys=True).encode())
-    for filename in ("file_provider.py", "csv_check.py", "business/file_tools.json"):
+    for filename in (
+        "file_provider.py",
+        "csv_check.py",
+        "media_probe.py",
+        "business/file_tools.json",
+    ):
         h.update((ROOT / filename).read_bytes())
     return h.hexdigest()
 
@@ -220,7 +229,12 @@ def run(db, job, key, text):
     with db:
         db.execute("BEGIN IMMEDIATE")
         name, fingerprint, sig = guard(db, job, key, "approved")
-        if digest(text) != fingerprint:
+        if name in MEDIA:
+            raw, _ = media_probe.decode(text, name == "video_check")
+            actual = (hashlib.sha256(raw).hexdigest(), len(raw))
+        else:
+            actual = digest(text)
+        if actual != fingerprint:
             raise ValueError("文件与审批时不一致")
         mark(db, job, key, "running")
     try:

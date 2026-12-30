@@ -82,7 +82,8 @@ class FileTests(unittest.TestCase):
     def test_stdio(self):
         items = self.call("/file-tools?discover=true")
         self.assertEqual(
-            {x["name"] for x in items if x["detected"]}, set(self.discovered)
+            {x["name"] for x in items if x["detected"]},
+            set(self.discovered) | {"image_check", "video_check"},
         )
         self.assertEqual(self.call("/file-tools"), [])
         self.policy()

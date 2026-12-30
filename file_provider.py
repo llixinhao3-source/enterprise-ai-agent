@@ -8,6 +8,8 @@ from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 
+import media_probe
+
 server = FastMCP("File checks")
 IMAGE = "python:3.12-slim"
 
@@ -83,6 +85,18 @@ def csv_quality(text: str) -> dict:
     if len(result.stdout) > 1024:
         raise ValueError("result too long")
     return json.loads(result.stdout)
+
+
+@server.tool()
+def image_check(text: str) -> dict:
+    """Analyze one approved PNG or JPEG."""
+    return media_probe.analyze(text, False)
+
+
+@server.tool()
+def video_check(text: str) -> dict:
+    """Analyze up to 24 grayscale samples from an approved short video."""
+    return media_probe.analyze(text, True)
 
 
 if __name__ == "__main__":
