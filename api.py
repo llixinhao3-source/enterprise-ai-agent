@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, StrictBool
 import batches
 import budget
 import dashboard
+import delivery_queue
 import governance
 import handoff
 import jobqueue
@@ -183,6 +184,7 @@ def status(job: int):
 
 
 class ExecutionRequest(BaseModel, extra="forbid"):
+    backup: str = Field(default="", pattern=r"^[a-zA-Z0-9_-]{0,48}$")
     protocol: Literal["execution/1"]
     expected: int = Field(ge=0, strict=True)
     target: Literal["server", "desktop"]
@@ -212,7 +214,9 @@ class Complete(Claim):
 def assign(job: int, body: ExecutionRequest, actor: Actor):
     require(actor, "submitter")
     with s.database() as db:
-        return handoff.start(db, job, body.target, body.device, body.expected)
+        return handoff.start(
+            db, job, body.target, body.device, body.expected, body.backup
+        )
 
 
 @router.post("/jobs/{job}/worker")
@@ -235,6 +239,39 @@ class Clarification(BaseModel):
 def clarify(job: int, body: Clarification, actor: Actor):
     require(actor, "submitter")
     return s.clarify(job, body.answer)
+
+
+class Schedule(ResumePoint, extra="forbid"):
+    priority: int = Field(default=0, ge=0, le=2, strict=True)
+    preferred: str = Field(default="", pattern=r"^[a-zA-Z0-9_-]{0,48}$")
+
+
+class Redeliver(ResumePoint, extra="forbid"):
+    generation: int = Field(ge=1, strict=True)
+
+
+@router.post("/jobs/{job}/dispatch")
+def schedule(job: int, body: Schedule, actor: Actor):
+    require(actor, "reviewer")
+    with s.database() as db:
+        delivery_queue.enqueue(db, job, body)
+    return s.inspect_job(job)
+
+
+@router.post("/jobs/{job}/redispatch")
+def redeliver(job: int, body: Redeliver, actor: Actor):
+    require(actor, "reviewer")
+    with s.database() as db:
+        delivery_queue.reopen(db, job, body)
+    return s.inspect_job(job)
+
+
+@router.get("/dispatch")
+def monitor(actor: Actor):
+    if actor != "reviewer":
+        require(actor, "admin")
+    with s.database() as db:
+        return delivery_queue.summary(db)
 
 
 @router.post("/jobs/{job}/decision")
@@ -325,7 +362,7 @@ def retry(job: int, actor: Actor, body: ResumePoint | None = None):
 @router.get("/dashboard")
 def dashboard_view(
     days: Annotated[int, Query(ge=1, le=90)] = 7,
-    status: Literal["pending", "held", "failed"] = "pending",
+    status: Literal["pending", "held", "failed", "queued"] = "pending",
     offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
 ):
     with s.database() as db:

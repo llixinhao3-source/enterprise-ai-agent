@@ -10,6 +10,7 @@ import uuid
 import governance
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS device_pairs(run TEXT PRIMARY KEY,primary_name TEXT,backup TEXT,available REAL);
 CREATE TABLE IF NOT EXISTS packets(
  job INTEGER PRIMARY KEY, revision INTEGER, run TEXT UNIQUE, target TEXT, device TEXT,
  fingerprint TEXT, phase TEXT, fence INTEGER DEFAULT 0, lease TEXT, expires REAL,
@@ -24,7 +25,19 @@ PROTOCOL = "execution/1"
 def packet(db, job):
     cur = db.execute("SELECT * FROM packets WHERE job=?", (job,))
     row = cur.fetchone()
-    return dict(zip([k[0] for k in cur.description], row, strict=True)) if row else None
+    if not row:
+        return None
+    result = dict(zip([k[0] for k in cur.description], row, strict=True))
+    pair = db.execute(
+        "SELECT primary_name,backup,available FROM device_pairs WHERE run=?",
+        (result["run"],),
+    ).fetchone()
+    result["primary"], result["backup"], result["available"] = pair or (
+        result["device"],
+        "",
+        None,
+    )
+    return result
 
 
 def view(p):
@@ -39,6 +52,9 @@ def view(p):
                 "revision",
                 "target",
                 "device",
+                "primary",
+                "backup",
+                "available",
                 "fingerprint",
                 "phase",
                 "fence",
@@ -103,12 +119,16 @@ def device_key(device, key):
         raise ValueError("设备未登记或凭据不匹配")
 
 
-def start(db, job, target, device, expected):
+def start(db, job, target, device, expected, backup=""):
     from execution_graph import advance, prepare
 
     if target == "desktop":
         device_key(device, None)
-    elif device:
+        if backup:
+            if device == backup:
+                raise ValueError("备用设备须与主设备不同")
+            device_key(backup, None)
+    elif device or backup:
         raise ValueError("服务器任务不指定桌面设备")
     prepare(db)
     with db:
@@ -117,7 +137,8 @@ def start(db, job, target, device, expected):
         old = packet(db, job)
         if (
             old
-            and (target, device) == (old["target"], old["device"])
+            and (target, device, backup)
+            == (old["target"], old["primary"], old["backup"])
             and expected in (old["revision"] - 1, old["revision"])
         ):
             verify(db, old)
@@ -141,6 +162,11 @@ def start(db, job, target, device, expected):
             "INSERT INTO packet_history VALUES(?,?,?,?,?,?)",
             (job, expected + 1, run, finger, target, device),
         )
+        if backup:
+            db.execute(
+                "INSERT INTO device_pairs VALUES(?,?,?,?)",
+                (run, device, backup, time.time() + TTL),
+            )
         governance.log(db, "packet_frozen", job, target=target, revision=expected + 1)
         p = packet(db, job)
         advance(db, p, "start")
@@ -189,13 +215,23 @@ def desktop(db, job, body, key):
         if (
             not p
             or p["target"] != "desktop"
-            or (p["revision"], p["device"]) != (body.revision, body.device)
+            or p["revision"] != body.revision
+            or body.device not in (p["primary"], p["backup"])
         ):
             raise ValueError("设备或执行版本已变化")
-        device_key(p["device"], key)
+        device_key(body.device, key)
         steps = verify(db, p)
         if body.action == "claim":
+            if body.device == p["backup"] and time.time() < p["available"]:
+                raise ValueError("尚未进入备用接管时间")
+            if body.device != p["device"]:
+                db.execute(
+                    "UPDATE packets SET device=? WHERE job=?", (body.device, job)
+                )
+                governance.log(db, "device_switch", job, device=body.device)
             return _claim(db, p, steps)
+        if body.device != p["device"]:
+            raise ValueError("设备已变化")
         if p["fence"] != body.fence or not secrets.compare_digest(
             p["lease"] or "", hashlib.sha256(body.lease.encode()).hexdigest()
         ):

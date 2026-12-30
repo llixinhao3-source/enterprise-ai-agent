@@ -84,20 +84,33 @@ def save(db, name, expected, allowed, daily_limit, eligible):
 
 
 def authorize(db, job, text, names):
-    if not db.in_transaction or governance.identity.get()[1] not in (
+    member, role = governance.identity.get()
+    if not db.in_transaction or role not in (
+        "worker",
         "demo",
         "reviewer",
     ):
         raise Denied("需要审批身份和执行事务")
     approval = governance.snapshot(db, job)
-    governance.independent(approval)
+    if role == "worker":
+        if not db.execute(
+            "SELECT 1 FROM deliveries WHERE job=? AND state='running' AND worker=?",
+            (job, member),
+        ).fetchone():
+            raise Denied("无有效调度")
+    else:
+        governance.independent(approval)
     if approval["approved"] < approval["required"]:
         raise Denied("尚未完成会签")
     row = db.execute(
         "SELECT j.status,j.body,j.action,p.scenario,p.steps FROM jobs j LEFT JOIN plans p ON p.job=j.id WHERE j.id=?",
         (job,),
     ).fetchone()
-    if not row or row[0] not in ("pending", "failed") or row[1] != text:
+    if (
+        not row
+        or row[0] not in (("queued",) if role == "worker" else ("pending", "failed"))
+        or row[1] != text
+    ):
         raise Denied("任务不可执行")
     _, _, action, scenario, steps = row
     approved = [k for k, _ in json.loads(steps)] if steps else [action]

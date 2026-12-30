@@ -9,7 +9,7 @@ import governance
 import quality
 
 LOCAL = timezone(timedelta(hours=8))
-STATES = ("done", "pending", "held", "failed", "rejected")
+STATES = ("done", "pending", "held", "failed", "rejected", "queued")
 VISIBLE = "(?='' OR j.id IN (SELECT job FROM custody WHERE owner=?))"
 
 
@@ -46,12 +46,12 @@ def report(db, days, status, offset, now=None):
             group["done"] += n
 
     # Backlog remains visible even when it predates the reporting window.
-    backlog = dict.fromkeys(("pending", "held", "failed"), 0)
+    backlog = dict.fromkeys(("pending", "held", "failed", "queued"), 0)
     backlog.update(
         db.execute(
             "SELECT j.status,count(*) FROM jobs j WHERE "
             + VISIBLE
-            + " AND j.status IN ('pending','held','failed') GROUP BY j.status",
+            + " AND j.status IN ('pending','held','failed','queued') GROUP BY j.status",
             scope,
         )
     )

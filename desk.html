@@ -261,8 +261,8 @@
     #routingForm small,#routingSaved {display:block;margin:10px 0}
     #routingSaved,#exposure {color:#a0f4cd;font-variant-numeric:tabular-nums}
     #risk {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-    #handoff {flex-basis:100%;min-width:0}
-    #handoff .row {margin-top:10px}
+    #schedule, #handoff {flex-basis:100%;min-width:0}
+    #schedule .row, #handoff .row {margin-top:10px}
     #actions input {flex:1;min-width:min(100%,210px)}
     #evidenceView {margin-top:18px;border-top:1px solid #42606a;padding-top:16px;overflow-wrap:anywhere}
     #evidenceView p {margin:7px 0}
@@ -410,6 +410,13 @@
         <button id="send" disabled class="primary">提交审批</button>
         <small id="estimate"></small>
       </section>
+      <details id="deliveries" hidden>
+        <summary>后台调度 · 执行端与进度</summary>
+        <p id="fleet"></p>
+        <p id="workerStats"></p>
+        <div id="outstanding" class="row"></div>
+        <button id="pollWorkers">刷新调度</button>
+      </details>
       <details id="bulk" hidden>
         <summary>批量处理 · 进度与恢复</summary>
         <div id="bulkCreate">
@@ -509,6 +516,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const states = {
+      queued:"后台调度",
       pending: "待审批",
       held: "复核暂停",
       rejected: "已退回",
@@ -948,9 +956,25 @@
     $("pluginPanel").ontoggle=()=>{
       if ($("pluginPanel").open && can("admin") && !gatewayData)run(loadGateways);
     };
+    async function monitorWorkers(){
+      const m=await api("/dispatch");
+      $("fleet").textContent=m.workers.map(w=>w.name+(w.online?" 在线":" 心跳过期")).join(" · ") || "尚无执行端，请先启动后台进程。";
+      $("workerStats").textContent=[
+        "排队 "+(m.states.waiting||0),"已领取 "+(m.states.running||0),"其中过期 "+m.expired,
+        "受阻 "+(m.states.blocked||0),"后台失败 "+(m.states.failed||0),"后台完成 "+m.worker_completed,
+        "累计 "+m.attempt_units+" 模拟点",
+        "已计价模型估算 ¥"+m.priced_model_cny+"（未计价 "+m.unpriced_entries+" 项）",
+        ...(m.mean_completed_seconds===null?[]:["完成单平均用时 "+m.mean_completed_seconds+" 秒（含排队）"])
+      ].join(" · ");
+      $("outstanding").replaceChildren(...m.jobs.map(id=>button("查看 #"+id,()=>read(id))));
+    }
+    $("deliveries").ontoggle=()=>{if($("deliveries").open)run(monitorWorkers)};
+    $("pollWorkers").onclick=()=>run(monitorWorkers);
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      $("deliveries").hidden=!(can("admin")||can("reviewer"));
+      if(!$("deliveries").hidden && $("deliveries").open)await monitorWorkers();
       await loadInbox();
       $("views").hidden=false;
       $("bulk").hidden=false;
@@ -1002,7 +1026,7 @@
       }
       draw();
     }
-    const stageNames={packet_frozen:"冻结计划",packet_claimed:"领取预检",packet_ready:"清单核对通过",tool_denied:"工具调用已阻止",retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
+    const stageNames={device_switch:"切换预检设备",scheduled:"批准并入队",delivery_claim:"领取后台任务",delivery_finish:"后台执行结束",delivery_blocked:"调度受阻",rescheduled:"重新调度",packet_frozen:"冻结计划",packet_claimed:"领取预检",packet_ready:"清单核对通过",tool_denied:"工具调用已阻止",retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
     async function showTrace(j){
       const panel=$("evidenceView");
       const data=await api("/jobs/"+j.id+"/trace");
@@ -1062,12 +1086,17 @@
       const route=j.context?.routing;
       const levels={high:"高",medium:"中",low:"低"};
       const paths={rules:"规则拟单",model:"模型核对",manual:"人工核实",stop:"暂停",ask:"待补充"};
-      const ex=j.execution;
+      const ex=j.execution, delivery=j.delivery;
+      const progress={waiting:"排队中",running:"已领取",blocked:"等待处理",failed:"后台执行失败",done:"后台完成"};
       const phases={prepare:"等待桌面预检",approval:"预检通过，等待审批",retry:"执行失败，可重试",done:"已完成",failed:"重试次数已用完",rejected:"已退回"};
       $("trace").textContent = [
         "#" + j.id + "　" + states[j.status],
         j.text,
-        ...(ex ? ["执行版本 "+ex.revision+" · "+(ex.device || "服务器")+" · "+phases[ex.phase]] : []),
+        ...(delivery ? ["后台调度 · "+progress[delivery.state]+" · "+["普通","优先","紧急"][delivery.priority]+
+          (delivery.worker?" · "+delivery.worker+" 第 "+delivery.generation+" 次领取":delivery.preferred?" · 首选 "+delivery.preferred:""),
+          ...(delivery.reason?[delivery.reason]:[])] : []),
+        ...(ex && j.status!=="queued" ? ["执行版本 "+ex.revision+" · "+(ex.device || "服务器")+" · "+phases[ex.phase]] : []),
+        ...(ex?.phase==="prepare" && ex.backup ? ["主设备 "+ex.primary+" · 备用 "+ex.backup+" · "+new Date(ex.available*1000).toLocaleString()+" 起可在无有效租约时接管"] : []),
         ...(ex?.phase==="prepare" && ex.expires ? ["第 "+ex.fence+" 次领取 · 租约到期 "+new Date(ex.expires*1000).toLocaleString()] : []),
         ...(ex?.manifest ? ["清单核对 · "+ex.manifest.actions.length+" 步 · "+ex.manifest.units+" 模拟点"] : []),
         "提交人 " + (j.approval.owner || "共享角色") +
@@ -1132,6 +1161,7 @@
       ].join("\n");
       const wrap = $("actions");
       wrap.replaceChildren();
+      if (j.status==="queued") wrap.append(button("刷新执行进度",()=>read(j.id)));
       if (ex?.phase==="prepare") wrap.append(button("刷新预检",()=>read(j.id)));
       if (j.status==="pending" && !j.approval.approved && can("submitter") &&
           j.approval.compatible && (!j.approval.owner || j.approval.self) &&
@@ -1142,16 +1172,19 @@
         device.placeholder="已登记的设备编号";
         device.setAttribute("aria-label",device.placeholder);
         device.maxLength=48;
+        const backup=device.cloneNode();
+        backup.placeholder="备用设备（可选）";
+        backup.setAttribute("aria-label",backup.placeholder);
         const assign=target=>run(async()=>{
           if(target==="desktop" && !device.value.trim()) throw Error("请输入已登记的设备编号");
           await api("/jobs/"+j.id+"/handoff",{protocol:"execution/1",target,
-            device:target==="desktop"?device.value.trim():"",expected:ex?.revision||0});
+            backup:target==="desktop"?backup.value.trim():"",device:target==="desktop"?device.value.trim():"",expected:ex?.revision||0});
           display(await api("/jobs/"+j.id));
           await refresh();
         });
         const row=item("div","");
         row.className="row";
-        row.append(device,button("交给桌面端",()=>assign("desktop")));
+        row.append(device,backup,button("交给桌面端",()=>assign("desktop")));
         box.append(item("summary",ex?"改派预检":"跨端预检（可选）"),
           item("p",ex?"有效租约到期后可改派。":"冻结当前计划，核对步骤和点数。审批后由服务器写入。"),button("服务器预检",()=>assign("server")),row);
         wrap.append(box);
@@ -1200,6 +1233,25 @@
           display(updated);
           await refresh();
         });
+      if (delivery?.state==="blocked" && j.status==="queued")
+        wrap.append(button("重新调度",()=>decide("/redispatch",{generation:delivery.generation})));
+      if (ex?.phase==="approval" && j.status==="pending" && !j.approval.voted &&
+          j.approval.approved+1===j.approval.required) {
+        const box=item("details","");
+        box.id="schedule";
+        const priority=item("select","");
+        priority.setAttribute("aria-label","调度优先级");
+        ["普通","优先","紧急"].forEach((label,i)=>priority.add(new Option(label,i)));
+        const name=item("input","");
+        name.placeholder="首选执行端（可留空）";
+        name.setAttribute("aria-label",name.placeholder);
+        name.maxLength=48;
+        const row=item("div","");
+        row.className="row";
+        row.append(priority,name,button("批准并入队",()=>decide("/dispatch",{priority:Number(priority.value),preferred:name.value.trim()}),true));
+        box.append(item("summary","改用后台调度"),item("p","需要运行中的执行端。首选端 5 秒内未领取，其他端可接手。"),row);
+        wrap.append(box);
+      }
       if (j.status === "pending" && !j.approval.voted)
         wrap.append(
           ...(ex?.phase==="prepare" ? [] : [button(
@@ -1491,6 +1543,9 @@
         key = $("key").value;
         $("key").value = "";
         role = "";
+        $("deliveries").hidden=true;
+        $("deliveries").open=false;
+        for(const id of ["fleet","workerStats","outstanding"]) $(id).replaceChildren();
         clearTrace();
         $("myInbox").hidden=true;
         $("inboxItems").replaceChildren();

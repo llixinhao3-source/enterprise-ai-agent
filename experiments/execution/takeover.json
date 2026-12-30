@@ -1,0 +1,21 @@
+{
+  "scope": "local SQLite / separate processes",
+  "exit_code": 73,
+  "after_crash": {
+    "shipments": 0,
+    "tickets": 0,
+    "notes": 0,
+    "attempts": 0,
+    "tool_receipt": 0
+  },
+  "after_takeover": {
+    "shipments": 1,
+    "tickets": 1,
+    "notes": 1,
+    "attempts": 1,
+    "tool_receipt": 3
+  },
+  "generation": 2,
+  "attempt_units": 6,
+  "elapsed_seconds": 16.263
+}

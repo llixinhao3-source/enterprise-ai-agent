@@ -26,6 +26,9 @@ services:
   api:
     <<: *runtime
     ports: ["127.0.0.1:8000:8000"]
+  executor:
+    <<: *runtime
+    command: ["python", "execution_worker.py", "local-a"]
   worker:
     <<: *runtime
     command: ["python", "jobqueue.py"]

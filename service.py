@@ -8,6 +8,7 @@ from pathlib import Path
 
 import budget
 import decisions
+import delivery_queue
 import governance
 import handoff
 import model_gateway
@@ -279,6 +280,7 @@ def inspect_job(job):
                 )
             ]
         return dict(
+            delivery=delivery_queue.info(db, job),
             execution=handoff.view(handoff.packet(db, job)),
             children=children,
             id=job,
