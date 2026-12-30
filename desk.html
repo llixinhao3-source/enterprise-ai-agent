@@ -2,11 +2,13 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent</title>
+  <title>流程工作台 · Enterprise Agent 6.0</title>
   <style>
     * {
       box-sizing: border-box;
     }
+    html {color-scheme:dark;background:#10232b;color:#eef9f5}
+    input::placeholder,textarea::placeholder {color:#a6c7c9;opacity:1}
     body {
       margin: auto;
       padding: 32px 5%;
@@ -216,10 +218,57 @@
     #auditForm {margin:12px 0}
     #auditJob {min-width:0;flex:1}
     [hidden] {display:none!important}
+    h1 small {color:#ffd09d;font-size:15px;font-weight:500}
+    #views {border-bottom:1px solid #42606a;gap:22px;margin-top:18px}
+    #views button {background:none;border:0;border-radius:0;padding:10px 2px;color:#b9d2d4;border-bottom:3px solid transparent}
+    #views [aria-pressed=true] {color:#a0f4cd;border-color:currentColor}
+    #board {color:#eef9f5;font-variant-numeric:tabular-nums;margin:26px 0}
+    #board h2 {margin:0 0 4px}
+    #boardTitle {font-size:24px}
+    #scopeRow {justify-content:space-between}
+    #metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:20px 0}
+    #metrics b {font-size:28px}
+    #charts,#lower,#money {display:grid;grid-template-columns:1.35fr 1fr;gap:5%;padding:24px 0;border-top:1px solid #36505c}
+    #charts {background:#18343f;border:0;padding:24px;border-radius:14px;margin-bottom:24px}
+    #charts>div,#lower>div,#money>div {min-width:0;overflow-wrap:anywhere}
+    #bars {display:flex;gap:clamp(2px,0.8vw,12px);height:160px;margin:14px 0 8px;align-items:stretch}
+    #board #bars button small {font-size:clamp(10px,2.9vw,14px)}
+    #bars button {flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:0;font-size:13px}
+    #bars button:hover,#bars button:focus-visible {background:#244752}
+    #bars span {height:102px;width:min(75%,44px);display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid #719499}
+    #bars i {display:block;background:#8bbbe8}
+    #bars i+i, #mix i {background:#89e6bf}
+    #board .mint {color:#a0f4cd}
+    #board .blue {color:#a7d4ff}
+    #mix>div {margin-top:15px}
+    #mix span {float:right}
+    #mix i {display:block;height:6px}
+    #mix div div {margin-top:7px;background:#375666}
+    #board small {font-size:14px}
+    #queues {margin:15px 0;gap:6px}
+    #queues button {font-size:14px;padding:7px 10px}
+    #queues [aria-pressed=true] {background:#a0f4cd;color:#10232b;border-color:transparent}
+    #openTasks button,#board .reading {display:flex;align-items:center;text-align:left;width:100%;border:0;border-bottom:1px solid #36505c;border-radius:0;padding:10px 0;gap:12px;justify-content:space-between}
+    #openTasks button {background:none}
+    #board .reading strong {text-align:right}
+    #openTasks button:hover {background:#203f4c}
+    #openTasks button small {display:block}
+    #openTasks button span:last-child {font-size:14px;color:#ffd09d;flex-shrink:0}
+    #pages {margin-top:14px}
+    #roi {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:14px;margin:14px 0}
+    #roi input {width:100%;margin-top:6px}
+    #board output {color:#a0f4cd}
+    #board button:focus-visible,#views button:focus-visible {outline:2px solid #a0f4cd;outline-offset:3px}
+    @media(max-width:800px){
+      #charts,#lower,#money {grid-template-columns:1fr;gap:28px}
+      #metrics {grid-template-columns:1fr 1fr}
+      #charts {padding:18px}
+      #roi {grid-template-columns:1fr}
+      #bars button {font-size:11px}
+    }
   </style>
   <header>
     <div>
-      <small>ENTERPRISE AGENT　/　05.9</small>
       <h1>流程工作台</h1>
     </div>
     <form class="row" id="login">
@@ -234,6 +283,56 @@
     </form>
   </header>
   <div id="alert" role="alert"></div>
+  <nav id="views" class="row" hidden aria-label="工作台视图">
+    <button id="workTab" aria-pressed="true">任务处理</button>
+    <button id="boardTab" aria-pressed="false">运营看板</button>
+  </nav>
+  <div id="board" hidden>
+    <div class="row" id="scopeRow">
+      <div><h2 id="boardTitle">运营看板</h2><small id="updated"></small></div>
+      <div class="row">
+        <select id="range" aria-label="任务创建时间"><option value="7">近 7 天</option><option value="30">近 30 天</option></select>
+        <button id="reloadBoard">刷新数据</button>
+      </div>
+    </div>
+    <div id="metrics"></div>
+    <div id="charts">
+      <div>
+        <h2>每日新建与完成情况</h2>
+        <small>按创建日分组 · <span class="mint">已完成</span> / <span class="blue">其他状态</span></small>
+        <div id="bars"></div>
+        <small id="barInfo" aria-live="polite"></small>
+      </div>
+      <div><h2>按业务场景</h2><small>已完成 / 新建总数</small><div id="mix"></div></div>
+    </div>
+    <div id="lower">
+      <div>
+        <h2>待处理任务</h2>
+        <small>全部日期 · 最早创建的任务优先</small>
+        <div class="row" id="queues"></div>
+        <div id="openTasks"></div>
+        <div class="row" id="pages"></div>
+      </div>
+      <div>
+        <h2>执行与恢复</h2>
+        <div id="performance"></div>
+        <small>仅统计工具执行尝试，重试单独计次。Token 来自已建单的模型记录。</small>
+        <div id="breakdown"></div>
+      </div>
+    </div>
+    <div id="money">
+      <div><h2>部门模型预算</h2><div id="ledger"></div></div>
+      <div><h2>投入产出试算</h2>
+        <small>按所选时段内创建且已完成的任务估算。请填入同期总成本，含模型及人工复核费用。输入仅在本页使用。</small>
+        <form id="roi">
+          <label>每单净省分钟<input type="number" min="0" step="any" id="mins" required></label>
+          <label>每小时成本（元）<input type="number" min="0" step="any" id="hour" required></label>
+          <label>总投入（元）<input type="number" min="0.000001" step="any" id="cost" required></label>
+        </form>
+        <output id="calc" aria-live="polite"></output>
+      </div>
+    </div>
+  </div>
   <div id="stats"></div>
   <main>
     <div>
@@ -337,7 +436,7 @@
       <div id="actions" class="row"></div>
     </section>
   </main>
-  <small
+  <small id="workNote"
     >仅供本地演示 ·
     成功率按执行尝试统计，耗时不含规划和等待审批。点数由业务配置定义。</small
   >
@@ -680,6 +779,7 @@
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      $("views").hidden=false;
       $("bulk").hidden=false;
       $("bulkCreate").hidden=!can("submitter");
       showBudget(o.budget);
@@ -928,11 +1028,151 @@
     $("auditForm").onsubmit=e=>{e.preventDefault(); run(()=>loadAudit());};
     $("auditMore").onclick=()=>run(()=>loadAudit(auditCursor));
     $("auditJob").oninput=()=>{$("auditMore").hidden=true;};
+    const scopeLabel = (name) => flows[name]?.title || name || "其他";
+    let filterState="pending", pageStart=0, completed=0;
+    function calculate() {
+      const form=$("roi");
+      const mins=$("mins").valueAsNumber, hour=$("hour").valueAsNumber, cost=$("cost").valueAsNumber;
+      const saved=completed*mins/60, net=saved*hour-cost, ratio=100*net/cost;
+      $("calc").textContent=!completed?"暂无已完成任务":!form.checkValidity()||!Number.isFinite(ratio)
+        ?"填写三项后可查看估算值，总投入须大于零。"
+        : "预计节省 "+saved.toFixed(1)+" 小时 · 净收益 ¥"+net.toFixed(2)+" · ROI "+ratio.toFixed(1)+"%";
+    }
+    $("roi").oninput=calculate;
+    $("roi").onsubmit=e=>e.preventDefault();
+    function reading(parent,label,value) {
+      const row=item("div","");
+      row.className="reading";
+      row.append(item("span",label),item("strong",value));
+      $(parent).append(row);
+    }
+    function clearBoard() {
+      for(const k of ["metrics","bars","barInfo","mix","queues","openTasks","pages","performance","breakdown","ledger","updated","calc"]) $(k).replaceChildren();
+      $("money").hidden=true;
+      completed=0;
+    }
+    function viewBoard(on) {
+      $("board").hidden=!on;
+      for(const el of [$("stats"),document.querySelector("main"),$("workNote")]) el.hidden=on;
+      $("workTab").setAttribute("aria-pressed",String(!on));
+      $("boardTab").setAttribute("aria-pressed",String(on));
+    }
+    function trendChart(d) {
+      const max=Math.max(1,...d.trend.map(x=>x.total));
+      for(const t of d.trend) {
+        const message=t.date+" · 新建 "+t.total+"，其中已完成 "+t.done;
+        const show=()=>{$("barInfo").textContent=message;};
+        const bar=button("",show);
+        bar.setAttribute("aria-label",message);
+        bar.onfocus=bar.onmouseenter=show;
+        const track=item("span","");
+        for(const n of [t.total-t.done,t.done]) {
+          const block=item("i","");
+          block.style.height=(100*n/max)+"%";
+          track.append(block);
+        }
+        if(d.days===7) bar.append(item("strong",t.total));
+        bar.append(track);
+        if(d.days===7)bar.append(item("small",t.date.slice(5).replace("-","/")));
+        $("bars").append(bar);
+      }
+      $("barInfo").textContent=d.trend[0].date+" 至 "+d.trend.at(-1).date+" · 选择柱形查看当日数据";
+      if(!d.total) $("mix").textContent="此时段暂无任务";
+      for(const s of d.scenarios) {
+        const line=item("div",scopeLabel(s.scenario));
+        const bg=item("div",""),fill=item("i","");
+        fill.style.width=(100*s.done/s.total)+"%";
+        bg.append(fill);
+        line.append(item("span",s.done+" / "+s.total),bg);
+        $("mix").append(line);
+      }
+    }
+    function backlogList(d) {
+      for(const [key,count] of Object.entries(d.backlog)){
+        const b=button(states[key]+" "+count,()=>openBoard(key));
+        b.setAttribute("aria-pressed",String(key===d.status));
+        $("queues").append(b);
+      }
+      if(!d.tasks.length)$("openTasks").textContent="当前列表没有任务";
+      for(const t of d.tasks) {
+        const link=button("",()=>{
+          viewBoard(false);
+          $("id").value=t.job;
+          read(t.job);
+          $("lookup").scrollIntoView({block:"start"});
+        });
+        const text=item("span","#"+t.job+"　"+scopeLabel(t.scenario));
+        text.append(item("small",t.reason));
+        const m=t.age_minutes;
+        link.append(text,item("span",m<1?"刚刚":m<60?m+" 分钟前":m<1440?Math.floor(m/60)+" 小时前":Math.floor(m/1440)+" 天前"));
+        $("openTasks").append(link);
+      }
+      if(d.offset)$("pages").append(button("上一页",()=>openBoard(d.status,d.offset-8)));
+      if(d.offset+8<d.backlog[d.status])$("pages").append(button("下一页",()=>openBoard(d.status,d.offset+8)));
+    }
+    function renderBoard(d) {
+      $("boardTitle").textContent=d.personal?"我的任务概览":"部门运营概览";
+      $("updated").textContent="按任务创建日统计 · 北京时间 "+d.as_of.slice(0,16).replace("T"," ");
+      const e=d.execution, t=d.tokens, b=d.budget;
+      completed=d.counts.done;
+      for(const [label,value] of [["新建任务",d.total],["已完成",completed],["已退回",d.counts.rejected],["执行成功率",e.rate===null?"—":e.rate+"%"]]){
+        const cell=item("div","");
+        cell.append(item("small",label),item("b",value));
+        $("metrics").append(cell);
+      }
+      trendChart(d);
+      backlogList(d);
+      reading("performance","成功 / 执行尝试",e.success+" / "+e.attempts);
+      reading("performance","重试后完成",e.recovered+" 单");
+      reading("performance","平均执行耗时",e.mean_ms===null?"—":e.mean_ms+" ms");
+      reading("performance","模型调用",t.calls+" 次");
+      reading("performance","输入 / 输出 Token",t.input+" / "+t.output+(t.unknown?"（"+t.unknown+" 条计数不全）":""));
+      if(e.failures.length) $("breakdown").append(item("p","失败原因 · 按尝试次数"));
+      for(const [reason,n] of e.failures) reading("breakdown",reason,n+" 次");
+      $("money").hidden=!b;
+      if(b) {
+        if(!b.enabled)$("ledger").textContent="预算未启用，暂无部门计费数据。";
+        else {
+          reading("ledger",b.period+" 月额度","¥"+b.limit_cny);
+          reading("ledger","已估算 / 预留","¥"+b.spent_cny+" / ¥"+b.held_cny);
+          reading("ledger",+b.over_cny?"超额":"可用余额","¥"+(+b.over_cny?b.over_cny:b.remaining_cny));
+          for(const [name,s] of Object.entries(b.stages))reading("ledger",name==="reviewer"?"生成复核":"向量检索","¥"+s.spent_cny);
+          $("ledger").append(item("small","当月账本单独统计，不随日期筛选变化。"));
+        }
+        calculate();
+      }
+    }
+    function openBoard(state="pending",offset=0) {
+      run(async()=>{
+        filterState=state;pageStart=offset;
+        viewBoard(true);
+        clearBoard();
+        $("boardTitle").textContent="正在读取运营数据…";
+        $("board").inert=true;
+        try {
+          const d=await api("/dashboard?days="+$("range").value+"&status="+state+"&offset="+offset);
+          renderBoard(d);
+        } catch(err) {
+          $("boardTitle").textContent="看板加载失败，请刷新数据";
+          throw err;
+        } finally { $("board").inert=false; }
+      });
+    }
+    $("boardTab").onclick=()=>openBoard(filterState);
+    $("workTab").onclick=()=>{if(!busy)viewBoard(false);};
+    $("range").onchange=()=>{$("roi").reset();openBoard(filterState);};
+    $("reloadBoard").onclick=()=>openBoard(filterState,pageStart);
     function connect() {
-      run(async () => {
+      return run(async () => {
         key = $("key").value;
         $("key").value = "";
         role = "";
+        $("views").hidden=true;
+        viewBoard(false);
+        clearBoard();
+        $("roi").reset();
+        filterState="pending";
+        $("range").value="7";
         resetBatch();
         $("auditPanel").hidden=true;
         $("auditPanel").open=false;
@@ -1011,6 +1251,6 @@
         display(job);
         await refresh();
       });
-    connect();
+    connect().then(()=>{if(role && location.hash==="#dashboard") openBoard();});
   </script>
 </html>

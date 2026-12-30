@@ -1,11 +1,12 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, Header
+from fastapi import APIRouter, Depends, FastAPI, Header, Query
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field, StrictBool
 
 import batches
 import budget
+import dashboard
 import governance
 import jobqueue
 import service as s
@@ -70,7 +71,10 @@ async def invalid(request, error):
 
 @app.get("/", response_class=HTMLResponse)
 def home():
-    return (s.ROOT / "desk.html").read_text()
+    page = (s.ROOT / "desk.html").read_text()
+    if getattr(app.state, "synthetic", False):
+        return page.replace("流程工作台</h1>", "流程工作台 <small>模拟数据</small></h1>")
+    return page
 
 
 @router.get("/scenarios")
@@ -138,6 +142,17 @@ def retry(job: int, actor: Actor):
     with s.database() as db:
         workflows.retry(db, job)
     return s.inspect_job(job)
+
+
+@router.get("/dashboard")
+def dashboard_view(
+    days: Annotated[int, Query(ge=1, le=90)] = 7,
+    status: Literal["pending", "held", "failed"] = "pending",
+    offset: Annotated[int, Query(ge=0, le=2147483647)] = 0,
+):
+    with s.database() as db:
+        db.execute("BEGIN")
+        return dashboard.report(db, days, status, offset)
 
 
 @router.get("/overview")
