@@ -1,0 +1,16 @@
+**
+!business/
+!business/scenarios.json
+!platform/
+!platform/server/
+!platform/server/pom.xml
+!platform/server/src/
+!platform/server/src/**
+!platform/web/
+!platform/web/*.js
+!platform/web/*.html
+!platform/web/*.vue
+!platform/web/package*.json
+platform/server/target
+platform/web/dist
+platform/web/node_modules

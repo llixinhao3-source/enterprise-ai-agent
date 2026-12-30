@@ -7,7 +7,7 @@ from data_center import rule
 from document_analysis import today
 
 
-def samples(scene, history=False):
+def samples(scene, history=False, as_of=None):
     from docx import Document
     from openpyxl import Workbook
     from reportlab.pdfgen.canvas import Canvas
@@ -24,7 +24,7 @@ def samples(scene, history=False):
             {"name": name, "content": base64.b64encode(buf.getvalue()).decode()}
         )
 
-    day = today().isoformat()
+    day = (as_of or today()).isoformat()
     book = Workbook()
     for row in [
         (r["key"][0], r["value"][0], "业务日期", "负责人"),

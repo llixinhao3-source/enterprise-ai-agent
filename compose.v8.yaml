@@ -1,0 +1,56 @@
+name: enterprise-reports
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${REPORT_PASSWORD:?Set REPORT_PASSWORD}
+    volumes: ["reports:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  library:
+    build: .
+    environment:
+      TASK_DB: /data/tasks.db
+      AGENT_RAG: tags
+    volumes: ["library:/data"]
+    ports: ["127.0.0.1:8000:8000"]
+  console:
+    build:
+      context: .
+      dockerfile: platform/Dockerfile
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      REPORT_JDBC: jdbc:postgresql://postgres:5432/postgres
+      REPORT_PASSWORD: ${REPORT_PASSWORD:?Set REPORT_PASSWORD}
+    depends_on:
+      postgres: {condition: service_healthy}
+  worker:
+    build:
+      context: .
+      dockerfile: platform/worker.Dockerfile
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: ${REPORT_PASSWORD:?Set REPORT_PASSWORD}
+      REDIS_URL: redis://redis:6379/0
+      LIBRARY_URL: http://library:8000
+    restart: unless-stopped
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      console: {condition: service_started}
+      library: {condition: service_started}
+volumes:
+  library:
+  reports:

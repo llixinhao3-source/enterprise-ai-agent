@@ -1,0 +1,40 @@
+name: V8 monthly reports
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/platform.yml"
+      - "platform/**"
+      - "business/**"
+      - "compose.v8.yaml"
+      - "*.py"
+      - "requirements.txt"
+      - "Dockerfile"
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build isolated demo
+        run: |
+          echo "REPORT_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          export REPORT_PASSWORD=validation
+          docker compose -f compose.v8.yaml config --quiet
+      - name: Start five services
+        run: docker compose -f compose.v8.yaml up -d --build
+      - name: Submit and review monthly reports
+        run: python3 platform/smoke.py http://127.0.0.1:8080 http://127.0.0.1:8000
+      - name: Check recovery with PostgreSQL and Redis
+        run: docker compose -f compose.v8.yaml exec -T worker python - < platform/verify_queue.py
+      - name: Diagnose service errors
+        if: failure()
+        run: docker compose -f compose.v8.yaml logs --tail 60
+      - name: Remove isolated stack
+        if: always()
+        run: docker compose -f compose.v8.yaml down -v

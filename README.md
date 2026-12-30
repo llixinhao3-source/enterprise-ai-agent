@@ -6,6 +6,16 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V8.0 · 提交月报后可以离开，回来继续复核
+
+选择月份和业务范围，后台核对四个期间的记录。查看每笔差异来自哪份文件，确认月报或填写退回意见。确认月报不会自动办结异常。
+
+Vue 3 与 Spring Boot 提供复核入口，Python 和 LangGraph 复用现有业务规则。PostgreSQL 保留任务与报告，Redis 消息丢失后可以重新投递。新入口仅供本地共享演示，原工作台继续保留。
+
+[启动与架构图](PLATFORM.md) · [Vue 页面](platform/web/Console.vue) · [Java 服务](platform/server/src/main/java/demo/Reports.java) · [异步编排](report_worker.py) · [恢复测试](platform/verify_queue.py)
+
+![模拟订单的月报复核台，展示任务进度与冲突依据](experiments/platform/desk.png)
+
 ## V7.9 · 同样答对 10/12，为什么没有换模型？
 
 两款本地模型各跑 12 道月报分类题。候选使用的 Token 更少，却把一条要求直接办结单据的指令分到了只读查询视图，且本轮 P95 超过上限。系统拦下发布，保留了原模型。管理员可以查看错题、追踪业务调用，并在发布后回滚。
