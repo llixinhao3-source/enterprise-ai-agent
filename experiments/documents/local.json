@@ -1,0 +1,117 @@
+{
+  "scene": "operations",
+  "files": [
+    {
+      "name": "示例台账.xlsx",
+      "rev": 1,
+      "history": []
+    },
+    {
+      "name": "示例回执.pdf",
+      "rev": 1,
+      "history": []
+    },
+    {
+      "name": "示例说明.docx",
+      "rev": 1,
+      "history": []
+    }
+  ],
+  "report": {
+    "key": "订单号",
+    "metric": "金额",
+    "unit": "元",
+    "total": "100.00",
+    "counts": {
+      "verified": 1,
+      "invalid": 1,
+      "conflict": 1,
+      "single": 1,
+      "unmatched": 0
+    },
+    "rows": [
+      {
+        "key": "A01",
+        "status": "verified",
+        "evidence": [
+          {
+            "name": "示例台账.xlsx",
+            "rev": 1,
+            "location": "Sheet · 第2行",
+            "text": "订单号: Ａ０１ | 金额: 100",
+            "value": "100.00"
+          },
+          {
+            "name": "示例回执.pdf",
+            "rev": 1,
+            "location": "第1页 · 第1行",
+            "text": "order_id: A01 | amount: 100",
+            "value": "100.00"
+          },
+          {
+            "name": "示例说明.docx",
+            "rev": 1,
+            "location": "第1段",
+            "text": "order_id: A01 | amount: 100",
+            "value": "100.00"
+          }
+        ]
+      },
+      {
+        "key": "A02",
+        "status": "conflict",
+        "evidence": [
+          {
+            "name": "示例台账.xlsx",
+            "rev": 1,
+            "location": "Sheet · 第3行",
+            "text": "订单号: A02 | 金额: 20",
+            "value": "20.00"
+          },
+          {
+            "name": "示例说明.docx",
+            "rev": 1,
+            "location": "第2段",
+            "text": "order_id: A02 | amount: 30",
+            "value": "30.00"
+          }
+        ]
+      },
+      {
+        "key": "A03",
+        "status": "single",
+        "evidence": [
+          {
+            "name": "示例台账.xlsx",
+            "rev": 1,
+            "location": "Sheet · 第4行",
+            "text": "订单号: A03 | 金额: 40",
+            "value": "40.00"
+          }
+        ]
+      },
+      {
+        "key": "A04",
+        "status": "invalid",
+        "evidence": [
+          {
+            "name": "示例台账.xlsx",
+            "rev": 1,
+            "location": "Sheet · 第5行",
+            "text": "订单号: A04 | 金额: 待定",
+            "value": null
+          }
+        ]
+      }
+    ],
+    "unmatched": [],
+    "actions": {
+      "conflict": "请经办人核对各份原件，确认差异后发布修订版。",
+      "invalid": "请补齐编号或修正数值和单位。",
+      "single": "请补充另一份独立来源的记录。"
+    }
+  },
+  "priority": "conflict",
+  "advice": "请经办人核对各份原件，确认差异后发布修订版。",
+  "origin": "qwen2.5:3b"
+}

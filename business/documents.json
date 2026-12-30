@@ -1,0 +1,6 @@
+{
+  "operations":{"key":["订单号","订单编号","order_id"],"value":["金额","订单金额","amount"],"unit":"元","digits":2,"prefix":["¥","￥","CNY"],"min":0},
+  "training":{"key":["场次编号","场次","session_id"],"value":["人数","参训人数","attendees"],"unit":"人","digits":0,"prefix":[],"min":0},
+  "logistics":{"key":["运单号","运单编号","tracking_id"],"value":["件数","包裹数","packages"],"unit":"件","digits":0,"prefix":[],"min":1},
+  "support":{"key":["工单号","工单编号","ticket_id"],"value":["设备数量","台数","devices"],"unit":"台","digits":0,"prefix":[],"min":1}
+}

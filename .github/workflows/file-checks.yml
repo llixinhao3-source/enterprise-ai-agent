@@ -10,6 +10,11 @@ on:
       - "csv_check.py"
       - "media_probe.py"
       - "library.py"
+      - "business/documents.json"
+      - "data_center.py"
+      - "document_reader.py"
+      - "sample_documents.py"
+      - "test_data_center.py"
       - "production.py"
       - "production_worker.py"
       - "business/production.json"
@@ -47,7 +52,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_file_tools test_library test_production test_media_release
+      - run: python -m unittest test_file_tools test_data_center test_library test_production test_media_release
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python verify_release.py
       - run: python verify_acceptance.py

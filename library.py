@@ -7,12 +7,15 @@ import sys
 import uuid
 from pathlib import Path
 
+import data_center
 import evidence
 import governance
 
 ROOT = Path(__file__).resolve().parent
 RULES = json.loads((ROOT / "business/library.json").read_text())
-SCHEMA = """
+SCHEMA = (
+    data_center.SCHEMA
+    + """
 CREATE TABLE IF NOT EXISTS library_sources(
  id TEXT PRIMARY KEY,scene TEXT,owner TEXT,title TEXT,body TEXT);
 CREATE INDEX IF NOT EXISTS library_scope ON library_sources(scene,owner);
@@ -20,6 +23,7 @@ CREATE TABLE IF NOT EXISTS library_turns(
  id INTEGER PRIMARY KEY AUTOINCREMENT,scene TEXT,owner TEXT,question TEXT,refs TEXT);
 CREATE INDEX IF NOT EXISTS library_thread ON library_turns(scene,owner,id);
 """
+)
 
 
 def member():
@@ -52,6 +56,28 @@ def documents(db, scene):
         (scene, member()),
     ):
         add(key, title, "personal" if owner else "department", body)
+    if scene in data_center.RULES:
+        files = data_center.current(db, scene)
+        report = data_center.report(scene, files)
+        labels = {
+            "invalid": "无效",
+            "single": "单一来源",
+            "verified": "数值一致",
+            "conflict": "冲突",
+        }
+        statuses = {row["key"]: labels[row["status"]] for row in report["rows"]}
+        for f in files.values():
+            body = []
+            for loc, text in f["lines"]:
+                pair = data_center.fields(text, data_center.rule(scene))
+                status = statuses[pair[0]] if pair else "未核对"
+                body.append(f"【{status}】{loc} · {text}")
+            add(
+                "file-" + f["id"],
+                f["name"] + " v" + str(f["rev"]),
+                "file",
+                "\n".join(body),
+            )
     return docs
 
 

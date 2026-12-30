@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>流程工作台 · Enterprise Agent 7.5</title>
+  <title>流程工作台 · Enterprise Agent 7.6</title>
   <style>
     * {
       box-sizing: border-box;
@@ -341,7 +341,22 @@
     #progress70 {display:none;color:#a0f4cd}
     #staffExample:hover {color:#a0f4cd}
     @media(max-width:760px){#staff {grid-template-columns:1fr;gap:10px;padding:24px 0}#views {gap:14px}#views button{font-size:15px}}
-  #knowledge {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:6%;padding:32px 0;overflow-wrap:anywhere}
+  #knowledge {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:32px 6%;padding:32px 0;overflow-wrap:anywhere}
+    #docPanel {grid-column:1/-1;border-top:1px solid #40606a;padding-top:22px;min-width:0}
+    #docPanel p {color:#c1dbdc;font-size:15px;margin:10px 0}
+    #docPanel .row {margin:8px 0}
+    #docOutput {font-variant-numeric:tabular-nums}
+    #docOutput>.row {margin:22px 0 12px}
+    #docOutput>.row strong {margin-right:auto;font-size:19px;color:#a0f4cd}
+    #docOutput details {border-top:1px solid #36505c;background:transparent;padding:12px 0;border-radius:0}
+    #docOutput summary {color:#ffcf99}
+    #docOutput summary strong {display:inline-block;min-width:5em;color:#eef9f5}
+    #docOutput summary small {float:right}
+    #docOutput details .row small {min-width:min(300px,100%)}
+    #docOutput details p {color:#ffcf99}
+    #docOutput summary:hover {text-decoration:underline}
+    #docOutput summary:focus-visible {outline:2px solid #a0f4cd}
+    #docImport small {max-width:100%}
     #knowledge h2 {margin:0;font-size:22px}
     #libNotice,#libSave p {font-size:14px;color:#b9d2d4}
     #libQuestion,#libList span {min-width:0;flex:1}
@@ -423,6 +438,17 @@
         </form>
       </details>
     </div>
+    <section id="docPanel" hidden>
+      <h2>跨文件核对</h2>
+      <p id="docHint"></p>
+      <div class="row" id="docImport" hidden>
+        <input type="file" multiple hidden id="docInput" accept=".xlsx,.docx,.pdf">
+        <button id="docPick" class="primary">选择文件预览</button>
+        <button id="docExample">试用模拟文件</button>
+        <small>XLSX、DOCX、文字版 PDF，每次最多 4 份，每份 1 MiB</small>
+      </div>
+      <div id="docOutput" aria-live="polite"></div>
+    </section>
   </div>
   <div id="board" hidden>
     <div class="row" id="scopeRow">
@@ -732,8 +758,99 @@
     }
     let libraryState;
     const libPath=()=>"/library/"+$("libScene").value;
-    const scopeNames={builtin:"内置",department:"部门",personal:"备忘"};
+    const scopeNames={file:"部门文件",builtin:"内置",department:"部门",personal:"备忘"};
+    const filesPath=()=>libPath()+"/files";
+    const docLabels={verified:"一致",conflict:"数值冲突",single:"缺少第二份依据",invalid:"字段无效"};
+    function showDocs(data,files){
+      const out=$("docOutput"),r=data.report;
+      out.replaceChildren();
+      $("docExample").hidden=role!=="demo";
+      $("docImport").hidden=!can("admin")||!!files;
+      $("docHint").textContent=files?"预览中，尚未发布。确认后，本部门成员可查询全部提取内容，包括异常记录。":
+        "按"+r.key+"核对"+r.metric+"。表格首行填字段名，正文每行写一条，如“"+r.key+"：A01 | "+r.metric+"：100”。";
+      if(!data.files.length)return;
+      const controls=item("div","");
+      controls.className="row";
+      const total=item("strong","核对一致的"+r.metric+"合计 "+r.total+" "+r.unit);
+      controls.append(total);
+      if(files){
+        controls.append(button("确认发布到部门",()=>run(async()=>{
+          await api(filesPath()+"/publish",{files,token:data.token});
+          await loadLibrary();
+        }),true),button("取消预览",()=>run(loadLibrary)));
+      }else{
+        controls.append(button("生成复核建议",()=>run(async()=>{
+          const review=await api(filesPath()+"/review",{});
+          if(JSON.stringify(review.files.map(f=>[f.name,f.rev]))!==JSON.stringify(data.files.map(f=>[f.name,f.rev]))){
+            await loadLibrary();
+            throw Error("部门文件已更新，请按最新版本重新生成建议。");
+          }
+          showDocs({...review,files:data.files});
+        })),button("下载核对报告",()=>{
+          const link=item("a","");
+          link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+          link.download=data.scene+"-report.json";link.click();
+          setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+        }));
+      }
+      out.append(controls);
+      if(data.advice)out.append(item("p",data.origin+" · "+data.advice));
+      const versions=item("div","");
+      for(const f of data.files){
+        const line=item("div","");
+        line.className="row";
+        line.append(item("small",f.name+" · v"+f.rev));
+        if(files&&files.some(x=>x.name.normalize("NFKC").trim()===f.name))line.append(item("small",f.rev>1?"更新同名文件":"新增"));
+        if(f.history.length){
+          const select=item("select","");
+          select.setAttribute("aria-label",f.name+" 的历史版本");
+          for(const h of f.history)select.add(new Option("v"+h.rev,h.id));
+          line.append(select,button("恢复为新版",()=>run(async()=>{
+            if(!confirm("将 "+f.name+" 的 "+select.selectedOptions[0].text+" 恢复为新版本并重新核对？"))return;
+            await api(filesPath()+"/"+select.value+"/restore",{expected:f.rev});
+            await loadLibrary();
+          })));
+        }
+        versions.append(line);
+      }
+      out.append(versions);
+      for(const row of [...r.rows,...(r.unmatched.length?[{key:"未匹配正文",status:"unmatched",evidence:r.unmatched}]:[])]){
+        const d=item("details",""),summary=item("summary","");
+        d.open=row.status==="conflict";
+        summary.append(item("strong",row.key||"缺少编号"),item("span",docLabels[row.status]||"未计入"),item("small",row.evidence.length+" 条依据"));
+        if(row.status==="verified")summary.style.color="#a0f4cd";
+        d.append(summary);
+        if(r.actions[row.status]&&row.status!==data.priority)d.append(item("p",r.actions[row.status]));
+        for(const ref of row.evidence){
+          const line=item("div","");
+          line.className="row";
+          line.append(item("small",ref.name+" v"+ref.rev+" · "+ref.location),item("span",ref.text));
+          d.append(line);
+        }
+        out.append(d);
+      }
+    }
+    async function previewDocs(files){
+      showDocs(await api(filesPath()+"/preview",{files}),files);
+    }
+    $("docExample").onclick=()=>run(async()=>previewDocs(await api(filesPath()+"/examples")));
+    $("docPick").onclick=()=>$("docInput").click();
+    $("docInput").onchange=()=>run(async()=>{
+      const selected=Array.from($("docInput").files);
+      $("docInput").value="";
+      if(!selected.length)return;
+      if(selected.length>4||selected.some(f=>f.size>1048576))throw Error("一次最多 4 份，每份不超过 1 MiB。");
+      await previewDocs(await Promise.all(selected.map(async f=>{
+        const bytes=new Uint8Array(await f.arrayBuffer());
+        let raw="";
+        for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+        return {name:f.name,content:btoa(raw)};
+      })));
+    });
     function resetLibrary(){
+      $("docPanel").hidden=true;
+      $("docInput").value="";
+      $("docOutput").replaceChildren();
       libraryState=null;
       $("libAsk").reset();
       $("libSave").reset();
@@ -780,6 +897,9 @@
         $("libList").append(row);
       }
       showTurns(data.history);
+      const docs=await api(filesPath());
+      showDocs(docs);
+      $("docPanel").hidden=!can("admin")&&!docs.files.length;
     }
     function openLibrary(){
       viewBoard(false);

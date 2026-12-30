@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V7.6 · 跨文件核对，哪些金额能写进周报？
+
+同一笔订单，Excel 台账写 20 元，Word 说明写 30 元。复核人可以直接看到两处原文。模拟样本中，只有 A01 的三份资料一致，合计 100 元。修订 A02 后合计变为 120 元，恢复旧版后回到 100 元。
+
+[复现实验与接口](DATA_CENTER.md) · [下载报告样例](experiments/documents/local.json) · [业务字段配置](business/documents.json) · [版本与权限测试](test_data_center.py)
+
+![模拟订单核对，展开 A02 的两条冲突依据](experiments/documents/desk.png)
+
 ## V7.5 · 新策略多答对 4 道题，仍被拒绝发布
 
 员工问“色温是什么意思？”，候选策略却拟了一张校色单。即使总分从 43/52 升到 47/52，这道题的退步也阻止了灰度发布。管理员可以把员工纠正和返工记录整理成回归题，重新回放后按部门逐步投放，也能回滚。

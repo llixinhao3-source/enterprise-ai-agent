@@ -1,3 +1,5 @@
+import json
+import os
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query
@@ -7,6 +9,7 @@ from pydantic import BaseModel, Field, StrictBool
 import batches
 import budget
 import dashboard
+import data_center
 import delivery_queue
 import employee
 import file_tools
@@ -20,6 +23,7 @@ import model_policy
 import planning
 import production
 import quality
+import sample_documents
 import service as s
 import tool_gateway
 import triage
@@ -636,6 +640,86 @@ class Source(BaseModel, extra="forbid"):
     title: str = Field(min_length=1, max_length=80)
     body: str = Field(min_length=1, max_length=16384)
     department: StrictBool = False
+
+
+class DepartmentFile(BaseModel, extra="forbid"):
+    name: str = Field(min_length=1, max_length=96)
+    content: str = Field(min_length=1, max_length=1398104)
+
+
+class FilePreview(BaseModel, extra="forbid"):
+    files: list[DepartmentFile] = Field(min_length=1, max_length=4)
+
+
+class FilePublication(FilePreview):
+    token: str = Field(pattern="^[a-f0-9]{64}$")
+
+
+class FileRestore(BaseModel, extra="forbid"):
+    expected: int = Field(strict=True, ge=1)
+
+
+@router.get("/library/{scene}/files")
+def files_view(scene: str, actor: Actor):
+    with s.database() as db:
+        db.execute("BEGIN")
+        return data_center.view(db, scene, actor in ("admin", "demo"))
+
+
+@router.get("/library/{scene}/files/examples")
+def files_examples(scene: str, actor: Actor):
+    require(actor, "admin")
+    return sample_documents.samples(scene)
+
+
+@router.post("/library/{scene}/files/preview")
+def files_preview(scene: str, body: FilePreview, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return data_center.publish(db, scene, body.files)
+
+
+@router.post("/library/{scene}/files/publish")
+def files_publish(scene: str, body: FilePublication, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db, db:
+        return data_center.publish(db, scene, body.files, body.token)
+
+
+@router.post("/library/{scene}/files/{source}/restore")
+def files_restore(scene: str, source: str, body: FileRestore, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db, db:
+        return data_center.restore(db, scene, source, body.expected)
+
+
+@router.post("/library/{scene}/files/review")
+def files_review(scene: str):
+    result = files_view(scene, "submitter")
+    report = result["report"]
+    actions = report["actions"]
+    model = os.getenv("DOCUMENT_MODEL", "")
+    selected = next(iter(actions), None)
+    origin = "规则"
+    if model and len(actions) > 1:
+        usage = []
+        with model_gateway.admission(s.database, "document_review"):
+            selected = model_gateway.generate(
+                model,
+                "从异常中选一类优先复核，优先处理冲突。仅返回 decision。"
+                + json.dumps(report["counts"]),
+                list(actions),
+                usage,
+            )
+        origin = usage[-1]["model"]
+    return dict(
+        **result,
+        priority=selected,
+        advice=actions.get(
+            selected, "当前无待复核项" if report["rows"] else "请先导入资料"
+        ),
+        origin=origin,
+    )
 
 
 class Question(BaseModel, extra="forbid"):
