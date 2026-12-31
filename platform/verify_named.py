@@ -44,6 +44,9 @@ def call(path, key, body=None, status=200):
 
 call("", None, status=401)
 call("/audit", alice, status=403)
+call("/improvement/support", alice, status=403)
+call("/improvement/support", bob, status=403)
+assert call("/improvement/support", admin)["size"] == 4
 call("/operations", alice, status=403)
 call("/operations", bob, status=403)
 metrics = call("/operations?period=2026-01", admin)

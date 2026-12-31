@@ -6,6 +6,12 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V8.6 · 同一个提示词，哪些部门可以上线？
+
+在自制回归题上，运营复盘从 2/4 提升到 4/4，运输异常却从 6/6 降至 5/6。设备报修总分提高，但候选把咨询误判为办理，发布被拦截。模拟部门用同一条运营请求验证发布与回滚，实际规划版本依次为 v1、v3、v1。
+
+[评测方法和边界](IMPROVEMENT.md) · [管理界面](experiments/improvement/desk.png) · [实测错题与耗时](experiments/improvement/results.json) · [发布回归测试](test_improvement.py)
+
 ## V8.5 · 执行成功，员工的问题就解决了吗？
 
 8 笔模拟申请中，6 笔办结，5 笔收到反馈，4 笔确认解决。看板分开统计办结、执行和解决情况，保留 AI 辅助反而多花时间的案例。管理员可比较获授权部门的模型用量，用自报工时与假设成本试算投入产出。

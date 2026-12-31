@@ -59,12 +59,27 @@ public class Reports {
             throws IOException, InterruptedException {
         actor().require("admin");
         var query = HttpRequest.newBuilder(URI.create(System.getenv("LIBRARY_URL")+path))
-            .timeout(Duration.ofSeconds(10));
+            .timeout(Duration.ofSeconds(path.endsWith("/evaluate") ? 600 : 10));
         if (!actor().demo()) query.header("Authorization",request.getHeader("Authorization"));
         if (body != null) query.header("Content-Type","application/json").PUT(HttpRequest.BodyPublishers.ofString(body));
         var reply = client.send(query.build(),HttpResponse.BodyHandlers.ofString());
         return org.springframework.http.ResponseEntity.status(reply.statusCode())
             .header("Cache-Control","no-store").header("Content-Type","application/json").body(reply.body());
+    }
+
+    @GetMapping("/improvement/{scene}")
+    org.springframework.http.ResponseEntity<String> improvement(@PathVariable String scene)
+            throws IOException, InterruptedException {
+        if (!scenes.containsKey(scene)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return forward("/improvement/"+scene,null);
+    }
+
+    @PutMapping("/improvement/{scene}/{action}")
+    org.springframework.http.ResponseEntity<String> experiment(@PathVariable String scene,
+            @PathVariable String action, @RequestBody String body) throws IOException, InterruptedException {
+        if (!scenes.containsKey(scene) || !Set.of("case","evaluate","release").contains(action))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return forward("/improvement/"+scene+"/"+action,body);
     }
 
     @GetMapping("/operations")

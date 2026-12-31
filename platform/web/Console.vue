@@ -1,4 +1,5 @@
 <script setup>
+import Improvement from "./Improvement.vue"
 import Operations from "./Operations.vue"
 import Tools from "./Tools.vue"
 import Resources from "./Resources.vue"
@@ -42,6 +43,10 @@ async function api(path='',body,method=body?'POST':'GET'){
     const hadToken=!!token
     logout()
     throw new Error(hadToken?'凭据无效或岗位无权执行此操作，请重新登录。':'')
+  }
+  if(!response.ok && path.startsWith('/improvement/')){
+    const body=await response.json().catch(()=>({}))
+    throw new Error(typeof body.detail==='string'?body.detail:'评测未完成，请刷新检查运行状态。')
   }
   if(!response.ok)throw new Error(response.status===409?'记录已变化，请刷新查看最新结果。':'请求失败，请检查所选月份或稍后重试。')
   return response.json()
@@ -99,6 +104,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
   </form>
   <template v-else>
   <Operations v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
+  <Improvement v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   <Resources v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <Tools v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <section v-if="me.role==='admin'">

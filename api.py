@@ -16,6 +16,7 @@ import employee
 import file_tools
 import governance
 import handoff
+import improvement
 import jobqueue
 import library
 import media_release
@@ -349,6 +350,54 @@ class ToolControls(ToolPolicy, extra="forbid"):
     submitters: list[str] | None
     reviewers: list[str] | None
     timeout_ms: int = Field(strict=True, ge=1, le=60000)
+
+
+class RegressionCase(BaseModel, extra="forbid"):
+    job: int = Field(gt=0, strict=True)
+    revision: int = Field(ge=0, strict=True)
+    text: str = Field(max_length=240)
+    expected: str = Field(max_length=128)
+
+
+class Comparison(BaseModel, extra="forbid"):
+    variant: Literal["model","prompt"]
+
+
+class PlannerRelease(BaseModel, extra="forbid"):
+    revision: int = Field(ge=0, strict=True)
+    action: Literal["promote","rollback"]
+    run: int | None = Field(default=None,gt=0,strict=True)
+
+
+@router.get("/improvement/{scene}")
+def improvement_info(scene: str, actor: Actor):
+    require(actor,"admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return improvement.dashboard(db,scene)
+
+
+@router.put("/improvement/{scene}/case")
+def update_case(scene: str, body: RegressionCase, actor: Actor):
+    require(actor,"admin")
+    with s.database() as db:
+        improvement.save(db,scene,**body.model_dump())
+    return improvement_info(scene,actor)
+
+
+@router.put("/improvement/{scene}/evaluate")
+def compare_planners(scene: str, body: Comparison, actor: Actor):
+    require(actor,"admin")
+    improvement.evaluate(s.database, scene, body.variant)
+    return improvement_info(scene,actor)
+
+
+@router.put("/improvement/{scene}/release")
+def change_planner(scene: str, body: PlannerRelease, actor: Actor):
+    require(actor,"admin")
+    with s.database() as db:
+        improvement.publish(db,scene,**body.model_dump())
+    return improvement_info(scene,actor)
 
 
 @router.get("/operations")

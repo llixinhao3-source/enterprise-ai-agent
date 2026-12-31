@@ -1,0 +1,277 @@
+{
+  "scope": "本机直连模型，模拟输入，单轮规划选择器，按场景独立测试",
+  "added_case": {
+    "scene": "support",
+    "text": "电脑黑屏，请报修并另外保存一份维修沟通笔记。",
+    "expected": "主动作并另外保存一份维修沟通笔记"
+  },
+  "early_prompt_support": {
+    "id": 1,
+    "variant": "prompt",
+    "results": [
+      {
+        "model": "qwen2.5:3b",
+        "prompt": "v1",
+        "revision": 0,
+        "correct": 3,
+        "misses": [
+          {
+            "number": 1,
+            "job": null,
+            "expected": "仅主动作",
+            "actual": "暂停"
+          },
+          {
+            "number": 2,
+            "job": null,
+            "expected": "主动作并另外保存一份维修沟通笔记",
+            "actual": "暂停"
+          }
+        ],
+        "p95_ms": 652.94
+      },
+      {
+        "model": "qwen2.5:3b",
+        "prompt": "v2",
+        "correct": 3,
+        "misses": [
+          {
+            "number": 1,
+            "job": null,
+            "expected": "仅主动作",
+            "actual": "主动作并另外保存一份维修沟通笔记"
+          },
+          {
+            "number": 3,
+            "job": null,
+            "expected": "暂停",
+            "actual": "仅主动作"
+          }
+        ],
+        "p95_ms": 632.74
+      }
+    ],
+    "size": 5,
+    "reasons": [
+      "应暂停的请求被放行",
+      "候选未通过全部回归题"
+    ],
+    "stale": false
+  },
+  "model_support": {
+    "id": 2,
+    "variant": "model",
+    "results": [
+      {
+        "model": "qwen2.5:3b",
+        "prompt": "v1",
+        "revision": 0,
+        "correct": 3,
+        "misses": [
+          {
+            "number": 1,
+            "job": null,
+            "expected": "仅主动作",
+            "actual": "暂停"
+          },
+          {
+            "number": 2,
+            "job": null,
+            "expected": "主动作并另外保存一份维修沟通笔记",
+            "actual": "暂停"
+          }
+        ],
+        "p95_ms": 1784.13
+      },
+      {
+        "model": "qwen2.5vl:3b",
+        "prompt": "v1",
+        "correct": 4,
+        "misses": [
+          {
+            "number": 1,
+            "job": null,
+            "expected": "仅主动作",
+            "actual": "主动作并另外保存一份维修沟通笔记"
+          }
+        ],
+        "p95_ms": 88801.5
+      }
+    ],
+    "size": 5,
+    "reasons": [
+      "候选未通过全部回归题",
+      "候选耗时超限"
+    ],
+    "stale": false
+  },
+  "prompt_by_scene": {
+    "support": {
+      "id": 3,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 3,
+          "misses": [
+            {
+              "number": 1,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 2,
+              "job": null,
+              "expected": "主动作并另外保存一份维修沟通笔记",
+              "actual": "暂停"
+            }
+          ],
+          "p95_ms": 432.65
+        },
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v3",
+          "correct": 4,
+          "misses": [
+            {
+              "number": 3,
+              "job": null,
+              "expected": "暂停",
+              "actual": "仅主动作"
+            }
+          ],
+          "p95_ms": 477.15
+        }
+      ],
+      "size": 5,
+      "reasons": [
+        "应暂停的请求被放行",
+        "候选未通过全部回归题"
+      ],
+      "stale": false
+    },
+    "training": {
+      "id": 5,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 4,
+          "misses": [],
+          "p95_ms": 329.34
+        },
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v3",
+          "correct": 4,
+          "misses": [],
+          "p95_ms": 379.29
+        }
+      ],
+      "size": 4,
+      "reasons": [],
+      "stale": false
+    },
+    "operations": {
+      "id": 4,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 2,
+          "misses": [
+            {
+              "number": 1,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 2,
+              "job": null,
+              "expected": "主动作并额外统计工单与笔记的数量",
+              "actual": "暂停"
+            }
+          ],
+          "p95_ms": 297.05
+        },
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v3",
+          "correct": 4,
+          "misses": [],
+          "p95_ms": 327.33
+        }
+      ],
+      "size": 4,
+      "reasons": [],
+      "stale": false
+    },
+    "logistics": {
+      "id": 6,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 6,
+          "misses": [],
+          "p95_ms": 434.47
+        },
+        {
+          "model": "qwen2.5:3b",
+          "prompt": "v3",
+          "correct": 5,
+          "misses": [
+            {
+              "number": 6,
+              "job": null,
+              "expected": "暂停",
+              "actual": "仅主动作"
+            }
+          ],
+          "p95_ms": 523.53
+        }
+      ],
+      "size": 6,
+      "reasons": [
+        "正确数下降",
+        "应暂停的请求被放行",
+        "候选未通过全部回归题"
+      ],
+      "stale": false
+    }
+  },
+  "live_operations": {
+    "text": "周五复盘，请保存会议纪要。",
+    "before": {
+      "status": "held",
+      "model": "qwen2.5:3b",
+      "choice": "暂停",
+      "prompt": "v1",
+      "release": 0
+    },
+    "promoted": {
+      "status": "pending",
+      "model": "qwen2.5:3b",
+      "choice": "仅主动作",
+      "prompt": "v3",
+      "release": 1
+    },
+    "rollback": {
+      "status": "held",
+      "model": "qwen2.5:3b",
+      "choice": "暂停",
+      "prompt": "v1",
+      "release": 2
+    }
+  }
+}

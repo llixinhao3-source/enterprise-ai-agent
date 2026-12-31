@@ -25,6 +25,10 @@ SCHEMA = (
     + budget.SCHEMA
     + """
 CREATE TABLE IF NOT EXISTS intake_receipts(owner TEXT, token TEXT, signature TEXT, jobs TEXT, PRIMARY KEY(owner,token));
+CREATE TABLE IF NOT EXISTS regression_cases(job INTEGER PRIMARY KEY,scene TEXT,revision INTEGER,body TEXT,expected TEXT);
+CREATE TABLE IF NOT EXISTS experiment_head(scene TEXT PRIMARY KEY,batch TEXT);
+CREATE TABLE IF NOT EXISTS experiments(id INTEGER PRIMARY KEY,scene TEXT,body TEXT,at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS planner_releases(scene TEXT,revision INTEGER,body TEXT,at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(scene,revision));
 CREATE TABLE IF NOT EXISTS paired_time(job INTEGER,revision INTEGER,manual INTEGER,assisted INTEGER,PRIMARY KEY(job,revision));
 CREATE TABLE IF NOT EXISTS employee_feedback(job INTEGER,revision INTEGER,resolved INTEGER,minutes INTEGER,note TEXT,at REAL,PRIMARY KEY(job,revision));
 """

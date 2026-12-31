@@ -10,6 +10,7 @@ import decisions
 import delivery_queue
 import file_tools
 import governance
+import improvement
 import handoff
 import model_gateway
 import model_policy
@@ -153,6 +154,7 @@ def propose(
             config = workspace.get(db, scenario, revision)
             extra, branch = config["extra"], config["branch"]
         policy69 = model_policy.current(db, scenario) if auto_plan else None
+        release = improvement.active(db, scenario) if auto_plan else None
         config63 = triage.current(db, scenario) if auto_plan else None
         memory = workspace.recent(db, scenario, thread)
     steps, route = resolve(scenario, text, extra, branch)
@@ -193,11 +195,15 @@ def propose(
             model, model_route = model_policy.select(
                 policy69, scenario, text, intent["extras"], dialogue, model
             )
+            version = "v1"
+            if not dialogue and not model_route:
+                model, version = release["model"], release["prompt"]
             result = trace.call(
                 metered,
                 "selector",
                 {
                     "model": model,
+                    "prompt_version": version,
                     "text": text,
                     "scenario": scenario,
                     "extras": intent["extras"],
@@ -211,6 +217,8 @@ def propose(
                 raise ValueError("规划结果不在候选列表中")
             actual = result["usage"][-1]["model"] if result["usage"] else model
             selection = {"model": actual, "choice": choice}
+            if not dialogue and not model_route:
+                selection.update(prompt=version, release=release["revision"])
             if model != actual:
                 selection["alias"] = model
             usage += result["usage"]
