@@ -149,6 +149,8 @@ def decide(db, job, approve, revision=None, checkpoint=None):
         packet = handoff.guard(db, job, revision, checkpoint)
         if packet and approve and packet["phase"] != "approval":
             raise ValueError("请先等待执行端清单")
+        if approve:
+            tool_gateway.check_people(db, job)
         if not governance.vote(db, job, approve):
             return None
         if packet:

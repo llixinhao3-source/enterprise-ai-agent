@@ -137,6 +137,8 @@ def execute(db, job, text, steps, seq):
         "executed",
         job,
         attempt=seq,
+        result=detail,
+        duration_ms=ms,
         status=status,
         steps=[s[0] for s in steps],
         units=units,

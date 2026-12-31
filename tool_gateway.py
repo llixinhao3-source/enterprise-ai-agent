@@ -1,6 +1,8 @@
 """Authorize local tools against the approved plan and current departmental policy."""
 
 import json
+import os
+import time
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
@@ -8,6 +10,7 @@ import governance
 from business.actions import TOOLS
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS tool_controls(name TEXT PRIMARY KEY, submitters TEXT, reviewers TEXT, timeout_ms INTEGER);
 CREATE TABLE IF NOT EXISTS tool_policy(name TEXT PRIMARY KEY,revision INTEGER,allowed TEXT,daily_limit INTEGER);
 CREATE TABLE IF NOT EXISTS tool_usage(day TEXT,name TEXT,invocations INTEGER,PRIMARY KEY(day,name));
 CREATE TABLE IF NOT EXISTS tool_receipt(job INTEGER,name TEXT,revision INTEGER,day TEXT,PRIMARY KEY(job,name));
@@ -55,7 +58,38 @@ def policy(db, name, day=None):
     }
 
 
-def save(db, name, expected, allowed, daily_limit, eligible):
+def roster():
+    import workspace
+
+    people = json.loads(os.getenv("WORKFLOW_MEMBERS", "{}")).get(workspace.scope.get(), {})
+    return {
+        role: sorted(user for user, keys in people.items() if role in keys)
+        for role in ("submitter", "reviewer")
+    }
+
+
+def controls(db, name):
+    row = db.execute(
+        "SELECT submitters,reviewers,timeout_ms FROM tool_controls WHERE name=?", (name,)
+    ).fetchone()
+    return {
+        "submitters": json.loads(row[0]) if row else None,
+        "reviewers": json.loads(row[1]) if row else None,
+        "timeout_ms": row[2] if row else 5000,
+    }
+
+
+def save(db, name, expected, allowed, daily_limit, eligible, access=None):
+    if access is not None:
+        people = roster()
+        for role, valid in people.items():
+            selected = access[role + "s"]
+            if selected is not None and (
+                len(set(selected)) != len(selected) or not set(selected) <= set(valid)
+            ):
+                raise ValueError("请选择本部门对应岗位的成员")
+        if not 1 <= access["timeout_ms"] <= 60000:
+            raise ValueError("执行时限须在 1 到 60000 毫秒之间")
     if allowed is not None and (
         len(set(allowed)) != len(allowed) or not set(allowed) <= set(eligible)
     ):
@@ -72,15 +106,48 @@ def save(db, name, expected, allowed, daily_limit, eligible):
             "INSERT OR REPLACE INTO tool_policy VALUES(?,?,?,?)",
             (name, expected + 1, json.dumps(allowed), daily_limit),
         )
+        if access is not None:
+            db.execute(
+                "INSERT OR REPLACE INTO tool_controls VALUES(?,?,?,?)",
+                (name, json.dumps(access["submitters"]), json.dumps(access["reviewers"]), access["timeout_ms"]),
+            )
         governance.log(
             db,
             "tool_policy_changed",
+            controls=controls(db, name),
             tool=name,
             revision=expected + 1,
             allowed=allowed,
             daily_limit=daily_limit,
         )
     return policy(db, name)
+
+
+def check_people(db, job):
+    row = db.execute(
+        "SELECT j.action,p.steps,c.owner FROM jobs j JOIN custody c ON c.job=j.id LEFT JOIN plans p ON p.job=j.id WHERE j.id=?",
+        (job,),
+    ).fetchone()
+    if not row:
+        raise Denied("缺少任务归属")
+    action, steps, owner = row
+    names = [k for k, _ in json.loads(steps)] if steps else [action]
+    voters = {r[0] for r in db.execute("SELECT member FROM votes WHERE job=?", (job,))}
+    member, role = governance.identity.get()
+    if role != "worker":
+        voters.add(member or "shared")
+    for name in names:
+        rule = controls(db, name)
+        if rule["submitters"] is not None and owner not in rule["submitters"]:
+            raise Denied(f"{name} 提交人未获授权")
+        if rule["reviewers"] is not None and (
+            not owner or not voters.issubset(rule["reviewers"])
+        ):
+            raise Denied(f"{name} 复核人未获授权")
+
+
+class ToolTimeout(Denied):
+    pass
 
 
 def authorize(db, job, text, names):
@@ -116,6 +183,7 @@ def authorize(db, job, text, names):
     approved = [k for k, _ in json.loads(steps)] if steps else [action]
     if names != approved or len(set(names)) != len(names):
         raise Denied("动作与审批计划不一致")
+    check_people(db, job)
     day = today()
     for name in names:
         if (
@@ -142,6 +210,44 @@ def authorize(db, job, text, names):
             "INSERT INTO tool_usage VALUES(?,?,1) ON CONFLICT(day,name) DO UPDATE SET invocations=invocations+1",
             (day, name),
         )
-        return TOOLS[name][1](db, text)
+        limit = controls(db, name)["timeout_ms"]
+        started = time.monotonic_ns()
+        result = TOOLS[name][1](db, text)
+        # Local trusted plugins share the transaction. Never commit a late result.
+        if time.monotonic_ns() - started >= limit * 1_000_000:
+            raise ToolTimeout(f"{name} 执行超时")
+        return result
 
     return invoke
+
+
+def dashboard(db, eligible, scenarios):
+    day = today()
+    disabled = {r[0] for r in db.execute("SELECT name FROM disabled")}
+    tools = {}
+    for name, (description, _) in TOOLS.items():
+        tools[name] = {
+            **policy(db, name, day),
+            **controls(db, name),
+            "description": description,
+            "enabled": name not in disabled,
+            "scenes": {
+                k: {"title": scenarios[k]["title"],
+                    "required": governance.POLICY["scenarios"].get(k, governance.POLICY["default"])}
+                for k in eligible(name)
+            },
+        }
+    recent = db.execute(
+        """SELECT a.seq,a.at,a.job,a.action,a.detail,c.owner,a.member
+        FROM audit a LEFT JOIN custody c ON c.job=a.job
+        WHERE a.action IN ('executed','tool_denied','delivery_blocked','tool_policy_changed')
+        ORDER BY a.seq DESC LIMIT 50"""
+    )
+    return {
+        "roles": roster(),
+        "tools": tools,
+        "recent": [
+            dict(seq=i, at=at, job=j, action=k, owner=o, actor=m, detail=json.loads(d))
+            for i, at, j, k, d, o, m in recent
+        ],
+    }

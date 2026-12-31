@@ -1,4 +1,5 @@
 <script setup>
+import Tools from "./Tools.vue"
 import Resources from "./Resources.vue"
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 const scenes=ref({}), jobs=ref([]), current=ref(null), error=ref(''), busy=ref(false)
@@ -97,6 +98,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
   </form>
   <template v-else>
   <Resources v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
+  <Tools v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <section v-if="me.role==='admin'">
     <h2>部门成员与岗位</h2>
     <div class="line" v-for="(positions,name) in me.roster" :key="name">

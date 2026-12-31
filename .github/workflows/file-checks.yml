@@ -21,6 +21,13 @@ on:
       - "model_checks.py"
       - "resource_center.py"
       - "test_resources.py"
+      - "test_tool_center.py"
+      - "tool_gateway.py"
+      - "delivery_queue.py"
+      - "runtime.py"
+      - "workflows.py"
+      - "api.py"
+      - "business/approvals.json"
       - "business/resources.json"
       - "budget.py"
       - "model_gateway.py"
@@ -65,7 +72,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_file_tools test_resources test_budget test_gateways test_model_checks test_data_center test_library test_production test_media_release
+      - run: python -m unittest test_file_tools test_resources test_budget test_gateways test_tool_center test_dispatch test_model_checks test_data_center test_library test_production test_media_release
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python verify_release.py
       - run: python verify_acceptance.py

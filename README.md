@@ -6,6 +6,12 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V8.3 · 已审批的任务排队期间被撤权，还能执行吗？
+
+执行端开工前会重新核对提交人、所有复核人和工具策略。撤权后任务被拦截，业务表没有新增记录。管理员可以按工具设置人员范围、场景、每日上限和执行时限，并在保存前发现会签人数不足。
+
+[如何复现与验证](TOOL_CENTER.md) · [管理界面](experiments/tool-center/desk.png) · [本机实测](experiments/tool-center/local.json) · [排队撤权与回滚测试](test_tool_center.py)
+
 ## V8.2 · 员工用完额度后，换个业务还能继续调用吗？
 
 Alice 先做文件复核，首选模型返回 404，备用模型完成任务。随后她用月报问答耗尽个人两次额度，再次复核时系统在调用前拦截。管理员能看到每次使用的模型、用量和拦截原因。

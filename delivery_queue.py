@@ -39,7 +39,8 @@ def info(db, job):
 
 
 def enqueue(db, job, request):
-    with write(db) as now:
+    with tool_gateway.transaction(db, job):
+        now = time.time()
         p = handoff.guard(db, job, request.execution_revision, request.checkpoint)
         if not p or p["phase"] != "approval":
             raise ValueError("请先完成预检")
@@ -49,6 +50,7 @@ def enqueue(db, job, request):
         approval = governance.snapshot(db, job)
         if approval["approved"] + 1 != approval["required"]:
             raise ValueError("仅最后一位审批人可调度")
+        tool_gateway.check_people(db, job)
         if not governance.vote(db, job, True):
             raise ValueError("尚未完成会签")
         db.execute(

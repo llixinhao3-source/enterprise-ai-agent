@@ -344,6 +344,31 @@ def save_resources(subject: str, body: ResourcePolicy, actor: Actor):
     return resources(actor)
 
 
+class ToolControls(ToolPolicy, extra="forbid"):
+    submitters: list[str] | None
+    reviewers: list[str] | None
+    timeout_ms: int = Field(strict=True, ge=1, le=60000)
+
+
+@router.get("/tool-center")
+def tool_center(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return tool_gateway.dashboard(db, eligible, s.SCENARIOS)
+
+
+@router.put("/tool-center/{name}")
+def update_tool(name: str, body: ToolControls, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        fields = {"submitters", "reviewers", "timeout_ms"}
+        return tool_gateway.save(
+            db, name, **body.model_dump(exclude=fields), eligible=eligible(name),
+            access=body.model_dump(include=fields),
+        )
+
+
 @router.get("/gateways")
 def gateways(actor: Actor):
     require(actor, "admin")

@@ -67,6 +67,19 @@ public class Reports {
             .header("Cache-Control","no-store").header("Content-Type","application/json").body(reply.body());
     }
 
+    @GetMapping("/tool-center")
+    org.springframework.http.ResponseEntity<String> tools() throws IOException, InterruptedException {
+        return forward("/tool-center",null);
+    }
+
+    @PutMapping("/tool-center/{name}")
+    org.springframework.http.ResponseEntity<String> toolPolicy(@PathVariable String name,@RequestBody String body)
+            throws IOException, InterruptedException {
+        if (!name.matches("[a-zA-Z_][a-zA-Z0-9_]*"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return forward("/tool-center/"+name,body);
+    }
+
     @GetMapping("/resources")
     org.springframework.http.ResponseEntity<String> resources() throws IOException, InterruptedException {
         return forward("/resources",null);
