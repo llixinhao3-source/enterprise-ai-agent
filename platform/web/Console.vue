@@ -9,9 +9,37 @@ const report=computed(()=>current.value?.result)
 const limit=computed(()=>Math.max(1,...report.value.months.map(x=>Number(x.amount))))
 const library=new URL('/#library',location.href)
 library.port=import.meta.env.VITE_LIBRARY_PORT||'8000'
-let timer, generation=0, pending=null
+let timer, generation=0, pending=null, token=''
+const me=ref(null), credential=ref(''), audit=ref([])
+const roles={demo:'共享演示',admin:'管理员',submitter:'提交人',reviewer:'复核人'}
+const canSubmit=computed(()=>['demo','submitter'].includes(me.value?.role))
+const canReview=computed(()=>me.value?.role==='demo'||(me.value?.role==='reviewer'&&current.value?.creator!==me.value.member))
+function logout(){
+  clearTimeout(timer); generation++; pending=null; token=''
+  me.value=null; jobs.value=[]; current.value=null; audit.value=[]; scenes.value={}
+  note.value=''; credential.value=''; error.value=''; source.value='sample';scene.value='operations'
+}
+function login(){
+  run(async()=>{
+    token=credential.value.trim()
+    credential.value=''
+    me.value=await api('/me')
+    await load()
+  })
+}
+async function load(){
+  scenes.value=await api('/scenes')
+  if(me.value.role==='admin')audit.value=await api('/audit')
+  await show(current.value?.id)
+}
 async function api(path='',body){
-  const response=await fetch('/reports'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+  const headers=token?{Authorization:'Bearer '+token}:{}
+  const response=await fetch('/reports'+path,{headers:{...headers,'Content-Type':'application/json'},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store'})
+  if(response.status===401||response.status===403){
+    const hadToken=!!token
+    logout()
+    throw new Error(hadToken?'凭据无效或岗位无权执行此操作，请重新登录。':'')
+  }
   if(!response.ok)throw new Error(response.status===409?'记录已变化，请刷新查看最新结果。':'请求失败，请检查所选月份或稍后重试。')
   return response.json()
 }
@@ -50,22 +78,43 @@ function review(decision){
   })
 }
 function refresh(){
-  run(async()=>{scenes.value=await api('/scenes');await show(current.value?.id)})
+  run(load)
 }
-onMounted(refresh)
+onMounted(login)
 onBeforeUnmount(()=>{clearTimeout(timer);generation++})
 </script>
 <template>
-<header><div class="wrap"><h1>月报复核台</h1><small>本地演示 · 共享空间</small></div></header>
+<header><div class="wrap"><h1>月报复核台</h1><div v-if="me" class="line"><small>{{me.role==='demo'?'本地演示':me.department+' / '+me.member}} · {{roles[me.role]}}</small>
+<button v-if="me.role!=='demo'" :disabled="busy" @click="logout">退出</button></div></div></header>
 <main class="wrap">
-  <form @submit.prevent="generate">
+  <p v-if="error" role="alert">{{error}}</p>
+  <form v-if="!me" class="login" @submit.prevent="login">
+    <h2>登录部门工作台</h2>
+    <label>个人岗位密钥<input type="password" autocomplete="off" required v-model="credential"></label>
+    <button class="primary" :disabled="busy">登录</button>
+    <small>密钥只在当前页面使用。刷新后需重新登录。</small>
+  </form>
+  <template v-else>
+  <section v-if="me.role==='admin'">
+    <h2>部门成员与岗位</h2>
+    <div class="line" v-for="(positions,name) in me.roster" :key="name">
+      <span>{{name}}</span><small>{{positions.map(x=>roles[x]).join(' · ')}}</small>
+    </div>
+    <details open>
+      <summary>最近操作 · {{audit.length}} 条</summary>
+      <div v-for="(entry,i) in audit" :key="i" class="line">
+        <span>{{entry.actor}} · {{roles[entry.position_name]}} · {{entry.action==='submitted'?'已提交':state[entry.action]}}</span>
+        <small>{{entry.job.slice(0,8)}} · {{new Date(entry.recorded).toLocaleString()}}</small>
+      </div>
+    </details>
+  </section>
+  <form v-if="canSubmit" @submit.prevent="generate">
     <label>业务范围<select v-model="scene"><option v-for="(name,key) in scenes" :key="key" :value="key">{{name}}</option></select></label>
     <label>报告月份<input v-model="period" type="month" min="2000-01" max="2099-12" required></label>
     <label>数据来源<select v-model="source"><option v-for="(name,key) in sources" :key="key" :value="key">{{name}}</option></select></label>
     <button class="primary" :disabled="busy||!scenes[scene]">生成月报</button>
   </form>
-  <p v-if="source==='library'">仅使用本演示空间的资料。请先在<a :href="library.href" target="_blank" rel="noopener">原工作台</a>发布相应月份的模拟文件。</p>
-  <p v-if="error" role="alert">{{error}}</p>
+  <p v-if="source==='library'">仅使用当前空间的资料。请先在<a :href="library.href" target="_blank" rel="noopener">原工作台</a>发布相应月份的模拟文件。</p>
   <div class="layout">
     <aside>
       <div class="line"><h2>最近任务</h2><button class="link" @click="refresh" :disabled="busy">刷新</button></div>
@@ -80,6 +129,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
     <article v-if="current" :key="current.id">
       <div class="line"><h2>{{current.period}}　{{scenes[current.scene]}}</h2><strong aria-live="polite">{{state[current.state]}}</strong></div>
       <small>{{sources[current.source]}} · 任务 {{current.id.slice(0,8)}}</small>
+      <p v-if="me.role!=='demo'">提交人 {{current.creator}} <span v-if="current.reviewer"> · 复核人 {{current.reviewer}}</span></p>
       <p v-if="current.state==='failed'" role="alert">{{current.error}}</p>
       <p v-else-if="!report">正在提取资料并核对编号，离开页面后任务仍会继续。</p>
       <template v-else>
@@ -96,20 +146,27 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
           <p>{{row.action}}</p>
           <div v-for="(r,k) in row.refs" :key="k" class="line"><small>{{r.name}} v{{r.rev}} · {{r.location}}</small><span>{{r.value??'无效'}}</span></div>
         </details>
-        <footer v-if="current.state==='ready'">
+        <footer v-if="current.state==='ready'&&canReview">
           <p>仅确认这份月报的统计口径。异常仍需在原工作台另行核实。</p>
           <textarea v-model="note" maxlength="300" rows="2" placeholder="复核意见，退回时必填" aria-label="复核意见"></textarea>
           <div class="line"><button :disabled="busy||!note.trim()" @click="review('returned')">退回月报</button><button class="primary" :disabled="busy" @click="review('approved')">确认月报</button></div>
         </footer>
+        <p v-else-if="current.state==='ready'">等待其他成员以复核人岗位处理。</p>
         <p v-else>{{state[current.state]}} · {{current.note||'未填写意见'}}</p>
       </template>
     </article>
-    <article v-else><h2>先核对一份月报</h2><p>选择业务范围和月份，点击“生成月报”。模拟资料会生成三份文件，供你核对冲突并练习退回。</p></article>
+    <article v-else-if="canSubmit"><h2>先核对一份月报</h2><p>选择业务范围和月份，点击“生成月报”。模拟资料会生成三份文件，供你核对冲突并练习退回。</p></article>
+    <article v-else>暂无可查看的任务。</article>
   </div>
+  </template>
 </main>
 </template>
 <style>
 *{box-sizing:border-box}
+form.login{grid-template-columns:1fr;width:min(430px,100%);margin:10vh auto}
+section{margin:24px 0}
+section .line{padding:6px 0}
+section details{margin-top:16px;max-height:300px;overflow:auto}
 html{color-scheme:dark;background:#10232b;color:#eef9f5;font:16px/1.6 system-ui;font-variant-numeric:tabular-nums}
 .wrap{width:min(1140px,91%);margin:auto}
 header{border-bottom:1px solid #385965}

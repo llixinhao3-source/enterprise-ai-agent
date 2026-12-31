@@ -413,6 +413,18 @@ def dashboard_view(
         return dashboard.report(db, days, status, offset)
 
 
+@router.get("/report-identity")
+def report_identity(actor: Actor):
+    department = workspace.scope.get()
+    roster = {}
+    if actor == "admin" and governance.owner():
+        members = json.loads(os.environ["WORKFLOW_MEMBERS"])[department]
+        roster = {user: sorted(keys) for user, keys in members.items()}
+    return {
+        "department": department, "member": governance.owner(), "role": actor, "roster": roster
+    }
+
+
 @router.get("/overview")
 def overview(actor: Actor):
     with s.database() as db:
@@ -724,7 +736,10 @@ def monthly_report(scene: str, body: MonthQuery):
     with s.database() as db:
         db.execute("BEGIN")
         return dict(
-            **monthly.overview(db, scene, body.period, view, model), trace=trace
+            **monthly.overview(db, scene, body.period, view, model),
+            trace=trace,
+            department=workspace.scope.get(),
+            requester=governance.owner(),
         )
 
 

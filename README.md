@@ -6,6 +6,14 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V8.1 · 同一个人换了岗位，还能审批自己的月报吗？
+
+Alice 兼任提交人和复核人。她提交的月报由 Bob 复核，管理员可追溯两人的操作。另一个部门即使有同名账号，也无法查看这份报告。具名模式复用原工作台身份，旧共享演示数据独立保留。
+
+[启动与权限表](IDENTITY.md) · [成员配置](platform/members.py) · [跨部门与本人审批测试](platform/verify_named.py)
+
+![具名复核台展示本部门岗位、审计记录与月报](experiments/platform/identity.png)
+
 ## V8.0 · 提交月报后可以离开，回来继续复核
 
 选择月份和业务范围，后台核对四个期间的记录。查看每笔差异来自哪份文件，确认月报或填写退回意见。确认月报不会自动办结异常。

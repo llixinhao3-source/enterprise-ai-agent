@@ -30,6 +30,8 @@ services:
       dockerfile: platform/Dockerfile
     ports: ["127.0.0.1:8080:8080"]
     environment:
+      REPORT_MODE: demo
+      LIBRARY_URL: http://library:8000
       REPORT_JDBC: jdbc:postgresql://postgres:5432/postgres
       REPORT_PASSWORD: ${REPORT_PASSWORD:?Set REPORT_PASSWORD}
     depends_on:

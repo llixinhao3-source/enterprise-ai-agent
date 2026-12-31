@@ -8,6 +8,7 @@ on:
       - "platform/**"
       - "business/**"
       - "compose.v8.yaml"
+      - "compose.named.yaml"
       - "*.py"
       - "requirements.txt"
       - "Dockerfile"
@@ -35,6 +36,11 @@ jobs:
         run: python3 platform/smoke.py http://127.0.0.1:8080 http://127.0.0.1:8000
       - name: Check recovery with PostgreSQL and Redis
         run: docker compose -f compose.v8.yaml exec -T worker python - < platform/verify_queue.py
+      - name: Verify named accounts against the existing shared database
+        run: |
+          export WORKFLOW_MEMBERS="$(python3 platform/members.py example)"
+          docker compose -f compose.v8.yaml -f compose.named.yaml up -d
+          python3 platform/verify_named.py http://127.0.0.1:8080 http://127.0.0.1:8000
       - name: Diagnose service errors
         if: failure()
         run: docker compose -f compose.v8.yaml logs --tail 60

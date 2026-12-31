@@ -1,5 +1,6 @@
 """PostgreSQL owns report state. Redis holds only disposable delivery IDs."""
 
+import json
 import logging
 import os
 import sqlite3
@@ -27,6 +28,8 @@ MAX_ATTEMPTS = 3
 
 
 class State(TypedDict, total=False):
+    department: str
+    creator: str
     scene: str
     period: str
     source: str
@@ -42,14 +45,27 @@ def read(state):
     scene = state["scene"]
     period = state["period"]
     dc.rule(scene)
+    department, creator = state["department"], state["creator"]
+    headers = {}
+    if department != "@demo":
+        member = json.loads(os.environ["WORKFLOW_MEMBERS"])[department][creator]
+        headers["Authorization"] = "Bearer " + member["submitter"]
+    elif "WORKFLOW_MEMBERS" in os.environ:
+        raise EmptyMonth("共享任务不能在具名环境执行。")
     if state["source"] == "library":
         with httpx.Client(timeout=20, trust_env=False) as client:
             response = client.post(
                 os.environ["LIBRARY_URL"] + f"/library/{scene}/files/monthly",
                 json={"period": period},
+                headers=headers,
             )
             response.raise_for_status()
             report = response.json()
+            if (
+                report.get("department") or "@demo",
+                report.get("requester") or "@demo",
+            ) != (department, creator):
+                raise EmptyMonth("资料身份不一致，已停止生成。")
     elif state["source"] == "sample":
         examples = sample_documents.samples(
             scene, True, date.fromisoformat(period + "-01")
@@ -140,8 +156,11 @@ GRAPH = build()
 
 
 def dispatch(db, client):
-    pending = db.execute("""SELECT id,extract(epoch from created) FROM report_jobs
-        WHERE state IN ('queued','running') AND available<=now() ORDER BY created LIMIT 100""").fetchall()
+    pending = db.execute(
+        """SELECT id,extract(epoch from created) FROM report_jobs
+        WHERE state IN ('queued','running') AND available<=now() AND (department='@demo')=%s ORDER BY created LIMIT 100""",
+        ("WORKFLOW_MEMBERS" not in os.environ,),
+    ).fetchall()
     if pending:
         client.zadd(
             QUEUE, {str(key): float(created) for key, created in pending}, nx=True
@@ -153,7 +172,7 @@ def claim(db, key):
         """UPDATE report_jobs SET state='running',attempts=attempts+1,
         updated=now(),available=now()+interval '90 seconds'
         WHERE id=%s AND state IN ('queued','running') AND available<=now()
-        RETURNING scene,period,source,attempts""",
+        RETURNING scene,period,source,attempts,department,creator""",
         (key,),
     ).fetchone()
 
@@ -170,14 +189,20 @@ def consume(db, key):
     row = claim(db, key)
     if row is None:
         return
-    scene, period, source, attempt = row
+    scene, period, source, attempt, department, creator = row
     if attempt > MAX_ATTEMPTS:
         finish(db, key, attempt, "failed", None, "处理多次中断，请重新提交。")
         return
     try:
-        result = GRAPH.invoke({"scene": scene, "period": period, "source": source})[
-            "summary"
-        ]
+        result = GRAPH.invoke(
+            {
+                "scene": scene,
+                "period": period,
+                "source": source,
+                "department": department,
+                "creator": creator,
+            }
+        )["summary"]
     except EmptyMonth as exc:
         finish(db, key, attempt, "failed", None, str(exc))
     except Exception as exc:  # noqa: BLE001 - contain a single failed job

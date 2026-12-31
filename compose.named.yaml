@@ -1,0 +1,10 @@
+services:
+  library:
+    environment:
+      WORKFLOW_MEMBERS: ${WORKFLOW_MEMBERS:?Configure named members}
+  console:
+    environment:
+      REPORT_MODE: named
+  worker:
+    environment:
+      WORKFLOW_MEMBERS: ${WORKFLOW_MEMBERS:?Configure named members}
