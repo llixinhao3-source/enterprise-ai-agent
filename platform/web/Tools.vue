@@ -38,6 +38,19 @@ function save(){
     saved.value='策略已保存'
   })
 }
+const states={ok:'容器完成',failed:'容器运行失败',unavailable:'无法启动隔离环境',invalid:'返回结果不符',timeout:'执行超时'}
+const cleanup={removed:'已强制移除',absent:'未发现残留',auto:'自动移除模式',unconfirmed:'未确认清理，请核查容器',none:'未启动'}
+const stats=computed(()=>{
+  const runs=data.value.recent.flatMap(r=>r.detail.sandbox||[])
+  const measured=runs.filter(r=>r.cpu_us!=null)
+  return {
+    count:runs.length, timeout:runs.filter(r=>r.state==='timeout').length,
+    uncertain:runs.filter(r=>r.cleanup==='unconfirmed').length,
+    measured:measured.length,
+    cpu:(measured.reduce((n,r)=>n+r.cpu_us,0)/1000).toFixed(1),
+    peak:(Math.max(0,...measured.map(r=>r.rss_kib))/1024).toFixed(1)
+  }
+})
 function outcome(row){
   if(row.action==='executed')return row.detail.status==='done'?'完成':'已回滚'
   return titles[row.action]
@@ -48,6 +61,11 @@ function outcome(row){
   <summary>工具权限与执行记录</summary>
   <div v-if="draft">
     <div class="line"><h2>本部门工具</h2><button class="link" :disabled="busy" @click="run(load)">刷新</button></div>
+    <p>当前服务 · {{data.executor==='docker'?'Docker 隔离执行，启动失败时停止':'本地进程执行，超时返回后回滚'}}</p>
+    <small v-if="stats.count">最近 {{data.recent.length}} 条操作中，隔离执行 {{stats.count}} 次，超时 {{stats.timeout}} 次。
+      <span v-if="stats.measured">{{stats.measured}} 次返回进程用量，累计 CPU {{stats.cpu}} 毫秒，最高常驻内存 {{stats.peak}} MiB。</span>
+      <strong v-if="stats.uncertain">{{stats.uncertain}} 次清理未确认。</strong>
+    </small>
     <form @submit.prevent="save">
       <div class="fields">
         <label>选择工具<select v-model="name" :disabled="busy" @change="choose">
@@ -88,6 +106,11 @@ function outcome(row){
         <summary>{{r.job?'任务 '+r.job:r.detail.tool}} · {{outcome(r)}}　<small>{{r.detail.reason||r.detail.result||'版本 '+r.detail.revision}}</small></summary>
         <p>{{r.at}} UTC · 操作人 {{r.actor}} <span v-if="r.owner"> · 提交人 {{r.owner}}</span>
           <span v-if="r.detail.duration_ms!=null"> · {{r.detail.duration_ms}} 毫秒</span></p>
+        <p v-for="run in r.detail.sandbox" :key="run.run" class="run">
+          {{run.tool}} · {{states[run.state]}} · {{run.elapsed_ms}} / {{run.limit_ms}} 毫秒 · {{cleanup[run.cleanup]}}
+          <small v-if="run.cpu_us!=null"> · CPU {{run.cpu_us/1000}} 毫秒 · 峰值 {{(run.rss_kib/1024).toFixed(1)}} MiB</small>
+          <small v-if="run.cleanup==='unconfirmed'"> · agent-{{run.run}}</small>
+        </p>
       </details>
     </div>
   </div>
@@ -104,6 +127,7 @@ form{grid-template-columns:1fr;gap:12px;margin:12px 0}
 .options{gap:20px}
 .options input{width:18px;height:18px;margin:0;accent-color:#9af0cc}
 strong{color:#ffd89b;grid-column:1/-1}
+.run{overflow-wrap:anywhere}
 .history{max-height:285px;overflow:auto}
 @media(max-width:720px){.fields,.scope{grid-template-columns:1fr;gap:10px}.toolbox{padding:15px}.line{flex-wrap:wrap}}
 </style>

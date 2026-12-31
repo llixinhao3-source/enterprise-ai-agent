@@ -87,7 +87,8 @@ def execute(db, job, text, steps, seq):
     # Caller holds BEGIN IMMEDIATE. Keep the attempt log outside the savepoint.
     if seq > LIMIT:
         raise ValueError("重试次数已用完")
-    invoke = tool_gateway.authorize(db, job, text, [k for k, _ in steps])
+    runs = []
+    invoke = tool_gateway.authorize(db, job, text, [k for k, _ in steps], runs)
     db.execute("SAVEPOINT writes")
     started = time.perf_counter()
     units = 0
@@ -137,6 +138,7 @@ def execute(db, job, text, steps, seq):
         "executed",
         job,
         attempt=seq,
+        sandbox=runs,
         result=detail,
         duration_ms=ms,
         status=status,

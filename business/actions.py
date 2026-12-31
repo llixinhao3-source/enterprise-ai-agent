@@ -14,6 +14,9 @@ def note(db, text):
 
 @tool("report", "统计工单和笔记数量")
 def report(db, text):
+    # In a disposable worker only the two approved aggregate counts are available.
+    if isinstance(db, dict):
+        return {table: db[table] for table in ("tickets", "notes")}
     return {
         table: db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
         for table in ("tickets", "notes")

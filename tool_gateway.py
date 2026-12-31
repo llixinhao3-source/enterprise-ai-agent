@@ -7,9 +7,11 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 import governance
+import sandbox
 from business.actions import TOOLS
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS isolated_jobs(job INTEGER PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS tool_controls(name TEXT PRIMARY KEY, submitters TEXT, reviewers TEXT, timeout_ms INTEGER);
 CREATE TABLE IF NOT EXISTS tool_policy(name TEXT PRIMARY KEY,revision INTEGER,allowed TEXT,daily_limit INTEGER);
 CREATE TABLE IF NOT EXISTS tool_usage(day TEXT,name TEXT,invocations INTEGER,PRIMARY KEY(day,name));
@@ -123,7 +125,15 @@ def save(db, name, expected, allowed, daily_limit, eligible, access=None):
     return policy(db, name)
 
 
+def bind_executor(db, job):
+    if sandbox.mode() == "docker":
+        db.execute("INSERT OR IGNORE INTO isolated_jobs VALUES(?)", (job,))
+    elif db.execute("SELECT 1 FROM isolated_jobs WHERE job=?", (job,)).fetchone():
+        raise Denied("本任务要求 Docker 隔离执行")
+
+
 def check_people(db, job):
+    bind_executor(db, job)
     row = db.execute(
         "SELECT j.action,p.steps,c.owner FROM jobs j JOIN custody c ON c.job=j.id LEFT JOIN plans p ON p.job=j.id WHERE j.id=?",
         (job,),
@@ -150,7 +160,7 @@ class ToolTimeout(Denied):
     pass
 
 
-def authorize(db, job, text, names):
+def authorize(db, job, text, names, runs=None):
     member, role = governance.identity.get()
     if not db.in_transaction or role not in (
         "worker",
@@ -211,6 +221,8 @@ def authorize(db, job, text, names):
             (day, name),
         )
         limit = controls(db, name)["timeout_ms"]
+        if sandbox.mode() == "docker":
+            return sandbox.execute(db, name, text, limit, runs if runs is not None else [])
         started = time.monotonic_ns()
         result = TOOLS[name][1](db, text)
         # Local trusted plugins share the transaction. Never commit a late result.
@@ -244,6 +256,7 @@ def dashboard(db, eligible, scenarios):
         ORDER BY a.seq DESC LIMIT 50"""
     )
     return {
+        "executor": sandbox.mode(),
         "roles": roster(),
         "tools": tools,
         "recent": [

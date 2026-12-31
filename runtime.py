@@ -14,6 +14,7 @@ import model_gateway
 import monthly
 import production
 import resource_center
+import sandbox
 import tool_gateway
 import workflows
 import workspace
@@ -106,6 +107,7 @@ def record_locked(db, text, action, verdict, plan=None, context=None, request_id
         "INSERT INTO jobs(body,action,status) VALUES (?,?,?)",
         (text, action, "pending" if verdict == "pass" else "held"),
     ).lastrowid
+    tool_gateway.bind_executor(db, job)
     if plan:
         db.execute(
             "INSERT INTO plans VALUES(?,?,?)", (job, plan[0], json.dumps(plan[1]))
@@ -165,6 +167,8 @@ def decide(db, job, approve, revision=None, checkpoint=None):
             return workflows.execute(db, job, text, plan["steps"], 1)
         result = None
         if approve:
+            if sandbox.mode() == "docker":
+                return workflows.execute(db, job, text, [[action, 1]], 1)
             invoke = tool_gateway.authorize(db, job, text, [action])
             result = invoke(action)
         status = "done" if approve else "rejected"
