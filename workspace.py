@@ -25,6 +25,7 @@ SCHEMA = (
     + budget.SCHEMA
     + """
 CREATE TABLE IF NOT EXISTS intake_receipts(owner TEXT, token TEXT, signature TEXT, jobs TEXT, PRIMARY KEY(owner,token));
+CREATE TABLE IF NOT EXISTS paired_time(job INTEGER,revision INTEGER,manual INTEGER,assisted INTEGER,PRIMARY KEY(job,revision));
 CREATE TABLE IF NOT EXISTS employee_feedback(job INTEGER,revision INTEGER,resolved INTEGER,minutes INTEGER,note TEXT,at REAL,PRIMARY KEY(job,revision));
 """
     + """

@@ -20,6 +20,12 @@ on:
       - "business/model_checks.json"
       - "model_checks.py"
       - "resource_center.py"
+      - "operations.py"
+      - "test_operations.py"
+      - "employee.py"
+      - "workspace.py"
+      - "platform/web/return.mjs"
+      - "platform/web/return.test.mjs"
       - "test_resources.py"
       - "test_tool_center.py"
       - "sandbox.py"
@@ -81,7 +87,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_file_tools test_resources test_budget test_gateways test_sandbox test_tool_center test_dispatch test_model_checks test_data_center test_library test_production test_media_release
+      - run: python -m unittest test_file_tools test_operations test_employee test_resources test_budget test_gateways test_sandbox test_tool_center test_dispatch test_model_checks test_data_center test_library test_production test_media_release
+      - run: node --test test.cjs platform/web/return.test.mjs
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python verify_release.py
       - run: python verify_acceptance.py

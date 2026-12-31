@@ -1,4 +1,5 @@
 <script setup>
+import Operations from "./Operations.vue"
 import Tools from "./Tools.vue"
 import Resources from "./Resources.vue"
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
@@ -97,6 +98,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
     <small>密钥只在当前页面使用。刷新后需重新登录。</small>
   </form>
   <template v-else>
+  <Operations v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   <Resources v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <Tools v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <section v-if="me.role==='admin'">

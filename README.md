@@ -6,6 +6,12 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V8.5 · 执行成功，员工的问题就解决了吗？
+
+8 笔模拟申请中，6 笔办结，5 笔收到反馈，4 笔确认解决。看板分开统计办结、执行和解决情况，保留 AI 辅助反而多花时间的案例。管理员可比较获授权部门的模型用量，用自报工时与假设成本试算投入产出。
+
+[运营看板与指标口径](OPERATIONS.md) · [界面截图](experiments/operations/desk.png) · [模拟业务与本机用量](experiments/operations/local.json) · [统计测试](test_operations.py)
+
 ## V8.4 · 工具卡住时，已批准的任务会留下半份数据吗？
 
 可选 Docker 执行模式为每个工具步骤启动独立容器。纪要保存后若统计超时，整单回滚，额度恢复。管理员可以核对容器清理情况、进程耗时与内存，再决定是否重试。默认本地模式仍适合演示。

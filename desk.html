@@ -1241,15 +1241,29 @@
         minutes.value=feedback?.minutes??"";
         note.placeholder="还有什么需要改进？";note.value=feedback?.note||"";note.maxLength=300;
         for(const field of [note,minutes])field.setAttribute("aria-label",field.placeholder);
+        const pair=item("details",""),manual=item("input",""),assisted=item("input","");
+        pair.append(item("summary","分别记录两种办理用时（可选）"));
+        for(const [field,title,value] of [[manual,"手工办理（分钟）",feedback?.manual],[assisted,"AI 辅助含复核（分钟）",feedback?.assisted]]){
+          const label=item("label",title);field.type="number";field.min=0;field.max=1440;
+          field.value=value??"";label.append(field);pair.append(label);
+        }
+        function syncTimes(){
+          const active=manual.value!==""||assisted.value!=="";
+          manual.required=assisted.required=minutes.disabled=active;
+          minutes.value=active?(manual.value&&assisted.value?manual.valueAsNumber-assisted.valueAsNumber:""):"";
+        }
+        manual.oninput=assisted.oninput=syncTimes;
+        if(feedback?.manual!=null){pair.open=true;syncTimes()}
         const sendFeedback=resolved=>run(async()=>{
           if(!form.reportValidity())return;
-          await api("/jobs/"+id+"/outcome",{expected:feedback?.revision||0,resolved,minutes:minutes.value===""?null:minutes.valueAsNumber,note:note.value});
+          await api("/jobs/"+id+"/outcome",{expected:feedback?.revision||0,resolved,minutes:minutes.disabled||minutes.value===""?null:minutes.valueAsNumber,
+            manual:manual.value===""?null:manual.valueAsNumber,assisted:assisted.value===""?null:assisted.valueAsNumber,note:note.value});
           await staffDetail(id);
         });
         form.onsubmit=e=>e.preventDefault();
         const measure=item("label","与手工办理相比，净省几分钟？");
         measure.append(minutes);
-        form.append(item("strong",feedback?"已反馈 · "+(feedback.resolved?"已解决":"仍需处理"):"这次解决了你的问题吗？"),note,measure,
+        form.append(item("strong",feedback?"已反馈 · "+(feedback.resolved?"已解决":"仍需处理"):"这次解决了你的问题吗？"),note,measure,pair,
           button("已解决",()=>sendFeedback(true),true),button("仍需处理",()=>sendFeedback(false)));
         box.append(form);
         productionPanel(j,box);

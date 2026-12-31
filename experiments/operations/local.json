@@ -1,0 +1,77 @@
+{
+  "period": "2026-12",
+  "department": "demo.ops",
+  "tasks": {
+    "done": 6,
+    "rejected": 1,
+    "pending": 1
+  },
+  "total": 8,
+  "recovered": 0,
+  "attempts": 6,
+  "successes": 6,
+  "failures": [],
+  "scenes": {
+    "support": 2,
+    "training": 2,
+    "operations": 2
+  },
+  "feedback": {
+    "count": 5,
+    "resolved": 4,
+    "timed": 5,
+    "saved": 59,
+    "pairs": 5,
+    "manual": 104,
+    "assisted": 45
+  },
+  "tools": [
+    {
+      "name": "note",
+      "outcomes": {
+        "done": 4
+      },
+      "samples": 4,
+      "p95_ms": 0.244
+    },
+    {
+      "name": "ticket",
+      "outcomes": {
+        "done": 2
+      },
+      "samples": 2,
+      "p95_ms": 0.22
+    }
+  ],
+  "models": {
+    "calls": 2,
+    "denied": 0,
+    "failed": 0,
+    "tokens": 230,
+    "unknown": 0,
+    "known_cny": "0.000248",
+    "latency": [
+      {
+        "name": "文件复核",
+        "samples": 1,
+        "p95_ms": 991.74
+      },
+      {
+        "name": "月报问答",
+        "samples": 1,
+        "p95_ms": 338.74
+      }
+    ]
+  },
+  "peers": [
+    {
+      "department": "demo.hr",
+      "calls": 1,
+      "denied": 0,
+      "failed": 0,
+      "tokens": 88,
+      "unknown": 0,
+      "known_cny": "0.000098"
+    }
+  ]
+}

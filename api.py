@@ -23,6 +23,7 @@ import model_checks
 import model_gateway
 import model_policy
 import monthly
+import operations
 import planning
 import production
 import quality
@@ -348,6 +349,14 @@ class ToolControls(ToolPolicy, extra="forbid"):
     submitters: list[str] | None
     reviewers: list[str] | None
     timeout_ms: int = Field(strict=True, ge=1, le=60000)
+
+
+@router.get("/operations")
+def operations_summary(actor: Actor, period: str | None = Query(default=None, pattern=r"^20[0-9]{2}-(0[1-9]|1[0-2])$")):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return operations.report(db, period or budget.month())
 
 
 @router.get("/tool-center")
@@ -677,6 +686,8 @@ class ConfirmIntake(Intake):
 
 
 class Outcome(BaseModel, extra="forbid"):
+    manual: int | None = Field(default=None, ge=0, le=1440, strict=True)
+    assisted: int | None = Field(default=None, ge=0, le=1440, strict=True)
     expected: int = Field(ge=0, strict=True)
     resolved: StrictBool
     minutes: int | None = Field(default=None, ge=-1440, le=1440, strict=True)

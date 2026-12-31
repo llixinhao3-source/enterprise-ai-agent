@@ -67,6 +67,14 @@ public class Reports {
             .header("Cache-Control","no-store").header("Content-Type","application/json").body(reply.body());
     }
 
+    @GetMapping("/operations")
+    org.springframework.http.ResponseEntity<String> operations(@RequestParam(required=false) String period)
+            throws IOException, InterruptedException {
+        if (period != null && !period.matches("20[0-9]{2}-(0[1-9]|1[0-2])"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return forward(period == null ? "/operations" : "/operations?period="+period,null);
+    }
+
     @GetMapping("/tool-center")
     org.springframework.http.ResponseEntity<String> tools() throws IOException, InterruptedException {
         return forward("/tool-center",null);

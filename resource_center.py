@@ -3,6 +3,7 @@
 import json
 import os
 import uuid
+import time
 from contextlib import contextmanager
 from decimal import Decimal
 from pathlib import Path
@@ -143,6 +144,7 @@ def track(database, stage, alias="", trace=None):
     with database() as db:
         ticket = begin(db, stage, alias, trace)
     rows = []
+    started = time.perf_counter()
     status = "failed"
     try:
         yield rows
@@ -152,6 +154,7 @@ def track(database, stage, alias="", trace=None):
             else "done"
         )
     finally:
+        elapsed = round(1000 * (time.perf_counter() - started), 2)
         clean = [
             {
                 k: r.get(k)
@@ -168,7 +171,7 @@ def track(database, stage, alias="", trace=None):
             db.execute("BEGIN IMMEDIATE")
             db.execute(
                 "UPDATE resource_calls SET status=?,usage=? WHERE id=?",
-                (status, json.dumps({"rows": clean}), trace),
+                (status, json.dumps({"rows": clean, "elapsed_ms": elapsed}), trace),
             )
             if status == "skipped" or (status == "done" and rows):
                 budget.settle(db, ticket, clean)
