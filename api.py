@@ -26,6 +26,7 @@ import monthly
 import planning
 import production
 import quality
+import resource_center
 import sample_documents
 import service as s
 import tool_gateway
@@ -320,6 +321,29 @@ def eligible(name):
     ]
 
 
+class ResourcePolicy(BaseModel, extra="forbid"):
+    expected: int = Field(ge=0, strict=True)
+    cap: int | None = Field(ge=0, le=1000000, strict=True)
+    stages: list[str]
+    routes: dict[str, str]
+
+
+@router.get("/resources")
+def resources(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return resource_center.summary(db)
+
+
+@router.put("/resources/{subject}")
+def save_resources(subject: str, body: ResourcePolicy, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        resource_center.configure(db, subject, **body.model_dump())
+    return resources(actor)
+
+
 @router.get("/gateways")
 def gateways(actor: Actor):
     require(actor, "admin")
@@ -421,7 +445,10 @@ def report_identity(actor: Actor):
         members = json.loads(os.environ["WORKFLOW_MEMBERS"])[department]
         roster = {user: sorted(keys) for user, keys in members.items()}
     return {
-        "department": department, "member": governance.owner(), "role": actor, "roster": roster
+        "department": department,
+        "member": governance.owner(),
+        "role": actor,
+        "roster": roster,
     }
 
 
@@ -803,7 +830,8 @@ def files_review(scene: str):
     result = files_view(scene, "submitter")
     report = result["report"]
     actions = report["actions"]
-    model = os.getenv("DOCUMENT_MODEL", "")
+    with s.database() as db:
+        model = resource_center.document_model(db, scene)
     selected = next(iter(actions), None)
     origin = "规则"
     trace = None

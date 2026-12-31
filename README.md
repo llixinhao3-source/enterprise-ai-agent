@@ -6,6 +6,12 @@
 
 [业务配置](business/scenarios.json) · [执行引擎](runtime.py) · [跨场景验证](test_scenarios.py) · [业务案例目录](business/README.md)
 
+## V8.2 · 员工用完额度后，换个业务还能继续调用吗？
+
+Alice 先做文件复核，首选模型返回 404，备用模型完成任务。随后她用月报问答耗尽个人两次额度，再次复核时系统在调用前拦截。管理员能看到每次使用的模型、用量和拦截原因。
+
+[资源中心与复现步骤](RESOURCES.md) · [界面截图](experiments/resources/desk.png) · [实测记录](experiments/resources/local.json) · [并发测试](test_resources.py)
+
 ## V8.1 · 同一个人换了岗位，还能审批自己的月报吗？
 
 Alice 兼任提交人和复核人。她提交的月报由 Bob 复核，管理员可追溯两人的操作。另一个部门即使有同名账号，也无法查看这份报告。具名模式复用原工作台身份，旧共享演示数据独立保留。

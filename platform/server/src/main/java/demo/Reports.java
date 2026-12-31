@@ -55,6 +55,37 @@ public class Reports {
     @GetMapping("/me")
     Actor me() { return actor(); }
 
+    private org.springframework.http.ResponseEntity<String> forward(String path, String body)
+            throws IOException, InterruptedException {
+        actor().require("admin");
+        var query = HttpRequest.newBuilder(URI.create(System.getenv("LIBRARY_URL")+path))
+            .timeout(Duration.ofSeconds(10));
+        if (!actor().demo()) query.header("Authorization",request.getHeader("Authorization"));
+        if (body != null) query.header("Content-Type","application/json").PUT(HttpRequest.BodyPublishers.ofString(body));
+        var reply = client.send(query.build(),HttpResponse.BodyHandlers.ofString());
+        return org.springframework.http.ResponseEntity.status(reply.statusCode())
+            .header("Cache-Control","no-store").header("Content-Type","application/json").body(reply.body());
+    }
+
+    @GetMapping("/resources")
+    org.springframework.http.ResponseEntity<String> resources() throws IOException, InterruptedException {
+        return forward("/resources",null);
+    }
+
+    @PutMapping("/resources/{subject}")
+    org.springframework.http.ResponseEntity<String> configure(@PathVariable String subject,@RequestBody String body)
+            throws IOException, InterruptedException {
+        if (!subject.matches("[a-z0-9_-]{1,48}|[*]|@demo"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return forward("/resources/"+subject,body);
+    }
+
+    @PutMapping("/budget")
+    org.springframework.http.ResponseEntity<String> budget(@RequestBody String body)
+            throws IOException, InterruptedException {
+        return forward("/budget",body);
+    }
+
     @GetMapping("/audit")
     List<Map<String,Object>> audit() {
         actor().require("admin");

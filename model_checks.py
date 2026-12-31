@@ -9,9 +9,11 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
+import budget
 import evidence
 import governance
 import model_gateway as gateway
+import resource_center
 
 ROOT = Path(__file__).parent / "business"
 POLICY = json.loads((ROOT / "model_checks.json").read_text())
@@ -74,7 +76,8 @@ def call(database, stage, alias, prompt, choices, revision=None, batch=None):
     try:
         with gateway.admission(database, stage):
             event["queue_ms"] = round(1000 * (time.perf_counter() - start))
-            decision = gateway.generate(alias, prompt, choices, usage)
+            with resource_center.track(database, stage, alias, event["id"]) as usage:
+                decision = gateway.generate(alias, prompt, choices, usage)
         if usage:
             u = usage[-1]
             for k in ("input", "output", "model", "refused", "protocol"):
@@ -85,6 +88,9 @@ def call(database, stage, alias, prompt, choices, revision=None, batch=None):
                 event["pricing_error"] = True
         event["status"] = "ok"
         return decision, event
+    except budget.BudgetExceeded:
+        event["status"] = "denied"
+        raise
     except gateway.Busy:
         event["status"] = "busy"
         raise

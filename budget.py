@@ -112,15 +112,21 @@ def reserve_stage(db, stage):
     # Serialize check + reserve only. Never wait for an external model under lock.
     with db:
         db.execute("BEGIN IMMEDIATE")
-        state = summary(db)
-        if not state["enabled"]:
-            return None
-        if not state["can_start"]:
-            raise BudgetExceeded("部门模型预算不足，请核对预留和月额度")
-        return db.execute(
-            "INSERT INTO model_ledger(period,stage,reserved) VALUES(?,?,?)",
-            (state["period"], stage, units(state["reserve_cny"])),
-        ).lastrowid
+        return reserve_locked(db, stage)
+
+
+def reserve_locked(db, stage):
+    if not db.in_transaction:
+        raise RuntimeError("Missing transaction")
+    state = summary(db)
+    if not state["enabled"]:
+        return None
+    if not state["can_start"]:
+        raise BudgetExceeded("部门模型预算不足，请核对预留和月额度")
+    return db.execute(
+        "INSERT INTO model_ledger(period,stage,reserved) VALUES(?,?,?)",
+        (state["period"], stage, units(state["reserve_cny"])),
+    ).lastrowid
 
 
 def settle(db, entry, usage):

@@ -1,4 +1,5 @@
 <script setup>
+import Resources from "./Resources.vue"
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 const scenes=ref({}), jobs=ref([]), current=ref(null), error=ref(''), busy=ref(false)
 const source=ref('sample'), scene=ref('operations'), note=ref('')
@@ -32,9 +33,9 @@ async function load(){
   if(me.value.role==='admin')audit.value=await api('/audit')
   await show(current.value?.id)
 }
-async function api(path='',body){
+async function api(path='',body,method=body?'POST':'GET'){
   const headers=token?{Authorization:'Bearer '+token}:{}
-  const response=await fetch('/reports'+path,{headers:{...headers,'Content-Type':'application/json'},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store'})
+  const response=await fetch('/reports'+path,{headers:{...headers,'Content-Type':'application/json'},method,body:body?JSON.stringify(body):undefined,cache:'no-store'})
   if(response.status===401||response.status===403){
     const hadToken=!!token
     logout()
@@ -95,6 +96,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
     <small>密钥只在当前页面使用。刷新后需重新登录。</small>
   </form>
   <template v-else>
+  <Resources v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <section v-if="me.role==='admin'">
     <h2>部门成员与岗位</h2>
     <div class="line" v-for="(positions,name) in me.roster" :key="name">

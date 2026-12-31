@@ -13,6 +13,7 @@ import model_checks
 import model_gateway
 import monthly
 import production
+import resource_center
 import tool_gateway
 import workflows
 import workspace
@@ -37,6 +38,7 @@ def connect(path):
     db = sqlite3.connect(path, check_same_thread=False)
     db.executescript(
         production.SCHEMA
+        + resource_center.SCHEMA
         + model_checks.SCHEMA
         + monthly.SCHEMA
         + library.SCHEMA

@@ -1,0 +1,10 @@
+{
+  "retriever": "语义检索",
+  "selector": "任务规划",
+  "reviewer": "计划审核",
+  "monthly": "月报问答",
+  "document_review": "文件复核",
+  "monthly_eval": "月报评测",
+  "media": "制作规划",
+  "media_replay": "制作评测"
+}

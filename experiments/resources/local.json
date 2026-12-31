@@ -1,0 +1,94 @@
+{
+  "period": "2026-12",
+  "budget": {
+    "enabled": true,
+    "stages": {
+      "document_review": {
+        "attempts": 1,
+        "spent_cny": "0.000098",
+        "held_cny": "0"
+      },
+      "monthly": {
+        "attempts": 1,
+        "spent_cny": "0.00015",
+        "held_cny": "0"
+      }
+    },
+    "revision": 1,
+    "period": "2026-12",
+    "limit_cny": "5",
+    "reserve_cny": "0.01",
+    "spent_cny": "0.000248",
+    "held_cny": "0",
+    "unsettled": 0,
+    "remaining_cny": "4.999752",
+    "over_cny": "0",
+    "can_start": true
+  },
+  "totals": {
+    "tokens": 230,
+    "unknown": 0,
+    "denied": 1,
+    "failed": 0,
+    "switched": 1,
+    "known_cny": "0.000248"
+  },
+  "audit": [
+    {
+      "id": "e0f69c8f03924c4fbcea4d811b56e60c",
+      "at": "2026-12-31 11:38:40",
+      "member": "alice",
+      "role": "submitter",
+      "stage": "document_review",
+      "alias": "recovery",
+      "status": "denied",
+      "reason": "个人本月调用次数已用完"
+    },
+    {
+      "id": "5ad58b14a7d142bbbeb63a5423abf677",
+      "at": "2026-12-31 11:38:39",
+      "member": "alice",
+      "role": "submitter",
+      "stage": "monthly",
+      "alias": "qwen2.5:3b",
+      "status": "done",
+      "rows": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "input": 134,
+          "output": 8,
+          "calls": 1,
+          "refused": [],
+          "estimated_cny": "0.000150"
+        }
+      ]
+    },
+    {
+      "id": "64ce9791f4674f47b9fc6d601fc88b2c",
+      "at": "2026-12-31 11:38:39",
+      "member": "alice",
+      "role": "submitter",
+      "stage": "document_review",
+      "alias": "recovery",
+      "status": "done",
+      "rows": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "input": 78,
+          "output": 10,
+          "calls": 1,
+          "refused": [
+            {
+              "model": "demo-unavailable-82",
+              "protocol": "ollama",
+              "status": 404
+            }
+          ],
+          "estimated_cny": "0.000098"
+        }
+      ]
+    }
+  ]
+}

@@ -5,10 +5,12 @@ import os
 import time
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+_media = ContextVar("media_context", default=None)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS model_slots(id TEXT PRIMARY KEY,stage TEXT,expires REAL);
 """
@@ -82,9 +84,13 @@ def admission(database, stage):
         if db.execute("SELECT count(*) FROM model_slots").fetchone()[0] >= limit():
             raise Busy("部门模型并发已满，请稍后再试")
         db.execute("INSERT INTO model_slots VALUES(?,?,?)", (slot, stage, now + 120))
+    context = _media.set(
+        (database, stage) if stage in ("media", "media_replay") else None
+    )
     try:
         yield
     finally:
+        _media.reset(context)
         with database() as db, db:
             db.execute("DELETE FROM model_slots WHERE id=?", (slot,))
 
@@ -145,6 +151,18 @@ def decode(protocol, data, choices):
 
 
 def generate(alias, prompt, choices, usage, opener=open_local):
+    if scope := _media.get():
+        import resource_center
+
+        with resource_center.track(*scope, alias) as rows:
+            decision = _generate(alias, prompt, choices, rows, opener)
+            if usage is not None:
+                usage.extend(rows)
+            return decision
+    return _generate(alias, prompt, choices, usage, opener)
+
+
+def _generate(alias, prompt, choices, usage, opener):
     items = routes().get(alias, [{"protocol": "ollama", "model": alias}])
     refused = []
     deadline = time.monotonic() + 90

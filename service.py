@@ -6,7 +6,6 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-import budget
 import decisions
 import delivery_queue
 import file_tools
@@ -17,6 +16,7 @@ import model_policy
 import planning
 import production
 import quality
+import resource_center
 import triage
 import workflows
 import workspace
@@ -118,16 +118,15 @@ def metered(role, data):
 
 
 def _metered(role, data, active):
-    entry = None
-    if active:
-        with database() as db:
-            entry = budget.reserve_stage(db, role)
-    result = dispatch(role, data)
-    result["usage"] = price(result["usage"])
-    if entry is not None:
-        with database() as db:
-            budget.settle(db, entry, result["usage"])
-    return result
+    if not active:
+        result = dispatch(role, data)
+        result["usage"] = price(result["usage"])
+        return result
+    with resource_center.track(database, role, data.get("model", "")) as rows:
+        result = dispatch(role, data)
+        result["usage"] = price(result["usage"])
+        rows.extend(result["usage"])
+        return result
 
 
 def propose(
