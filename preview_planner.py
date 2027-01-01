@@ -58,6 +58,7 @@ def select(p, text, record=None):
                 "task": "选择一个最贴合短片用途的模板，无法确定选 clarify",
                 "templates": {k: v["title"] for k, v in profiles.items()},
                 "request": text,
+                "topic": p.get("topic", ""),
             },
             ensure_ascii=False,
         )

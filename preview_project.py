@@ -1,5 +1,6 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
+import project_pipeline
 import asyncio, threading, logging
 import preview_tools, preview_planner, project_catalog, project_store, model_gateway
 import hashlib, json, os, sqlite3, tempfile, time, uuid
@@ -312,25 +313,60 @@ def plan(body: Brief):
     t, routing = preview_planner.select(p, body.text, meter)
     with store() as db:
         audit(db, key, "plan:" + routing["via"])
-    refs = dispatch(
-        key,
-        "search",
-        space=p["space"],
-        project=p["project"],
-        query=t.get("query", body.text),
-        documents=authorized_docs(p),
-    )
-    lines, refs = preview_planner.compose(t, refs)
     image, ref = paths()
-    report = dispatch(key, "inspect", reference=str(ref), candidate=str(image))
-    if report["asset"] != p["asset"] or report["reference"] != p["reference"]:
-        raise HTTPException(409, "素材发生变化")
+    stages = (agent or {}).get("stages", ["focus", "search", "inspect"])
+    lines, refs, report = [], [], {}
+    visited = []
+    for stage in stages:
+        visited.append(stage)
+        if stage == "search":
+            refs = dispatch(
+                key,
+                "search",
+                space=p["space"],
+                project=p["project"],
+                query=t.get("query", body.text),
+                documents=authorized_docs(p),
+            )
+            lines, refs = preview_planner.compose(t, refs)
+        elif stage == "inspect":
+            report.update(
+                dispatch(key, "inspect", reference=str(ref), candidate=str(image))
+            )
+            if report["asset"] != p["asset"] or report["reference"] != p["reference"]:
+                raise HTTPException(409, "素材发生变化")
+        elif stage == "focus":
+            try:
+                score = project_pipeline.sharpness(image, p["asset"])
+            except (OSError, ValueError):
+                raise HTTPException(409, "原图无法核验，请更换素材") from None
+            report.update(focus=score, minimum=p.get("min_focus", 0))
+            if score < report["minimum"]:
+                report.update(state="blur", asset=p["asset"], reference=p["reference"])
+                break
+    if any(
+        digest(r["quote"].encode()) != r["digest"]
+        or not any(
+            (r["id"], r["source"], r["quote"]) == (d["id"], d["source"], d["text"])
+            for d in authorized_docs(p)
+        )
+        for r in refs
+    ):
+        raise HTTPException(409, "引用与授权原文不符")
     status = "pending" if report["state"] == "no_alert" else "rework"
     data = dict(
         project=p["project"],
         assistant=body.assistant,
+        stages=visited,
+        transitions=(agent or {}).get("transitions", False),
         review=t["points"] >= p.get("review_at", 1001)
-        or bool(agent and agent["review"]),
+        or bool(
+            agent
+            and (
+                agent["review"]
+                or (agent.get("review_model") and routing["via"] == "model")
+            )
+        ),
         tools=agent["tools"] if agent else p["tools"],
         version=p["version"],
         text=body.text,
@@ -438,6 +474,8 @@ def execute(key: str):
                 lines=draft["lines"],
                 output=str(out),
             )
+            if draft.get("transitions"):
+                project_pipeline.finish(out, receipt)
             raw = out.read_bytes()
             if (
                 receipt["sha256"] != digest(raw)
@@ -616,6 +654,9 @@ class Assistant(BaseModel, extra="forbid"):
     tools: list[str] = Field(min_length=1)
     model: str = ""
     review: bool = True
+    review_model: bool = False
+    stages: list[str] = Field(default_factory=lambda: ["search", "inspect", "focus"])
+    transitions: bool = False
 
 
 @router.put("/catalog/assistant")
@@ -624,6 +665,8 @@ def register(body: Assistant):
         p = admin(db)
         if catalog(p)["expected"] != body.expected:
             raise HTTPException(409, "配置已更新")
+        if sorted(body.stages) != ["focus", "inspect", "search"]:
+            raise HTTPException(422, "三个检查节点都需保留且只能出现一次")
         if not body.name.strip() or not set(body.profiles) <= p["templates"].keys():
             raise HTTPException(422, "请选择已发布用途")
         if not {"inspect", "search"} <= set(body.tools) <= set(p["tools"]):
@@ -798,6 +841,43 @@ def withdraw(asset: str):
         )
         audit(db, p["project"], "withdraw:" + asset)
         return dict(active=False)
+
+
+@router.get("/catalog/outcomes")
+def outcomes():
+    """All saved plans in the authorized project, across revisions, without media."""
+    from collections import Counter
+    from statistics import median
+
+    with store() as db:
+        admin(db)
+        counts = Counter()
+        durations = []
+        retries = points = 0
+        for r in db.execute("SELECT status,attempt,receipt FROM previews"):
+            counts[r["status"]] += 1
+            if r["attempt"] > 1:
+                retries += 1
+            if r["status"] == "done":
+                receipt = json.loads(r["receipt"])
+                durations.append(receipt["render_ms"])
+                points += receipt["points"]
+    total = sum(counts.values())
+    returns = counts["rework"] + counts["rejected"]
+    closed = returns + counts["done"] + counts["failed"]
+    return dict(
+        total=total,
+        done=counts["done"],
+        closed=closed,
+        returned=returns,
+        failed=counts["failed"],
+        pending=total - closed,
+        retried=retries,
+        points=points,
+        median_render_ms=median(durations) if durations else None,
+        delivery_rate=round(counts["done"] * 100 / closed, 1) if closed else None,
+        return_rate=round(returns * 100 / closed, 1) if closed else None,
+    )
 
 
 def once():

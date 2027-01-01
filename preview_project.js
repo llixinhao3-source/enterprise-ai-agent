@@ -124,9 +124,19 @@
         "p",
         p.check.state === "no_alert"
           ? "质检未报警，请核对图片细节"
-          : "发现差异，请返工后重新提交",
+          : p.check.state === "blur"
+            ? "图片可能模糊，请更换清晰原图后重新提交"
+            : "发现差异，请返工后重新提交",
       ),
     );
+    if (p.check.focus != null)
+      left.append(
+        item(
+          "small",
+          "清晰度 " + p.check.focus + " · 项目最低 " + p.check.minimum,
+        ),
+      );
+    if (!p.lines.length) right.append(item("p", "质检已停止，未生成脚本。"));
     p.lines.forEach((line, i) => {
       const li = item("li", "");
       li.append(
@@ -135,9 +145,17 @@
       );
       list.append(li);
     });
-    right.append(item("h3", "分镜脚本"), list, item("h3", "引用依据"));
+    if (p.lines.length)
+      right.append(item("h3", "分镜脚本"), list, item("h3", "引用依据"));
     for (const r of p.refs)
-      right.append(item("small", r.source), item("p", r.quote));
+      right.append(
+        item(
+          "small",
+          r.source +
+            (r.engine === "bge-zh" ? " · 语义重排第 " + r.rank + " 位" : ""),
+        ),
+        item("p", r.quote),
+      );
     grid.append(left, right);
     const status = item("p", "15 秒 · 无声预览 · " + p.points + " 模拟点数");
     box.replaceChildren(
@@ -155,11 +173,18 @@
     const diagram = item("div", "");
     grid.before(diagram);
     projectGraph(diagram, [
-      "检索",
-      "质检",
-      "确认",
-      ...(p.review ? ["审批"] : []),
-      "交付",
+      ...(p.stages || ["search", "inspect"]).map(
+        (k) => ({ search: "检索", inspect: "图片比对", focus: "清晰度" })[k],
+      ),
+      ...(task.status === "rework"
+        ? ["返工"]
+        : !p.tools?.includes("render")
+          ? ["仅审稿"]
+          : [
+              "确认",
+              ...(p.review ? ["审批"] : []),
+              p.transitions ? "淡入淡出交付" : "交付",
+            ]),
     ]);
     if (task.status === "rejected") {
       status.textContent = "已退回 · " + task.decision.note;

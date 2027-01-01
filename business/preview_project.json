@@ -140,5 +140,7 @@
     "amy",
     "bob"
   ],
+  "topic": "咖啡",
+  "min_focus": 45,
   "review_at": 10
 }

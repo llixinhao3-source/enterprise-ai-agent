@@ -17,8 +17,17 @@ def local(tool, payload):
         for k in ("PATH", "LANG", "PREVIEW_FONT", "TMPDIR", "HOME")
         if k in os.environ
     }
+    args = [str(runner)]
+    if tool == "search":
+        args = [
+            str(Path(__file__).with_name("project_pipeline.py")),
+            str(runner.parent),
+        ]
+        if os.getenv("PREVIEW_BGE"):
+            env["BGE_DIR"] = os.environ["PREVIEW_BGE"]
+            env["OMP_NUM_THREADS"] = "2"
     result = subprocess.run(
-        [os.environ.get("PREVIEW_PYTHON", sys.executable), str(runner)],
+        [os.environ.get("PREVIEW_PYTHON", sys.executable), *args],
         input=json.dumps(payload),
         text=True,
         env=env,
@@ -59,6 +68,7 @@ async def call(tool, payload):
         for k in (
             "PREVIEW_LABS",
             "PREVIEW_PYTHON",
+            "PREVIEW_BGE",
             "PREVIEW_FONT",
             "PATH",
             "LANG",
@@ -86,7 +96,9 @@ async def call(tool, payload):
             result = await session.call_tool(tool, {})
             if result.isError:
                 raise RuntimeError("operation failed")
-            return (result.structuredContent or json.loads(result.content[0].text))["value"]
+            return (result.structuredContent or json.loads(result.content[0].text))[
+                "value"
+            ]
 
 
 if __name__ == "__main__":

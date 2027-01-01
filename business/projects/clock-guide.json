@@ -72,6 +72,8 @@
     "amy",
     "bob"
   ],
+  "topic": "挂钟",
+  "min_focus": 45,
   "review_at": 3,
   "image": "clock.png"
 }

@@ -1,0 +1,104 @@
+[
+  {
+    "text": "做条咖啡视频，给刚入职的店员讲操作步骤",
+    "expected": "training",
+    "routing": {
+      "estimated_cny": null,
+      "template": "training",
+      "usage": [
+        {
+          "alias": "planner",
+          "calls": 1,
+          "input": 103,
+          "kind": "generation",
+          "model": "Qwen2.5-0.5B-Instruct",
+          "output": 0,
+          "protocol": "ollama",
+          "refused": [
+            {
+              "model": "simulate-busy",
+              "protocol": "ollama",
+              "status": 429
+            }
+          ]
+        }
+      ],
+      "via": "model"
+    },
+    "refs": [
+      {
+        "digest": "6eedfe8e9c0aff1bc72f1cadce87115a36d79de61bdaf32a96b81ee209e55f26",
+        "engine": "bge-zh",
+        "fusion_rank": 1,
+        "id": "guide",
+        "quote": "咖啡冲泡培训｜冲泡前先清洗器具",
+        "rank": 1,
+        "score": 0.52101,
+        "source": "模拟操作手册 v1"
+      },
+      {
+        "digest": "4fdc4a053a2d4b396804aaf2e559241b215815d82bd66b94acb89f173baf8e4d",
+        "engine": "bge-zh",
+        "fusion_rank": 2,
+        "id": "check",
+        "quote": "咖啡出品检查｜交付前核对订单",
+        "rank": 2,
+        "score": 0.30597,
+        "source": "模拟检查表 v1"
+      }
+    ],
+    "approval": "amy",
+    "frames": 360
+  },
+  {
+    "text": "咖啡视频给顾客介绍这季刚推出的饮品",
+    "expected": "launch",
+    "routing": {
+      "estimated_cny": null,
+      "template": "launch",
+      "usage": [
+        {
+          "alias": "planner",
+          "calls": 1,
+          "input": 91,
+          "kind": "generation",
+          "model": "Qwen2.5-0.5B-Instruct",
+          "output": 0,
+          "protocol": "ollama",
+          "refused": [
+            {
+              "model": "simulate-busy",
+              "protocol": "ollama",
+              "status": 429
+            }
+          ]
+        }
+      ],
+      "via": "model"
+    },
+    "refs": [
+      {
+        "digest": "cdc3d894dac3af2a6327bd2d2a32d3ae0d18507a7bc42be204cbe935d8419ce8",
+        "engine": "bge-zh",
+        "fusion_rank": 2,
+        "id": "menu",
+        "quote": "午后咖啡系列｜手冲咖啡",
+        "rank": 2,
+        "score": 0.5184,
+        "source": "模拟菜单 v1"
+      },
+      {
+        "digest": "fbb5941d6e9c34d9db7ebfe24ab76681d27a3518b2ed68789df463e7e29ac6b7",
+        "engine": "bge-zh",
+        "fusion_rank": 1,
+        "id": "brand",
+        "quote": "咖啡系列收尾用语｜留一刻给自己",
+        "rank": 1,
+        "score": 0.65155,
+        "source": "模拟品牌手册 v2"
+      }
+    ],
+    "approval": "amy",
+    "frames": 360
+  }
+]
