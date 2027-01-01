@@ -8,6 +8,7 @@ from contextlib import closing
 from decimal import Decimal
 from pathlib import Path
 
+import diagnosis
 import governance
 import resource_center
 import workspace
@@ -85,20 +86,95 @@ def peers(period):
     return rows
 
 
+def planning_costs(db, period, cohort):
+    """An empty call list is measured zero. A missing list is unmeasured."""
+    costs = {}
+    for job, key, status, usage_json in db.execute(
+        """SELECT j.id, item.value, r.status, r.usage
+        FROM jobs j JOIN planning_calls pc ON pc.job=j.id
+        LEFT JOIN json_each(pc.ids) item
+        LEFT JOIN resource_calls r ON r.id=item.value WHERE """ + cohort, (period,)
+    ):
+        costs.setdefault(job, Decimal(0))
+        if key is None or status in ("denied", "skipped") or costs[job] is None:
+            continue
+        rows = json.loads(usage_json or "{}").get("rows", [])
+        if status != "done" or not rows or any(r.get("estimated_cny") is None for r in rows):
+            costs[job] = None
+        else:
+            costs[job] += sum(Decimal(r["estimated_cny"]) for r in rows)
+    return costs
+
+
+def group():
+    return dict(total=0, done=0, manual=0, contacted=0, timed=0, saved=0,
+                resolved=0, feedback=0, priced=0, cost=Decimal(0),
+                matched=dict(count=0, manual=0, assisted=0, cost=Decimal(0),
+                             missing_pair=0, missing_price=0, unresolved=0))
+
+
+def amounts(row):
+    matched = row["matched"]
+    matched["planning_cny"] = format(matched.pop("cost"), "f")
+    cost = row.pop("cost")
+    row["known_cny"] = format(cost, "f")
+    row["per_job_cny"] = (
+        format(cost / row["total"], ".6f")
+        if row["total"] and row["priced"] == row["total"] else None
+    )
+    return row
+
+
 def report(db, period):
     tasks = Counter()
     feedback = dict(count=0, resolved=0, timed=0, saved=0, pairs=0, manual=0, assisted=0)
     scenes = Counter()
     cohort = "strftime('%Y-%m',j.created,'+8 hours')=?"
-    for status, scene, resolved, minutes, manual, assisted in db.execute(
-        """SELECT j.status,p.scenario,f.resolved,f.minutes,t.manual,t.assisted
+    costs = planning_costs(db, period, cohort)
+    groups = defaultdict(group)
+    department = group()
+    waiting = []
+    for job, status, scene, resolved, minutes, manual, assisted, route, asked, leaf in db.execute(
+        """SELECT j.id,j.status,p.scenario,f.resolved,f.minutes,t.manual,t.assisted,
+        json_extract(c.payload,'$.routing.path'), q.job IS NOT NULL,
+        NOT EXISTS (SELECT 1 FROM context child WHERE json_extract(child.payload,'$.parent')=j.id)
         FROM jobs j LEFT JOIN plans p ON p.job=j.id
+        LEFT JOIN context c ON c.job=j.id LEFT JOIN followups q ON q.job=j.id
         LEFT JOIN employee_feedback f ON f.job=j.id AND f.revision=(
           SELECT max(x.revision) FROM employee_feedback x WHERE x.job=j.id)
         LEFT JOIN paired_time t ON t.job=j.id AND t.revision=f.revision
-        WHERE """ + cohort, (period,)
+        WHERE """ + cohort + " ORDER BY j.id", (period,)
     ):
         tasks[status] += 1
+        scene = scene or "other"
+        if status == "held" and leaf and route == "manual":
+            waiting.append(dict(job=job, scene=scene, next_role="submitter" if asked else "reviewer"))
+        for row in (groups[scene], department):
+            row["total"] += 1
+            row["manual"] += route == "manual"
+            row["contacted"] += route == "manual" and asked
+            if costs.get(job) is not None:
+                row["priced"] += 1
+                row["cost"] += costs[job]
+            if status == "done":
+                row["done"] += 1
+                matched = row["matched"]
+                if not resolved:
+                    matched["unresolved"] += 1
+                elif manual is None or assisted is None:
+                    matched["missing_pair"] += 1
+                elif costs.get(job) is None:
+                    matched["missing_price"] += 1
+                else:
+                    matched["count"] += 1
+                    matched["manual"] += manual
+                    matched["assisted"] += assisted
+                    matched["cost"] += costs[job]
+                row["feedback"] += resolved is not None
+                row["resolved"] += resolved == 1
+                if minutes is not None:
+                    row["timed"] += 1
+                    row["saved"] += minutes
         if status == "done":
             scenes[scene or "other"] += 1
             if resolved is not None:
@@ -140,4 +216,7 @@ def report(db, period):
         attempts=attempts, successes=successes,
         failures=failures.most_common(), scenes=scenes, feedback=feedback, tools=tools,
         models=own, peers=peers(period),
+        diagnosis=diagnosis.report(db, period, groups),
+        value=dict(department=amounts(department), waiting=waiting,
+                   scenes=[dict(scene=k, **amounts(v)) for k, v in sorted(groups.items())]),
     )

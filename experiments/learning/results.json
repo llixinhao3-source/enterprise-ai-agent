@@ -1,0 +1,26 @@
+{
+  "text": "投影仪没信号，我没说不修，还是请报修。",
+  "paths": [
+    "stop",
+    "ask",
+    "stop",
+    "stop"
+  ],
+  "candidate": "投影仪没信号，还是请报修。",
+  "prompt": "遇到否定后又明确提出办理请求时，先展示完整候选内容并等待原提交人确认。",
+  "phrase": "我没说不修",
+  "checks": 139,
+  "blocked": [
+    "员工原单"
+  ],
+  "published": {
+    "revision": 1,
+    "words": {
+      "我没说不修": "报修"
+    }
+  },
+  "rollback": {
+    "revision": 2,
+    "words": {}
+  }
+}

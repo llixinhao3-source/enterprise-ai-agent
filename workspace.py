@@ -24,11 +24,20 @@ SCHEMA = (
     + governance.SCHEMA
     + budget.SCHEMA
     + """
+CREATE TABLE IF NOT EXISTS registered_agents(
+ scene TEXT PRIMARY KEY, name TEXT NOT NULL, revision INTEGER NOT NULL,
+ generation INTEGER NOT NULL, enabled INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS intake_receipts(owner TEXT, token TEXT, signature TEXT, jobs TEXT, PRIMARY KEY(owner,token));
+CREATE TABLE IF NOT EXISTS diagnoses(job INTEGER PRIMARY KEY,revision INTEGER,cause TEXT,feedback INTEGER,status TEXT);
 CREATE TABLE IF NOT EXISTS regression_cases(job INTEGER PRIMARY KEY,scene TEXT,revision INTEGER,body TEXT,expected TEXT);
 CREATE TABLE IF NOT EXISTS experiment_head(scene TEXT PRIMARY KEY,batch TEXT);
 CREATE TABLE IF NOT EXISTS experiments(id INTEGER PRIMARY KEY,scene TEXT,body TEXT,at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS planner_releases(scene TEXT,revision INTEGER,body TEXT,at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(scene,revision));
+CREATE TABLE IF NOT EXISTS trials(id INTEGER PRIMARY KEY,scene TEXT,run INTEGER,percent INTEGER,body TEXT,state TEXT,reason TEXT,at TEXT DEFAULT CURRENT_TIMESTAMP,ended TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_trial ON trials(scene) WHERE state='active';
+CREATE TABLE IF NOT EXISTS comparisons(id INTEGER PRIMARY KEY,trial INTEGER,job INTEGER UNIQUE,pair TEXT,served INTEGER,expected TEXT);
+CREATE INDEX IF NOT EXISTS trial_samples ON comparisons(trial,id);
 CREATE TABLE IF NOT EXISTS paired_time(job INTEGER,revision INTEGER,manual INTEGER,assisted INTEGER,PRIMARY KEY(job,revision));
 CREATE TABLE IF NOT EXISTS employee_feedback(job INTEGER,revision INTEGER,resolved INTEGER,minutes INTEGER,note TEXT,at REAL,PRIMARY KEY(job,revision));
 """
@@ -73,25 +82,31 @@ def get(db, scenario, revision):
 def save(db, scenario, expected, config=None, restore=None):
     with db:
         db.execute("BEGIN IMMEDIATE")
-        current = db.execute(
-            "SELECT coalesce(max(revision),0) FROM versions WHERE scenario=?",
-            (scenario,),
-        ).fetchone()[0]
-        if current != expected:
-            raise ValueError("版本已变化，请刷新后再保存")
-        if restore is not None:
-            config = get(db, scenario, restore)
-        db.execute(
-            "INSERT INTO versions VALUES(?,?,?,?)",
-            (scenario, current + 1, json.dumps(config), restore),
-        )
-        governance.log(
-            db,
-            "version_saved",
-            scenario=scenario,
-            revision=current + 1,
-            restored=restore,
-        )
+        return save_locked(db, scenario, expected, config, restore)
+
+
+def save_locked(db, scenario, expected, config, restore=None):
+    if not db.in_transaction:
+        raise RuntimeError("Version save requires a transaction")
+    current = db.execute(
+        "SELECT coalesce(max(revision),0) FROM versions WHERE scenario=?",
+        (scenario,),
+    ).fetchone()[0]
+    if current != expected:
+        raise ValueError("版本已变化，请刷新后再保存")
+    if restore is not None:
+        config = get(db, scenario, restore)
+    db.execute(
+        "INSERT INTO versions VALUES(?,?,?,?)",
+        (scenario, current + 1, json.dumps(config), restore),
+    )
+    governance.log(
+        db,
+        "version_saved",
+        scenario=scenario,
+        revision=current + 1,
+        restored=restore,
+    )
     return current + 1
 
 

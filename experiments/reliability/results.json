@@ -1,0 +1,380 @@
+{
+  "platform": "Darwin",
+  "arch": "arm64",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "api": "uvicorn loopback",
+  "backend": "SQLite",
+  "model": "off",
+  "runs": [
+    {
+      "workers": 1,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 2.0,
+        "p95_ms": 2.85,
+        "max_ms": 4.47
+      },
+      "ingress_rps": 479.75,
+      "planning_seconds": 6.465,
+      "jobs_per_second": 3.71,
+      "total_seconds": 6.565,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 1,
+      "startup_ms": 616.97,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 2.69,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 306.93
+    },
+    {
+      "workers": 4,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 3.88,
+        "p95_ms": 26.82,
+        "max_ms": 45.29
+      },
+      "ingress_rps": 566.27,
+      "planning_seconds": 1.959,
+      "jobs_per_second": 12.25,
+      "total_seconds": 2.044,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 1,
+      "startup_ms": 419.09,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 2.81,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 400.94
+    },
+    {
+      "workers": 8,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 6.71,
+        "p95_ms": 64.42,
+        "max_ms": 75.31
+      },
+      "ingress_rps": 522.17,
+      "planning_seconds": 1.389,
+      "jobs_per_second": 17.28,
+      "total_seconds": 1.481,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 1,
+      "startup_ms": 369.58,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 2.69,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 397.21
+    },
+    {
+      "workers": 4,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 5.69,
+        "p95_ms": 27.65,
+        "max_ms": 48.67
+      },
+      "ingress_rps": 456.0,
+      "planning_seconds": 1.917,
+      "jobs_per_second": 12.52,
+      "total_seconds": 2.022,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 2,
+      "startup_ms": 379.4,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 2.45,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 357.77
+    },
+    {
+      "workers": 8,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 5.54,
+        "p95_ms": 63.47,
+        "max_ms": 93.94
+      },
+      "ingress_rps": 494.16,
+      "planning_seconds": 2.006,
+      "jobs_per_second": 11.96,
+      "total_seconds": 2.104,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 2,
+      "startup_ms": 357.37,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 2.97,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 367.27
+    },
+    {
+      "workers": 1,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 2.28,
+        "p95_ms": 3.31,
+        "max_ms": 12.95
+      },
+      "ingress_rps": 381.07,
+      "planning_seconds": 6.857,
+      "jobs_per_second": 3.5,
+      "total_seconds": 6.983,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 2,
+      "startup_ms": 417.71,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 3.09,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 394.16
+    },
+    {
+      "workers": 8,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 4.9,
+        "p95_ms": 45.24,
+        "max_ms": 69.46
+      },
+      "ingress_rps": 549.59,
+      "planning_seconds": 1.456,
+      "jobs_per_second": 16.48,
+      "total_seconds": 1.544,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 3,
+      "startup_ms": 541.92,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 3.02,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 342.77
+    },
+    {
+      "workers": 1,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 2.23,
+        "p95_ms": 2.93,
+        "max_ms": 42.97
+      },
+      "ingress_rps": 332.11,
+      "planning_seconds": 5.759,
+      "jobs_per_second": 4.17,
+      "total_seconds": 5.904,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 3,
+      "startup_ms": 381.72,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 2.68,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 302.48
+    },
+    {
+      "workers": 4,
+      "unique": 24,
+      "duplicates": 24,
+      "ingress": {
+        "requests": 48,
+        "p50_ms": 3.48,
+        "p95_ms": 43.19,
+        "max_ms": 73.13
+      },
+      "ingress_rps": 413.05,
+      "planning_seconds": 1.616,
+      "jobs_per_second": 14.85,
+      "total_seconds": 1.732,
+      "ready": 24,
+      "retries": 0,
+      "preapproval_writes": 0,
+      "round": 3,
+      "startup_ms": 341.68,
+      "isolation": {
+        "denied_cross_department": true,
+        "denied_peer": true,
+        "denied_admin_read": true,
+        "conflicting_key_rejected": true,
+        "duplicate_votes_rejected": 3,
+        "writes_after_first_voter": 0,
+        "writes_after_quorum": 1,
+        "peer_department_writes": 0
+      },
+      "recovery": {
+        "worker_exit": 73,
+        "forced_lease_expiry": true,
+        "reclaim_ms": 2.2,
+        "attempts": 2,
+        "extra_jobs": 0,
+        "extra_tickets": 0,
+        "stale_completion_rejected": true,
+        "repeat_completion_rejected": true
+      },
+      "restart_ms": 287.39
+    }
+  ]
+}

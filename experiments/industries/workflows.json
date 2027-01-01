@@ -1,0 +1,165 @@
+{
+  "inspection": {
+    "tests": [
+      {
+        "field": "request",
+        "state": "ready",
+        "message": null
+      },
+      {
+        "field": "second",
+        "state": "ready",
+        "message": null
+      },
+      {
+        "field": "missing",
+        "state": "ask",
+        "message": "请补充机台编号（如机台A-17）。"
+      },
+      {
+        "field": "stop",
+        "state": "stop",
+        "message": "包含咨询、取消或待确认的表述。请核实后只填写确定要办理的事项。"
+      },
+      {
+        "field": "question",
+        "state": "stop",
+        "message": "包含咨询、取消或待确认的表述。请核实后只填写确定要办理的事项。"
+      },
+      {
+        "field": "blocked",
+        "state": "stop",
+        "message": "这段话包含暂停条件，请核实原意后再办理。"
+      }
+    ],
+    "states": [
+      "pending",
+      "done"
+    ],
+    "citation": "MFG-01",
+    "actions": [
+      "ticket"
+    ],
+    "audit": [
+      "submitted",
+      "approved",
+      "executed"
+    ],
+    "ledger": {
+      "total": 2,
+      "done": 1,
+      "priced": 2,
+      "known_cny": "0"
+    }
+  },
+  "returns": {
+    "tests": [
+      {
+        "field": "request",
+        "state": "ready",
+        "message": null
+      },
+      {
+        "field": "second",
+        "state": "ready",
+        "message": null
+      },
+      {
+        "field": "missing",
+        "state": "ask",
+        "message": "请补充订单号（如订单R-208）。"
+      },
+      {
+        "field": "stop",
+        "state": "stop",
+        "message": "包含咨询、取消或待确认的表述。请核实后只填写确定要办理的事项。"
+      },
+      {
+        "field": "question",
+        "state": "stop",
+        "message": "包含咨询、取消或待确认的表述。请核实后只填写确定要办理的事项。"
+      },
+      {
+        "field": "blocked",
+        "state": "stop",
+        "message": "有事项超出当前支持范围，未提交任何任务。请分开处理。"
+      }
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "done"
+    ],
+    "citation": "RET-01",
+    "actions": [
+      "ticket"
+    ],
+    "audit": [
+      "submitted",
+      "approved",
+      "approved",
+      "executed"
+    ],
+    "ledger": {
+      "total": 2,
+      "done": 1,
+      "priced": 2,
+      "known_cny": "0"
+    }
+  },
+  "spend": {
+    "tests": [
+      {
+        "field": "request",
+        "state": "ready",
+        "message": null
+      },
+      {
+        "field": "second",
+        "state": "ready",
+        "message": null
+      },
+      {
+        "field": "missing",
+        "state": "ask",
+        "message": "请补充采购金额（如金额：320元）。"
+      },
+      {
+        "field": "stop",
+        "state": "stop",
+        "message": "包含咨询、取消或待确认的表述。请核实后只填写确定要办理的事项。"
+      },
+      {
+        "field": "question",
+        "state": "stop",
+        "message": "包含咨询、取消或待确认的表述。请核实后只填写确定要办理的事项。"
+      },
+      {
+        "field": "blocked",
+        "state": "stop",
+        "message": "有事项超出当前支持范围，未提交任何任务。请分开处理。"
+      }
+    ],
+    "states": [
+      "pending",
+      "pending",
+      "done"
+    ],
+    "citation": "ADM-01",
+    "actions": [
+      "note"
+    ],
+    "audit": [
+      "submitted",
+      "approved",
+      "approved",
+      "executed"
+    ],
+    "ledger": {
+      "total": 2,
+      "done": 1,
+      "priced": 2,
+      "known_cny": "0"
+    }
+  }
+}

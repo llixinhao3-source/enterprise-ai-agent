@@ -1,0 +1,223 @@
+[
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "设备出了什么故障，需要现在报修吗？",
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "pending",
+      "route": "model",
+      "question": null,
+      "actions": [
+        "ticket"
+      ]
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "pending",
+      "route": "model",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到双重否定，是否按以下内容重新办理？「周二复盘并帮我记录一下。」",
+      "actions": []
+    },
+    "candidate": "周二复盘并帮我记录一下。",
+    "semantic": "语义不明",
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「新课培训结束，请归档吧。」",
+      "actions": []
+    },
+    "candidate": "新课培训结束，请归档吧。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "manual",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "请填写机台编号和异常现象，例如机台A-17出现异响。",
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到双重否定，是否按以下内容重新办理？「机台H-883漏油，设备巡检帮我登记。」",
+      "actions": []
+    },
+    "candidate": "机台H-883漏油，设备巡检帮我登记。",
+    "semantic": "语义不明",
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "ticket"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「订单R-84612，原因：错码，请提交退货审核。」",
+      "actions": []
+    },
+    "candidate": "订单R-84612，原因：错码，请提交退货审核。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "ticket"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「金额：123元，用途：教具，请提交采购申请。」",
+      "actions": []
+    },
+    "candidate": "金额：123元，用途：教具，请提交采购申请。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  }
+]

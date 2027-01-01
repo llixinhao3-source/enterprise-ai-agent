@@ -1,0 +1,39 @@
+{
+  "cases": [
+    [
+      "training",
+      "课程已结束，请归档资料。",
+      [
+        "note"
+      ]
+    ]
+  ],
+  "paired": {
+    "correct": 0,
+    "calls": 1,
+    "errors": 1,
+    "unknown_calls": 1,
+    "median_ms": 75649.74,
+    "totals": {
+      "tokens": 193,
+      "unknown": 1,
+      "denied": 0,
+      "failed": 1,
+      "switched": 0,
+      "known_cny": "0.000205"
+    },
+    "rows": [
+      {
+        "case": 1,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 409",
+        "ms": 75649.74,
+        "stages": []
+      }
+    ]
+  }
+}

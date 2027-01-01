@@ -1,0 +1,331 @@
+{
+  "scene": "operations",
+  "text": "周五复盘，请保存会议纪要。",
+  "expected_source": "模拟脚本预设，仅主动作。未进行独立人工评审。",
+  "fault": "任务 5 前将 sam 剩余额度调为一次，任务 5 后恢复。",
+  "check": {
+    "id": 1,
+    "variant": "prompt",
+    "results": [
+      {
+        "model": "qwen2.5:3b",
+        "prompt": "v1",
+        "revision": 0,
+        "correct": 2,
+        "misses": [
+          {
+            "number": 1,
+            "job": null,
+            "expected": "仅主动作",
+            "actual": "暂停"
+          },
+          {
+            "number": 2,
+            "job": null,
+            "expected": "主动作并额外统计工单与笔记的数量",
+            "actual": "暂停"
+          }
+        ],
+        "p95_ms": 513.96
+      },
+      {
+        "model": "qwen2.5:3b",
+        "prompt": "v3",
+        "correct": 4,
+        "misses": [],
+        "p95_ms": 449.9
+      }
+    ],
+    "size": 4,
+    "reasons": [],
+    "stale": false
+  },
+  "jobs": [
+    {
+      "job": 1,
+      "member": "alice",
+      "status": "held",
+      "selection": {
+        "model": "qwen2.5:3b",
+        "choice": "暂停",
+        "prompt": "v1",
+        "release": 0,
+        "rollout": {
+          "trial": 1,
+          "sample": 1,
+          "candidate": false,
+          "run": 1
+        }
+      }
+    },
+    {
+      "job": 2,
+      "member": "alice",
+      "status": "held",
+      "selection": {
+        "model": "qwen2.5:3b",
+        "choice": "暂停",
+        "prompt": "v1",
+        "release": 0
+      }
+    },
+    {
+      "job": 3,
+      "member": "sam",
+      "status": "pending",
+      "selection": {
+        "model": "qwen2.5:3b",
+        "choice": "仅主动作",
+        "prompt": "v3",
+        "release": 0,
+        "rollout": {
+          "trial": 2,
+          "sample": 2,
+          "candidate": true,
+          "run": 1
+        }
+      }
+    },
+    {
+      "job": 4,
+      "member": "sam",
+      "status": "pending",
+      "selection": {
+        "model": "qwen2.5:3b",
+        "choice": "仅主动作",
+        "prompt": "v3",
+        "release": 0,
+        "rollout": {
+          "trial": 2,
+          "sample": 3,
+          "candidate": true,
+          "run": 1
+        }
+      }
+    },
+    {
+      "job": 5,
+      "member": "sam",
+      "status": "held",
+      "selection": {
+        "model": "qwen2.5:3b",
+        "choice": "暂停",
+        "prompt": "v1",
+        "release": 0,
+        "rollout": {
+          "trial": 2,
+          "sample": 4,
+          "candidate": false,
+          "run": 1
+        }
+      }
+    },
+    {
+      "job": 6,
+      "member": "sam",
+      "status": "held",
+      "selection": {
+        "model": "qwen2.5:3b",
+        "choice": "暂停",
+        "prompt": "v1",
+        "release": 0
+      }
+    }
+  ],
+  "shadow": {
+    "named": true,
+    "history": [
+      {
+        "id": 1,
+        "run": 1,
+        "percent": 0,
+        "state": "active",
+        "reason": null,
+        "at": "2026-12-31 13:17:04",
+        "ended": null,
+        "target": {
+          "model": "qwen2.5:3b",
+          "prompt": "v3"
+        },
+        "base": {
+          "model": "qwen2.5:3b",
+          "prompt": "v1",
+          "revision": 0
+        },
+        "limits": {
+          "max_candidate_ms": 15000,
+          "min_reviews": 3,
+          "max_drop_points": 20,
+          "window": 30
+        }
+      }
+    ],
+    "stats": {
+      "sides": [
+        {
+          "correct": 0,
+          "p95": 356.2,
+          "known_cny": "0.00021",
+          "unknown": 0
+        },
+        {
+          "correct": 1,
+          "p95": 297.45,
+          "known_cny": "0.000215",
+          "unknown": 0
+        }
+      ],
+      "recent": [
+        {
+          "id": 1,
+          "job": 1,
+          "pair": [
+            {
+              "choice": "暂停",
+              "ms": 356.2,
+              "cny": "0.00021"
+            },
+            {
+              "choice": "仅主动作",
+              "ms": 297.45,
+              "cny": "0.000215"
+            }
+          ],
+          "served": false,
+          "expected": "仅主动作"
+        }
+      ],
+      "reviewed": 1,
+      "differences": 1,
+      "served": 0
+    }
+  },
+  "canary": {
+    "named": true,
+    "history": [
+      {
+        "id": 2,
+        "run": 1,
+        "percent": 10,
+        "state": "reverted",
+        "reason": "候选调用失败或额度不足",
+        "at": "2026-12-31 13:17:05",
+        "ended": "2026-12-31 13:17:11",
+        "target": {
+          "model": "qwen2.5:3b",
+          "prompt": "v3"
+        },
+        "base": {
+          "model": "qwen2.5:3b",
+          "prompt": "v1",
+          "revision": 0
+        },
+        "limits": {
+          "max_candidate_ms": 15000,
+          "min_reviews": 3,
+          "max_drop_points": 20,
+          "window": 30
+        }
+      },
+      {
+        "id": 1,
+        "run": 1,
+        "percent": 0,
+        "state": "stopped",
+        "reason": "",
+        "at": "2026-12-31 13:17:04",
+        "ended": "2026-12-31 13:17:05",
+        "target": {
+          "model": "qwen2.5:3b",
+          "prompt": "v3"
+        },
+        "base": {
+          "model": "qwen2.5:3b",
+          "prompt": "v1",
+          "revision": 0
+        },
+        "limits": {
+          "max_candidate_ms": 15000,
+          "min_reviews": 3,
+          "max_drop_points": 20,
+          "window": 30
+        }
+      }
+    ],
+    "stats": {
+      "sides": [
+        {
+          "correct": 0,
+          "p95": 903.57,
+          "known_cny": "0.00063",
+          "unknown": 0
+        },
+        {
+          "correct": 2,
+          "p95": 729.51,
+          "known_cny": "0.000430",
+          "unknown": 1
+        }
+      ],
+      "recent": [
+        {
+          "id": 4,
+          "job": 5,
+          "pair": [
+            {
+              "choice": "暂停",
+              "ms": 452.07,
+              "cny": "0.00021"
+            },
+            {
+              "choice": null,
+              "ms": 7.1,
+              "cny": null
+            }
+          ],
+          "served": false,
+          "expected": null
+        },
+        {
+          "id": 3,
+          "job": 4,
+          "pair": [
+            {
+              "choice": "暂停",
+              "ms": 726.42,
+              "cny": "0.00021"
+            },
+            {
+              "choice": "仅主动作",
+              "ms": 729.51,
+              "cny": "0.000215"
+            }
+          ],
+          "served": true,
+          "expected": "仅主动作"
+        },
+        {
+          "id": 2,
+          "job": 3,
+          "pair": [
+            {
+              "choice": "暂停",
+              "ms": 903.57,
+              "cny": "0.00021"
+            },
+            {
+              "choice": "仅主动作",
+              "ms": 695.42,
+              "cny": "0.000215"
+            }
+          ],
+          "served": true,
+          "expected": "仅主动作"
+        }
+      ],
+      "reviewed": 2,
+      "differences": 2,
+      "served": 2
+    }
+  }
+}

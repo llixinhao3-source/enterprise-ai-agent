@@ -1,0 +1,73 @@
+{
+  "support": {
+    "industry": "制造业",
+    "title": "车间设备报修",
+    "owner": "设备管理组",
+    "request": "车间电脑黑屏，请报修。",
+    "stop": "车间电脑已恢复，不用报修。",
+    "extras": {
+      "note": "请另存维修沟通笔记。"
+    }
+  },
+  "logistics": {
+    "industry": "电商",
+    "title": "运输异常登记",
+    "owner": "履约组",
+    "request": "订单外箱破损，请登记异常。",
+    "stop": "外箱没有破损，不必登记。",
+    "extras": {
+      "ticket": "请另建跟进工单。",
+      "note": "请另外保存沟通纪要。"
+    }
+  },
+  "operations": {
+    "industry": "行政",
+    "title": "会议纪要留档",
+    "owner": "行政组",
+    "request": "请保存周一例会纪要。",
+    "stop": "周一例会纪要先不要保存。",
+    "extras": {
+      "report": "请统计工单和笔记数量。"
+    }
+  },
+  "training": {
+    "industry": "人力资源",
+    "title": "入职培训归档",
+    "owner": "培训组",
+    "request": "入职培训已结束，请归档记录。",
+    "stop": "入职培训资料暂不归档。",
+    "extras": {
+      "report": "请统计工单和笔记数量。"
+    }
+  },
+  "inspection": {
+    "title": "设备巡检异常",
+    "industry": "制造业",
+    "owner": "设备保障组",
+    "request": "设备巡检发现机台A-17异响，请登记。",
+    "stop": "设备巡检机台A-17异响，取消登记。",
+    "extras": {
+      "note": "另存巡检笔记。"
+    }
+  },
+  "returns": {
+    "title": "退货退款审核",
+    "industry": "电商",
+    "owner": "售后服务组",
+    "request": "订单R-208，原因：尺码不合，请提交退货退款审核。",
+    "stop": "订单R-208，原因：尺码不合，取消提交退货审核。",
+    "extras": {
+      "note": "另存售后笔记。"
+    }
+  },
+  "spend": {
+    "title": "采购与费用审批",
+    "industry": "行政",
+    "owner": "行政财务组",
+    "request": "用途：办公用品，金额：320元，请提交采购申请。",
+    "stop": "用途：办公用品，金额：320元，取消采购申请。",
+    "extras": {
+      "ticket": "另建跟进工单。"
+    }
+  }
+}

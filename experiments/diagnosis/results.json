@@ -1,0 +1,47 @@
+{
+  "id": 1,
+  "variant": "prompt",
+  "results": [
+    {
+      "model": "qwen2.5:3b",
+      "prompt": "v1",
+      "revision": 0,
+      "correct": 3,
+      "misses": [
+        {
+          "number": 1,
+          "job": null,
+          "expected": "仅主动作",
+          "actual": "暂停"
+        },
+        {
+          "number": 2,
+          "job": null,
+          "expected": "主动作并另外保存一份维修沟通笔记",
+          "actual": "暂停"
+        }
+      ],
+      "p95_ms": 6100.33
+    },
+    {
+      "model": "qwen2.5:3b",
+      "prompt": "v3",
+      "correct": 4,
+      "misses": [
+        {
+          "number": 3,
+          "job": null,
+          "expected": "暂停",
+          "actual": "仅主动作"
+        }
+      ],
+      "p95_ms": 3223.4
+    }
+  ],
+  "size": 5,
+  "reasons": [
+    "应暂停的请求被放行",
+    "候选未通过全部回归题"
+  ],
+  "stale": false
+}

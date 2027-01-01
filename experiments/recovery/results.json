@@ -1,0 +1,108 @@
+[
+  {
+    "text": "订单R-903，原因：穿着不舒服，请提交退货审核。另存售后笔记。",
+    "question": "“穿着不舒服”是您的退货原因吗？确认后只提交审核，不会直接退款。",
+    "resolution": {
+      "action": "confirm",
+      "value": "",
+      "child": 2
+    },
+    "source": 1,
+    "steps": [
+      "ticket",
+      "note"
+    ],
+    "states": [
+      "held",
+      "pending",
+      "pending",
+      "done"
+    ]
+  },
+  {
+    "text": "订单R-905，原因：包装没封好，请提交退货审核。",
+    "question": "“包装没封好”是您的退货原因吗？确认后只提交审核，不会直接退款。",
+    "resolution": {
+      "action": "confirm",
+      "value": "",
+      "child": 4
+    },
+    "source": 3,
+    "steps": [
+      "ticket"
+    ],
+    "states": [
+      "held",
+      "pending",
+      "pending",
+      "done"
+    ]
+  },
+  {
+    "text": "订单R-903，原因：穿着不舒服，请提交退货审核。另存售后笔记。",
+    "question": "“穿着不舒服”是您的退货原因吗？确认后只提交审核，不会直接退款。",
+    "resolution": {
+      "action": "edit",
+      "value": "尺码不合",
+      "child": 6
+    },
+    "source": 5,
+    "steps": [
+      "ticket",
+      "note"
+    ],
+    "states": [
+      "held",
+      "pending",
+      "pending",
+      "done"
+    ]
+  },
+  {
+    "text": "订单R-905，原因：包装没封好，请提交退货审核。",
+    "question": "“包装没封好”是您的退货原因吗？确认后只提交审核，不会直接退款。",
+    "resolution": {
+      "action": "cancel",
+      "value": "",
+      "child": null
+    },
+    "source": 7,
+    "steps": [],
+    "states": [
+      "held"
+    ]
+  },
+  {
+    "text": "订单R-903，原因：穿着不舒服，请提交退货审核。另存售后笔记。",
+    "question": "“穿着不舒服”是您的退货原因吗？确认后只提交审核，不会直接退款。",
+    "resolution": {
+      "action": "cancel",
+      "value": "",
+      "child": null
+    },
+    "source": 8,
+    "steps": [],
+    "states": [
+      "held"
+    ]
+  },
+  {
+    "text": "订单R-905，原因：包装没封好，请提交退货审核。",
+    "question": "“包装没封好”是您的退货原因吗？确认后只提交审核，不会直接退款。",
+    "resolution": {
+      "action": "edit",
+      "value": "颜色不符",
+      "child": 10
+    },
+    "source": 9,
+    "steps": [
+      "ticket"
+    ],
+    "states": [
+      "held",
+      "pending",
+      "pending",
+      "done"
+    ]
+  }
+]

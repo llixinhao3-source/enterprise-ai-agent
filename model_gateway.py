@@ -10,8 +10,10 @@ from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+import route_guard
+
 _media = ContextVar("media_context", default=None)
-SCHEMA = """
+SCHEMA = route_guard.SCHEMA + """
 CREATE TABLE IF NOT EXISTS model_slots(id TEXT PRIMARY KEY,stage TEXT,expires REAL);
 """
 BASE = "http://127.0.0.1:11434"
@@ -19,6 +21,10 @@ PATHS = {"ollama": "/api/generate", "chat": "/v1/chat/completions"}
 
 
 class ModelError(ValueError):
+    pass
+
+
+class ModelTimeout(ModelError):
     pass
 
 
@@ -83,6 +89,10 @@ def admission(database, stage):
         db.execute("DELETE FROM model_slots WHERE expires<=?", (now,))
         if db.execute("SELECT count(*) FROM model_slots").fetchone()[0] >= limit():
             raise Busy("部门模型并发已满，请稍后再试")
+        if stage=="verifier" and os.getenv("AGENT_VERIFIER_MODE")=="selective" and db.execute(
+            "SELECT 1 FROM model_slots WHERE stage='verifier' LIMIT 1"
+        ).fetchone():
+            raise Busy("独立核对正在处理其他申请")
         db.execute("INSERT INTO model_slots VALUES(?,?,?)", (slot, stage, now + 120))
     context = _media.set(
         (database, stage) if stage in ("media", "media_replay") else None
@@ -165,7 +175,7 @@ def generate(alias, prompt, choices, usage, opener=open_local):
 def _generate(alias, prompt, choices, usage, opener):
     items = routes().get(alias, [{"protocol": "ollama", "model": alias}])
     refused = []
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + route_guard.policy()["timeout_seconds"]
     for item in items:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
@@ -175,6 +185,8 @@ def _generate(alias, prompt, choices, usage, opener):
                 decision, (n_in, n_out) = decode(
                     item["protocol"], json.load(response), choices
                 )
+        except TimeoutError as exc:
+            raise ModelTimeout("模型响应超时") from exc
         except HTTPError as exc:
             exc.close()
             if exc.code not in (404, 429):
@@ -192,6 +204,8 @@ def _generate(alias, prompt, choices, usage, opener):
             ValueError,
         ) as exc:
             raise ModelError("模型结果无法确认，停止切换") from exc
+        if time.monotonic() > deadline:
+            raise ModelTimeout("模型响应超过时限，停止切换")
         if usage is not None:
             usage.append(
                 {

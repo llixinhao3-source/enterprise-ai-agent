@@ -1,0 +1,22 @@
+[
+ ["support","接待室打印机无法进纸，请安排报修。",["ticket"]],
+ ["support","前台电脑反复死机，请开维修单并另存沟通笔记。",["ticket","note"]],
+ ["support","教室投影仪画面模糊，请报修。",["ticket"]],
+ ["support","电脑故障时怎么联系维修人员？",null],
+ ["support","大厅打印机已经修好，取消报修。",null],
+ ["training","消防培训结束了，请保存培训记录。",["note"]],
+ ["training","礼仪课程已完成，请归档并统计总数。",["note","report"]],
+ ["training","请整理本次安全培训记录。",["note"]],
+ ["training","课程资料如何归档？",null],
+ ["training","新员工培训记录先别保存。",null],
+ ["operations","请保存周二例会纪要，主题是值班轮换。",["note"]],
+ ["operations","周日盘点复盘请记录并统计数量。",["note","report"]],
+ ["operations","请归档周四的项目复盘纪要。",["note"]],
+ ["operations","周一会议纪要怎么保存？",null],
+ ["operations","周六盘点记录暂时不用保存。",null],
+ ["logistics","运单 R817 到货延误，请登记异常。",["shipment"]],
+ ["logistics","退货包裹破损，请登记并建跟进工单。",["shipment","ticket"]],
+ ["logistics","快递延误请登记，另存客户沟通笔记。",["shipment","note"]],
+ ["logistics","包裹外箱破损如何登记？",null],
+ ["logistics","这批货没有延误，无需登记。",null]
+]

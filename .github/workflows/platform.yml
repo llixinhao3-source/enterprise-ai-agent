@@ -30,8 +30,21 @@ jobs:
           echo "REPORT_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
           export REPORT_PASSWORD=validation
           docker compose -f compose.v8.yaml config --quiet
-      - name: Start five services
-        run: docker compose -f compose.v8.yaml up -d --build
+      - name: Measure image build and service readiness
+        run: |
+          start=$(date +%s)
+          docker compose -f compose.v8.yaml build
+          built=$(date +%s)
+          docker compose -f compose.v8.yaml up -d --no-build
+          python3 - <<'PYTHON'
+          import sys
+          sys.path.insert(0, "platform")
+          from smoke import wait
+          assert 'id="app"' in wait("http://127.0.0.1:8080")
+          wait("http://127.0.0.1:8000/library/operations/files")
+          PYTHON
+          ready=$(date +%s)
+          echo "Image build $((built-start)) s · Compose up to web and library readiness $((ready-built)) s" >> "$GITHUB_STEP_SUMMARY"
       - name: Submit and review monthly reports
         run: python3 platform/smoke.py http://127.0.0.1:8080 http://127.0.0.1:8000
       - name: Check recovery with PostgreSQL and Redis

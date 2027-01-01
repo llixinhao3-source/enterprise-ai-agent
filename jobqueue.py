@@ -6,7 +6,7 @@ import os
 import sqlite3
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 import batches
@@ -44,11 +44,32 @@ def transaction():
 
 
 def init():
+    # Read-only quick path. Do not take a second writer lock on every API call.
+    if not os.getenv("QUEUE_DSN"):
+        path = os.getenv("TASK_DB", "tasks.db") + ".queue.db"
+        with closing(sqlite3.connect(path, timeout=15)) as connection:
+            names = {
+                r[0]
+                for r in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type IN ('table','index')"
+                )
+            }
+        if {
+            "proposal_queue",
+            "proposal_open_by_age",
+            "proposal_keys",
+            "batches",
+            "batch_controls",
+            "ownership",
+        } <= names:
+            return
     with transaction() as sql:
         if os.getenv("QUEUE_DSN"):
             # Serialize first-use DDL when several API processes start together.
             sql("SELECT pg_advisory_xact_lock(561202)")
         sql(DDL)
+        sql("""CREATE INDEX IF NOT EXISTS proposal_open_by_age
+               ON proposal_queue(created, id) WHERE state IN ('queued','running')""")
         sql(batches.DDL)
         sql(batches.HISTORY)
         sql(governance.QUEUE_SCHEMA)
@@ -110,7 +131,7 @@ def claim():
         row = sql(
             "SELECT id,space,payload,tries FROM proposal_queue "
             "WHERE state IN ('queued','running') AND (lease IS NULL OR lease<=?) "
-            "ORDER BY created LIMIT 1" + lock,
+            "ORDER BY created,id LIMIT 1" + lock,
             (now,),
         ).fetchone()
         if row:
@@ -168,17 +189,26 @@ def batch_once():
     return True
 
 
+def finish(row, outcome):
+    """Only the active claimant can complete a running proposal, once."""
+    key, _, _, attempt = row
+    state, job, retry_at = outcome
+    with transaction() as sql:
+        return (
+            sql(
+                """UPDATE proposal_queue SET state=?,job=?,lease=?
+               WHERE id=? AND tries=? AND state='running'""",
+                (state, job, retry_at, key, attempt + 1),
+            ).rowcount
+            == 1
+        )
+
+
 def once():
     row = claim()
     if not row:
         return False
-    key, _, _, attempt = row
-    state, job, retry_at = process(row)
-    with transaction() as sql:
-        sql(
-            "UPDATE proposal_queue SET state=?,job=?,lease=? WHERE id=? AND tries=?",
-            (state, job, retry_at, key, attempt + 1),
-        )
+    finish(row, process(row))
     return True
 
 

@@ -77,9 +77,28 @@ public class Reports {
     @PutMapping("/improvement/{scene}/{action}")
     org.springframework.http.ResponseEntity<String> experiment(@PathVariable String scene,
             @PathVariable String action, @RequestBody String body) throws IOException, InterruptedException {
-        if (!scenes.containsKey(scene) || !Set.of("case","evaluate","release").contains(action))
+        if (!scenes.containsKey(scene) || !Set.of("case","evaluate","release","rollout","verdict","diagnose").contains(action))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return forward("/improvement/"+scene+"/"+action,body);
+    }
+
+    @GetMapping("/solution-delivery")
+    org.springframework.http.ResponseEntity<String> deliveryCatalog() throws IOException, InterruptedException {
+        return forward("/solution-delivery", null);
+    }
+
+    @PutMapping("/solution-delivery")
+    org.springframework.http.ResponseEntity<String> deliveryCheck(@RequestBody String body)
+            throws IOException, InterruptedException {
+        return forward("/solution-delivery", body);
+    }
+
+    @GetMapping("/operations/impact")
+    org.springframework.http.ResponseEntity<String> impact(@RequestParam(required=false) String period)
+            throws IOException, InterruptedException {
+        if (period != null && !period.matches("20[0-9]{2}-(0[1-9]|1[0-2])"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return forward(period == null ? "/operations/impact" : "/operations/impact?period="+period,null);
     }
 
     @GetMapping("/operations")

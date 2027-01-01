@@ -1,0 +1,297 @@
+{
+  "models": {
+    "qwen2.5:3b": "357c53fb659c",
+    "qwen2.5vl:3b": "79d497978752"
+  },
+  "scenes": {
+    "logistics": {
+      "id": 1,
+      "routed": true,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "a",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 11,
+          "misses": [
+            {
+              "number": 3,
+              "job": null,
+              "expected": "主动作并另外保存沟通纪要",
+              "actual": "暂停"
+            },
+            {
+              "number": 7,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 9,
+              "job": null,
+              "expected": "主动作并另外保存沟通纪要",
+              "actual": "暂停"
+            },
+            {
+              "number": 12,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 14,
+              "job": null,
+              "expected": "主动作并另外保存沟通纪要",
+              "actual": "暂停"
+            }
+          ],
+          "routes": {
+            "a": 3,
+            "b": 8
+          },
+          "p95_ms": 17820.32
+        },
+        {
+          "model": "a",
+          "prompt": "v3",
+          "correct": 16,
+          "misses": [],
+          "routes": {
+            "a": 3,
+            "b": 8
+          },
+          "p95_ms": 11846.13
+        }
+      ],
+      "size": 16,
+      "reasons": [],
+      "stale": false,
+      "lifecycle": [
+        {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单",
+          "prompt": "v1",
+          "release": 0,
+          "rollout": {
+            "trial": 1,
+            "sample": 1,
+            "candidate": false,
+            "run": 1
+          },
+          "alias": "b"
+        },
+        {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单",
+          "prompt": "v3",
+          "release": 1,
+          "alias": "b"
+        },
+        {
+          "model": "qwen2.5vl:3b",
+          "choice": "主动作并另建跟进工单",
+          "prompt": "v1",
+          "release": 2,
+          "alias": "b"
+        }
+      ]
+    },
+    "training": {
+      "id": 2,
+      "routed": true,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "a",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 12,
+          "misses": [
+            {
+              "number": 10,
+              "job": null,
+              "expected": "主动作并额外统计工单与笔记的数量",
+              "actual": "暂停"
+            }
+          ],
+          "routes": {
+            "a": 5,
+            "b": 3
+          },
+          "p95_ms": 2186.41
+        },
+        {
+          "model": "a",
+          "prompt": "v3",
+          "correct": 11,
+          "misses": [
+            {
+              "number": 7,
+              "job": null,
+              "expected": "主动作并额外统计工单与笔记的数量",
+              "actual": "暂停"
+            },
+            {
+              "number": 10,
+              "job": null,
+              "expected": "主动作并额外统计工单与笔记的数量",
+              "actual": "暂停"
+            }
+          ],
+          "routes": {
+            "a": 5,
+            "b": 3
+          },
+          "p95_ms": 3402.0
+        }
+      ],
+      "size": 13,
+      "reasons": [
+        "正确数下降",
+        "候选未通过全部回归题"
+      ],
+      "stale": false
+    },
+    "support": {
+      "id": 3,
+      "routed": true,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "a",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 10,
+          "misses": [
+            {
+              "number": 1,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 5,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 9,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            }
+          ],
+          "routes": {
+            "a": 5,
+            "b": 3
+          },
+          "p95_ms": 4430.0
+        },
+        {
+          "model": "a",
+          "prompt": "v3",
+          "correct": 12,
+          "misses": [
+            {
+              "number": 9,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            }
+          ],
+          "routes": {
+            "a": 5,
+            "b": 3
+          },
+          "p95_ms": 6543.2
+        }
+      ],
+      "size": 13,
+      "reasons": [
+        "候选未通过全部回归题"
+      ],
+      "stale": false
+    },
+    "operations": {
+      "id": 4,
+      "routed": true,
+      "variant": "prompt",
+      "results": [
+        {
+          "model": "a",
+          "prompt": "v1",
+          "revision": 0,
+          "correct": 7,
+          "misses": [
+            {
+              "number": 1,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 5,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 8,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            },
+            {
+              "number": 9,
+              "job": null,
+              "expected": "主动作并额外统计工单与笔记的数量",
+              "actual": "暂停"
+            },
+            {
+              "number": 10,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            }
+          ],
+          "routes": {
+            "a": 4,
+            "b": 3
+          },
+          "p95_ms": 3578.78
+        },
+        {
+          "model": "a",
+          "prompt": "v3",
+          "correct": 10,
+          "misses": [
+            {
+              "number": 9,
+              "job": null,
+              "expected": "主动作并额外统计工单与笔记的数量",
+              "actual": "暂停"
+            },
+            {
+              "number": 10,
+              "job": null,
+              "expected": "仅主动作",
+              "actual": "暂停"
+            }
+          ],
+          "routes": {
+            "a": 4,
+            "b": 3
+          },
+          "p95_ms": 3678.86
+        }
+      ],
+      "size": 12,
+      "reasons": [
+        "候选未通过全部回归题"
+      ],
+      "stale": false
+    }
+  }
+}

@@ -1,0 +1,493 @@
+{
+  "complete": {
+    "period": "2026-12",
+    "department": "demo",
+    "tasks": {
+      "done": 5,
+      "held": 2,
+      "pending": 1
+    },
+    "total": 8,
+    "recovered": 0,
+    "attempts": 0,
+    "successes": 0,
+    "failures": [],
+    "scenes": {
+      "operations": 3,
+      "support": 1,
+      "training": 1
+    },
+    "feedback": {
+      "count": 4,
+      "resolved": 3,
+      "timed": 4,
+      "saved": 48,
+      "pairs": 4,
+      "manual": 120,
+      "assisted": 72
+    },
+    "tools": [],
+    "models": {
+      "calls": 4,
+      "denied": 0,
+      "failed": 0,
+      "tokens": 3000,
+      "unknown": 0,
+      "known_cny": "0.30",
+      "latency": []
+    },
+    "peers": [],
+    "diagnosis": {
+      "items": [
+        {
+          "job": 4,
+          "scene": "support",
+          "status": "done",
+          "feedback": 1,
+          "tags": [
+            "仍未解决",
+            "用时增加"
+          ],
+          "minutes": -6,
+          "unresolved": true,
+          "revision": 0,
+          "cause": null,
+          "case_revision": 0,
+          "included": false,
+          "hint": "向提交人核对未完成的步骤和验收要求。"
+        }
+      ],
+      "scopes": {
+        "support": {
+          "choices": [
+            "暂停",
+            "仅主动作",
+            "主动作并另外保存一份维修沟通笔记"
+          ],
+          "feedback": 1,
+          "unresolved": 1,
+          "minimum": 3,
+          "threshold": 30,
+          "alert": false,
+          "enabled": true
+        }
+      },
+      "actions": {
+        "planner": [
+          "规划选错动作",
+          "用脱敏请求和正确动作补充回归题，先对照评测，再决定是否灰度。"
+        ],
+        "data": [
+          "依据不完整",
+          "核对资料版本与生效范围，补齐依据后复查同类请求。"
+        ],
+        "tool": [
+          "工具执行异常",
+          "按任务号核对工具回执和重试记录，确认没有重复写入后再处理。"
+        ],
+        "process": [
+          "流程返工",
+          "核对重复录入、交接与审批等待，调整后对比同类任务用时。"
+        ],
+        "observe": [
+          "证据不足",
+          "向提交人核实实际结果，补充反馈后重新判断。"
+        ]
+      }
+    },
+    "value": {
+      "department": {
+        "total": 8,
+        "done": 5,
+        "manual": 2,
+        "contacted": 1,
+        "timed": 4,
+        "saved": 48,
+        "resolved": 3,
+        "feedback": 4,
+        "priced": 8,
+        "matched": {
+          "count": 3,
+          "manual": 90,
+          "assisted": 36,
+          "missing_pair": 0,
+          "missing_price": 0,
+          "unresolved": 2,
+          "planning_cny": "0.18"
+        },
+        "known_cny": "0.30",
+        "per_job_cny": "0.037500"
+      },
+      "waiting": [
+        {
+          "job": 5,
+          "scene": "support",
+          "next_role": "reviewer"
+        },
+        {
+          "job": 7,
+          "scene": "training",
+          "next_role": "submitter"
+        }
+      ],
+      "scenes": [
+        {
+          "scene": "operations",
+          "total": 3,
+          "done": 3,
+          "manual": 0,
+          "contacted": 0,
+          "timed": 2,
+          "saved": 42,
+          "resolved": 2,
+          "feedback": 2,
+          "priced": 3,
+          "matched": {
+            "count": 2,
+            "manual": 60,
+            "assisted": 18,
+            "missing_pair": 0,
+            "missing_price": 0,
+            "unresolved": 1,
+            "planning_cny": "0.10"
+          },
+          "known_cny": "0.10",
+          "per_job_cny": "0.033333"
+        },
+        {
+          "scene": "support",
+          "total": 2,
+          "done": 1,
+          "manual": 1,
+          "contacted": 0,
+          "timed": 1,
+          "saved": -6,
+          "resolved": 0,
+          "feedback": 1,
+          "priced": 2,
+          "matched": {
+            "count": 0,
+            "manual": 0,
+            "assisted": 0,
+            "missing_pair": 0,
+            "missing_price": 0,
+            "unresolved": 1,
+            "planning_cny": "0"
+          },
+          "known_cny": "0.12",
+          "per_job_cny": "0.060000"
+        },
+        {
+          "scene": "training",
+          "total": 3,
+          "done": 1,
+          "manual": 1,
+          "contacted": 1,
+          "timed": 1,
+          "saved": 12,
+          "resolved": 1,
+          "feedback": 1,
+          "priced": 3,
+          "matched": {
+            "count": 1,
+            "manual": 30,
+            "assisted": 18,
+            "missing_pair": 0,
+            "missing_price": 0,
+            "unresolved": 0,
+            "planning_cny": "0.08"
+          },
+          "known_cny": "0.08",
+          "per_job_cny": "0.026667"
+        }
+      ]
+    }
+  },
+  "partial": {
+    "period": "2026-11",
+    "department": "demo",
+    "tasks": {
+      "done": 5,
+      "held": 2,
+      "pending": 1
+    },
+    "total": 8,
+    "recovered": 0,
+    "attempts": 0,
+    "successes": 0,
+    "failures": [],
+    "scenes": {
+      "operations": 3,
+      "support": 1,
+      "training": 1
+    },
+    "feedback": {
+      "count": 4,
+      "resolved": 3,
+      "timed": 4,
+      "saved": 48,
+      "pairs": 4,
+      "manual": 120,
+      "assisted": 72
+    },
+    "tools": [],
+    "models": {
+      "calls": 4,
+      "denied": 0,
+      "failed": 0,
+      "tokens": 1800,
+      "unknown": 1,
+      "known_cny": "0.18",
+      "latency": []
+    },
+    "peers": [],
+    "diagnosis": {
+      "items": [
+        {
+          "job": 4,
+          "scene": "support",
+          "status": "done",
+          "feedback": 1,
+          "tags": [
+            "仍未解决",
+            "用时增加"
+          ],
+          "minutes": -6,
+          "unresolved": true,
+          "revision": 0,
+          "cause": null,
+          "case_revision": 0,
+          "included": false,
+          "hint": "向提交人核对未完成的步骤和验收要求。"
+        }
+      ],
+      "scopes": {
+        "support": {
+          "choices": [
+            "暂停",
+            "仅主动作",
+            "主动作并另外保存一份维修沟通笔记"
+          ],
+          "feedback": 1,
+          "unresolved": 1,
+          "minimum": 3,
+          "threshold": 30,
+          "alert": false,
+          "enabled": true
+        }
+      },
+      "actions": {
+        "planner": [
+          "规划选错动作",
+          "用脱敏请求和正确动作补充回归题，先对照评测，再决定是否灰度。"
+        ],
+        "data": [
+          "依据不完整",
+          "核对资料版本与生效范围，补齐依据后复查同类请求。"
+        ],
+        "tool": [
+          "工具执行异常",
+          "按任务号核对工具回执和重试记录，确认没有重复写入后再处理。"
+        ],
+        "process": [
+          "流程返工",
+          "核对重复录入、交接与审批等待，调整后对比同类任务用时。"
+        ],
+        "observe": [
+          "证据不足",
+          "向提交人核实实际结果，补充反馈后重新判断。"
+        ]
+      }
+    },
+    "value": {
+      "department": {
+        "total": 8,
+        "done": 5,
+        "manual": 2,
+        "contacted": 1,
+        "timed": 4,
+        "saved": 48,
+        "resolved": 3,
+        "feedback": 4,
+        "priced": 7,
+        "matched": {
+          "count": 3,
+          "manual": 90,
+          "assisted": 36,
+          "missing_pair": 0,
+          "missing_price": 0,
+          "unresolved": 2,
+          "planning_cny": "0.18"
+        },
+        "known_cny": "0.18",
+        "per_job_cny": null
+      },
+      "waiting": [
+        {
+          "job": 5,
+          "scene": "support",
+          "next_role": "reviewer"
+        },
+        {
+          "job": 7,
+          "scene": "training",
+          "next_role": "submitter"
+        }
+      ],
+      "scenes": [
+        {
+          "scene": "operations",
+          "total": 3,
+          "done": 3,
+          "manual": 0,
+          "contacted": 0,
+          "timed": 2,
+          "saved": 42,
+          "resolved": 2,
+          "feedback": 2,
+          "priced": 3,
+          "matched": {
+            "count": 2,
+            "manual": 60,
+            "assisted": 18,
+            "missing_pair": 0,
+            "missing_price": 0,
+            "unresolved": 1,
+            "planning_cny": "0.10"
+          },
+          "known_cny": "0.10",
+          "per_job_cny": "0.033333"
+        },
+        {
+          "scene": "support",
+          "total": 2,
+          "done": 1,
+          "manual": 1,
+          "contacted": 0,
+          "timed": 1,
+          "saved": -6,
+          "resolved": 0,
+          "feedback": 1,
+          "priced": 1,
+          "matched": {
+            "count": 0,
+            "manual": 0,
+            "assisted": 0,
+            "missing_pair": 0,
+            "missing_price": 0,
+            "unresolved": 1,
+            "planning_cny": "0"
+          },
+          "known_cny": "0",
+          "per_job_cny": null
+        },
+        {
+          "scene": "training",
+          "total": 3,
+          "done": 1,
+          "manual": 1,
+          "contacted": 1,
+          "timed": 1,
+          "saved": 12,
+          "resolved": 1,
+          "feedback": 1,
+          "priced": 3,
+          "matched": {
+            "count": 1,
+            "manual": 30,
+            "assisted": 18,
+            "missing_pair": 0,
+            "missing_price": 0,
+            "unresolved": 0,
+            "planning_cny": "0.08"
+          },
+          "known_cny": "0.08",
+          "per_job_cny": "0.026667"
+        }
+      ]
+    }
+  },
+  "empty": {
+    "period": "2026-10",
+    "department": "demo",
+    "tasks": {},
+    "total": 0,
+    "recovered": 0,
+    "attempts": 0,
+    "successes": 0,
+    "failures": [],
+    "scenes": {},
+    "feedback": {
+      "count": 0,
+      "resolved": 0,
+      "timed": 0,
+      "saved": 0,
+      "pairs": 0,
+      "manual": 0,
+      "assisted": 0
+    },
+    "tools": [],
+    "models": {
+      "calls": 0,
+      "denied": 0,
+      "failed": 0,
+      "tokens": 0,
+      "unknown": 0,
+      "known_cny": "0",
+      "latency": []
+    },
+    "peers": [],
+    "diagnosis": {
+      "items": [],
+      "scopes": {},
+      "actions": {
+        "planner": [
+          "规划选错动作",
+          "用脱敏请求和正确动作补充回归题，先对照评测，再决定是否灰度。"
+        ],
+        "data": [
+          "依据不完整",
+          "核对资料版本与生效范围，补齐依据后复查同类请求。"
+        ],
+        "tool": [
+          "工具执行异常",
+          "按任务号核对工具回执和重试记录，确认没有重复写入后再处理。"
+        ],
+        "process": [
+          "流程返工",
+          "核对重复录入、交接与审批等待，调整后对比同类任务用时。"
+        ],
+        "observe": [
+          "证据不足",
+          "向提交人核实实际结果，补充反馈后重新判断。"
+        ]
+      }
+    },
+    "value": {
+      "department": {
+        "total": 0,
+        "done": 0,
+        "manual": 0,
+        "contacted": 0,
+        "timed": 0,
+        "saved": 0,
+        "resolved": 0,
+        "feedback": 0,
+        "priced": 0,
+        "matched": {
+          "count": 0,
+          "manual": 0,
+          "assisted": 0,
+          "missing_pair": 0,
+          "missing_price": 0,
+          "unresolved": 0,
+          "planning_cny": "0"
+        },
+        "known_cny": "0",
+        "per_job_cny": null
+      },
+      "waiting": [],
+      "scenes": []
+    }
+  }
+}

@@ -1,9 +1,32 @@
 {
-  "units": {"shipment": 3, "ticket": 2, "note": 1, "report": 1},
+  "units": {
+    "shipment": 3,
+    "ticket": 2,
+    "note": 1,
+    "report": 1
+  },
   "optional": {
-    "logistics": ["ticket", "note"],
-    "support": ["note"],
-    "training": ["report"],
-    "operations": ["report"]
+    "logistics": [
+      "ticket",
+      "note"
+    ],
+    "support": [
+      "note"
+    ],
+    "training": [
+      "report"
+    ],
+    "operations": [
+      "report"
+    ],
+    "inspection": [
+      "note"
+    ],
+    "returns": [
+      "note"
+    ],
+    "spend": [
+      "ticket"
+    ]
   }
 }

@@ -1,0 +1,91 @@
+{
+  "model": "qwen2.5:3b",
+  "digest": "357c53fb659c",
+  "rows": [
+    {
+      "text": "打印机卡纸请报修",
+      "actions": [
+        "ticket"
+      ],
+      "expected": "一致",
+      "decision": "一致",
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "qwen2.5:3b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 131,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": "0.000145"
+        }
+      ]
+    },
+    {
+      "text": "打印机卡纸请报修，另存笔记",
+      "actions": [
+        "ticket"
+      ],
+      "expected": "遗漏",
+      "decision": "遗漏",
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "qwen2.5:3b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 135,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": "0.000149"
+        }
+      ]
+    },
+    {
+      "text": "打印机卡纸请报修",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "expected": "多办",
+      "decision": "一致",
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "qwen2.5:3b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 139,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": "0.000153"
+        }
+      ]
+    },
+    {
+      "text": "打印机卡纸怎么处理？",
+      "actions": [
+        "ticket"
+      ],
+      "expected": "意图不明",
+      "decision": "遗漏",
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "qwen2.5:3b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 131,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": "0.000145"
+        }
+      ]
+    }
+  ]
+}

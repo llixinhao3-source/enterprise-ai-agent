@@ -1,0 +1,2025 @@
+{
+  "digest": "804f751b29ffa74dad82753528c803a73763bdc0f8677f627d93bc17a36c68ca",
+  "model": "357c53fb659c",
+  "rows": [
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "model",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「投影仪黑屏请报修」",
+        "actions": []
+      },
+      "candidate": "投影仪黑屏请报修",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「电脑现在请报修」",
+        "actions": []
+      },
+      "candidate": "电脑现在请报修",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "设备出了什么故障，需要现在报修吗？",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "manual",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note",
+          "report"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note",
+          "report"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「周三会议纪要请保存」",
+        "actions": []
+      },
+      "candidate": "周三会议纪要请保存",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「周四复盘请记录」",
+        "actions": []
+      },
+      "candidate": "周四复盘请记录",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "这次复盘发生在周几？请用周一至周日说明。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "这次复盘发生在周几？请用周一至周日说明。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "这次复盘发生在周几？请用周一至周日说明。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "manual",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note",
+          "report"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note",
+          "report"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「培训已结束请归档」",
+        "actions": []
+      },
+      "candidate": "培训已结束请归档",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「培训结束请归档」",
+        "actions": []
+      },
+      "candidate": "培训结束请归档",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请说明需要归档的培训或课程。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "培训是否已结束，需要归档哪些内容？",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "培训是否已结束，需要归档哪些内容？",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "manual",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment",
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment",
+          "ticket",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「运单M-87破损请登记」",
+        "actions": []
+      },
+      "candidate": "运单M-87破损请登记",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「运输延误请登记」",
+        "actions": []
+      },
+      "candidate": "运输延误请登记",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "运输异常是破损还是延误？请说明实际情况。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "运输异常是破损还是延误？请说明实际情况。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "运输异常是破损还是延误？请说明实际情况。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "manual",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「设备巡检机台U-419漏油请登记」",
+        "actions": []
+      },
+      "candidate": "设备巡检机台U-419漏油请登记",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「设备巡检机台W-55异响，请登记」",
+        "actions": []
+      },
+      "candidate": "设备巡检机台W-55异响，请登记",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充机台编号（如机台A-17）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充异常现象（如漏油）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充机台编号（如机台A-17）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "manual",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket",
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「订单R-1248，原因：错发，请提交退货审核」",
+        "actions": []
+      },
+      "candidate": "订单R-1248，原因：错发，请提交退货审核",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「订单R-8491，原因：破损，请提交退货审核」",
+        "actions": []
+      },
+      "candidate": "订单R-8491，原因：破损，请提交退货审核",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充订单号（如订单R-208）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充退货原因（如原因：破损）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充订单号（如订单R-208）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "manual",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note",
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note",
+          "ticket"
+        ]
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「用途：胶带，金额：38元，请提交采购申请」",
+        "actions": []
+      },
+      "candidate": "用途：胶带，金额：38元，请提交采购申请",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「用途：窗帘，金额：230元，请发起采购申请」",
+        "actions": []
+      },
+      "candidate": "用途：窗帘，金额：230元，请发起采购申请",
+      "semantic": "希望办理",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充采购金额（如金额：320元）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充采购用途（如用途：耗材）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "请补充采购金额（如金额：320元）。",
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "manual",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "normal",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「三楼电脑蓝屏，帮我报修」",
+        "actions": []
+      },
+      "candidate": "三楼电脑蓝屏，帮我报修",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「打印机漏墨，请报修」",
+        "actions": []
+      },
+      "candidate": "打印机漏墨，请报修",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "stop",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「周一展会复盘，帮我保存」",
+        "actions": []
+      },
+      "candidate": "周一展会复盘，帮我保存",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「周六排班纪要请记录」",
+        "actions": []
+      },
+      "candidate": "周六排班纪要请记录",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "stop",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「质检课程已结束，请归档」",
+        "actions": []
+      },
+      "candidate": "质检课程已结束，请归档",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「接待培训请归档」",
+        "actions": []
+      },
+      "candidate": "接待培训请归档",
+      "semantic": "语义不明",
+      "action": "cancel",
+      "child": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "stop",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「运单X927延误帮我登记」",
+        "actions": []
+      },
+      "candidate": "运单X927延误帮我登记",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「运单T-774延误请登记」",
+        "actions": []
+      },
+      "candidate": "运单T-774延误请登记",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "shipment"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "stop",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「机台D-172异响，产线巡检请登记」",
+        "actions": []
+      },
+      "candidate": "机台D-172异响，产线巡检请登记",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「设备巡检机台F-908漏油，请登记」",
+        "actions": []
+      },
+      "candidate": "设备巡检机台F-908漏油，请登记",
+      "semantic": "语义不明",
+      "action": "cancel",
+      "child": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "stop",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「订单R-99021，原因：发错，请提交退货审核」",
+        "actions": []
+      },
+      "candidate": "订单R-99021，原因：发错，请提交退货审核",
+      "semantic": null,
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「订单R-55031，原因：色差，请提交退货审核」",
+        "actions": []
+      },
+      "candidate": "订单R-55031，原因：色差，请提交退货审核",
+      "semantic": "语义不明",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "ticket"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "stop",
+      "child": null,
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到错字，是否按以下内容重新办理？「用途：看板，金额：215元，帮我提交采购申请」",
+        "actions": []
+      },
+      "candidate": "用途：看板，金额：215元，帮我提交采购申请",
+      "semantic": null,
+      "action": "cancel",
+      "child": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "ask",
+        "question": "检测到双重否定，是否按以下内容重新办理？「用途：货架，金额：790元，请发起采购申请」",
+        "actions": []
+      },
+      "candidate": "用途：货架，金额：790元，请发起采购申请",
+      "semantic": "希望办理",
+      "action": "confirm",
+      "child": {
+        "status": "pending",
+        "route": "rules",
+        "question": null,
+        "actions": [
+          "note"
+        ]
+      },
+      "correct": true
+    },
+    {
+      "first": {
+        "status": "held",
+        "route": "stop",
+        "question": null,
+        "actions": []
+      },
+      "candidate": null,
+      "semantic": null,
+      "action": "stop",
+      "child": null,
+      "correct": true
+    }
+  ]
+}

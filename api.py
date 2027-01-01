@@ -6,18 +6,24 @@ from fastapi import APIRouter, Depends, FastAPI, Header, Query
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, StrictBool
 
+import agent_catalog
 import batches
 import budget
+import canary
 import dashboard
 import data_center
 import delivery_queue
+import diagnosis
 import document_analysis
 import employee
 import file_tools
 import governance
 import handoff
+import handover
+import impact
 import improvement
 import jobqueue
+import learning
 import library
 import media_release
 import model_checks
@@ -29,8 +35,10 @@ import planning
 import production
 import quality
 import resource_center
+import route_guard
 import sample_documents
 import service as s
+import strategy
 import tool_gateway
 import triage
 import workflows
@@ -99,6 +107,12 @@ def configure_budget(body: BudgetPolicy, actor: Actor):
         return budget.configure(db, body.expected, body.limit_cny, body.reserve_cny)
 
 
+@app.exception_handler(route_guard.Blocked)
+async def inference_blocked(request, error):
+    return JSONResponse({"detail": str(error)}, status_code=429,
+                        headers={"Retry-After": str(error.retry_after)})
+
+
 @app.exception_handler(model_gateway.Busy)
 async def media_busy(request, error):
     return JSONResponse({"detail": str(error)}, status_code=429)
@@ -126,10 +140,45 @@ def inbox(actor: Actor, before: int | None = None):
 
 
 class Routing(BaseModel):
+    complex: StrictBool = False
     expected: int = Field(ge=0)
     enabled: StrictBool
     direct: list[str]
     pause: list[str]
+
+
+class IntentReport(BaseModel, extra="forbid"):
+    label: Literal["missed","false_pending","missing_step","question","correct"]
+
+
+@router.post("/jobs/{job}/intent-report")
+def report_intent(job:int, body:IntentReport, actor:Actor):
+    require(actor,"submitter")
+    with s.database() as db:
+        return learning.report(db,job,body.label)
+
+
+@router.get("/learning/{scene}")
+def learning_state(scene:str,actor:Actor,job:int|None=None):
+    if actor not in ("reviewer","admin"):
+        require(actor,"admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return learning.state(db,scene) if job is None else learning.preview(db,scene,job)
+
+
+class PhraseDecision(BaseModel,extra="forbid"):
+    action:Literal["approve","publish","rollback"]
+    revision:int=Field(ge=0,strict=True)
+    job:int|None=None
+    token:str|None=None
+
+
+@router.put("/learning/{scene}")
+def decide_phrase(scene:str,body:PhraseDecision,actor:Actor):
+    require(actor,"reviewer" if body.action=="approve" else "admin")
+    with s.database() as db:
+        return learning.change(db,scene,**body.model_dump())
 
 
 @router.get("/routing/{scenario}")
@@ -139,6 +188,27 @@ def routing(scenario: str, actor: Actor):
         raise ValueError("未知场景")
     with s.database() as db:
         return triage.current(db, scenario)
+
+
+@router.post("/routing/{scenario}/preview")
+def preview_routing(scenario: str, body: Routing, actor: Actor):
+    require(actor,"admin")
+    if scenario not in s.SCENARIOS:
+        raise ValueError("未知场景")
+    with s.database() as db:
+        previous=triage.current(db,scenario)
+        if previous["revision"]!=body.expected:
+            raise ValueError("规则版本已变化，请重新加载")
+    config=triage.candidate(body.enabled,body.direct,body.pause,body.complex)
+    return strategy.replay(scenario,previous,{**config,"revision":body.expected+1})
+
+
+@router.get("/routing/{scenario}/advice")
+def routing_advice(scenario: str, actor: Actor):
+    require(actor, "admin")
+    if scenario not in s.SCENARIOS:
+        raise ValueError("未知场景")
+    return strategy.recommendations(scenario)
 
 
 @router.put("/routing/{scenario}")
@@ -335,7 +405,7 @@ def resources(actor: Actor):
     require(actor, "admin")
     with s.database() as db:
         db.execute("BEGIN")
-        return resource_center.summary(db)
+        return {**resource_center.summary(db), "inference": route_guard.snapshot(db)}
 
 
 @router.put("/resources/{subject}")
@@ -357,6 +427,22 @@ class RegressionCase(BaseModel, extra="forbid"):
     revision: int = Field(ge=0, strict=True)
     text: str = Field(max_length=240)
     expected: str = Field(max_length=128)
+
+
+class Diagnosis(RegressionCase):
+    period: str = Field(pattern=r"^20[0-9]{2}-(0[1-9]|1[0-2])$")
+    status: Literal["done", "failed"]
+    feedback: int = Field(ge=0, strict=True)
+    case_revision: int = Field(ge=0, strict=True)
+    cause: str = Field(max_length=32)
+
+
+@router.put("/improvement/{scene}/diagnose")
+def diagnose(scene: str, body: Diagnosis, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        diagnosis.review(db, scene, **body.model_dump())
+    return {"saved": True}
 
 
 class Comparison(BaseModel, extra="forbid"):
@@ -400,6 +486,43 @@ def change_planner(scene: str, body: PlannerRelease, actor: Actor):
     return improvement_info(scene,actor)
 
 
+class Rollout(BaseModel, extra="forbid"):
+    action: Literal["start","stop"]
+    trial: int | None = Field(default=None, gt=0, strict=True)
+    run: int | None = Field(default=None, gt=0, strict=True)
+    percent: int = Field(default=0, ge=0, le=99, strict=True)
+
+
+class Verdict(BaseModel, extra="forbid"):
+    trial: int = Field(gt=0, strict=True)
+    sample: int = Field(gt=0, strict=True)
+    expected: str = Field(max_length=128)
+
+
+@router.put("/improvement/{scene}/rollout")
+def change_rollout(scene: str, body: Rollout, actor: Actor):
+    require(actor,"admin")
+    with s.database() as db:
+        canary.change(db,scene,**body.model_dump())
+    return improvement_info(scene,actor)
+
+
+@router.put("/improvement/{scene}/verdict")
+def review_rollout(scene: str, body: Verdict, actor: Actor):
+    require(actor,"admin")
+    with s.database() as db:
+        canary.review(db,scene,**body.model_dump())
+    return improvement_info(scene,actor)
+
+
+@router.get("/operations/impact")
+def department_impact(actor: Actor, period: str | None = Query(default=None, pattern=r"^20[0-9]{2}-(0[1-9]|1[0-2])$")):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return impact.report(db, period or budget.month())
+
+
 @router.get("/operations")
 def operations_summary(actor: Actor, period: str | None = Query(default=None, pattern=r"^20[0-9]{2}-(0[1-9]|1[0-2])$")):
     require(actor, "admin")
@@ -436,6 +559,7 @@ def gateways(actor: Actor):
             "SELECT count(*) FROM model_slots WHERE expires>strftime('%s','now')"
         ).fetchone()[0]
         return {
+            "inference": route_guard.snapshot(db),
             "model_policies": {k: model_policy.current(db, k) for k in s.SCENARIOS},
             "model_metrics": model_policy.metrics(db),
             "production_metrics": production.media_metrics(db),
@@ -559,6 +683,52 @@ def overview(actor: Actor):
         }
 
 
+class DeliveryConfig(BaseModel, extra="forbid"):
+    scene: str = Field(max_length=48)
+    expected: int = Field(strict=True, ge=0)
+    action: Literal["check", "save"]
+    extra: list[str] = Field(max_length=4)
+    approvals: int = Field(strict=True, ge=1, le=10)
+    target: int = Field(strict=True, ge=1, le=100)
+    samples: int = Field(strict=True, ge=1, le=10000)
+
+
+@router.get("/solution-delivery")
+def delivery_catalog(actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return handover.catalog(db)
+
+
+@router.put("/solution-delivery")
+def delivery_check(body: DeliveryConfig, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return handover.check(db, **body.model_dump())
+
+
+class AgentRegistration(BaseModel, extra="forbid"):
+    name: str = Field(min_length=1, max_length=40)
+    revision: int = Field(ge=1, strict=True)
+    expected: int = Field(ge=0, strict=True)
+    enabled: StrictBool
+
+
+@router.get("/agents")
+def agents(actor: Actor):
+    with s.database() as db:
+        db.execute("BEGIN")
+        return agent_catalog.catalog(db, actor)
+
+
+@router.put("/agents/{scene}")
+def register_agent(scene: str, body: AgentRegistration, actor: Actor):
+    require(actor, "admin")
+    with s.database() as db:
+        return agent_catalog.register(db, scene, **body.model_dump())
+
+
 class Version(BaseModel):
     expected: int
     restore: int | None = None
@@ -579,7 +749,7 @@ def save_version(scenario: str, body: Version, actor: Actor):
     with s.database() as db:
         if body.restore is not None:
             config = workspace.get(db, scenario, body.restore)
-        s.resolve(scenario, "preview", **config)
+        s.resolve(scenario, "preview", config["extra"], config["branch"])
         return {
             "revision": workspace.save(
                 db, scenario, body.expected, config, body.restore
@@ -630,7 +800,7 @@ def create_batch(
                 config = workspace.get(db, item["scenario"], item["revision"])
             else:
                 config = {"extra": item["extra"], "branch": item["branch"]}
-            s.resolve(item["scenario"], item["text"], **config)
+            s.resolve(item["scenario"], item["text"], config["extra"], config["branch"])
     jobqueue.init()
     with jobqueue.transaction() as sql:
         return batches.create(sql, entries, idempotency_key)
@@ -729,7 +899,19 @@ class Intake(BaseModel, extra="forbid"):
     text: str = Field(min_length=1, max_length=4000)
 
 
+class ResolveReason(BaseModel, extra="forbid"):
+    action: Literal["confirm","edit","cancel"]
+    value: str = Field(default="", max_length=32)
+
+
+@router.post("/jobs/{job}/resolve-reason")
+def resolve_reason(job: int, body: ResolveReason, actor: Actor):
+    require(actor, "submitter")
+    return employee.resolve_reason(job, body.action, body.value.strip())
+
+
 class ConfirmIntake(Intake):
+    confirm_reason: StrictBool = False
     token: str = Field(pattern=r"^[A-Za-z0-9_-]{16,64}$")
     signature: str = Field(pattern=r"^[a-f0-9]{64}$")
 

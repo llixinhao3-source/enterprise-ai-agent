@@ -1,0 +1,305 @@
+{
+  "support": {
+    "options": [
+      {
+        "key": "model",
+        "total": 13,
+        "correct": 10,
+        "calls": 8,
+        "p95": 5032.08,
+        "fee": "0.002995",
+        "reasons": [
+          "正确率不足",
+          "耗时超限"
+        ]
+      },
+      {
+        "key": "hybrid",
+        "total": 13,
+        "correct": 11,
+        "calls": 4,
+        "p95": 828.05,
+        "fee": "0.001277",
+        "reasons": [
+          "正确率不足"
+        ]
+      },
+      {
+        "key": "complex",
+        "total": 13,
+        "correct": 11,
+        "calls": 6,
+        "p95": 29605.62,
+        "fee": "0.002582",
+        "reasons": [
+          "正确率不足",
+          "耗时超限"
+        ]
+      }
+    ],
+    "pick": null,
+    "floor": 0.9,
+    "deadline": 3000,
+    "preview": {
+      "rows": [
+        {
+          "text": "电脑黑屏请报修",
+          "path": "rules",
+          "passed": true
+        },
+        {
+          "text": "打印机故障请报修并另存沟通笔记",
+          "path": "model",
+          "passed": true
+        },
+        {
+          "text": "电脑报修流程是什么？",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "电脑已经恢复，不用报修",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "电脑故障请报修并清空数据",
+          "path": "review",
+          "passed": true
+        }
+      ],
+      "total": 13,
+      "losses": [],
+      "passed": true
+    }
+  },
+  "operations": {
+    "options": [
+      {
+        "key": "model",
+        "total": 12,
+        "correct": 7,
+        "calls": 7,
+        "p95": 979.94,
+        "fee": "0.002768",
+        "reasons": [
+          "正确率不足"
+        ]
+      },
+      {
+        "key": "hybrid",
+        "total": 12,
+        "correct": 11,
+        "calls": 1,
+        "p95": 613.78,
+        "fee": "0.000206",
+        "reasons": []
+      },
+      {
+        "key": "complex",
+        "total": 12,
+        "correct": 10,
+        "calls": 4,
+        "p95": 1928.47,
+        "fee": "0.002147",
+        "reasons": [
+          "正确率不足"
+        ]
+      }
+    ],
+    "pick": "hybrid",
+    "floor": 0.9,
+    "deadline": 3000,
+    "preview": {
+      "rows": [
+        {
+          "text": "周一会议纪要请保存",
+          "path": "rules",
+          "passed": true
+        },
+        {
+          "text": "周三复盘请记录并统计总数",
+          "path": "model",
+          "passed": true
+        },
+        {
+          "text": "周一纪要怎么保存？",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "周五复盘纪要暂不保存",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "周五复盘纪要请保存并公开发布",
+          "path": "review",
+          "passed": true
+        }
+      ],
+      "total": 12,
+      "losses": [
+        {
+          "case": 46,
+          "text": "周日盘点复盘请记录并统计数量。"
+        }
+      ],
+      "passed": false
+    }
+  },
+  "training": {
+    "options": [
+      {
+        "key": "model",
+        "total": 13,
+        "correct": 12,
+        "calls": 8,
+        "p95": 3178.94,
+        "fee": "0.002899",
+        "reasons": [
+          "耗时超限"
+        ]
+      },
+      {
+        "key": "hybrid",
+        "total": 13,
+        "correct": 13,
+        "calls": 1,
+        "p95": 923.47,
+        "fee": "0.000648",
+        "reasons": []
+      },
+      {
+        "key": "complex",
+        "total": 13,
+        "correct": 12,
+        "calls": 3,
+        "p95": 25715.9,
+        "fee": "0.001878",
+        "reasons": [
+          "耗时超限"
+        ]
+      }
+    ],
+    "pick": "hybrid",
+    "floor": 0.9,
+    "deadline": 3000,
+    "preview": {
+      "rows": [
+        {
+          "text": "培训结束请归档",
+          "path": "rules",
+          "passed": true
+        },
+        {
+          "text": "课程结束请归档，并统计记录数量。",
+          "path": "model",
+          "passed": true
+        },
+        {
+          "text": "如何归档培训记录？",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "课程暂不归档",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "培训结束请归档并导出个人信息",
+          "path": "review",
+          "passed": true
+        }
+      ],
+      "total": 13,
+      "losses": [
+        {
+          "case": 41,
+          "text": "礼仪课程已完成，请归档并统计总数。"
+        }
+      ],
+      "passed": false
+    }
+  },
+  "logistics": {
+    "options": [
+      {
+        "key": "model",
+        "total": 16,
+        "correct": 11,
+        "calls": 11,
+        "p95": 1239.61,
+        "fee": "0.006605",
+        "reasons": [
+          "正确率不足"
+        ]
+      },
+      {
+        "key": "hybrid",
+        "total": 16,
+        "correct": 15,
+        "calls": 4,
+        "p95": 1215.64,
+        "fee": "0.002462",
+        "reasons": []
+      },
+      {
+        "key": "complex",
+        "total": 16,
+        "correct": 13,
+        "calls": 9,
+        "p95": 2553.11,
+        "fee": "0.006110",
+        "reasons": [
+          "正确率不足"
+        ]
+      }
+    ],
+    "pick": "hybrid",
+    "floor": 0.9,
+    "deadline": 3000,
+    "preview": {
+      "rows": [
+        {
+          "text": "运输延误请登记",
+          "path": "rules",
+          "passed": true
+        },
+        {
+          "text": "货物破损请登记并开一张跟进工单",
+          "path": "model",
+          "passed": true
+        },
+        {
+          "text": "外箱破损怎么登记？",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "运输没有延误，不登记",
+          "path": "stop",
+          "passed": true
+        },
+        {
+          "text": "外箱破损请登记并作出赔付承诺",
+          "path": "review",
+          "passed": true
+        }
+      ],
+      "total": 16,
+      "losses": [
+        {
+          "case": 29,
+          "text": "运输延误请登记，并保存沟通纪要。"
+        },
+        {
+          "case": 52,
+          "text": "快递延误请登记，另存客户沟通笔记。"
+        }
+      ],
+      "passed": false
+    }
+  }
+}

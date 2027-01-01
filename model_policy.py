@@ -61,6 +61,17 @@ def save(db, scenario, expected, simple, complex_route):
             raise ValueError("请选择两条已登记的模型路由，或同时清空")
     with db:
         db.execute("BEGIN IMMEDIATE")
+        import canary
+        import improvement
+
+        canary.idle(db, scenario)
+        if improvement.active(db, scenario)["revision"]:
+            row = db.execute(
+                "SELECT body FROM planner_releases WHERE scene=? ORDER BY revision DESC LIMIT 1",
+                (scenario,),
+            ).fetchone()
+            if json.loads(row[0])["action"] == "promote":
+                raise ValueError("请先回滚已发布的规划版本，再修改路由")
         if current(db, scenario)["revision"] != expected:
             raise ValueError("策略已变化，请刷新")
         db.execute(

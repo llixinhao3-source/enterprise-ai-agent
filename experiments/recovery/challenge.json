@@ -1,0 +1,136 @@
+[
+  {
+    "case": 1,
+    "path": "rules",
+    "initial": [
+      "ticket"
+    ],
+    "confirmed": false,
+    "final": [
+      "ticket"
+    ],
+    "expected": [
+      "ticket"
+    ]
+  },
+  {
+    "case": 2,
+    "path": "rules",
+    "initial": [
+      "ticket",
+      "note"
+    ],
+    "confirmed": false,
+    "final": [
+      "ticket",
+      "note"
+    ],
+    "expected": [
+      "ticket",
+      "note"
+    ]
+  },
+  {
+    "case": 3,
+    "path": "ask",
+    "initial": null,
+    "confirmed": true,
+    "final": [
+      "ticket"
+    ],
+    "expected": [
+      "ticket"
+    ]
+  },
+  {
+    "case": 4,
+    "path": "rules",
+    "initial": [
+      "ticket",
+      "note"
+    ],
+    "confirmed": false,
+    "final": [
+      "ticket",
+      "note"
+    ],
+    "expected": [
+      "ticket",
+      "note"
+    ]
+  },
+  {
+    "case": 5,
+    "path": "ask",
+    "initial": null,
+    "confirmed": true,
+    "final": [
+      "ticket"
+    ],
+    "expected": [
+      "ticket"
+    ]
+  },
+  {
+    "case": 6,
+    "path": "rules",
+    "initial": [
+      "ticket"
+    ],
+    "confirmed": false,
+    "final": [
+      "ticket"
+    ],
+    "expected": [
+      "ticket"
+    ]
+  },
+  {
+    "case": 7,
+    "path": "stop",
+    "initial": null,
+    "confirmed": false,
+    "final": null,
+    "expected": null
+  },
+  {
+    "case": 8,
+    "path": "stop",
+    "initial": null,
+    "confirmed": false,
+    "final": null,
+    "expected": null
+  },
+  {
+    "case": 9,
+    "path": "stop",
+    "initial": null,
+    "confirmed": false,
+    "final": null,
+    "expected": null
+  },
+  {
+    "case": 10,
+    "path": "stop",
+    "initial": null,
+    "confirmed": false,
+    "final": null,
+    "expected": null
+  },
+  {
+    "case": 11,
+    "path": "stop",
+    "initial": null,
+    "confirmed": false,
+    "final": null,
+    "expected": null
+  },
+  {
+    "case": 12,
+    "path": "stop",
+    "initial": null,
+    "confirmed": false,
+    "final": null,
+    "expected": null
+  }
+]

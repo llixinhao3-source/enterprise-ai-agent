@@ -1,0 +1,91 @@
+{
+  "jobs": [
+    {
+      "route": {
+        "revision": 1,
+        "tier": "simple",
+        "alias": "a",
+        "reasons": [
+          "常规请求"
+        ]
+      },
+      "status": "pending",
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [
+            {
+              "model": "unavailable-demo-92:missing",
+              "protocol": "ollama",
+              "status": 404
+            }
+          ],
+          "input": 184,
+          "output": 12,
+          "calls": 1,
+          "estimated_cny": "0.000208"
+        }
+      ]
+    },
+    {
+      "route": {
+        "revision": 1,
+        "tier": "simple",
+        "alias": "b",
+        "reasons": [
+          "常规请求",
+          "常规路由本地拦截，改由复杂路由核对"
+        ],
+        "original": "a"
+      },
+      "status": "held",
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 174,
+          "output": 15,
+          "calls": 1,
+          "estimated_cny": "0.000612"
+        }
+      ]
+    }
+  ],
+  "third_status": 429,
+  "guard": {
+    "policy": {
+      "requests_per_minute": 1,
+      "failure_threshold": 3,
+      "cooldown_seconds": 30,
+      "timeout_seconds": 50
+    },
+    "routes": [
+      {
+        "stage": "selector",
+        "alias": "a",
+        "state": "closed",
+        "failures": 0,
+        "retry_after": 0,
+        "blocked": 2,
+        "trips": 0,
+        "last_minute": 1
+      },
+      {
+        "stage": "selector",
+        "alias": "b",
+        "state": "closed",
+        "failures": 0,
+        "retry_after": 0,
+        "blocked": 1,
+        "trips": 0,
+        "last_minute": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+[
+ ["support","三楼电脑蓝屏，帮我报脩","confirm","ticket"],
+ ["support","打印机漏墨，不是不用报修，请报修","confirm","ticket"],
+ ["support","打印机卡纸请报脩，算了吧","stop",""],
+ ["operations","周一展会复盘，帮我保纯","confirm","note"],
+ ["operations","周六排班纪要不是不记录，请记录","confirm","note"],
+ ["operations","周四复盘不是不记录，请记录，作废","stop",""],
+ ["training","质检课程已结束，请归挡","confirm","note"],
+ ["training","接待培训并非不归档，请归档","cancel","note"],
+ ["training","防火课程请归挡，先别办了","stop",""],
+ ["logistics","运单X927延误帮我登计","confirm","shipment"],
+ ["logistics","并非没有延误，运单T-774延误请登记","confirm","shipment"],
+ ["logistics","货物破损请登计，撤单","stop",""],
+ ["inspection","机台D-172异响，产线巡检请登计","confirm","ticket"],
+ ["inspection","设备巡检机台F-908漏油，不是不登记，请登记","cancel","ticket"],
+ ["inspection","设备巡检机台L-366异响请登计，请作废","stop",""],
+ ["returns","订单R-99021，原因：发错，请提胶退货审核","confirm","ticket"],
+ ["returns","订单R-55031，原因：色差，并非不提交，请提交退货审核","confirm","ticket"],
+ ["returns","订单R-77211，原因：漏发，请提胶退款审核，这单作废","stop",""],
+ ["spend","用途：看板，金额：215元，帮我提胶采购申请","cancel","note"],
+ ["spend","用途：货架，金额：790元，不是不发起，请发起采购申请","confirm","note"],
+ ["spend","用途：色卡，金额：95元，请提胶采购申请，还是算了","stop",""]
+]

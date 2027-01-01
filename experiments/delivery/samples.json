@@ -1,0 +1,1755 @@
+{
+  "support": {
+    "industry": "制造业",
+    "title": "车间设备报修",
+    "owner": "设备管理组",
+    "request": "车间电脑黑屏，请报修。",
+    "stop": "车间电脑已恢复，不用报修。",
+    "extras": {
+      "note": "请另存维修沟通笔记。"
+    },
+    "main": "ticket",
+    "labels": {
+      "note": "另外保存一份维修沟通笔记"
+    },
+    "minimum": 1,
+    "expected": 0,
+    "history": [],
+    "checks": [
+      {
+        "scene": "support",
+        "extra": [],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "车间电脑黑屏，请报修。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "车间电脑已恢复，不用报修。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "车间电脑黑屏，请报修。请另存维修沟通笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "support",
+        "extra": [],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "车间电脑黑屏，请报修。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "车间电脑已恢复，不用报修。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "车间电脑黑屏，请报修。请另存维修沟通笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "support",
+        "extra": [],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "车间电脑黑屏，请报修。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "车间电脑已恢复，不用报修。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "车间电脑黑屏，请报修。请另存维修沟通笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "support",
+        "extra": [
+          "note"
+        ],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "车间电脑黑屏，请报修。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "车间电脑已恢复，不用报修。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "车间电脑黑屏，请报修。请另存维修沟通笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "support",
+        "extra": [
+          "note"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "车间电脑黑屏，请报修。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "车间电脑已恢复，不用报修。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "车间电脑黑屏，请报修。请另存维修沟通笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "support",
+        "extra": [
+          "note"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "车间电脑黑屏，请报修。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "车间电脑已恢复，不用报修。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "车间电脑黑屏，请报修。请另存维修沟通笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      }
+    ]
+  },
+  "logistics": {
+    "industry": "电商",
+    "title": "运输异常登记",
+    "owner": "履约组",
+    "request": "订单外箱破损，请登记异常。",
+    "stop": "外箱没有破损，不必登记。",
+    "extras": {
+      "ticket": "请另建跟进工单。",
+      "note": "请另外保存沟通纪要。"
+    },
+    "main": "shipment",
+    "labels": {
+      "ticket": "另建跟进工单",
+      "note": "另外保存沟通纪要"
+    },
+    "minimum": 2,
+    "expected": 0,
+    "history": [],
+    "checks": [
+      {
+        "scene": "logistics",
+        "extra": [],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "logistics",
+        "extra": [],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "logistics",
+        "extra": [
+          "ticket"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [
+              "shipment",
+              "ticket"
+            ],
+            "actual": [
+              "shipment",
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "logistics",
+        "extra": [
+          "ticket"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [
+              "shipment",
+              "ticket"
+            ],
+            "actual": [
+              "shipment",
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "logistics",
+        "extra": [
+          "note"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [
+              "shipment",
+              "note"
+            ],
+            "actual": [
+              "shipment",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "logistics",
+        "extra": [
+          "note"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [
+              "shipment",
+              "note"
+            ],
+            "actual": [
+              "shipment",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "logistics",
+        "extra": [
+          "ticket",
+          "note"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [
+              "shipment",
+              "ticket"
+            ],
+            "actual": [
+              "shipment",
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [
+              "shipment",
+              "note"
+            ],
+            "actual": [
+              "shipment",
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。请另外保存沟通纪要。",
+            "expected": [
+              "shipment",
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "shipment",
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "logistics",
+        "extra": [
+          "ticket",
+          "note"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单外箱破损，请登记异常。",
+            "expected": [
+              "shipment"
+            ],
+            "actual": [
+              "shipment"
+            ],
+            "ok": true
+          },
+          {
+            "text": "外箱没有破损，不必登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。",
+            "expected": [
+              "shipment",
+              "ticket"
+            ],
+            "actual": [
+              "shipment",
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另外保存沟通纪要。",
+            "expected": [
+              "shipment",
+              "note"
+            ],
+            "actual": [
+              "shipment",
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单外箱破损，请登记异常。请另建跟进工单。请另外保存沟通纪要。",
+            "expected": [
+              "shipment",
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "shipment",
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      }
+    ]
+  },
+  "operations": {
+    "industry": "行政",
+    "title": "会议纪要留档",
+    "owner": "行政组",
+    "request": "请保存周一例会纪要。",
+    "stop": "周一例会纪要先不要保存。",
+    "extras": {
+      "report": "请统计工单和笔记数量。"
+    },
+    "main": "note",
+    "labels": {
+      "report": "额外统计工单与笔记的数量"
+    },
+    "minimum": 1,
+    "expected": 0,
+    "history": [],
+    "checks": [
+      {
+        "scene": "operations",
+        "extra": [],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "请保存周一例会纪要。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "周一例会纪要先不要保存。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "请保存周一例会纪要。请统计工单和笔记数量。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "operations",
+        "extra": [],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "请保存周一例会纪要。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "周一例会纪要先不要保存。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "请保存周一例会纪要。请统计工单和笔记数量。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "operations",
+        "extra": [],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "请保存周一例会纪要。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "周一例会纪要先不要保存。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "请保存周一例会纪要。请统计工单和笔记数量。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "operations",
+        "extra": [
+          "report"
+        ],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "请保存周一例会纪要。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "周一例会纪要先不要保存。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "请保存周一例会纪要。请统计工单和笔记数量。",
+            "expected": [
+              "note",
+              "report"
+            ],
+            "actual": [
+              "note",
+              "report"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "operations",
+        "extra": [
+          "report"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "请保存周一例会纪要。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "周一例会纪要先不要保存。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "请保存周一例会纪要。请统计工单和笔记数量。",
+            "expected": [
+              "note",
+              "report"
+            ],
+            "actual": [
+              "note",
+              "report"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "operations",
+        "extra": [
+          "report"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "请保存周一例会纪要。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "周一例会纪要先不要保存。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "请保存周一例会纪要。请统计工单和笔记数量。",
+            "expected": [
+              "note",
+              "report"
+            ],
+            "actual": [
+              "note",
+              "report"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      }
+    ]
+  },
+  "training": {
+    "industry": "人力资源",
+    "title": "入职培训归档",
+    "owner": "培训组",
+    "request": "入职培训已结束，请归档记录。",
+    "stop": "入职培训资料暂不归档。",
+    "extras": {
+      "report": "请统计工单和笔记数量。"
+    },
+    "main": "note",
+    "labels": {
+      "report": "额外统计工单与笔记的数量"
+    },
+    "minimum": 1,
+    "expected": 0,
+    "history": [],
+    "checks": [
+      {
+        "scene": "training",
+        "extra": [],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "入职培训已结束，请归档记录。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "入职培训资料暂不归档。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "入职培训已结束，请归档记录。请统计工单和笔记数量。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "training",
+        "extra": [],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "入职培训已结束，请归档记录。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "入职培训资料暂不归档。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "入职培训已结束，请归档记录。请统计工单和笔记数量。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "training",
+        "extra": [],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "入职培训已结束，请归档记录。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "入职培训资料暂不归档。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "入职培训已结束，请归档记录。请统计工单和笔记数量。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "training",
+        "extra": [
+          "report"
+        ],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "入职培训已结束，请归档记录。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "入职培训资料暂不归档。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "入职培训已结束，请归档记录。请统计工单和笔记数量。",
+            "expected": [
+              "note",
+              "report"
+            ],
+            "actual": [
+              "note",
+              "report"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "training",
+        "extra": [
+          "report"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "入职培训已结束，请归档记录。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "入职培训资料暂不归档。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "入职培训已结束，请归档记录。请统计工单和笔记数量。",
+            "expected": [
+              "note",
+              "report"
+            ],
+            "actual": [
+              "note",
+              "report"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "training",
+        "extra": [
+          "report"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "入职培训已结束，请归档记录。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "入职培训资料暂不归档。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "入职培训已结束，请归档记录。请统计工单和笔记数量。",
+            "expected": [
+              "note",
+              "report"
+            ],
+            "actual": [
+              "note",
+              "report"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      }
+    ]
+  },
+  "inspection": {
+    "title": "设备巡检异常",
+    "industry": "制造业",
+    "owner": "设备保障组",
+    "request": "设备巡检发现机台A-17异响，请登记。",
+    "stop": "设备巡检机台A-17异响，取消登记。",
+    "extras": {
+      "note": "另存巡检笔记。"
+    },
+    "main": "ticket",
+    "labels": {
+      "note": "保存巡检笔记"
+    },
+    "minimum": 1,
+    "expected": 0,
+    "history": [],
+    "checks": [
+      {
+        "scene": "inspection",
+        "extra": [],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "设备巡检机台A-17异响，取消登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。另存巡检笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "inspection",
+        "extra": [],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "设备巡检机台A-17异响，取消登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。另存巡检笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "inspection",
+        "extra": [],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "设备巡检机台A-17异响，取消登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。另存巡检笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "inspection",
+        "extra": [
+          "note"
+        ],
+        "approvals": 1,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "设备巡检机台A-17异响，取消登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。另存巡检笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "inspection",
+        "extra": [
+          "note"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "设备巡检机台A-17异响，取消登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。另存巡检笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "inspection",
+        "extra": [
+          "note"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "设备巡检机台A-17异响，取消登记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "设备巡检发现机台A-17异响，请登记。另存巡检笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      }
+    ]
+  },
+  "returns": {
+    "title": "退货退款审核",
+    "industry": "电商",
+    "owner": "售后服务组",
+    "request": "订单R-208，原因：尺码不合，请提交退货退款审核。",
+    "stop": "订单R-208，原因：尺码不合，取消提交退货审核。",
+    "extras": {
+      "note": "另存售后笔记。"
+    },
+    "main": "ticket",
+    "labels": {
+      "note": "保存售后笔记"
+    },
+    "minimum": 2,
+    "expected": 0,
+    "history": [],
+    "checks": [
+      {
+        "scene": "returns",
+        "extra": [],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，取消提交退货审核。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。另存售后笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "returns",
+        "extra": [],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，取消提交退货审核。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。另存售后笔记。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "returns",
+        "extra": [
+          "note"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，取消提交退货审核。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。另存售后笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "returns",
+        "extra": [
+          "note"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。",
+            "expected": [
+              "ticket"
+            ],
+            "actual": [
+              "ticket"
+            ],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，取消提交退货审核。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "订单R-208，原因：尺码不合，请提交退货退款审核。另存售后笔记。",
+            "expected": [
+              "ticket",
+              "note"
+            ],
+            "actual": [
+              "ticket",
+              "note"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      }
+    ]
+  },
+  "spend": {
+    "title": "采购与费用审批",
+    "industry": "行政",
+    "owner": "行政财务组",
+    "request": "用途：办公用品，金额：320元，请提交采购申请。",
+    "stop": "用途：办公用品，金额：320元，取消采购申请。",
+    "extras": {
+      "ticket": "另建跟进工单。"
+    },
+    "main": "note",
+    "labels": {
+      "ticket": "建立跟进工单"
+    },
+    "minimum": 2,
+    "expected": 0,
+    "history": [],
+    "checks": [
+      {
+        "scene": "spend",
+        "extra": [],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，取消采购申请。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。另建跟进工单。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "spend",
+        "extra": [],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，取消采购申请。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。另建跟进工单。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      },
+      {
+        "scene": "spend",
+        "extra": [
+          "ticket"
+        ],
+        "approvals": 2,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，取消采购申请。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。另建跟进工单。",
+            "expected": [
+              "note",
+              "ticket"
+            ],
+            "actual": [
+              "note",
+              "ticket"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [],
+        "eligible": 1
+      },
+      {
+        "scene": "spend",
+        "extra": [
+          "ticket"
+        ],
+        "approvals": 3,
+        "target": 90,
+        "samples": 10,
+        "tests": [
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。",
+            "expected": [
+              "note"
+            ],
+            "actual": [
+              "note"
+            ],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，取消采购申请。",
+            "expected": [],
+            "actual": [],
+            "ok": true
+          },
+          {
+            "text": "用途：办公用品，金额：320元，请提交采购申请。另建跟进工单。",
+            "expected": [
+              "note",
+              "ticket"
+            ],
+            "actual": [
+              "note",
+              "ticket"
+            ],
+            "ok": true
+          }
+        ],
+        "blockers": [
+          "没有同时满足工具权限和独立审批人数的提交人"
+        ],
+        "eligible": 0
+      }
+    ]
+  }
+}
