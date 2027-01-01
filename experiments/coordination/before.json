@@ -1,0 +1,398 @@
+{
+  "versions": {
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  },
+  "rows": [
+    {
+      "case": 1,
+      "path": "rules",
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 2,
+      "path": "rules",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 3,
+      "path": "review",
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 4,
+      "path": "ask",
+      "actions": null,
+      "decision": null,
+      "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 5,
+      "path": "rules",
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 6,
+      "path": "rules",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 7,
+      "path": "review",
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 8,
+      "path": "stop",
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 9,
+      "path": "rules",
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 10,
+      "path": "rules",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 11,
+      "path": "review",
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 12,
+      "path": "manual",
+      "actions": null,
+      "decision": null,
+      "reason": "意图存在不确定表述，请复核人确认",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 13,
+      "path": "rules",
+      "actions": [
+        "shipment"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 14,
+      "path": "rules",
+      "actions": [
+        "shipment",
+        "ticket",
+        "note"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 15,
+      "path": "review",
+      "actions": [
+        "shipment"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 16,
+      "path": "ask",
+      "actions": null,
+      "decision": null,
+      "reason": "请明确要不要追加这一步，或重新提交只包含所需动作的申请。",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 17,
+      "path": "model",
+      "actions": [
+        "ticket"
+      ],
+      "decision": "仅主动作",
+      "reason": "",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 199,
+          "output": 12,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 18,
+      "path": "model",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 206,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 19,
+      "path": "review",
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 20,
+      "path": "held",
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 21,
+      "path": "model",
+      "actions": [
+        "ticket"
+      ],
+      "decision": "仅主动作",
+      "reason": "",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 200,
+          "output": 12,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 22,
+      "path": "model",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 210,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 23,
+      "path": "review",
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 24,
+      "path": "held",
+      "actions": null,
+      "decision": null,
+      "reason": "请补充订单号（如订单R-208）。",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 25,
+      "path": "model",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 203,
+          "output": 10,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 26,
+      "path": "model",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 214,
+          "output": 10,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 27,
+      "path": "review",
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 28,
+      "path": "held",
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    }
+  ]
+}

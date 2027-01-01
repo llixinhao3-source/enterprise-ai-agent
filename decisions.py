@@ -136,7 +136,12 @@ def audit(data):
     scenario, text = data["scenario"], data["text"]
     proposed = data["actions"]
     policy = data["policy"]
-    expected = (grounded if data.get("grounded") else interpret)(scenario, policy, text)
+    if data.get("coordinated_form"):
+        expected = coordinated_form(scenario, policy, text)
+    else:
+        expected = (grounded if data.get("grounded") else interpret)(
+            scenario, policy, text
+        )
     if expected["intent"] != "request" or not proposed or proposed[0] != policy["tool"]:
         return {"pass": False, "reason": "主动作与请求不符"}
     if not planning.supported(text, proposed[1:]):
@@ -212,3 +217,56 @@ def grounded(scene, policy, text):
         "extra_evidence": evidence,
         "excluded": denied,
     }
+
+
+COORDINATION = json.loads(
+    (Path(__file__).parent / "business/coordination.json").read_text()
+)
+
+
+def coordinated_form(scene, policy, text):
+    """Keep form validation and scoped descriptions ahead of optional steps."""
+    intent = interpret(scene, policy, text)
+    if intent["intent"] != "request":
+        return intent
+    rest = without_forms(text, policy["required"])
+    if re.search(EVIDENCE["stop"], rest):
+        return {"intent": "pause", "extras": []}
+    span = intent.get("description_span")
+    outside = text if not span else text[: span[0]] + " " + text[span[1] :]
+    evidence = {}
+    for key in workflows.RULES["optional"].get(scene, []):
+        rule = EVIDENCE["extras"][key]
+        if not re.search(rule["target"], text) and key not in intent["extras"]:
+            continue
+        match = re.search(COORDINATION["form_extra"][key], outside)
+        if (
+            not match
+            or key not in intent["extras"]
+            or re.search(rule["deny"], outside)
+            or re.search(EVIDENCE["unclear"], outside)
+        ):
+            return {
+                "intent": "ask",
+                "field": "extra",
+                "extras": [],
+                "question": EVIDENCE["ask_extra"],
+            }
+        evidence[key] = match[0]
+    if re.search(EVIDENCE["unclear"], outside):
+        return {
+            "intent": "ask",
+            "field": "main",
+            "extras": [],
+            "question": EVIDENCE["ask_main"],
+        }
+    return {**intent, "extra_evidence": evidence}
+
+
+def complexity(text, intent):
+    rule = COORDINATION["model"]
+    if len(intent["extras"]) >= rule["min_extras"]:
+        return "多个附加动作"
+    if len(text.strip()) >= rule["min_chars"]:
+        return "长请求"
+    return next((word for word in rule["terms"] if word in text), None)
