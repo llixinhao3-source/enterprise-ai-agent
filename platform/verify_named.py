@@ -194,3 +194,10 @@ assert any("投递" in step["label"] and step["ms"] is not None for step in trac
 assert not call("/studio", sam)["diagnostics"]
 assert next(t for t in panel["diagnostics"] if t["job"] == second)["alert"] == "blocked"
 print("PASS admin-only studio timeline, delivery duration and conflict diagnosis")
+
+call("/operations/impact", sam, status=403)
+impact = call("/operations/impact", admin)["departments"][0]["months"][1]
+assert impact["delivery"]["automatic"] >= 1
+assert impact["delivery"]["human"] >= 2
+assert "confirmed" in impact and isinstance(impact["models"], list)
+print("PASS department impact through Java with automatic and manual delivery evidence")

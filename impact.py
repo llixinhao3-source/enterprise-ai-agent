@@ -5,6 +5,7 @@ import os
 import sqlite3
 from contextlib import closing
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 import governance
@@ -12,10 +13,64 @@ import operations
 import workspace
 
 
-def snapshot(db, period, eligible):
+def delivery_mix(db, period):
+    """Disjoint outcomes for connector jobs, grouped by original submission month."""
+    row = db.execute(
+        """WITH cohort AS (
+        SELECT o.job, o.state,
+          EXISTS(SELECT 1 FROM audit a WHERE a.job=o.job AND (
+           a.action IN ('dispatch_resumed','dispatch_promoted') OR (a.action='dispatch_added' AND a.role='admin')
+           OR (a.action='connector_attempt' AND a.role!='worker'))) AS human,
+          EXISTS(SELECT 1 FROM audit a WHERE a.job=o.job AND a.role='worker'
+           AND a.action='connector_attempt' AND json_extract(a.detail,'$.state')='done') AS worker_done
+        FROM connector_outbox o JOIN jobs j ON j.id=o.job
+        WHERE strftime('%Y-%m',j.created,'+8 hours')=?)
+        SELECT count(*),count(*) FILTER(WHERE worker_done AND NOT human AND state='done'),
+        count(*) FILTER(WHERE human),count(*) FILTER(WHERE human AND state='done')
+        FROM cohort""",
+        (period,),
+    ).fetchone()
+    return dict(zip(("total", "automatic", "human", "human_done"), row, strict=True))
+
+
+def attribute(groups, raw, status, resolved):
+    # Multi-model tasks cannot assign a single outcome to a particular model.
+    calls = [r for r in json.loads(raw or "[]") if r.get("kind") == "generation"]
+    names = {r.get("model") for r in calls}
+    if len(names) != 1 or not all(names):
+        return int(bool(calls))
+    name = next(iter(names))
+    group = groups.setdefault(
+        name,
+        {
+            "model": name,
+            "jobs": 0,
+            "done": 0,
+            "feedback": 0,
+            "resolved": 0,
+            "unknown": 0,
+            "cost": Decimal(0),
+        },
+    )
+    group["jobs"] += 1
+    if status == "done":
+        group["done"] += 1
+        group["feedback"] += resolved is not None
+        group["resolved"] += resolved == 1
+    group["unknown"] += any(r.get("estimated_cny") is None for r in calls)
+    group["cost"] += sum(
+        Decimal(str(r["estimated_cny"]))
+        for r in calls
+        if r.get("estimated_cny") is not None
+    )
+    return 0
+
+
+def snapshot(db, period, eligible, *, own=True):
     rows = db.execute(
         """
-    SELECT j.status,u.owner,json_extract(c.payload,'$.routing.path'),t.manual,t.assisted,f.resolved
+    SELECT j.status,u.owner,json_extract(c.payload,'$.routing.path'),t.manual,t.assisted,f.resolved,
+           json_extract(c.payload,'$.usage')
     FROM jobs j LEFT JOIN custody u ON u.job=j.id
     LEFT JOIN context c ON c.job=j.id
     LEFT JOIN employee_feedback f ON f.job=j.id AND f.revision=(
@@ -26,7 +81,12 @@ def snapshot(db, period, eligible):
     )
     active = set()
     total = done = manual = asked = pairs = before = after = unresolved = 0
-    for status, owner, path, minutes, assisted, resolved in rows:
+    confirmed = {"pairs": 0, "before": 0, "after": 0}
+    models = {}
+    excluded = 0
+    for status, owner, path, minutes, assisted, resolved, raw in rows:
+        if own:
+            excluded += attribute(models, raw, status, resolved)
         total += 1
         if owner in eligible:
             active.add(owner)
@@ -39,8 +99,20 @@ def snapshot(db, period, eligible):
                 pairs += 1
                 before += minutes
                 after += assisted
+                if resolved == 1:
+                    confirmed["pairs"] += 1
+                    confirmed["before"] += minutes
+                    confirmed["after"] += assisted
     usage = operations.usage(db, period)
     return {
+        "confirmed": confirmed,
+        "delivery": delivery_mix(db, period),
+        "models": [
+            {**m, "cost": format(m["cost"], "f")} for _, m in sorted(models.items())
+        ]
+        if own
+        else None,
+        "excluded": excluded if own else None,
         "period": period,
         "total": total,
         "done": done,
@@ -86,7 +158,10 @@ def report(db, period):
         }
         return {
             "department": department or "demo",
-            "months": [snapshot(conn, p, eligible) for p in (previous, period)],
+            "months": [
+                snapshot(conn, p, eligible, own=department == origin)
+                for p in (previous, period)
+            ],
         }
 
     result = [pair(db, origin)]
