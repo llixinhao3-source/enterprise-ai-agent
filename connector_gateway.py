@@ -4,6 +4,7 @@ import asyncio
 import json
 import re
 import sys
+import time
 from copy import deepcopy
 from datetime import date
 from pathlib import Path
@@ -271,6 +272,7 @@ def attempt(db, job, expected, outage, lease=None):
         name = item["name"]
         receipt = None
         db.execute("SAVEPOINT adapter")
+        started = time.perf_counter()
         try:
             if outage:
                 raise TimeoutError()
@@ -295,6 +297,7 @@ def attempt(db, job, expected, outage, lease=None):
             job,
             name=name,
             attempt=expected + 1,
+            ms=round((time.perf_counter() - started) * 1000, 3),
             state=state,
             detail=detail,
         )

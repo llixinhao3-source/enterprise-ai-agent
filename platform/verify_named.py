@@ -186,3 +186,11 @@ else:
     raise AssertionError("named connector worker timed out")
 call("/studio/schedule", admin, {**auto, "action": "disable", "version": 1})
 print("PASS named automatic dispatch through Java, Redis and connector worker")
+
+trace = next(t for t in panel["diagnostics"] if t["job"] == third)
+assert trace["state"] == "已完成" and not trace["alert"]
+assert any("领取" in step["label"] for step in trace["timeline"])
+assert any("投递" in step["label"] and step["ms"] is not None for step in trace["timeline"])
+assert not call("/studio", sam)["diagnostics"]
+assert next(t for t in panel["diagnostics"] if t["job"] == second)["alert"] == "blocked"
+print("PASS admin-only studio timeline, delivery duration and conflict diagnosis")

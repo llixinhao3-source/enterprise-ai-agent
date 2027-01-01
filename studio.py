@@ -3,6 +3,8 @@
 import json
 import os
 import re
+import time
+import uuid
 from datetime import date
 from typing import Annotated, Literal
 
@@ -15,6 +17,7 @@ import runtime
 import service
 import strategy
 import studio_search
+import studio_trace
 import tool_gateway
 import workflows
 
@@ -252,15 +255,19 @@ def submit(db, body):
 
 def preflight(db, body):
     spec, text = prepare(db, body)
+    observation = {"id": uuid.uuid4().hex, "calls": [], "ms": None}
     result = {"usage": []}
     if spec.model:
+        start = time.perf_counter()
         result = service.metered(
             "selector",
             {"model": spec.model, "studio_review": {"制度": spec.policy, "申请": text}},
+            calls=observation["calls"],
         )
+        observation["ms"] = round((time.perf_counter() - start) * 1000, 3)
         if result["choice"] != "符合":
             raise ValueError("模型预审未通过，请核对申请和制度")
-    return result["usage"]
+    return result["usage"], observation
 
 
 def submit_many(db, items):
@@ -272,13 +279,14 @@ def submit_many(db, items):
     jobs = []
     with db:
         db.execute("BEGIN IMMEDIATE")
-        for body, calls in zip(items, usage, strict=True):
+        for body, (calls, observation) in zip(items, usage, strict=True):
             spec, text = prepare(db, body)
             scene = "custom_" + spec.key
             context = {
                 "citation": f"{scene}@{body.revision}",
                 "studio": dict(**spec.model_dump(), revision=body.revision),
                 "usage": calls,
+                "observation": observation,
             }
             if spec.connector:
                 context["connector_values"] = body.values
@@ -359,27 +367,35 @@ def versions_for(db, actor):
 
 def state(db, actor):
     versions = versions_for(db, actor)
+    admin = actor == "admin"
+    scheduler = connector_gateway.scheduler.snapshot(db) if admin else None
+    diagnostics = []
     jobs = []
     for job, text, status, payload in db.execute(
         """SELECT j.id,j.body,j.status,c.payload FROM jobs j JOIN context c ON j.id=c.job JOIN custody u ON u.job=j.id
     WHERE json_extract(c.payload,'$.studio') IS NOT NULL AND (?='' OR u.owner=?) ORDER BY j.status='pending' DESC,j.id DESC LIMIT 100""",
         (governance.private(), governance.private()),
     ):
+        context = json.loads(payload)
         jobs.append(
             {
                 "job": job,
                 "text": text,
                 "status": status,
-                "spec": json.loads(payload)["studio"],
+                "spec": context["studio"],
                 "approval": governance.snapshot(db, job),
                 "transfer": connector_gateway.history(db, job),
             }
         )
-    admin = actor == "admin"
+        if admin:
+            diagnostics.append(studio_trace.project(
+                db, job, status, context, jobs[-1]["transfer"], scheduler["online"]
+            ))
     return {
+        "diagnostics": diagnostics,
         "versions": versions,
         "registry": connector_gateway.registry(db) if admin else {},
-        "scheduler": connector_gateway.scheduler.snapshot(db) if admin else None,
+        "scheduler": scheduler,
         "transfers": connector_gateway.queue(db) if admin else [],
         "suggest": actor == "submitter"
         and bool(router_alias())

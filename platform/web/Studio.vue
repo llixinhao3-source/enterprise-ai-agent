@@ -1,10 +1,11 @@
 <script setup>
+import StudioTrace from './StudioTrace.vue'
 import Connectors from './Connectors.vue'
 import config from '../../business/connectors.json'
 import desk from '../../business/intent_desk.json'
 import Intake from './Intake.vue'
 import {computed,ref,watch} from 'vue'
-const props=defineProps({role:String,api:Function,example:Object,phrase:String,recovery:Object,samples:Object})
+const props=defineProps({role:String,api:Function,example:Object,phrase:String,diagnostics:Array,recovery:Object,samples:Object})
 const offline=!!props.example, admin=props.role==='admin'
 const copy=x=>JSON.parse(JSON.stringify(x))
 const field=()=>({name:'',kind:'text',example:''})
@@ -130,6 +131,7 @@ function submit(){
     <Intake v-if="offline||role==='submitter'"
       :versions="intakeVersions" :jobs="data.jobs"
       :example="phrase" :api="api" :suggest="data.suggest" @submitted="submitted"/>
+    <StudioTrace v-if="admin" :offline="offline" :rows="diagnostics||data.diagnostics||[]" @refresh="run(refresh)"/>
     <Connectors v-if="admin" :samples="samples" :recovery="recovery" :scheduler="data.scheduler" @schedule="schedule" :registry="data.registry" :transfers="data.transfers"
       @toggle="toggle" @deliver="deliver" @refresh="run(refresh)"/>
     <h3 v-if="offline">管理模拟业务</h3>
