@@ -2,6 +2,8 @@
 
 import project_media, project_controls
 from typing import Literal
+import project_health
+import project_plugins
 import project_pipeline
 import asyncio, threading, logging
 import preview_tools, preview_planner, project_catalog, project_store, model_gateway
@@ -340,6 +342,7 @@ def plan(body: Brief):
             audit(db, key, "reserve:" + alias)
             return alias
 
+    checks = project_plugins.run(p, "input", body.text)
     t, routing = preview_planner.select(p, body.text, meter, reserve)
     with store() as db:
         audit(db, key, "plan:" + routing["via"])
@@ -384,12 +387,16 @@ def plan(body: Brief):
     ):
         raise HTTPException(409, "引用与授权原文不符")
     status = "pending" if report["state"] == "no_alert" else "rework"
+    if status == "pending":
+        checks.extend(project_plugins.run(p, "proposal", body.text, refs))
     data = dict(
+        checks=checks,
         project=p["project"],
         assistant=body.assistant,
         stages=visited,
         transitions=(agent or {}).get("transitions", False),
-        review=t["points"] >= p.get("review_at", 1001)
+        review=any(c["review"] for c in checks)
+        or t["points"] >= p.get("review_at", 1001)
         or bool(
             agent
             and (
@@ -473,7 +480,8 @@ def execute(key: str):
         if row["status"] == "done":
             return view(db, row)
         if row["status"] not in ("queued", "failed") and not (
-            row["status"] == "running" and time.time() - row["started"] > 150
+            row["status"] == "running"
+            and time.time() - row["started"] > project_health.LEASE_SECONDS
         ):
             raise HTTPException(409, "任务未确认或正在执行")
         draft = json.loads(row["plan"])
@@ -879,6 +887,13 @@ def withdraw(asset: str):
         return dict(active=False)
 
 
+@router.get("/catalog/health")
+def queue_health():
+    with store() as db:
+        admin(db)
+        return project_health.snapshot(db)
+
+
 @router.get("/catalog/outcomes")
 def outcomes():
     """All saved plans in the authorized project, across revisions, without media."""
@@ -1124,7 +1139,7 @@ def process_project():
                 """SELECT q.id,p.owner FROM queue q JOIN previews p ON p.id=q.id
                 WHERE q.after<=? AND (p.status IN ('queued','failed') OR (p.status='running' AND p.started<?))
                 ORDER BY q.queued LIMIT 1""",
-                (time.time(), time.time() - 150),
+                (time.time(), time.time() - project_health.LEASE_SECONDS),
             ).fetchone()
         if not row:
             return False
@@ -1149,7 +1164,8 @@ def process_project():
                     if (
                         current
                         and current["status"] == "running"
-                        and current["started"] > time.time() - 150
+                        and current["started"]
+                        > time.time() - project_health.LEASE_SECONDS
                     ):
                         return False
                     db.execute("DELETE FROM queue WHERE id=?", (key,))

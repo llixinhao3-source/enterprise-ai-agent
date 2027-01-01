@@ -1,0 +1,123 @@
+{
+  "project": "shift-brief",
+  "space": "lab.beta",
+  "members": [
+    "sam"
+  ],
+  "active": true,
+  "version": "v11.0",
+  "asset": "6a2a7fca965fc61e891e446df84c78ceee5651c07955851648de4bac5bd90221",
+  "reference": "6a2a7fca965fc61e891e446df84c78ceee5651c07955851648de4bac5bd90221",
+  "license": "自制挂钟示意图 · 公开演示",
+  "brief": "制作仓库交接培训短片",
+  "documents": [
+    {
+      "space": "lab.beta",
+      "project": "shift-brief",
+      "id": "manual",
+      "active": true,
+      "source": "仓库交接培训手册 v1",
+      "text": "仓库交接培训｜交班前核对时间｜完成后双方签字"
+    }
+  ],
+  "tools": [
+    "search",
+    "inspect",
+    "render"
+  ],
+  "required": [
+    [
+      "仓库"
+    ],
+    [
+      "视频",
+      "短片"
+    ]
+  ],
+  "exclude": "主题还没决定|用途未定|还没想好|不要|不做|取消|删除|发布|投放|小时|分钟|分半|不需要|秒钟以外",
+  "clarify": "请明确仓库交接培训短片的用途",
+  "bare_request": "仓库短片",
+  "prices": {},
+  "templates": {
+    "clock": {
+      "title": "仓库交接培训",
+      "terms": [
+        "交接",
+        "培训"
+      ],
+      "query": "仓库 仓库交接培训",
+      "sources": [
+        "manual"
+      ],
+      "script": [
+        [
+          "manual",
+          0
+        ],
+        [
+          "manual",
+          1
+        ],
+        [
+          "manual",
+          2
+        ]
+      ],
+      "points": 2
+    }
+  },
+  "title": "仓库交接培训",
+  "brand": "仓储",
+  "reviewers": [
+    "amy",
+    "bob"
+  ],
+  "topic": "仓库",
+  "intent_evidence": "交接|培训",
+  "unsupported": "不用做|别做|不必|发给|库存|配音|价格|折扣|过敏原|热量|维修|报价|售价|转发",
+  "routing": {
+    "monthly": 100,
+    "cutoff": 18,
+    "short": "semantic",
+    "long": "planner",
+    "units": {
+      "semantic": 1,
+      "planner": 3
+    }
+  },
+  "media": [
+    "cover",
+    "motion",
+    "color",
+    "export"
+  ],
+  "stop_terms": "暂停|停一下|先别|撤回|搁置|中止|终止|不做了|保修|质保|售后期限|成分|含量|营养|咖啡因",
+  "min_focus": 45,
+  "review_at": 3,
+  "image": "clock.png",
+  "checks": [
+    {
+      "name": "exclude",
+      "items": [
+        "库存",
+        "出库单号",
+        "发货"
+      ],
+      "reason": "请移除库存、出库单号、发货等信息后重试"
+    },
+    {
+      "name": "evidence",
+      "items": [
+        "manual"
+      ],
+      "reason": "缺少授权的仓库交接培训手册"
+    },
+    {
+      "name": "review",
+      "items": [
+        "*"
+      ],
+      "reason": "交接培训需主管复核"
+    }
+  ]
+}

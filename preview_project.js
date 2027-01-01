@@ -172,6 +172,12 @@
     );
     const diagram = item("div", "");
     grid.before(diagram);
+    if (p.checks?.length) {
+      const note = p.checks.filter((c) => c.review).map((c) => c.reason);
+      if (p.checks.some((c) => c.name === "evidence"))
+        note.unshift("已核对必需资料");
+      if (note.length) status.before(item("p", note.join(" · ")));
+    }
     projectGraph(diagram, [
       ...(p.stages || ["search", "inspect"]).map(
         (k) => ({ search: "检索", inspect: "图片比对", focus: "清晰度" })[k],

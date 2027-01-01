@@ -1,0 +1,123 @@
+{
+  "project": "time-class",
+  "space": "lab.beta",
+  "members": [
+    "sam"
+  ],
+  "active": true,
+  "version": "v11.0",
+  "asset": "6a2a7fca965fc61e891e446df84c78ceee5651c07955851648de4bac5bd90221",
+  "reference": "6a2a7fca965fc61e891e446df84c78ceee5651c07955851648de4bac5bd90221",
+  "license": "自制挂钟示意图 · 公开演示",
+  "brief": "制作钟表认读教学短片",
+  "documents": [
+    {
+      "space": "lab.beta",
+      "project": "time-class",
+      "id": "manual",
+      "active": true,
+      "source": "钟表认读教学手册 v1",
+      "text": "钟表认读教学｜先看短针判断小时｜再看长针读分钟"
+    }
+  ],
+  "tools": [
+    "search",
+    "inspect",
+    "render"
+  ],
+  "required": [
+    [
+      "钟表"
+    ],
+    [
+      "视频",
+      "短片"
+    ]
+  ],
+  "exclude": "主题还没决定|用途未定|还没想好|不要|不做|取消|删除|发布|投放|小时|分钟|分半|不需要|秒钟以外",
+  "clarify": "请明确钟表认读教学短片的用途",
+  "bare_request": "钟表短片",
+  "prices": {},
+  "templates": {
+    "clock": {
+      "title": "钟表认读教学",
+      "terms": [
+        "认读",
+        "教学"
+      ],
+      "query": "钟表 钟表认读教学",
+      "sources": [
+        "manual"
+      ],
+      "script": [
+        [
+          "manual",
+          0
+        ],
+        [
+          "manual",
+          1
+        ],
+        [
+          "manual",
+          2
+        ]
+      ],
+      "points": 2
+    }
+  },
+  "title": "钟表认读教学",
+  "brand": "课堂",
+  "reviewers": [
+    "amy",
+    "bob"
+  ],
+  "topic": "钟表",
+  "intent_evidence": "认读|教学",
+  "unsupported": "不用做|别做|不必|发给|库存|配音|价格|折扣|过敏原|热量|维修|报价|售价|转发",
+  "routing": {
+    "monthly": 100,
+    "cutoff": 18,
+    "short": "semantic",
+    "long": "planner",
+    "units": {
+      "semantic": 1,
+      "planner": 3
+    }
+  },
+  "media": [
+    "cover",
+    "motion",
+    "color",
+    "export"
+  ],
+  "stop_terms": "暂停|停一下|先别|撤回|搁置|中止|终止|不做了|保修|质保|售后期限|成分|含量|营养|咖啡因",
+  "min_focus": 45,
+  "review_at": 3,
+  "image": "clock.png",
+  "checks": [
+    {
+      "name": "exclude",
+      "items": [
+        "学生姓名",
+        "成绩",
+        "学号"
+      ],
+      "reason": "请移除学生姓名、成绩、学号等信息后重试"
+    },
+    {
+      "name": "evidence",
+      "items": [
+        "manual"
+      ],
+      "reason": "缺少授权的钟表认读教学手册"
+    },
+    {
+      "name": "review",
+      "items": [
+        "公开课"
+      ],
+      "reason": "公开课需教师复核"
+    }
+  ]
+}

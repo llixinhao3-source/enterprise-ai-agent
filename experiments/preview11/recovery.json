@@ -1,0 +1,24 @@
+{
+  "concurrency": 24,
+  "requests": 48,
+  "distinct": 12,
+  "enqueue_p50_ms": 463.5,
+  "enqueue_p95_ms": 550.9,
+  "workers": 2,
+  "notifications_at_restart": 0,
+  "batch_seconds": 23.14,
+  "lease_seconds": 150,
+  "recovery_seconds": 150.22,
+  "recovered_attempt": 2,
+  "deliveries": 13,
+  "duplicate_deliveries": 0,
+  "final": {
+    "running": 0,
+    "waiting": 0,
+    "failed": 0,
+    "expired": 0,
+    "oldest_seconds": 0,
+    "alerts": [],
+    "total_alerts": 0
+  }
+}

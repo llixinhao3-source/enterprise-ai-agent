@@ -151,10 +151,13 @@ function projectGraph(host, steps) {
       }
     } else if (role === "admin") {
       info = await projectAPI("/projects/catalog/info");
-      const [models, assets, outcomes] = await Promise.all(
-        ["catalog/models", "assets/list", "catalog/outcomes"].map((path) =>
-          projectAPI("/projects/" + path),
-        ),
+      const [models, assets, outcomes, health] = await Promise.all(
+        [
+          "catalog/models",
+          "assets/list",
+          "catalog/outcomes",
+          "catalog/health",
+        ].map((path) => projectAPI("/projects/" + path)),
       );
       const summary = item("section", "");
       summary.id = "projectOutcomes";
@@ -330,7 +333,65 @@ function projectGraph(host, steps) {
         }
         summary.append(rows);
       }
-      panel.append(summary);
+      const monitor = item("section", "");
+      monitor.id = "projectHealth";
+      const reasons = {
+        failed: "重试已停止，请人工核查",
+        expired: "等待接管，请检查执行服务",
+        manual: "直接执行耗时较长，请核查",
+        slow: "生成已超过一分钟",
+        backlog: "排队已超过一分钟",
+        retry: "等待自动重试",
+      };
+      function showHealth(h) {
+        monitor.replaceChildren(
+          item("h3", "任务队列 · 当前项目"),
+          item(
+            "strong",
+            "排队 " +
+              h.waiting +
+              " · 生成中 " +
+              h.running +
+              " · 待接管 " +
+              h.expired +
+              " · 失败 " +
+              h.failed,
+          ),
+          item(
+            "p",
+            "最长排队 " +
+              h.oldest_seconds +
+              " 秒 · " +
+              (h.total_alerts
+                ? "需关注 " +
+                  h.total_alerts +
+                  " 单" +
+                  (h.total_alerts > 20 ? "（显示前 20 单）" : "")
+                : "暂无告警"),
+          ),
+        );
+        for (const a of h.alerts)
+          monitor.append(
+            item(
+              "p",
+              a.id.slice(0, 8) +
+                " · " +
+                reasons[a.reason] +
+                " · 已尝试 " +
+                a.attempt +
+                " 次",
+            ),
+          );
+        monitor.append(
+          button("刷新队列", () =>
+            run(async () =>
+              showHealth(await projectAPI("/projects/catalog/health")),
+            ),
+          ),
+        );
+      }
+      showHealth(health);
+      panel.append(summary, monitor);
       const columns = item("div", "");
       columns.className = "manager";
       panel.append(columns);
