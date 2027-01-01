@@ -1,6 +1,24 @@
 {
-  "support": {"note": "另外保存一份维修沟通笔记"},
-  "training": {"report": "额外统计工单与笔记的数量"},
-  "operations": {"report": "额外统计工单与笔记的数量"},
-  "logistics": {"ticket": "另建跟进工单", "note": "另外保存沟通纪要"}
+  "support": {
+    "note": "另外保存一份维修沟通笔记"
+  },
+  "training": {
+    "report": "额外统计工单与笔记的数量"
+  },
+  "operations": {
+    "report": "额外统计工单与笔记的数量"
+  },
+  "logistics": {
+    "ticket": "另建跟进工单",
+    "note": "另外保存沟通纪要"
+  },
+  "inspection": {
+    "note": "保存巡检笔记"
+  },
+  "returns": {
+    "note": "保存售后笔记"
+  },
+  "spend": {
+    "ticket": "建立跟进工单"
+  }
 }

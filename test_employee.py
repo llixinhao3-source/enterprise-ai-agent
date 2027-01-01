@@ -124,10 +124,13 @@ class Employee(unittest.TestCase):
         )
 
     def test_stale(self):
+        self.text = "西区" + self.text
         body = self.plan()
         self.call("/intake/confirm", body | {"text": "电脑请报修"}, 409)
         with service.database() as db:
-            triage.save(db, "support", 0, True, [], ["卡纸"])
+            with self.assertRaisesRegex(ValueError, "分流回归"):
+                triage.save(db, "support", 0, True, [], ["卡纸"])
+            triage.save(db, "support", 0, True, [], ["西区打印机"])
         self.call("/intake/confirm", body, 409)
         self.assertEqual(self.call("/overview")["recent"], [])
 

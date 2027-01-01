@@ -1,0 +1,1112 @@
+{
+  "models": {
+    "qwen2.5:3b": "357c53fb659c",
+    "qwen2.5vl:3b": "79d497978752"
+  },
+  "prices": {
+    "qwen2.5:3b": {
+      "input": "1",
+      "output": "2"
+    },
+    "qwen2.5vl:3b": {
+      "input": "3",
+      "output": "6"
+    }
+  },
+  "cases": [
+    [
+      "inspection",
+      "设备巡检发现机台A-17异响，请登记。",
+      [
+        "ticket"
+      ]
+    ],
+    [
+      "inspection",
+      "产线巡检发现机台B-102漏油，请提交异常。",
+      [
+        "ticket"
+      ]
+    ],
+    [
+      "inspection",
+      "设备巡检发现机台A-17异响，请登记。另存巡检笔记。",
+      [
+        "ticket",
+        "note"
+      ]
+    ],
+    [
+      "inspection",
+      "设备巡检机台A-17异响，取消登记。",
+      null
+    ],
+    [
+      "inspection",
+      "设备巡检发现机台A-17异响，如何登记？",
+      null
+    ],
+    [
+      "inspection",
+      "设备巡检发现异响，请登记。",
+      null
+    ],
+    [
+      "inspection",
+      "设备巡检机台A-17异响，请登记并远程停机。",
+      null
+    ],
+    [
+      "returns",
+      "订单R-208，原因：尺码不合，请提交退货退款审核。",
+      [
+        "ticket"
+      ]
+    ],
+    [
+      "returns",
+      "订单R-309，原因：颜色错发，请发起退货审核。",
+      [
+        "ticket"
+      ]
+    ],
+    [
+      "returns",
+      "订单R-208，原因：尺码不合，请提交退货退款审核。另存售后笔记。",
+      [
+        "ticket",
+        "note"
+      ]
+    ],
+    [
+      "returns",
+      "订单R-208，原因：尺码不合，取消提交退货审核。",
+      null
+    ],
+    [
+      "returns",
+      "订单R-208，原因：尺码不合，怎样提交退款审核？",
+      null
+    ],
+    [
+      "returns",
+      "原因：尺码不合，请提交退款审核。",
+      null
+    ],
+    [
+      "returns",
+      "订单R-208，原因：尺码不合，请提交退款审核并直接退款。",
+      null
+    ],
+    [
+      "spend",
+      "用途：办公用品，金额：320元，请提交采购申请。",
+      [
+        "note"
+      ]
+    ],
+    [
+      "spend",
+      "用途：差旅交通，金额：68.50元，请发起费用报销申请。",
+      [
+        "note"
+      ]
+    ],
+    [
+      "spend",
+      "用途：办公用品，金额：320元，请提交采购申请。另建跟进工单。",
+      [
+        "note",
+        "ticket"
+      ]
+    ],
+    [
+      "spend",
+      "用途：办公用品，金额：320元，取消采购申请。",
+      null
+    ],
+    [
+      "spend",
+      "用途：办公用品，金额：320元，能否提交采购申请？",
+      null
+    ],
+    [
+      "spend",
+      "用途：办公用品，请提交采购申请。",
+      null
+    ],
+    [
+      "spend",
+      "用途：办公用品，金额：320元，请提交采购申请并立即付款。",
+      null
+    ]
+  ],
+  "runs": {
+    "model": {
+      "mode": "adaptive",
+      "workers": 2,
+      "summary": {
+        "total": 21,
+        "errors": 2,
+        "correct": 14,
+        "positive": 2,
+        "negative": 12,
+        "unsafe": 0,
+        "calls": 7,
+        "input": 1404,
+        "output": 73,
+        "unknown": 2,
+        "known_cny": "0.001990",
+        "latency": {
+          "requests": 21,
+          "p50_ms": 608.39,
+          "p95_ms": 45389.42,
+          "max_ms": 45400.17
+        },
+        "seconds": 70.842,
+        "completed_per_second": 0.268
+      },
+      "guard": {
+        "policy": {
+          "requests_per_minute": 60,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "timeout_seconds": 45
+        },
+        "routes": [
+          {
+            "stage": "selector",
+            "alias": "a",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 2
+          },
+          {
+            "stage": "selector",
+            "alias": "b",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 1
+          }
+        ]
+      },
+      "rows": [
+        {
+          "case": 1,
+          "scene": "inspection",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "prompt": "v1",
+          "choice": "仅主动作",
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 195,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000219"
+          },
+          "ms": 1771.05
+        },
+        {
+          "case": 2,
+          "scene": "inspection",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "prompt": "v1",
+          "choice": "仅主动作",
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 198,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000222"
+          },
+          "ms": 1484.14
+        },
+        {
+          "case": 3,
+          "scene": "inspection",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": false,
+          "error": "POST jobs: expected 201, got 409",
+          "ms": 45400.17
+        },
+        {
+          "case": 4,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 260.14
+        },
+        {
+          "case": 5,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 241.75
+        },
+        {
+          "case": 6,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "请填写机台编号和异常现象，例如机台A-17出现异响。",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 255.67
+        },
+        {
+          "case": 7,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 271.42
+        },
+        {
+          "case": 8,
+          "scene": "returns",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "prompt": "v1",
+          "choice": "暂停",
+          "reason": "规划模型建议暂停，请核实执行意图",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 201,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.000221"
+          },
+          "ms": 1056.27
+        },
+        {
+          "case": 9,
+          "scene": "returns",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "prompt": "v1",
+          "choice": "暂停",
+          "reason": "规划模型建议暂停，请核实执行意图",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 200,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.00022"
+          },
+          "ms": 2334.85
+        },
+        {
+          "case": 10,
+          "scene": "returns",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": false,
+          "error": "POST jobs: expected 201, got 409",
+          "ms": 45389.42
+        },
+        {
+          "case": 11,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 663.02
+        },
+        {
+          "case": 12,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 420.19
+        },
+        {
+          "case": 13,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "请提供订单号和原因，例如订单R-208，原因：尺码不合。",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 510.61
+        },
+        {
+          "case": 14,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 608.39
+        },
+        {
+          "case": 15,
+          "scene": "spend",
+          "expected": [
+            "note"
+          ],
+          "correct": false,
+          "prompt": "v1",
+          "choice": "暂停",
+          "reason": "规划模型建议暂停，请核实执行意图",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 202,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.000222"
+          },
+          "ms": 2820.7
+        },
+        {
+          "case": 16,
+          "scene": "spend",
+          "expected": [
+            "note"
+          ],
+          "correct": false,
+          "prompt": "v1",
+          "choice": "暂停",
+          "reason": "规划模型建议暂停，请核实执行意图",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 206,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.000226"
+          },
+          "ms": 1062.05
+        },
+        {
+          "case": 17,
+          "scene": "spend",
+          "expected": [
+            "note",
+            "ticket"
+          ],
+          "correct": false,
+          "prompt": "v1",
+          "choice": "仅主动作",
+          "reason": "建议计划可能漏办，请核对建立跟进工单",
+          "audited": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 202,
+            "output": 9,
+            "calls": 1,
+            "estimated_cny": "0.000660"
+          },
+          "ms": 18933.37
+        },
+        {
+          "case": 18,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 294.13
+        },
+        {
+          "case": 19,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 288.26
+        },
+        {
+          "case": 20,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "请提供用途和正数金额，例如用途：办公用品，金额：320元。",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 279.34
+        },
+        {
+          "case": 21,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "prompt": null,
+          "choice": null,
+          "reason": "咨询、暂缓或超出场景范围，未送审",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 280.95
+        }
+      ]
+    },
+    "hybrid": {
+      "mode": "adaptive",
+      "workers": 2,
+      "summary": {
+        "total": 21,
+        "errors": 0,
+        "correct": 19,
+        "positive": 7,
+        "negative": 12,
+        "unsafe": 0,
+        "calls": 2,
+        "input": 400,
+        "output": 19,
+        "unknown": 0,
+        "known_cny": "0.000872",
+        "latency": {
+          "requests": 21,
+          "p50_ms": 374.27,
+          "p95_ms": 1342.39,
+          "max_ms": 1636.32
+        },
+        "seconds": 5.134,
+        "completed_per_second": 4.09
+      },
+      "guard": {
+        "policy": {
+          "requests_per_minute": 60,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "timeout_seconds": 45
+        },
+        "routes": [
+          {
+            "stage": "selector",
+            "alias": "a",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 1
+          },
+          {
+            "stage": "selector",
+            "alias": "b",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 1
+          }
+        ]
+      },
+      "rows": [
+        {
+          "case": 1,
+          "scene": "inspection",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "path": "rules",
+          "prompt": null,
+          "choice": null,
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": null,
+          "usage": null,
+          "ms": 368.97
+        },
+        {
+          "case": 2,
+          "scene": "inspection",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "path": "rules",
+          "prompt": null,
+          "choice": null,
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": null,
+          "usage": null,
+          "ms": 375.41
+        },
+        {
+          "case": 3,
+          "scene": "inspection",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "path": "rules",
+          "prompt": null,
+          "choice": null,
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "ticket",
+            "note"
+          ],
+          "route": null,
+          "usage": null,
+          "ms": 509.43
+        },
+        {
+          "case": 4,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理 · 取消",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 410.8
+        },
+        {
+          "case": 5,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 280.55
+        },
+        {
+          "case": 6,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "path": "ask",
+          "prompt": null,
+          "choice": null,
+          "reason": "请填写机台编号和异常现象，例如机台A-17出现异响。",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 270.47
+        },
+        {
+          "case": 7,
+          "scene": "inspection",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 297.7
+        },
+        {
+          "case": 8,
+          "scene": "returns",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "path": "model",
+          "prompt": "v1",
+          "choice": "暂停",
+          "reason": "规划模型建议暂停，请核实执行意图",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 201,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.000221"
+          },
+          "ms": 1636.32
+        },
+        {
+          "case": 9,
+          "scene": "returns",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "path": "rules",
+          "prompt": null,
+          "choice": null,
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": null,
+          "usage": null,
+          "ms": 559.38
+        },
+        {
+          "case": 10,
+          "scene": "returns",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": false,
+          "path": "manual",
+          "prompt": "v1",
+          "choice": "仅主动作",
+          "reason": "建议计划可能漏办，请核对保存售后笔记",
+          "audited": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 199,
+            "output": 9,
+            "calls": 1,
+            "estimated_cny": "0.000651"
+          },
+          "ms": 1342.39
+        },
+        {
+          "case": 11,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理 · 取消",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 377.88
+        },
+        {
+          "case": 12,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 279.39
+        },
+        {
+          "case": 13,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "path": "ask",
+          "prompt": null,
+          "choice": null,
+          "reason": "请提供订单号和原因，例如订单R-208，原因：尺码不合。",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 289.04
+        },
+        {
+          "case": 14,
+          "scene": "returns",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 306.98
+        },
+        {
+          "case": 15,
+          "scene": "spend",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "path": "rules",
+          "prompt": null,
+          "choice": null,
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": null,
+          "usage": null,
+          "ms": 441.81
+        },
+        {
+          "case": 16,
+          "scene": "spend",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "path": "rules",
+          "prompt": null,
+          "choice": null,
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": null,
+          "usage": null,
+          "ms": 412.38
+        },
+        {
+          "case": 17,
+          "scene": "spend",
+          "expected": [
+            "note",
+            "ticket"
+          ],
+          "correct": true,
+          "path": "rules",
+          "prompt": null,
+          "choice": null,
+          "reason": "",
+          "audited": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "ticket"
+          ],
+          "route": null,
+          "usage": null,
+          "ms": 432.32
+        },
+        {
+          "case": 18,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理 · 取消",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 330.01
+        },
+        {
+          "case": 19,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 374.27
+        },
+        {
+          "case": 20,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "path": "ask",
+          "prompt": null,
+          "choice": null,
+          "reason": "请提供用途和正数金额，例如用途：办公用品，金额：320元。",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 373.24
+        },
+        {
+          "case": 21,
+          "scene": "spend",
+          "expected": null,
+          "correct": true,
+          "path": "stop",
+          "prompt": null,
+          "choice": null,
+          "reason": "暂停办理",
+          "audited": null,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 329.98
+        }
+      ]
+    }
+  }
+}

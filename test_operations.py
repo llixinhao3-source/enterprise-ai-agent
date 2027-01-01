@@ -85,3 +85,94 @@ class Operations(unittest.TestCase):
         self.assertEqual((out["successes"],out["attempts"]), (1,2))
         self.assertEqual(operations.latency(list(range(1,21)))["p95_ms"],19)
         self.assertIsNone(operations.latency([])["p95_ms"])
+
+    def test_followup_queue_only_includes_manual_leaves(self):
+        with self.db as db:
+            for job, route in enumerate(["manual", "manual", "manual", "ask", "rules"], 1):
+                db.execute("INSERT INTO jobs(id,status) VALUES(?,?)",
+                           (job, "done" if job == 5 else "held"))
+                db.execute("INSERT INTO context VALUES(?,?)", (job, json.dumps({
+                    "routing": {"path": route}, "parent": 1 if job == 5 else None})))
+                db.execute("INSERT INTO plans VALUES(?, 'support','[]')", (job,))
+            db.executemany("INSERT INTO followups VALUES(?,'secret')", [(1,), (2,)])
+        value = self.req()["value"]
+        self.assertNotIn("secret", json.dumps(value))
+        row = value["department"]
+        self.assertEqual((row["total"], row["manual"], row["contacted"]), (5, 3, 2))
+        self.assertEqual(value["waiting"], [
+            dict(job=2, scene="support", next_role="submitter"),
+            dict(job=3, scene="support", next_role="reviewer"),
+        ])
+        self.assertEqual(self.req("b")["value"]["waiting"], [])
+
+    def test_submission_cost_includes_shadow_but_not_unrelated_calls(self):
+        with self.db as db:
+            db.executemany("INSERT INTO jobs(id,status) VALUES(?,'done')", [(1,), (2,), (3,)])
+            db.executemany("INSERT INTO plans VALUES(?,?,'[]')",
+                           [(1, "support"), (2, "support"), (3, "training")])
+            db.execute("INSERT INTO planning_calls VALUES(1,?)",
+                       (json.dumps(["baseline", "shadow", "denied"]),))
+            db.execute("INSERT INTO planning_calls VALUES(2,'[]')")
+            for key in ["baseline", "shadow", "unrelated", "denied"]:
+                db.execute("INSERT INTO resource_calls(id,period,status,usage) VALUES(?,?,?,?)",
+                           (key, "2000-01", "denied" if key == "denied" else "done",
+                            json.dumps({"rows": [{"estimated_cny": "0.001"}]})))
+        value = self.req()["value"]
+        self.assertEqual(value["scenes"][0]["per_job_cny"], "0.001000")
+        self.assertEqual(value["department"]["priced"], 2)
+        self.assertIsNone(value["department"]["per_job_cny"])
+        with self.db as db:
+            db.execute("DELETE FROM resource_calls WHERE id='shadow'")
+        self.assertIsNone(self.req()["value"]["scenes"][0]["per_job_cny"])
+
+    def test_latest_feedback_is_not_extrapolated(self):
+        with self.db as db:
+            db.execute("INSERT INTO jobs(id,status) VALUES(1,'done')")
+            db.execute("INSERT INTO custody VALUES(1,'sam',1)")
+        self.req("s", body=dict(expected=0, resolved=True, manual=8, assisted=13))
+        self.assertEqual(self.req()["value"]["department"]["saved"], -5)
+        self.req("s", body=dict(expected=1, resolved=False, note="private"))
+        current = self.req()["value"]["department"]
+        self.assertEqual((current["resolved"], current["feedback"], current["timed"]), (0, 1, 0))
+
+    def test_matched_costs_require_resolved_latest_pair_and_known_price(self):
+        with self.db as db:
+            for job in range(1, 6):
+                db.execute("INSERT INTO jobs(id,status) VALUES(?,'done')", (job,))
+                db.execute("INSERT INTO plans VALUES(?, 'support','[]')", (job,))
+                db.execute(
+                    "INSERT INTO employee_feedback VALUES(?,1,1,-2,'private',0)", (job,)
+                )
+                db.execute("INSERT INTO paired_time VALUES(?,1,10,12)", (job,))
+            db.execute("INSERT INTO employee_feedback VALUES(4,2,1,90,'',0)")
+            db.execute("INSERT INTO employee_feedback VALUES(5,2,0,7,'',0)")
+            db.execute("INSERT INTO paired_time VALUES(5,2,8,1)")
+            db.execute("INSERT INTO planning_calls VALUES(1,'[]')")
+            db.execute(
+                "INSERT INTO planning_calls VALUES(2,?)",
+                (json.dumps(["main", "shadow"]),),
+            )
+            for key in ["main", "shadow"]:
+                db.execute(
+                    "INSERT INTO resource_calls(id,period,status,usage) VALUES(?,?,'done',?)",
+                    (
+                        key,
+                        self.period,
+                        json.dumps({"rows": [{"estimated_cny": "0.003"}]}),
+                    ),
+                )
+        data = self.req()["value"]
+        self.assertEqual(
+            data["department"]["matched"],
+            dict(
+                count=2,
+                manual=20,
+                assisted=24,
+                planning_cny="0.006",
+                missing_pair=1,
+                missing_price=1,
+                unresolved=1,
+            ),
+        )
+        self.assertEqual(data["department"]["matched"], data["scenes"][0]["matched"])
+        self.assertNotIn("private", json.dumps(data))

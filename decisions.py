@@ -1,6 +1,7 @@
 """Extract business intent and audit a proposed action list without another LLM."""
 
 import json
+import re
 from pathlib import Path
 
 import planning
@@ -9,14 +10,97 @@ import workflows
 RULES = json.loads((Path(__file__).parent / "business/intent.json").read_text())
 
 
+INTAKE = json.loads((Path(__file__).parent / "business/intake.json").read_text())
+
+
+def without_forms(text, forms):
+    for label in sorted(forms, key=len, reverse=True):
+        text = text.replace(label, " ")
+    return text
+
+
+def description_span(text, scope):
+    """Only a delimited, fully recognized field value may explain a negation."""
+    label = re.escape(scope["label"])
+    field = re.search(
+        rf"(?:^|[，,。；;\n])\s*{label}\s*[:：]?\s*([^，,。；;\n]+)", text
+    )
+    if field and re.fullmatch(scope["values"], field[1].strip()):
+        return field.span(1)
+    return None
+
+
+def acknowledged(policy, value):
+    # Never persist or modify the shared rules. Accept only the exact scoped value.
+    scope = policy["description_scope"]
+    if not re.fullmatch(scope["clarify"], value):
+        raise ValueError("请重新预览原因")
+    return {**policy, "description_scope": {**scope, "values": re.escape(value)}}
+
+
 def interpret(scenario, policy, text):
+    span = None
+
     def has(terms):
         return any(t in text for t in terms)
 
+    # Only standalone clauses cancel. Substrings can describe items or payment status.
+    clauses = re.split(r"[，,。；;！？!?、…\n]+", text)
+    if any(part.strip() in INTAKE["withdrawals"] for part in clauses):
+        return {"intent": "pause", "extras": []}
+
+    if policy.get("form_required"):
+        rest = without_forms(text, policy["required"])
+        blocked = (
+            RULES["pause"]
+            + INTAKE["unsupported"]
+            + INTAKE["pause"]
+            + policy.get("hold_if", [])
+        )
+        if planning.consultation(text) or any(w in rest for w in blocked):
+            return {"intent": "pause", "extras": []}
+        counts = [len(re.findall(pattern, text)) for pattern in policy["patterns"]]
+        if (
+            not has(policy["required"])
+            or not has(policy["intent_any"])
+            or any(n != 1 for n in counts)
+        ):
+            question = policy["hint"]
+            hints = policy.get("field_hints", [])
+            if (
+                len(hints) == len(counts)
+                and has(policy["intent_any"])
+                and max(counts, default=0) == 1
+            ):
+                missing = [hint for hint, n in zip(hints, counts) if not n]
+                if missing:
+                    question = "请补充" + "、".join(missing) + "。"
+            return {"intent": "ask", "field": "missing", "question": question}
+        if scope := policy.get("description_scope"):
+            span = description_span(text, scope)
+            if not span and scope.get("clarify"):
+                candidate = description_span(
+                    text, {**scope, "values": scope["clarify"]}
+                )
+                if candidate:
+                    value = text[slice(*candidate)].strip()
+                    checked = interpret(scenario, acknowledged(policy, value), text)
+                    if checked["intent"] != "request":
+                        return checked
+                    return {
+                        "intent": "ask",
+                        "field": "description",
+                        "value": value,
+                        "extras": checked["extras"],
+                        "question": scope["question"].replace("{value}", value),
+                    }
+            outside = text if not span else text[: span[0]] + " " + text[span[1] :]
+            if any(word in outside for word in scope["pause_outside"]):
+                return {"intent": "pause", "extras": []}
     fields = RULES["fields"].get(scenario)
     if (
         planning.consultation(text)
-        or has(RULES["pause"])
+        or (not policy.get("form_required") and has(RULES["pause"]))
         or has(policy.get("hold_if", []))
     ):
         return {"intent": "pause", "extras": []}
@@ -42,7 +126,10 @@ def interpret(scenario, policy, text):
     for name in workflows.RULES["optional"].get(scenario, []):
         if has(RULES["extras"].get(name, [])) and planning.supported(text, [name]):
             extras.append(name)
-    return {"intent": "request", "extras": extras}
+    result = {"intent": "request", "extras": extras}
+    if span:
+        result["description_span"] = list(span)
+    return result
 
 
 def audit(data):

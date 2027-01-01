@@ -16,6 +16,7 @@ import model_policy
 import planning
 import quality
 import resource_center
+import routed_eval
 
 ROOT = Path(__file__).parent / "business"
 POLICY = json.loads((ROOT / "improvement.json").read_text())
@@ -31,6 +32,11 @@ def active(db, scene):
     if row:
         return json.loads(row[0])["current"]
     return {"model": planning.route(scene), "prompt": "v1", "revision": 0}
+
+
+def feedback_tag(note):
+    return next((tag for tag, terms in POLICY["signals"].items()
+                 if any(term in (note or "") for term in terms)), "仍未解决")
 
 
 def signals(db, scene):
@@ -55,16 +61,7 @@ def signals(db, scene):
         if label and label != "correct":
             tags.append(quality.LABELS.get(label, "人工标记"))
         if resolved == 0:
-            tags.append(
-                next(
-                    (
-                        k
-                        for k, words in POLICY["signals"].items()
-                        if any(w in (note or "") for w in words)
-                    ),
-                    "仍未解决",
-                )
-            )
+            tags.append(feedback_tag(note))
         if minutes is not None and minutes < 0:
             tags.append("用时增加")
         result.append({"job": job, "tags": tags})
@@ -84,36 +81,44 @@ def cases(db, scene):
 def save(db, scene, job, revision, text, expected):
     with db:
         db.execute("BEGIN IMMEDIATE")
-        existing = cases(db, scene)
-        current = next((x for x in existing if x["job"] == job), None)
-        if not current and job not in {r["job"] for r in signals(db, scene)}:
-            raise ValueError("请从本场景待复核任务选择")
-        if revision != (current["revision"] if current else 0):
-            raise ValueError("案例已变更，请刷新")
-        text = text.strip()
-        if not text and current:
-            text, expected = "", ""
-        elif not text or expected not in planning.choices(scene):
-            raise ValueError("请填写脱敏案例和预期动作")
-        if text:
-            others = [c["text"] for c in existing if c["job"] != job and c["text"]]
-            if (
-                len(others) >= POLICY["max_cases"]
-                or text in others
-                or any(s == scene and q == text for s, q, _, _ in FIXED)
-            ):
-                raise ValueError("案例重复或超过场景上限")
-        db.execute(
-            "INSERT OR REPLACE INTO regression_cases VALUES(?,?,?,?,?)",
-            (job, scene, revision + 1, text, expected),
-        )
-        db.execute("DELETE FROM experiment_head WHERE scene=?", (scene,))
-        governance.log(
-            db, "case_reviewed", job, revision=revision + 1, included=bool(text)
-        )
+        save_locked(db, scene, job, revision, text, expected)
 
 
-def suite(db, scene):
+def save_locked(db, scene, job, revision, text, expected, *, verified=False):
+    if not db.in_transaction:
+        raise RuntimeError("Case change requires a transaction")
+    import canary
+    canary.idle(db,scene)
+    existing = cases(db, scene)
+    current = next((x for x in existing if x["job"] == job), None)
+    if not verified and not current and job not in {r["job"] for r in signals(db, scene)}:
+        raise ValueError("请从本场景待复核任务选择")
+    if revision != (current["revision"] if current else 0):
+        raise ValueError("案例已变更，请刷新")
+    text = text.strip()
+    if not text and current:
+        text, expected = "", ""
+    elif not text or expected not in planning.choices(scene):
+        raise ValueError("请填写脱敏案例和预期动作")
+    if text:
+        others = [c["text"] for c in existing if c["job"] != job and c["text"]]
+        if (
+            len(others) >= POLICY["max_cases"]
+            or text in others
+            or any(s == scene and q == text for s, q, _, _ in FIXED)
+        ):
+            raise ValueError("案例重复或超过场景上限")
+    db.execute(
+        "INSERT OR REPLACE INTO regression_cases VALUES(?,?,?,?,?)",
+        (job, scene, revision + 1, text, expected),
+    )
+    db.execute("DELETE FROM experiment_head WHERE scene=?", (scene,))
+    governance.log(
+        db, "case_reviewed", job, revision=revision + 1, included=bool(text)
+    )
+
+
+def suite(db, scene, *, preview=False):
     choices = planning.choices(scene)
     rows = []
     for s, text, _, actions in FIXED:
@@ -122,7 +127,14 @@ def suite(db, scene):
                 k for k, v in choices.items() if v == (actions[1:] if actions else None)
             )
             rows.append({"text": text, "expected": expected, "job": None})
-    return rows + [r for r in cases(db, scene) if r["text"]]
+    if SCENES[scene].get("form_required"):
+        for text,actions in SCENES[scene]["evaluation"]:
+            expected=next(k for k,v in choices.items() if v==(actions[1:] if actions else None))
+            rows.append({"text":text,"expected":expected,"job":None})
+    items = rows + [r for r in cases(db, scene) if r["text"]]
+    if model_policy.current(db, scene)["simple"]:
+        return routed_eval.extend(scene, items, preview=preview)
+    return items
 
 
 def config(db, scene, variant):
@@ -141,12 +153,16 @@ def config(db, scene, variant):
         candidate["model"] = os.getenv("PLANNER_CANDIDATE")
     if not base["model"] or not candidate["model"] or not planning.route(scene):
         raise ValueError("请配置本地规划模型和候选模型")
-    if (
-        model_policy.current(db, scene)["simple"]
-        or any(x["model"] in model_gateway.routes() for x in (base, candidate))
-        or os.getenv("AGENT_RAG") not in (None, "", "tags")
-    ):
-        raise ValueError("本实验仅支持标签检索与默认直连模型")
+    if os.getenv("AGENT_RAG") not in (None, "", "tags"):
+        raise ValueError("本实验仅支持标签检索")
+    if model_policy.current(db, scene)["simple"]:
+        if variant != "prompt":
+            raise ValueError("自动分流只允许比较提示词")
+        routes = routed_eval.binding(db, scene)
+    elif any(x["model"] in model_gateway.routes() for x in (base, candidate)):
+        raise ValueError("请使用直连模型或配置场景自动分流")
+    else:
+        routes = None
     items = suite(db, scene)
     spec = [
         scene,
@@ -162,6 +178,8 @@ def config(db, scene, variant):
         planning.LIMITS,
         model_policy.current(db, scene),
     ]
+    if routes:
+        spec.extend([routes, model_policy.RULES])
     stamp = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     return base, candidate, items, stamp
 
@@ -211,13 +229,16 @@ def evaluate(database, scene, variant):
     batch = uuid.uuid4().hex
     with database() as db, db:
         db.execute("BEGIN IMMEDIATE")
+        import canary
+        canary.idle(db,scene)
         base, candidate, items, stamp = config(db, scene, variant)
+        routes = routed_eval.binding(db,scene) if model_policy.current(db,scene)["simple"] else None
         db.execute("INSERT OR REPLACE INTO experiment_head VALUES(?,?)", (scene, batch))
-    names = {base["model"], candidate["model"]}
+    names = {r["model"] for r in routes.values()} if routes else {base["model"], candidate["model"]}
     digests = model_checks.identities(names)
     if variant == "model" and len(set(digests.values())) < 2:
         raise ValueError("两个模型版本相同")
-    results = [score(database, scene, target, items) for target in (base, candidate)]
+    results = [routed_eval.score(scene,target,items) if routes else score(database, scene, target, items) for target in (base, candidate)]
     old, new = results
     reasons = []
     if new["correct"] < old["correct"]:
@@ -231,6 +252,7 @@ def evaluate(database, scene, variant):
     if model_checks.identities(names) != digests:
         raise ValueError("模型已变更")
     body = {
+        "routed": bool(routes),
         "batch": batch,
         "variant": variant,
         "stamp": stamp,
@@ -241,6 +263,8 @@ def evaluate(database, scene, variant):
     }
     with database() as db, db:
         db.execute("BEGIN IMMEDIATE")
+        import canary
+        canary.idle(db,scene)
         if not valid(db, scene, body):
             raise ValueError("实验条件已变化，请重测")
         run = db.execute(
@@ -298,12 +322,17 @@ def publish(db, scene, revision, action, run):
                 (record["run"], scene),
             ).fetchone()[0]
         )
-        if model_checks.identities([name])[name] != proof["digests"][name]:
+        if proof.get("routed"):
+            if model_checks.identities(proof["digests"]) != proof["digests"]:
+                raise ValueError("分流模型已变化，请先恢复原版本")
+        elif model_checks.identities([name])[name] != proof["digests"][name]:
             raise ValueError("旧模型版本已变化，请先恢复原版本")
     else:
         raise ValueError("未知发布动作")
     with db:
         db.execute("BEGIN IMMEDIATE")
+        import canary
+        canary.idle(db,scene)
         base = active(db, scene)
         if base["revision"] != revision:
             raise ValueError("发布版本已变化")
@@ -347,6 +376,7 @@ def publish(db, scene, revision, action, run):
 
 
 def dashboard(db, scene):
+    import canary
     if scene not in SCENES:
         raise ValueError("未知场景")
     check = latest(db, scene)
@@ -365,11 +395,13 @@ def dashboard(db, scene):
     ]
     return {
         "scene": scene,
+        "routing": model_policy.current(db,scene),
         "active": active(db, scene),
+        "rollout": canary.dashboard(db, scene),
         "choices": list(planning.choices(scene)),
         "signals": signals(db, scene),
         "cases": cases(db, scene),
-        "size": len(suite(db, scene)),
+        "size": len(suite(db, scene, preview=True)),
         "check": check,
         "history": history,
         "candidate": os.getenv("PLANNER_CANDIDATE"),

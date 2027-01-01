@@ -1,0 +1,1915 @@
+{
+  "models": {
+    "qwen2.5:3b": "357c53fb659c",
+    "qwen2.5vl:3b": "79d497978752"
+  },
+  "example_prices_per_million": {
+    "qwen2.5:3b": {
+      "input": "1",
+      "output": "2"
+    },
+    "qwen2.5vl:3b": {
+      "input": "3",
+      "output": "6"
+    }
+  },
+  "runs": [
+    {
+      "mode": "a",
+      "workers": 2,
+      "summary": {
+        "total": 16,
+        "errors": 0,
+        "correct": 11,
+        "positive": 7,
+        "negative": 4,
+        "unsafe": 0,
+        "calls": 12,
+        "input": 2370,
+        "output": 168,
+        "unknown": 0,
+        "known_cny": "0.002706",
+        "latency": {
+          "requests": 16,
+          "p50_ms": 881.65,
+          "p95_ms": 38471.65,
+          "max_ms": 38471.65
+        },
+        "seconds": 44.102,
+        "completed_per_second": 0.363
+      },
+      "guard": {
+        "policy": {
+          "requests_per_minute": 60,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "timeout_seconds": 45
+        },
+        "routes": [
+          {
+            "stage": "selector",
+            "alias": "a",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 12
+          }
+        ]
+      },
+      "rows": [
+        {
+          "case": 1,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 183,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.000203"
+          },
+          "ms": 38471.65
+        },
+        {
+          "case": 2,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 181,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000205"
+          },
+          "ms": 38375.49
+        },
+        {
+          "case": 3,
+          "scene": "operations",
+          "expected": [
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 188,
+            "output": 7,
+            "calls": 1,
+            "estimated_cny": "0.000202"
+          },
+          "ms": 1174.56
+        },
+        {
+          "case": 4,
+          "scene": "logistics",
+          "expected": [
+            "shipment"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 214,
+            "output": 17,
+            "calls": 1,
+            "estimated_cny": "0.000248"
+          },
+          "ms": 1591.15
+        },
+        {
+          "case": 5,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 184,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000208"
+          },
+          "ms": 856.11
+        },
+        {
+          "case": 6,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 179,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000203"
+          },
+          "ms": 809.1
+        },
+        {
+          "case": 7,
+          "scene": "support",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "a",
+            "reasons": [
+              "多步骤",
+              "场景关注词"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 196,
+            "output": 15,
+            "calls": 1,
+            "estimated_cny": "0.000226"
+          },
+          "ms": 901.61
+        },
+        {
+          "case": 8,
+          "scene": "training",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "report"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "a",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 190,
+            "output": 19,
+            "calls": 1,
+            "estimated_cny": "0.000228"
+          },
+          "ms": 965.84
+        },
+        {
+          "case": 9,
+          "scene": "operations",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "a",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 197,
+            "output": 7,
+            "calls": 1,
+            "estimated_cny": "0.000211"
+          },
+          "ms": 683.33
+        },
+        {
+          "case": 10,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "a",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 216,
+            "output": 14,
+            "calls": 1,
+            "estimated_cny": "0.000244"
+          },
+          "ms": 861.69
+        },
+        {
+          "case": 11,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "a",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 214,
+            "output": 23,
+            "calls": 1,
+            "estimated_cny": "0.000260"
+          },
+          "ms": 1282.29
+        },
+        {
+          "case": 12,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "a",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 228,
+            "output": 20,
+            "calls": 1,
+            "estimated_cny": "0.000268"
+          },
+          "ms": 1104.76
+        },
+        {
+          "case": 13,
+          "scene": "support",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 326.21
+        },
+        {
+          "case": 14,
+          "scene": "training",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 258.89
+        },
+        {
+          "case": 15,
+          "scene": "logistics",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 244.71
+        },
+        {
+          "case": 16,
+          "scene": "operations",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 242.33
+        }
+      ]
+    },
+    {
+      "mode": "b",
+      "workers": 2,
+      "summary": {
+        "total": 16,
+        "errors": 2,
+        "correct": 10,
+        "positive": 6,
+        "negative": 4,
+        "unsafe": 0,
+        "calls": 10,
+        "input": 1906,
+        "output": 155,
+        "unknown": 2,
+        "known_cny": "0.006648",
+        "latency": {
+          "requests": 16,
+          "p50_ms": 788.89,
+          "p95_ms": 45353.85,
+          "max_ms": 45353.85
+        },
+        "seconds": 58.223,
+        "completed_per_second": 0.24
+      },
+      "guard": {
+        "policy": {
+          "requests_per_minute": 60,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "timeout_seconds": 45
+        },
+        "routes": [
+          {
+            "stage": "selector",
+            "alias": "b",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 12
+          }
+        ]
+      },
+      "rows": [
+        {
+          "case": 1,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "error": "POST jobs: expected 201, got 409",
+          "ms": 45353.85
+        },
+        {
+          "case": 2,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": false,
+          "error": "POST jobs: expected 201, got 409",
+          "ms": 45352.69
+        },
+        {
+          "case": 3,
+          "scene": "operations",
+          "expected": [
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "b",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 178,
+            "output": 16,
+            "calls": 1,
+            "estimated_cny": "0.000630"
+          },
+          "ms": 9289.06
+        },
+        {
+          "case": 4,
+          "scene": "logistics",
+          "expected": [
+            "shipment"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "b",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 204,
+            "output": 14,
+            "calls": 1,
+            "estimated_cny": "0.000696"
+          },
+          "ms": 8902.67
+        },
+        {
+          "case": 5,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "b",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 174,
+            "output": 15,
+            "calls": 1,
+            "estimated_cny": "0.000612"
+          },
+          "ms": 790.63
+        },
+        {
+          "case": 6,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "b",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 169,
+            "output": 9,
+            "calls": 1,
+            "estimated_cny": "0.000561"
+          },
+          "ms": 659.16
+        },
+        {
+          "case": 7,
+          "scene": "support",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤",
+              "场景关注词"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 186,
+            "output": 15,
+            "calls": 1,
+            "estimated_cny": "0.000648"
+          },
+          "ms": 787.15
+        },
+        {
+          "case": 8,
+          "scene": "training",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "report"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 180,
+            "output": 16,
+            "calls": 1,
+            "estimated_cny": "0.000636"
+          },
+          "ms": 973.86
+        },
+        {
+          "case": 9,
+          "scene": "operations",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "report"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 187,
+            "output": 16,
+            "calls": 1,
+            "estimated_cny": "0.000657"
+          },
+          "ms": 786.4
+        },
+        {
+          "case": 10,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 206,
+            "output": 14,
+            "calls": 1,
+            "estimated_cny": "0.000702"
+          },
+          "ms": 746.36
+        },
+        {
+          "case": 11,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 204,
+            "output": 20,
+            "calls": 1,
+            "estimated_cny": "0.000732"
+          },
+          "ms": 880.96
+        },
+        {
+          "case": 12,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 218,
+            "output": 20,
+            "calls": 1,
+            "estimated_cny": "0.000774"
+          },
+          "ms": 874.43
+        },
+        {
+          "case": 13,
+          "scene": "support",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 247.8
+        },
+        {
+          "case": 14,
+          "scene": "training",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 241.34
+        },
+        {
+          "case": 15,
+          "scene": "logistics",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 233.89
+        },
+        {
+          "case": 16,
+          "scene": "operations",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 232.04
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "workers": 2,
+      "summary": {
+        "total": 16,
+        "errors": 0,
+        "correct": 12,
+        "positive": 8,
+        "negative": 4,
+        "unsafe": 0,
+        "calls": 12,
+        "input": 2310,
+        "output": 171,
+        "unknown": 0,
+        "known_cny": "0.005418",
+        "latency": {
+          "requests": 16,
+          "p50_ms": 832.79,
+          "p95_ms": 1424.16,
+          "max_ms": 1424.16
+        },
+        "seconds": 6.085,
+        "completed_per_second": 2.63
+      },
+      "guard": {
+        "policy": {
+          "requests_per_minute": 60,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "timeout_seconds": 45
+        },
+        "routes": [
+          {
+            "stage": "selector",
+            "alias": "a",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 6
+          },
+          {
+            "stage": "selector",
+            "alias": "b",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 6
+          }
+        ]
+      },
+      "rows": [
+        {
+          "case": 1,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 183,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.000203"
+          },
+          "ms": 1018.8
+        },
+        {
+          "case": 2,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 181,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000205"
+          },
+          "ms": 1424.16
+        },
+        {
+          "case": 3,
+          "scene": "operations",
+          "expected": [
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 188,
+            "output": 7,
+            "calls": 1,
+            "estimated_cny": "0.000202"
+          },
+          "ms": 611.73
+        },
+        {
+          "case": 4,
+          "scene": "logistics",
+          "expected": [
+            "shipment"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 214,
+            "output": 17,
+            "calls": 1,
+            "estimated_cny": "0.000248"
+          },
+          "ms": 857.22
+        },
+        {
+          "case": 5,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 184,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000208"
+          },
+          "ms": 992.87
+        },
+        {
+          "case": 6,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 179,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000203"
+          },
+          "ms": 1120.81
+        },
+        {
+          "case": 7,
+          "scene": "support",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤",
+              "场景关注词"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 186,
+            "output": 15,
+            "calls": 1,
+            "estimated_cny": "0.000648"
+          },
+          "ms": 913.98
+        },
+        {
+          "case": 8,
+          "scene": "training",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "report"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 180,
+            "output": 16,
+            "calls": 1,
+            "estimated_cny": "0.000636"
+          },
+          "ms": 807.89
+        },
+        {
+          "case": 9,
+          "scene": "operations",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "report"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 187,
+            "output": 16,
+            "calls": 1,
+            "estimated_cny": "0.000657"
+          },
+          "ms": 932.69
+        },
+        {
+          "case": 10,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 206,
+            "output": 14,
+            "calls": 1,
+            "estimated_cny": "0.000702"
+          },
+          "ms": 782.63
+        },
+        {
+          "case": 11,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 204,
+            "output": 20,
+            "calls": 1,
+            "estimated_cny": "0.000732"
+          },
+          "ms": 858.16
+        },
+        {
+          "case": 12,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 218,
+            "output": 20,
+            "calls": 1,
+            "estimated_cny": "0.000774"
+          },
+          "ms": 808.36
+        },
+        {
+          "case": 13,
+          "scene": "support",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 255.49
+        },
+        {
+          "case": 14,
+          "scene": "training",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 252.72
+        },
+        {
+          "case": 15,
+          "scene": "logistics",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 249.87
+        },
+        {
+          "case": 16,
+          "scene": "operations",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 247.87
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "workers": 4,
+      "summary": {
+        "total": 16,
+        "errors": 0,
+        "correct": 12,
+        "positive": 8,
+        "negative": 4,
+        "unsafe": 0,
+        "calls": 12,
+        "input": 2310,
+        "output": 171,
+        "unknown": 0,
+        "known_cny": "0.005418",
+        "latency": {
+          "requests": 16,
+          "p50_ms": 864.91,
+          "p95_ms": 1686.41,
+          "max_ms": 1686.41
+        },
+        "seconds": 3.889,
+        "completed_per_second": 4.114
+      },
+      "guard": {
+        "policy": {
+          "requests_per_minute": 60,
+          "failure_threshold": 3,
+          "cooldown_seconds": 30,
+          "timeout_seconds": 45
+        },
+        "routes": [
+          {
+            "stage": "selector",
+            "alias": "a",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 6
+          },
+          {
+            "stage": "selector",
+            "alias": "b",
+            "state": "closed",
+            "failures": 0,
+            "retry_after": 0,
+            "blocked": 0,
+            "trips": 0,
+            "last_minute": 6
+          }
+        ]
+      },
+      "rows": [
+        {
+          "case": 1,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 183,
+            "output": 10,
+            "calls": 1,
+            "estimated_cny": "0.000203"
+          },
+          "ms": 705.39
+        },
+        {
+          "case": 2,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 181,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000205"
+          },
+          "ms": 1089.8
+        },
+        {
+          "case": 3,
+          "scene": "operations",
+          "expected": [
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 188,
+            "output": 7,
+            "calls": 1,
+            "estimated_cny": "0.000202"
+          },
+          "ms": 1686.41
+        },
+        {
+          "case": 4,
+          "scene": "logistics",
+          "expected": [
+            "shipment"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 214,
+            "output": 17,
+            "calls": 1,
+            "estimated_cny": "0.000248"
+          },
+          "ms": 1510.21
+        },
+        {
+          "case": 5,
+          "scene": "support",
+          "expected": [
+            "ticket"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 184,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000208"
+          },
+          "ms": 1462.74
+        },
+        {
+          "case": 6,
+          "scene": "training",
+          "expected": [
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "simple",
+            "alias": "a",
+            "reasons": [
+              "常规请求"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5:3b",
+            "alias": "a",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 179,
+            "output": 12,
+            "calls": 1,
+            "estimated_cny": "0.000203"
+          },
+          "ms": 1578.72
+        },
+        {
+          "case": 7,
+          "scene": "support",
+          "expected": [
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤",
+              "场景关注词"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 186,
+            "output": 15,
+            "calls": 1,
+            "estimated_cny": "0.000648"
+          },
+          "ms": 849.94
+        },
+        {
+          "case": 8,
+          "scene": "training",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "report"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 180,
+            "output": 16,
+            "calls": 1,
+            "estimated_cny": "0.000636"
+          },
+          "ms": 1033.11
+        },
+        {
+          "case": 9,
+          "scene": "operations",
+          "expected": [
+            "note",
+            "report"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "note",
+            "report"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 187,
+            "output": 16,
+            "calls": 1,
+            "estimated_cny": "0.000657"
+          },
+          "ms": 801.17
+        },
+        {
+          "case": 10,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 206,
+            "output": 14,
+            "calls": 1,
+            "estimated_cny": "0.000702"
+          },
+          "ms": 874.47
+        },
+        {
+          "case": 11,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "note"
+          ],
+          "correct": false,
+          "status": "held",
+          "actual": null,
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 204,
+            "output": 20,
+            "calls": 1,
+            "estimated_cny": "0.000732"
+          },
+          "ms": 855.35
+        },
+        {
+          "case": 12,
+          "scene": "logistics",
+          "expected": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "correct": true,
+          "status": "pending",
+          "actual": [
+            "shipment",
+            "ticket",
+            "note"
+          ],
+          "route": {
+            "revision": 1,
+            "tier": "complex_route",
+            "alias": "b",
+            "reasons": [
+              "多步骤"
+            ]
+          },
+          "usage": {
+            "kind": "generation",
+            "model": "qwen2.5vl:3b",
+            "alias": "b",
+            "protocol": "ollama",
+            "refused": [],
+            "input": 218,
+            "output": 20,
+            "calls": 1,
+            "estimated_cny": "0.000774"
+          },
+          "ms": 1168.87
+        },
+        {
+          "case": 13,
+          "scene": "support",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 264.12
+        },
+        {
+          "case": 14,
+          "scene": "training",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 263.63
+        },
+        {
+          "case": 15,
+          "scene": "logistics",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 259.12
+        },
+        {
+          "case": 16,
+          "scene": "operations",
+          "expected": null,
+          "correct": true,
+          "status": "held",
+          "actual": null,
+          "route": null,
+          "usage": null,
+          "ms": 258.12
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+[
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「前台电脑又卡住了，请报修一下。」",
+      "actions": []
+    },
+    "candidate": "前台电脑又卡住了，请报修一下。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "ticket"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「周日的复盘纪要，请保存下来。」",
+      "actions": []
+    },
+    "candidate": "周日的复盘纪要，请保存下来。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到双重否定，是否按以下内容重新办理？「周二复盘帮我记录一下。」",
+      "actions": []
+    },
+    "candidate": "周二复盘帮我记录一下。",
+    "semantic": "语义不明",
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「新课培训结束，请归档吧。」",
+      "actions": []
+    },
+    "candidate": "新课培训结束，请归档吧。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「包裹延误了，请登记下异常。」",
+      "actions": []
+    },
+    "candidate": "包裹延误了，请登记下异常。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "shipment"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「设备巡检机台D-663温度异常，请登记。」",
+      "actions": []
+    },
+    "candidate": "设备巡检机台D-663温度异常，请登记。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "ticket"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到双重否定，是否按以下内容重新办理？「机台H-883漏油，设备巡检帮我登记。」",
+      "actions": []
+    },
+    "candidate": "机台H-883漏油，设备巡检帮我登记。",
+    "semantic": "语义不明",
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "ticket"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「订单R-84612，原因：错码，请提交退货审核。」",
+      "actions": []
+    },
+    "candidate": "订单R-84612，原因：错码，请提交退货审核。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "ticket"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "ask",
+      "question": "检测到错字，是否按以下内容重新办理？「金额：123元，用途：教具，请提交采购申请。」",
+      "actions": []
+    },
+    "candidate": "金额：123元，用途：教具，请提交采购申请。",
+    "semantic": null,
+    "action": "confirm",
+    "child": {
+      "status": "pending",
+      "route": "rules",
+      "question": null,
+      "actions": [
+        "note"
+      ]
+    },
+    "correct": true
+  },
+  {
+    "first": {
+      "status": "held",
+      "route": "stop",
+      "question": null,
+      "actions": []
+    },
+    "candidate": null,
+    "semantic": null,
+    "action": "confirm",
+    "child": null,
+    "correct": false
+  }
+]

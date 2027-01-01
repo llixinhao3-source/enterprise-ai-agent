@@ -12,9 +12,30 @@ from runtime import infer
 
 
 def run(role, data):
+    if role == "verifier":
+        import scheduling
+        from collaboration_check import verify
+
+        if scheduling.selective():
+            os.environ["INFERENCE_TIMEOUT_SECONDS"] = str(scheduling.seconds())
+
+        return verify(data)
     if role == "auditor":
         return decisions.audit(data)
     if role == "selector":
+        if data.get("intent_check"):
+            usage = []
+            choice = infer(
+                data["model"],
+                "判断原话是否表达办理候选申请的意愿。只输出 JSON decision。"
+                + json.dumps(
+                    {"原话": data["text"], "候选": data["candidate"]},
+                    ensure_ascii=False,
+                ),
+                ["希望办理", "希望取消", "语义不明"],
+                usage,
+            )
+            return {"choice": choice, "usage": usage}
         return planning.select(data)
     policy, text = data["policy"], data["text"]
     if role == "retriever":
@@ -47,6 +68,11 @@ def run(role, data):
     if any(w in text for w in policy.get("hold_if", [])):
         valid = False
         reason = "命中业务暂停词，请人工核实"
+    if policy.get("form_required"):
+        intent = decisions.interpret(data["scenario"], policy, text)
+        if intent["intent"] != "request":
+            valid = False
+            reason = intent.get("question", "申请条件不满足，已暂停")
     model = os.getenv("LOCAL_MODEL")
     usage = []
     verdict = "pass" if valid else "hold"
@@ -67,5 +93,7 @@ def run(role, data):
 if __name__ == "__main__":
     try:
         print(json.dumps(run(sys.argv[1], json.load(sys.stdin))))
+    except model_gateway.ModelTimeout as error:
+        print(json.dumps({"model_error": str(error), "timeout": True}))
     except model_gateway.ModelError as error:
         print(json.dumps({"model_error": str(error)}))

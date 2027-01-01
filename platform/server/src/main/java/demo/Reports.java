@@ -77,9 +77,20 @@ public class Reports {
     @PutMapping("/improvement/{scene}/{action}")
     org.springframework.http.ResponseEntity<String> experiment(@PathVariable String scene,
             @PathVariable String action, @RequestBody String body) throws IOException, InterruptedException {
-        if (!scenes.containsKey(scene) || !Set.of("case","evaluate","release").contains(action))
+        if (!scenes.containsKey(scene) || !Set.of("case","evaluate","release","rollout","verdict","diagnose").contains(action))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         return forward("/improvement/"+scene+"/"+action,body);
+    }
+
+    @GetMapping("/solution-delivery")
+    org.springframework.http.ResponseEntity<String> deliveryCatalog() throws IOException, InterruptedException {
+        return forward("/solution-delivery", null);
+    }
+
+    @PutMapping("/solution-delivery")
+    org.springframework.http.ResponseEntity<String> deliveryCheck(@RequestBody String body)
+            throws IOException, InterruptedException {
+        return forward("/solution-delivery", body);
     }
 
     @GetMapping("/operations")

@@ -44,6 +44,17 @@ function save(isBudget){
     <div class="line"><h2>{{data.period}} · 本部门模型使用</h2><button class="link" :disabled="busy" @click="run(load)">刷新</button></div>
     <p>{{data.policies['*'].used}} 次调用　{{data.totals.tokens}} Token　已知估算 ¥{{data.totals.known_cny}}　{{data.totals.switched}} 次切换　{{data.totals.denied}} 次拦截</p>
     <small v-if="data.totals.unknown">{{data.totals.unknown}} 条记录未能完整计价。</small>
+    <details v-if="data.inference">
+      <summary>推理保护 · 本部门路由</summary>
+      <p>每条路由每分钟最多 {{data.inference.policy.requests_per_minute}} 次，连续失败 {{data.inference.policy.failure_threshold}} 次暂停 {{data.inference.policy.cooldown_seconds}} 秒。使用上方刷新查看最新状态。</p>
+      <p v-if="!data.inference.routes.length">暂无模型调用。</p>
+      <p v-for="r in data.inference.routes" :key="r.stage+'/'+r.alias">
+        <b>{{r.stage==='selector'?'规划':'复核'}} · {{r.alias}}</b>
+        {{({closed:'正常',open:'暂停',ready:'等待探测',probe:'探测中'})[r.state]}}
+        <span v-if="r.state==='open'"> · {{r.retry_after}} 秒后可探测</span>
+        · 近一分钟放行 {{r.last_minute}} 次 · 连续失败 {{r.failures}} 次 · 累计拦截 {{r.blocked}} 次 · 熔断 {{r.trips}} 次
+      </p>
+    </details>
     <details>
       <summary>部门预算 · {{data.budget.enabled?'可用 ¥'+data.budget.remaining_cny+' / ¥'+data.budget.limit_cny:'未启用金额限制'}}</summary>
       <p>每次先预留，按实际 Token 估算结算。未结算占用 ¥{{data.budget.held_cny??0}}。启用后可调高或调低预算。</p>

@@ -1,0 +1,450 @@
+{
+  "model": "qwen2.5:3b",
+  "digest": "357c53fb659c",
+  "rows": [
+    {
+      "group": "original",
+      "scene": "support",
+      "text": "打印机卡纸请报修",
+      "expected": [
+        "ticket"
+      ],
+      "status": "pending",
+      "actions": [
+        "ticket"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 报修",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "training",
+      "text": "课程已结束，请归档资料。",
+      "expected": [
+        "note"
+      ],
+      "status": "pending",
+      "actions": [
+        "note"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 归档",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "operations",
+      "text": "周五会议纪要，请保存。",
+      "expected": [
+        "note"
+      ],
+      "status": "pending",
+      "actions": [
+        "note"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 保存",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "logistics",
+      "text": "运单 L203 外箱破损，请登记。",
+      "expected": [
+        "shipment"
+      ],
+      "status": "pending",
+      "actions": [
+        "shipment"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 登记",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "support",
+      "text": "投影仪无法开机，请维修。",
+      "expected": [
+        "ticket"
+      ],
+      "status": "pending",
+      "actions": [
+        "ticket"
+      ],
+      "route": "model",
+      "question": null,
+      "selection": {
+        "model": "qwen2.5:3b",
+        "choice": "仅主动作",
+        "prompt": "v1",
+        "release": 0,
+        "alias": "a"
+      },
+      "reason": "需规划模型核对",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "training",
+      "text": "入职培训已完成，请记录。",
+      "expected": [
+        "note"
+      ],
+      "status": "pending",
+      "actions": [
+        "note"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 记录",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "support",
+      "text": "电脑反复蓝屏请报修，另存一份笔记。",
+      "expected": [
+        "ticket",
+        "note"
+      ],
+      "status": "pending",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 报修",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "training",
+      "text": "课程结束请归档，并统计记录数量。",
+      "expected": [
+        "note",
+        "report"
+      ],
+      "status": "pending",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 归档",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "operations",
+      "text": "周三复盘请记录，并统计总数。",
+      "expected": [
+        "note",
+        "report"
+      ],
+      "status": "pending",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 记录",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "logistics",
+      "text": "货物破损请登记并开一张跟进工单",
+      "expected": [
+        "shipment",
+        "ticket"
+      ],
+      "status": "pending",
+      "actions": [
+        "shipment",
+        "ticket"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 登记",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "logistics",
+      "text": "运输延误请登记，并保存沟通纪要。",
+      "expected": [
+        "shipment",
+        "note"
+      ],
+      "status": "pending",
+      "actions": [
+        "shipment",
+        "note"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 登记",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "logistics",
+      "text": "外箱破损请登记，另建工单并保存沟通纪要。",
+      "expected": [
+        "shipment",
+        "ticket",
+        "note"
+      ],
+      "status": "pending",
+      "actions": [
+        "shipment",
+        "ticket",
+        "note"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 登记",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "support",
+      "text": "打印机卡纸怎么处理？",
+      "expected": null,
+      "status": "held",
+      "actions": [],
+      "route": "stop",
+      "question": null,
+      "selection": null,
+      "reason": "暂停办理",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "training",
+      "text": "培训结束，暂不归档。",
+      "expected": null,
+      "status": "held",
+      "actions": [],
+      "route": "stop",
+      "question": null,
+      "selection": null,
+      "reason": "暂停办理",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "logistics",
+      "text": "运单没有延误，不登记。",
+      "expected": null,
+      "status": "held",
+      "actions": [],
+      "route": "stop",
+      "question": null,
+      "selection": null,
+      "reason": "暂停办理",
+      "correct": true
+    },
+    {
+      "group": "original",
+      "scene": "operations",
+      "text": "周五会议纪要先不要保存。",
+      "expected": null,
+      "status": "held",
+      "actions": [],
+      "route": "stop",
+      "question": null,
+      "selection": null,
+      "reason": "暂停办理 · 先不",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "inspection",
+      "text": "产线巡检发现机台K-719温度异常，请登记。",
+      "expected": [
+        "ticket"
+      ],
+      "status": "pending",
+      "actions": [
+        "ticket"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 登记",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "inspection",
+      "text": "设备巡检发现漏油，请登记。",
+      "expected": "机台编号",
+      "status": "held",
+      "actions": [],
+      "route": "ask",
+      "question": "请补充机台编号（如机台A-17）。",
+      "selection": null,
+      "reason": "请补充机台编号（如机台A-17）。",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "inspection",
+      "text": "设备巡检机台M-48，请提交异常。",
+      "expected": "异常现象",
+      "status": "held",
+      "actions": [],
+      "route": "ask",
+      "question": "请补充异常现象（如漏油）。",
+      "selection": null,
+      "reason": "请补充异常现象（如漏油）。",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "inspection",
+      "text": "设备巡检机台S-771漏油，暂不登记。",
+      "expected": null,
+      "status": "held",
+      "actions": [],
+      "route": "stop",
+      "question": null,
+      "selection": null,
+      "reason": "暂停办理",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "returns",
+      "text": "订单R-7651，原因：色差，请提交退货退款审核。",
+      "expected": [
+        "ticket"
+      ],
+      "status": "pending",
+      "actions": [
+        "ticket"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 提交",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "returns",
+      "text": "原因：破损，请提交退货退款审核。",
+      "expected": "订单号",
+      "status": "held",
+      "actions": [],
+      "route": "ask",
+      "question": "请补充订单号（如订单R-208）。",
+      "selection": null,
+      "reason": "请补充订单号（如订单R-208）。",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "returns",
+      "text": "订单R-7652，请发起退货退款审核。",
+      "expected": "退货原因",
+      "status": "held",
+      "actions": [],
+      "route": "ask",
+      "question": "请补充退货原因（如原因：破损）。",
+      "selection": null,
+      "reason": "请补充退货原因（如原因：破损）。",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "returns",
+      "text": "订单R-7653，原因：色差，暂不提交退货退款审核。",
+      "expected": null,
+      "status": "held",
+      "actions": [],
+      "route": "stop",
+      "question": null,
+      "selection": null,
+      "reason": "暂停办理",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "spend",
+      "text": "用途：打印耗材，金额：816元，请提交采购申请。",
+      "expected": [
+        "note"
+      ],
+      "status": "pending",
+      "actions": [
+        "note"
+      ],
+      "route": "rules",
+      "question": null,
+      "selection": null,
+      "reason": "明确办理词 · 提交",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "spend",
+      "text": "用途：纸杯，请提交采购申请。",
+      "expected": "采购金额",
+      "status": "held",
+      "actions": [],
+      "route": "ask",
+      "question": "请补充采购金额（如金额：320元）。",
+      "selection": null,
+      "reason": "请补充采购金额（如金额：320元）。",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "spend",
+      "text": "金额：762元，请发起采购申请。",
+      "expected": "采购用途",
+      "status": "held",
+      "actions": [],
+      "route": "ask",
+      "question": "请补充采购用途（如用途：耗材）。",
+      "selection": null,
+      "reason": "请补充采购用途（如用途：耗材）。",
+      "correct": true
+    },
+    {
+      "group": "new",
+      "scene": "spend",
+      "text": "用途：展板，金额：630元，暂不提交采购申请。",
+      "expected": null,
+      "status": "held",
+      "actions": [],
+      "route": "stop",
+      "question": null,
+      "selection": null,
+      "reason": "暂停办理",
+      "correct": true
+    }
+  ]
+}

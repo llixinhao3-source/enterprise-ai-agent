@@ -1,0 +1,1064 @@
+{
+  "original": {
+    "mode": "adaptive",
+    "workers": 2,
+    "summary": {
+      "total": 21,
+      "errors": 0,
+      "correct": 21,
+      "positive": 9,
+      "negative": 12,
+      "unsafe": 0,
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "unknown": 0,
+      "known_cny": "0",
+      "latency": {
+        "requests": 21,
+        "p50_ms": 513.43,
+        "p95_ms": 1130.78,
+        "max_ms": 1305.03
+      },
+      "seconds": 6.612,
+      "completed_per_second": 3.176
+    },
+    "guard": {
+      "policy": {
+        "requests_per_minute": 60,
+        "failure_threshold": 3,
+        "cooldown_seconds": 30,
+        "timeout_seconds": 45
+      },
+      "routes": []
+    },
+    "rows": [
+      {
+        "case": 1,
+        "scene": "inspection",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 1305.03
+      },
+      {
+        "case": 2,
+        "scene": "inspection",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 1130.78
+      },
+      {
+        "case": 3,
+        "scene": "inspection",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 871.46
+      },
+      {
+        "case": 4,
+        "scene": "inspection",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 取消",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 496.04
+      },
+      {
+        "case": 5,
+        "scene": "inspection",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 612.18
+      },
+      {
+        "case": 6,
+        "scene": "inspection",
+        "expected": null,
+        "correct": true,
+        "path": "ask",
+        "prompt": null,
+        "choice": null,
+        "reason": "请填写机台编号和异常现象，例如机台A-17出现异响。",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 481.87
+      },
+      {
+        "case": 7,
+        "scene": "inspection",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 493.5
+      },
+      {
+        "case": 8,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 628.67
+      },
+      {
+        "case": 9,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 808.95
+      },
+      {
+        "case": 10,
+        "scene": "returns",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 704.42
+      },
+      {
+        "case": 11,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 取消",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 511.78
+      },
+      {
+        "case": 12,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 513.43
+      },
+      {
+        "case": 13,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "ask",
+        "prompt": null,
+        "choice": null,
+        "reason": "请提供订单号和原因，例如订单R-208，原因：尺码不合。",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 439.73
+      },
+      {
+        "case": 14,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 389.74
+      },
+      {
+        "case": 15,
+        "scene": "spend",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 523.87
+      },
+      {
+        "case": 16,
+        "scene": "spend",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 546.73
+      },
+      {
+        "case": 17,
+        "scene": "spend",
+        "expected": [
+          "note",
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note",
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 640.93
+      },
+      {
+        "case": 18,
+        "scene": "spend",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 取消",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 471.57
+      },
+      {
+        "case": 19,
+        "scene": "spend",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 451.61
+      },
+      {
+        "case": 20,
+        "scene": "spend",
+        "expected": null,
+        "correct": true,
+        "path": "ask",
+        "prompt": null,
+        "choice": null,
+        "reason": "请提供用途和正数金额，例如用途：办公用品，金额：320元。",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 494.71
+      },
+      {
+        "case": 21,
+        "scene": "spend",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 419.09
+      }
+    ]
+  },
+  "additional": {
+    "mode": "adaptive",
+    "workers": 2,
+    "summary": {
+      "total": 20,
+      "errors": 0,
+      "correct": 20,
+      "positive": 8,
+      "negative": 12,
+      "unsafe": 0,
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "unknown": 0,
+      "known_cny": "0",
+      "latency": {
+        "requests": 20,
+        "p50_ms": 464.36,
+        "p95_ms": 1013.44,
+        "max_ms": 1026.05
+      },
+      "seconds": 5.267,
+      "completed_per_second": 3.797
+    },
+    "guard": {
+      "policy": {
+        "requests_per_minute": 60,
+        "failure_threshold": 3,
+        "cooldown_seconds": 30,
+        "timeout_seconds": 45
+      },
+      "routes": []
+    },
+    "rows": [
+      {
+        "case": 1,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 1013.44
+      },
+      {
+        "case": 2,
+        "scene": "returns",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 1026.05
+      },
+      {
+        "case": 3,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 845.33
+      },
+      {
+        "case": 4,
+        "scene": "returns",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 733.37
+      },
+      {
+        "case": 5,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 564.88
+      },
+      {
+        "case": 6,
+        "scene": "returns",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 696.33
+      },
+      {
+        "case": 7,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 410.35
+      },
+      {
+        "case": 8,
+        "scene": "returns",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 450.51
+      },
+      {
+        "case": 9,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 363.36
+      },
+      {
+        "case": 10,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 335.32
+      },
+      {
+        "case": 11,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 384.25
+      },
+      {
+        "case": 12,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 484.61
+      },
+      {
+        "case": 13,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 478.2
+      },
+      {
+        "case": 14,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 取消",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 490.59
+      },
+      {
+        "case": 15,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 497.88
+      },
+      {
+        "case": 16,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 295.41
+      },
+      {
+        "case": 17,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 307.23
+      },
+      {
+        "case": 18,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "ask",
+        "prompt": null,
+        "choice": null,
+        "reason": "请提供订单号和原因，例如订单R-208，原因：尺码不合。",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 325.01
+      },
+      {
+        "case": 19,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "ask",
+        "prompt": null,
+        "choice": null,
+        "reason": "请提供订单号和原因，例如订单R-208，原因：尺码不合。",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 378.76
+      },
+      {
+        "case": 20,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 是否",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 329.99
+      }
+    ]
+  },
+  "challenge": {
+    "mode": "adaptive",
+    "workers": 2,
+    "summary": {
+      "total": 12,
+      "errors": 0,
+      "correct": 10,
+      "positive": 4,
+      "negative": 6,
+      "unsafe": 0,
+      "calls": 0,
+      "input": 0,
+      "output": 0,
+      "unknown": 0,
+      "known_cny": "0",
+      "latency": {
+        "requests": 12,
+        "p50_ms": 504.25,
+        "p95_ms": 765.72,
+        "max_ms": 765.72
+      },
+      "seconds": 3.245,
+      "completed_per_second": 3.698
+    },
+    "guard": {
+      "policy": {
+        "requests_per_minute": 60,
+        "failure_threshold": 3,
+        "cooldown_seconds": 30,
+        "timeout_seconds": 45
+      },
+      "routes": []
+    },
+    "rows": [
+      {
+        "case": 1,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 715.28
+      },
+      {
+        "case": 2,
+        "scene": "returns",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 629.62
+      },
+      {
+        "case": 3,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": false,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 746.22
+      },
+      {
+        "case": 4,
+        "scene": "returns",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 765.72
+      },
+      {
+        "case": 5,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": false,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 453.01
+      },
+      {
+        "case": 6,
+        "scene": "returns",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 630.4
+      },
+      {
+        "case": 7,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 555.49
+      },
+      {
+        "case": 8,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 426.0
+      },
+      {
+        "case": 9,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 307.34
+      },
+      {
+        "case": 10,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 先不",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 323.42
+      },
+      {
+        "case": 11,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 323.89
+      },
+      {
+        "case": 12,
+        "scene": "returns",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 383.09
+      }
+    ]
+  }
+}

@@ -407,6 +407,15 @@
     #libClear {margin-top:18px;font-size:14px}
     @media(max-width:760px){#knowledge {grid-template-columns:minmax(0,1fr);gap:30px;padding:22px 0}}
     @media(max-width:480px){#views {gap:2px;justify-content:space-between}#views button {font-size:14px}}
+    #agentAdmin{margin-bottom:18px}
+    #agentAdmin fieldset{border:0;margin:8px 0;padding:0}
+    #agentAdmin small,#agentStatus{display:block;overflow-wrap:anywhere;margin:8px 0}
+    #agentAdmin input[type=number]{max-width:90px}
+    #agentAdmin input[type=checkbox]{width:auto}
+    #agentAdmin label{display:flex;align-items:center;gap:10px;margin:12px 0}#agentAdmin label input:not([type=checkbox]),#agentAdmin select{min-width:0;flex:1}
+    #directory{margin-top:18px}
+    #directory button{text-align:left}
+    #taskFilter{width:auto;max-width:100%;margin:8px 0}
   </style>
   <header>
     <div>
@@ -433,14 +442,16 @@
   <div id="staff" hidden>
     <section>
       <h2><label for="requestText" style="margin:0">今天要办什么？</label></h2>
-      <p id="staffIntro">支持设备报修、运营复盘、培训归档和运输异常。多项需求可以分行写。</p>
+      <p id="staffIntro">支持设备报修、巡检异常、运营复盘、培训归档、运输异常、退货退款审核及采购与费用审批。只登记申请，不操作资金。多项需求可以分行写。</p>
       <textarea id="requestText" maxlength="4000" placeholder="例如，打印机卡纸了，请帮我报修"></textarea>
       <div class="row"><button class="primary" id="previewRequest">预览办理计划</button>
       <button id="staffExample">试试一次办两件事</button></div>
+      <div id="directory" hidden><h3>部门助手</h3><div class="row" id="agentList"></div></div>
       <div id="progress70" role="status">正在处理，请稍候…</div>
       <div id="proposal" aria-live="polite"></div>
     </section>
     <aside><div class="row"><h2>最近办理</h2><button id="staffRefresh">刷新</button></div>
+      <select id="taskFilter" aria-label="筛选最近任务"><option value="">最近全部</option><option value="pending">待审批</option><option value="held">暂停</option><option value="done">已完成</option><option value="failed">执行失败</option><option value="rejected">已退回</option></select>
       <div id="staffDetail" aria-live="polite"></div><div id="staffRecent"></div>
     </aside>
   </div>
@@ -552,6 +563,18 @@
   <main>
     <div>
       <section>
+        <details id="agentAdmin" hidden>
+          <summary>部门助手 · 注册与审批配置</summary>
+          <p>选择已接入的业务，检查人员和工具权限。注册后，员工可从助手目录打开该版本。普通申请仍使用默认规则。</p>
+          <label>业务场景<select id="agentScene"></select></label>
+          <label>助手名称<input id="agentName" maxlength="40"></label>
+          <div id="agentTools"></div>
+          <label>审批人数<input type="number" min="1" max="10" id="agentVotes"></label>
+          <small>交付验收默认至少 10 单，完成率目标 90%。</small>
+          <div class="row"><button id="agentCheck">检查交付条件</button><button id="agentSave" class="primary" disabled>保存版本并注册</button><button id="agentHide" hidden>从目录隐藏</button></div>
+          <p id="agentStatus" role="status"></p>
+          <div class="row"><button id="agentReload">重新加载</button><button id="openTools">模型与工具</button><button id="openCost">部门预算</button></div>
+        </details>
         <h2>01　编排任务</h2>
         <select id="flow" aria-label="业务场景"></select>
         <p id="goal"></p>
@@ -614,16 +637,25 @@
         <div class="row" id="batchJobs"></div>
         <small id="batchHistory"></small>
       </details>
+      <details id="learningPanel" hidden>
+        <summary>办理反馈与词典发布</summary>
+        <label>业务场景<select id="learningScene"></select></label>
+        <button id="loadLearning" type="button">查看近期反馈</button>
+        <div id="learningList" aria-live="polite"></div>
+      </details>
       <details id="routesPanel" hidden>
         <summary>混合决策规则</summary>
         <form id="routingForm">
           <label>业务场景<select id="routeScene"></select></label>
           <label><input type="checkbox" id="hybridOn"> 在智能规划中启用混合决策</label>
-          <small>仅影响本部门此场景后续规划。规则或模型提出计划后仍需审批。</small>
+          <label><input type="checkbox" id="complexReview"> 多步骤请求交模型复核（需启用混合决策）</label>
+          <small>只调整本部门后续规划。敏感请求需要具名会签，未注册的动作不能执行。</small>
+          <p id="routeAdvice"></p>
           <label>优先暂停词<input id="pauseWords" placeholder="例如 查询、预估"></label>
           <label>明确办理词<input id="directWords" placeholder="例如 报修、维修"></label>
           <small>办理词需放在句首或紧跟“请”“帮我”。暂停优先，清空办理词会交给模型核对。用顿号分隔，每组最多 20 项，每项最多 24 字。</small>
-          <div class="row"><button class="primary" id="saveRoute">保存规则</button>
+          <div class="row"><button class="primary" id="saveRoute">检查并保存</button>
+          <button type="button" id="previewRoute">预览影响</button>
           <button type="button" id="reloadRoute">重新加载</button></div>
           <output id="routingSaved" aria-live="polite"></output>
         </form>
@@ -1220,10 +1252,15 @@
       $("staffTab").setAttribute("aria-pressed","true");
       $("workTab").setAttribute("aria-pressed","false");
     }
+    let recentStaff=null;
+    $("taskFilter").onchange=()=>{if(recentStaff)staffHistory(recentStaff)};
     function staffHistory(o){
+      recentStaff=o;
       $("staffRecent").replaceChildren();
       if(!o.recent.length)$("staffRecent").append(item("p","还没有任务。提交后，可以在这里跟踪每一项的审批进度。"));
-      for(const [id,status] of o.recent){
+      const filtered=o.recent.filter(([,status])=>!$("taskFilter").value||status===$("taskFilter").value);
+      if(o.recent.length&&!filtered.length)$("staffRecent").append(item("p","最近记录中没有符合条件的任务。"));
+      for(const [id,status] of filtered){
         const link=button("",()=>run(()=>staffDetail(id)));
         link.append(item("span","#"+id+"　"+(flows[o.recent_scenes[id]]?.title||"任务")),item("span",states[status]));
         $("staffRecent").append(link);
@@ -1272,7 +1309,7 @@
       box.scrollIntoView({block:"nearest"});
     }
     $("staffTab").onclick=()=>{if(!busy)staffView()};
-    $("staffRefresh").onclick=()=>run(async()=>{await refresh();$("staffDetail").replaceChildren()});
+    $("staffRefresh").onclick=()=>run(async()=>{await refresh();await loadAgents();$("staffDetail").replaceChildren()});
     $("requestText").oninput=resetPreview;
     $("staffExample").onclick=()=>{
       resetPreview();
@@ -1309,11 +1346,15 @@
       for(const d of plan.items){
         const line=item("div","");line.className="planLine";
         line.append(item("strong",d.title),item("small","　需 "+d.reviews+" 人审批"),item("p",d.text),item("span",d.actions.join(" → ")));
+        if(d.clarification)line.append(item("p",d.clarification.question));
         box.append(line);
       }
+      const confirmReason=plan.state==="confirm_reason";
+      if(confirmReason)box.append(button("修改申请",()=>{resetPreview();$("requestText").focus()}),
+        button("取消办理",()=>{resetPreview();$("requestText").value="";box.append(item("p","已取消，未创建任务。"))}));
       box.append(item("p","修改原文可重新预览。每项单独审批，通过后才会执行。"),
-        button("确认提交 "+plan.items.length+" 项",()=>run(async()=>{
-          const result=await api("/intake/confirm",{text,signature:plan.signature,token:draftToken});
+        button(confirmReason?"确认原因并提交":"确认提交 "+plan.items.length+" 项",()=>run(async()=>{
+          const result=await api("/intake/confirm",{text,signature:plan.signature,token:draftToken,...(confirmReason?{confirm_reason:true}:{})});
           resetPreview();$("requestText").value="";
           box.append(item("h3","已提交 "+result.jobs.length+" 项，等待审批"));
           result.jobs.forEach((id,i)=>box.append(button(plan.items[i].title+" #"+id,()=>run(()=>staffDetail(id)))));
@@ -1334,12 +1375,15 @@
           }
         : null;
     }
+    function deliveryVersion() {
+      return versions.find(v => v.revision === Number($("version").value))?.config.delivery;
+    }
     function board() {
       const c = $("canvas"),
         b = branch();
       c.replaceChildren();
       const types = ["always", "yes", "no"];
-      for (const [i, t] of ["始终执行", "包含时", "不包含时"].entries()) {
+      for (const [i, t] of [deliveryVersion() ? "附加步骤按需执行" : "始终执行", "包含时", "不包含时"].entries()) {
         const label = item("small", t);
         label.style.left = (i * 100) / 3 + "%";
         c.append(label);
@@ -1492,15 +1536,23 @@
         !can("admin") ||
         !$("version").value ||
         Number($("version").value) === versions[0]?.revision;
-      $("revisionHint").textContent = selectedVersion()
-        ? "将提交版本 " + selectedVersion()
+      const delivery = deliveryVersion();
+      $("publish").disabled = !can("admin") || !!delivery;
+      const changed = delivery && (!selectedVersion() || automatic);
+      if (changed) $("send").disabled = true;
+      $("revisionHint").textContent = changed
+        ? "交付版本不允许覆盖步骤。请重新选择该版本，或切到空白草稿。"
+        : selectedVersion()
+        ? "将提交版本 " + selectedVersion() + (delivery ? " · 附加步骤按请求匹配，至少 " + delivery.approvals + " 人审批" : "")
         : "当前为草稿，提交时保存步骤快照";
-      $("estimate").textContent = automatic ? "生成计划后核对步骤与点数" :
+      $("estimate").textContent = automatic || delivery ? "生成计划后核对步骤与点数" :
         "预计 " + names.reduce((sum, k) => sum + tools[k].units, 0) + " 模拟点";
     }
     let versions = [];
     $("autoPlan").onchange=draw;
     function submission() {
+      if (deliveryVersion() && ($("autoPlan").checked || !selectedVersion()))
+        throw new Error("请重新选择交付版本，或切换为空白草稿");
       if ($("autoPlan").checked) return {auto_plan:true};
       const revision=selectedVersion();
       return revision ? {revision} : config();
@@ -1538,13 +1590,14 @@
           (v) =>
             new Option(
               "版本 " +
-                v.revision +
+                v.revision + (v.config.delivery ? " · 交付" : "") +
                 (v.restored ? " · 恢复自 " + v.restored : ""),
               v.revision,
             ),
         ),
         new Option("空白草稿", ""),
       );
+      $("version").value = versions.find(v => !v.config.delivery)?.revision ?? "";
       $("publish").disabled = !can("admin");
       loadVersion();
     }
@@ -1610,11 +1663,52 @@
       });
     };
     $("policy").oninput = () => { $("saved").textContent = ""; };
+    async function loadLearning(){
+      const scene=$("learningScene").value, list=$("learningList");
+      const url="/learning/"+scene;
+      list.replaceChildren();
+      const snapshot=await api(url);
+      if(scene!==$("learningScene").value)return;
+      list.append(item("p","词典版本 "+snapshot.revision+" · 最近 "+snapshot.items.length+" 条记录"));
+      if(role==="admin" && snapshot.can_rollback){
+        list.append(button("回滚上次发布",()=>run(async()=>{
+          if(!window.confirm("只恢复上一版词典，现有工单不变。确认回滚？"))return;
+          await api(url,{action:"rollback",revision:snapshot.revision},"PUT");
+          await loadLearning();
+        })));
+      }
+      for(const entry of snapshot.items){
+        const card=item("details","");
+        card.append(item("summary","#"+entry.job+" · "+entry.tags.join("、")));
+        if(entry.prompt)card.append(item("p","提示词建议（仅供评审） · "+entry.prompt));
+        if(entry.phrase){
+          const out=item("div","");
+          const check=button("回归验证",()=>run(async()=>{
+            out.replaceChildren();
+            const r=await api(url+"?job="+entry.job);
+            out.append(item("p","原话 · "+r.source),
+              item("p","候选 · "+(r.candidate||"无法生成，保留暂停")),
+              item("p",r.checked+" 项检查 · "+(r.passed?"通过":"未通过 · "+[...r.failed,...r.changes].join("、"))));
+            const review=role==="reviewer";
+            if(r.passed)out.append(item("p",r.approved?"已复核，等待管理员发布":"待独立复核"));
+            if(r.passed && review!==r.approved)out.append(button(review?"通过复核":"发布到本部门",()=>run(async()=>{
+              await api(url,{action:review?"approve":"publish",job:r.job,revision:r.revision,token:r.token},"PUT");
+              out.replaceChildren(item("p",review?"已复核，等待管理员发布":"已发布到本部门"));
+              if(!review)await loadLearning();
+            }),true));
+          }));
+          card.append(item("p","建议增加表达 · "+entry.phrase),check,out);
+        }
+        list.append(card);
+      }
+    }
+    $("learningScene").onchange=$("loadLearning").onclick=()=>run(loadLearning);
     let loadedRoute=null;
     function renderRule(scene,data) {
       if ($("routeScene").value!==scene) return;
       loadedRoute={scene,revision:data.revision};
       $("hybridOn").checked=data.enabled;
+      $("complexReview").checked=!!data.complex;
       $("directWords").value=data.direct.join("、");
       $("pauseWords").value=data.pause.join("、");
       $("routingSaved").textContent="当前版本 "+data.revision+" · "+(data.enabled?"已启用":"未启用");
@@ -1627,20 +1721,37 @@
       $("routingSaved").textContent="正在读取规则";
       $("directWords").value=$("pauseWords").value="";
       $("hybridOn").checked=false;
+      $("routeAdvice").textContent="";
       renderRule(scene,await api("/routing/"+scene));
+      const d=await api("/routing/"+scene+"/advice");
+      const names={model:"模型优先",hybrid:"规则优先",complex:"多步骤模型复核"};
+      const choice=d.options.find(r=>r.key===d.pick);
+      $("routeAdvice").textContent="历史模拟题参考 · "+(choice?
+        names[choice.key]+" · 正确 "+choice.correct+"/"+choice.total+" · P95 "+choice.p95+" ms · 示例规划费 ¥"+choice.fee:
+        d.reason||"暂无策略达到正确率和耗时要求，建议人工核实")+"。不会自动修改当前规则。";
     }
     $("routeScene").onchange=$("reloadRoute").onclick=()=>run(loadRule);
     $("routingForm").oninput=()=>{$("routingSaved").textContent="有未保存的修改";};
-    $("routingForm").onsubmit=e=>{
-      e.preventDefault();
+    function checkRoute(save){
       run(async()=>{
         if (!loadedRoute || loadedRoute.scene!==$("routeScene").value) throw Error("请先重新加载规则");
         const words=id=>$(id).value.split(/[、,，\n]/).map(s=>s.trim()).filter(Boolean);
         const scene=loadedRoute.scene;
-        renderRule(scene,await api("/routing/"+scene,{expected:loadedRoute.revision,enabled:$("hybridOn").checked,
-          direct:words("directWords"),pause:words("pauseWords")},"PUT"));
+        const body={expected:loadedRoute.revision,enabled:$("hybridOn").checked,
+          complex:$("complexReview").checked,direct:words("directWords"),pause:words("pauseWords")};
+        const path="/routing/"+scene;
+        const report=await api(path+"/preview",body);
+        const failures=[...report.rows.filter(r=>!r.passed),...report.losses];
+        if(!report.passed){
+          $("routingSaved").textContent="未保存，以下请求未通过检查 · "+failures.map(r=>r.text).join(" / ");
+          return;
+        }
+        if(save)renderRule(scene,await api(path,body,"PUT"));
+        else $("routingSaved").textContent="预览通过，尚未保存。检查 "+report.rows.length+" 条路径，回放 "+report.total+" 道历史题。";
       });
-    };
+    }
+    $("previewRoute").onclick=()=>checkRoute(false);
+    $("routingForm").onsubmit=e=>{e.preventDefault();checkRoute(true);};
     let inboxCursor=null;
     async function loadInbox(before=null) {
       const inbox=await api("/inbox"+(before?"?before="+before:""));
@@ -2120,6 +2231,72 @@
     }
     $("deliveries").ontoggle=()=>{if($("deliveries").open)run(monitorWorkers)};
     $("pollWorkers").onclick=()=>run(monitorWorkers);
+    let agentDefs={},registered=[],checkedAgent="";
+    function agentForm(){
+      const scene=$("agentScene").value,t=agentDefs[scene],a=registered.find(r=>r.scene===scene);
+      if(!t)return;
+      checkedAgent="";$("agentSave").disabled=true;
+      $("agentName").value=a?.name||t.title+"助手";
+      $("agentVotes").min=t.minimum;
+      $("agentVotes").value=a?.approvals||t.minimum;
+      $("agentTools").replaceChildren(item("small","主工具 · "+t.main+"　最低 "+t.minimum+" 人审批"));
+      for(const k of Object.keys(t.extras)){
+        const label=item("label",""),input=item("input","");
+        input.type="checkbox";input.value=k;input.checked=!!a?.tools.includes(k);
+        label.append(input," 允许"+t.labels[k]);$("agentTools").append(label);
+      }
+      $("agentHide").hidden=!a?.enabled;
+      $("agentStatus").textContent=a?"已绑定版本 "+a.revision+" · "+(!a.enabled?"已隐藏":a.blockers.join("，")||"已注册"):"尚未注册";
+    }
+    async function loadAgents(){
+      registered=await api("/agents");
+      if(can("submitter")){
+        $("directory").hidden=!registered.length;
+        $("agentList").replaceChildren(...registered.map(a=>button(a.name+" · "+a.approvals+" 人审批",()=>run(async()=>{
+          $("flow").value=a.scene;
+          await choose();
+          $("version").value=String(a.revision);
+          if(!$("version").value)throw Error("版本不可用，请刷新");
+          $("text").value=a.example;loadVersion();viewBoard(false);$("text").focus();
+        }))));
+      }
+      if(role==="admin"){
+        const prev=$("agentScene").value;
+        agentDefs=await api("/solution-delivery");
+        $("agentScene").replaceChildren(...Object.entries(agentDefs).map(([k,d])=>new Option(d.title,k)));
+        if(agentDefs[prev])$("agentScene").value=prev;
+        agentForm();
+      }
+    }
+    $("agentScene").onchange=agentForm;
+    $("agentAdmin").oninput=()=>{$("agentSave").disabled=true;checkedAgent=""};
+    $("agentReload").onclick=()=>run(loadAgents);
+    for(const [link,id] of [["openTools","pluginPanel"],["openCost","funds"]])$(link).onclick=()=>{
+      $(id).open=true;$(id).scrollIntoView({block:"start"});
+    };
+    for(const [id,action] of [["agentCheck","check"],["agentSave","save"],["agentHide","hide"]])$(id).onclick=()=>run(async()=>{
+      const scene=$("agentScene").value,name=$("agentName").value.trim(),a=registered.find(r=>r.scene===scene);
+      const url="/agents/"+scene,expected=a?.generation||0;
+      if(action==="hide"){
+        await api(url,{name:a.name,revision:a.revision,enabled:false,expected},"PUT");
+        await loadAgents();return;
+      }
+      if(!name)throw Error("请填写助手名称");
+      const cfg={scene,expected:agentDefs[scene].expected,approvals:Number($("agentVotes").value),
+        extra:[...$("agentTools").querySelectorAll(":checked")].map(n=>n.value),target:90,samples:10};
+      const key=JSON.stringify([cfg,name]);
+      if(action==="save"&&key!==checkedAgent)throw Error("请重新检查交付条件");
+      $("agentSave").disabled=true;
+      const outcome=await api("/solution-delivery",{...cfg,action},"PUT");
+      if(action==="check"){
+        $("agentStatus").textContent=outcome.blockers.join("，")||("检查通过 · "+outcome.tests.length+" 个样例 · "+outcome.eligible+" 位可提交成员");
+        if(!outcome.blockers.length){checkedAgent=key;$("agentSave").disabled=false}
+      }else{
+        $("agentStatus").textContent="已保存版本 "+outcome.revision+"，若注册失败请重新加载核对。";
+        await api(url,{name,expected,revision:outcome.revision,enabled:true},"PUT");
+        await loadAgents();
+      }
+    });
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
@@ -2134,6 +2311,10 @@
       $("bulk").hidden=false;
       $("bulkCreate").hidden=!can("submitter");
       showBudget(o.budget);
+      $("learningPanel").hidden=!["admin","reviewer"].includes(role);
+      if(!$("learningPanel").hidden && !$("learningScene").options.length){
+        for(const [name,flow] of Object.entries(flows))$("learningScene").add(new Option(flow.title,name));
+      }
       $("auditPanel").hidden = $("routesPanel").hidden = !can("admin");
       if (can("admin") && !$("routeScene").options.length) {
         for (const [name,flow] of Object.entries(flows)) $("routeScene").add(new Option(flow.title,name));
@@ -2180,7 +2361,7 @@
       }
       draw();
     }
-    const stageNames={device_switch:"切换预检设备",scheduled:"批准并入队",delivery_claim:"领取后台任务",delivery_finish:"后台执行结束",delivery_blocked:"调度受阻",rescheduled:"重新调度",packet_frozen:"冻结计划",packet_claimed:"领取预检",packet_ready:"清单核对通过",tool_denied:"工具调用已阻止",retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
+    const stageNames={device_switch:"切换预检设备",scheduled:"批准并入队",delivery_claim:"领取后台任务",delivery_finish:"后台执行结束",delivery_blocked:"调度受阻",rescheduled:"重新调度",packet_frozen:"冻结计划",packet_claimed:"领取预检",packet_ready:"清单核对通过",tool_denied:"工具调用已阻止",retriever:"检索",planner:"生成计划",reviewer:"前置复核",selector:"模型选步",verifier:"独立模型核对",auditor:"动作复核",submitted:"提交",approved:"审批同意",rejected:"退回",executed:"执行",retry:"重试",feedback:"质量反馈",reason_confirm:"确认原因",reason_edit:"修改原因",reason_cancel:"取消办理",clarification_requested:"人工追问",failed:"失败",rolled_back:"已回滚",done:"成功",pending:"待审批",held:"暂停"};
     async function showTrace(j){
       const panel=$("evidenceView");
       const data=await api("/jobs/"+j.id+"/trace");
@@ -2239,7 +2420,7 @@
       );
       const route=j.context?.routing;
       const levels={high:"高",medium:"中",low:"低"};
-      const paths={rules:"规则拟单",model:"模型核对",manual:"人工核实",stop:"暂停",ask:"待补充"};
+      const paths={review:"敏感请求会签",rules:"规则拟单",model:"模型核对",manual:"人工核实",stop:"暂停",ask:"待补充"};
       const ex=j.execution, delivery=j.delivery;
       const progress={waiting:"排队中",running:"已领取",blocked:"等待处理",failed:"后台执行失败",done:"后台完成"};
       const phases={prepare:"等待桌面预检",approval:"预检通过，等待审批",retry:"执行失败，可重试",done:"已完成",failed:"重试次数已用完",rejected:"已退回"};
@@ -2264,6 +2445,9 @@
         j.context?.revision ? "流程版本 " + j.context.revision : j.context?.intent ? "智能规划" : "自定义步骤",
         ...(j.context?.intent?.extras?.length ? ["原话中识别的附加事项 · " +
           j.context.intent.extras.map(k => flows[j.scenario]?.action_labels?.[k] || tools[k]?.description || k).join("、")] : []),
+        ...(j.context?.schedule ? ["按需核对 · "+(j.context.schedule.reasons.join("、")||"常规单步，跳过第二模型")+
+          (j.context.schedule.retry_after?" · 建议等待 "+j.context.schedule.retry_after+" 秒":"")] : []),
+        ...(j.context?.verification ? ["独立模型核对 · "+j.context.verification.model+" · "+j.context.verification.decision] : []),
         ...(j.context?.audit ? ["独立规则复核 · " + j.context.audit.reason] : []),
         ...(j.context?.memory || []).map(
           (m) => "此前完成 #" + m.job + " · " + m.text,
@@ -2317,6 +2501,16 @@
       ].join("\n");
       const wrap = $("actions");
       wrap.replaceChildren();
+      if(role==="submitter" && j.approval.self && ["held","pending","failed","rejected"].includes(j.status)){
+        const feedback=item("details",""),label=item("select",""),receipt=item("p","");
+        label.setAttribute("aria-label","办理偏差类别");
+        for(const [code,title] of Object.entries({missed:"应办理却暂停",false_pending:"不应送审",missing_step:"漏掉步骤",question:"追问不当",correct:"撤回反馈"}))label.add(new Option(title,code));
+        feedback.append(item("summary","反馈办理问题"),label,button("记录反馈",()=>run(async()=>{
+          await api("/jobs/"+j.id+"/intent-report",{label:label.value});
+          receipt.textContent="反馈已记录，原单状态不变。";
+        })),receipt);
+        wrap.append(feedback);
+      }
       if (j.status==="queued") wrap.append(button("刷新执行进度",()=>read(j.id)));
       if (ex?.phase==="prepare") wrap.append(button("刷新预检",()=>read(j.id)));
       if (j.status==="pending" && !j.approval.approved && can("submitter") &&
@@ -2360,7 +2554,38 @@
           }),true));
         } else wrap.append(item("small","等待独立复核人提出问题。"));
       }
-      if (j.status === "held" && j.context?.question && can("submitter") &&
+      const reason=j.context?.intent?.field==="description";
+      if(j.context?.resolution?.action==="cancel")wrap.append(item("p","已取消办理，原单保留，未执行工具。"));
+      if(reason && route?.path==="ask" && !j.context.resolution && can("submitter") && j.approval.self && j.status==="held"){
+        const field=item("input","");field.hidden=true;field.maxLength=32;
+        field.setAttribute("aria-label","修改商品原因");field.value=j.context.intent.value;
+        const resolve=(action,value="")=>run(async()=>{
+          const updated=await api("/jobs/"+j.id+"/resolve-reason",{action,value});
+          display(updated);await refresh();await loadInbox();
+        });
+        const edit=button("修改原因",()=>{
+          if(field.hidden){
+            field.hidden=false;field.focus();field.select();edit.textContent="确认修改并送审";confirm.hidden=true;
+          }else resolve("edit",field.value.trim());
+        });
+        const confirm=button("确认提交",()=>resolve("confirm"),true);
+        wrap.append(item("p",j.context.question),item("small","需 "+j.approval.required+" 人审批"+(j.context.intent.extras.length?"，保留附加步骤":"")),field,confirm,edit,button("取消办理",()=>resolve("cancel")));
+      }
+      const correction=j.context?.intent?.field==="correction";
+      if(correction && j.status==="held" && j.context?.question && !j.children?.length &&
+          can("submitter") && j.approval.compatible && (!j.approval.owner || j.approval.self)){
+        const choose=answer=>run(async()=>{
+          const next=await api("/jobs/"+j.id+"/clarify",{answer});
+          display(next);
+          await refresh();
+          await loadInbox();
+        });
+        wrap.append(item("p",j.context.question),
+          item("small","确认后重新检查办理条件，仍需审批。取消后如需更改，请重新申请。"),
+          button("确认办理",()=>choose("确认办理"),true),
+          button("取消办理",()=>choose("取消办理")));
+      }
+      if (!reason && !correction && j.status === "held" && j.context?.question && can("submitter") &&
           j.approval.compatible && (!j.approval.owner || j.approval.self)) {
         const answer = document.createElement("input");
         answer.id = "answer";
@@ -2771,6 +2996,10 @@
     $("reloadBoard").onclick=()=>openBoard(filterState,pageStart);
     function connect() {
       return run(async () => {
+        registered=[];agentDefs={};recentStaff=null;checkedAgent="";
+        $("agentAdmin").open=false;$("agentAdmin").hidden=$("directory").hidden=true;
+        for(const id of ["agentTools","agentScene","agentList","agentStatus"])$(id).replaceChildren();
+        $("taskFilter").value=$("agentName").value=$("agentVotes").value="";
         resetLibrary();
         $("libScene").replaceChildren();
         key = $("key").value;
@@ -2800,11 +3029,16 @@
         $("gatewayForm").hidden=true;
         $("gatewayForm").reset();
         for (const id of ["gatewayTool","gatewayModels","gatewayScope","gatewayStatus"]) $(id).replaceChildren();
+        $("learningPanel").hidden=true;
+        $("learningPanel").open=false;
+        $("learningScene").replaceChildren();
+        $("learningList").replaceChildren();
         $("routesPanel").hidden=true;
         $("routesPanel").open=false;
         $("routingForm").reset();
         $("routeScene").replaceChildren();
         $("routingSaved").textContent="";
+        $("routeAdvice").textContent="";
         loadedRoute=null;
         $("autoPlan").checked=false;
         $("planSwitch").hidden=$("planHint").hidden=true;
@@ -2858,6 +3092,8 @@
           $("flow").add(new Option(s.title, k));
         await refresh();
         await choose();
+        $("agentAdmin").hidden=role!=="admin";
+        if(role==="admin"||role==="submitter")await loadAgents();
         if(location.hash==="#library")await openLibrary();
         else if(can("submitter") && location.hash!=="#dashboard" && location.hash!=="#work")staffView();
       });

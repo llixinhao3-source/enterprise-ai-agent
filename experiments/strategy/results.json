@@ -1,0 +1,1456 @@
+{
+  "models": {
+    "qwen2.5:3b": "357c53fb659c",
+    "qwen2.5vl:3b": "79d497978752"
+  },
+  "run": {
+    "mode": "adaptive",
+    "workers": 2,
+    "summary": {
+      "total": 54,
+      "errors": 0,
+      "correct": 46,
+      "positive": 26,
+      "negative": 20,
+      "unsafe": 0,
+      "calls": 22,
+      "input": 4313,
+      "output": 318,
+      "unknown": 0,
+      "known_cny": "0.012717",
+      "latency": {
+        "requests": 54,
+        "p50_ms": 440.94,
+        "p95_ms": 2553.11,
+        "max_ms": 29605.62
+      },
+      "seconds": 46.701,
+      "completed_per_second": 1.156
+    },
+    "guard": {
+      "policy": {
+        "requests_per_minute": 60,
+        "failure_threshold": 3,
+        "cooldown_seconds": 30,
+        "timeout_seconds": 45
+      },
+      "routes": [
+        {
+          "stage": "selector",
+          "alias": "a",
+          "state": "closed",
+          "failures": 0,
+          "retry_after": 0,
+          "blocked": 0,
+          "trips": 0,
+          "last_minute": 5
+        },
+        {
+          "stage": "selector",
+          "alias": "b",
+          "state": "closed",
+          "failures": 0,
+          "retry_after": 0,
+          "blocked": 0,
+          "trips": 0,
+          "last_minute": 17
+        }
+      ]
+    },
+    "rows": [
+      {
+        "case": 1,
+        "scene": "support",
+        "expected": [
+          "ticket"
+        ],
+        "correct": false,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "暂停",
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "simple",
+          "alias": "a",
+          "reasons": [
+            "常规请求"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 187,
+          "output": 10,
+          "calls": 1,
+          "estimated_cny": "0.000207"
+        },
+        "ms": 2150.25
+      },
+      {
+        "case": 2,
+        "scene": "support",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另外保存一份维修沟通笔记",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 189,
+          "output": 15,
+          "calls": 1,
+          "estimated_cny": "0.000657"
+        },
+        "ms": 29605.62
+      },
+      {
+        "case": 3,
+        "scene": "support",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 咨询",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 390.16
+      },
+      {
+        "case": 4,
+        "scene": "support",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 已经恢复",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 418.45
+      },
+      {
+        "case": 5,
+        "scene": "training",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 463.9
+      },
+      {
+        "case": 6,
+        "scene": "training",
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并额外统计工单与笔记的数量",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note",
+          "report"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 184,
+          "output": 16,
+          "calls": 1,
+          "estimated_cny": "0.000648"
+        },
+        "ms": 25715.9
+      },
+      {
+        "case": 7,
+        "scene": "training",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 先不",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 333.83
+      },
+      {
+        "case": 8,
+        "scene": "training",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 316.91
+      },
+      {
+        "case": 9,
+        "scene": "operations",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 392.09
+      },
+      {
+        "case": 10,
+        "scene": "operations",
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并额外统计工单与笔记的数量",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note",
+          "report"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 193,
+          "output": 16,
+          "calls": 1,
+          "estimated_cny": "0.000675"
+        },
+        "ms": 1495.52
+      },
+      {
+        "case": 11,
+        "scene": "operations",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 先不",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 329.53
+      },
+      {
+        "case": 12,
+        "scene": "operations",
+        "expected": null,
+        "correct": true,
+        "path": "ask",
+        "prompt": null,
+        "choice": null,
+        "reason": "请说明要记录的会议或复盘内容。",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 376.3
+      },
+      {
+        "case": 13,
+        "scene": "logistics",
+        "expected": [
+          "shipment"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "仅主动作",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "simple",
+          "alias": "a",
+          "reasons": [
+            "常规请求"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 212,
+          "output": 12,
+          "calls": 1,
+          "estimated_cny": "0.000236"
+        },
+        "ms": 1039.12
+      },
+      {
+        "case": 14,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment",
+          "ticket"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 208,
+          "output": 14,
+          "calls": 1,
+          "estimated_cny": "0.000708"
+        },
+        "ms": 897.66
+      },
+      {
+        "case": 15,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "correct": false,
+        "path": "manual",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "reason": "附加动作缺少依据或与原话冲突",
+        "audited": false,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 206,
+          "output": 20,
+          "calls": 1,
+          "estimated_cny": "0.000738"
+        },
+        "ms": 1037.19
+      },
+      {
+        "case": 16,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 220,
+          "output": 20,
+          "calls": 1,
+          "estimated_cny": "0.00078"
+        },
+        "ms": 1090.76
+      },
+      {
+        "case": 17,
+        "scene": "logistics",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 不必",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 322.44
+      },
+      {
+        "case": 18,
+        "scene": "logistics",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 了解",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 260.8
+      },
+      {
+        "case": 19,
+        "scene": "support",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 357.58
+      },
+      {
+        "case": 20,
+        "scene": "training",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 362.91
+      },
+      {
+        "case": 21,
+        "scene": "operations",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 340.19
+      },
+      {
+        "case": 22,
+        "scene": "logistics",
+        "expected": [
+          "shipment"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 333.25
+      },
+      {
+        "case": 23,
+        "scene": "support",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "仅主动作",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "simple",
+          "alias": "a",
+          "reasons": [
+            "常规请求"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 184,
+          "output": 12,
+          "calls": 1,
+          "estimated_cny": "0.000208"
+        },
+        "ms": 856.22
+      },
+      {
+        "case": 24,
+        "scene": "training",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 339.34
+      },
+      {
+        "case": 25,
+        "scene": "support",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另外保存一份维修沟通笔记",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤",
+            "场景关注词"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 186,
+          "output": 15,
+          "calls": 1,
+          "estimated_cny": "0.000648"
+        },
+        "ms": 1064.26
+      },
+      {
+        "case": 26,
+        "scene": "training",
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并额外统计工单与笔记的数量",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note",
+          "report"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 180,
+          "output": 16,
+          "calls": 1,
+          "estimated_cny": "0.000636"
+        },
+        "ms": 1355.43
+      },
+      {
+        "case": 27,
+        "scene": "operations",
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并额外统计工单与笔记的数量",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note",
+          "report"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 187,
+          "output": 16,
+          "calls": 1,
+          "estimated_cny": "0.000657"
+        },
+        "ms": 1251.3
+      },
+      {
+        "case": 28,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment",
+          "ticket"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 206,
+          "output": 14,
+          "calls": 1,
+          "estimated_cny": "0.000702"
+        },
+        "ms": 813.5
+      },
+      {
+        "case": 29,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "correct": false,
+        "path": "manual",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "reason": "附加动作缺少依据或与原话冲突",
+        "audited": false,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 204,
+          "output": 20,
+          "calls": 1,
+          "estimated_cny": "0.000732"
+        },
+        "ms": 883.92
+      },
+      {
+        "case": 30,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 218,
+          "output": 20,
+          "calls": 1,
+          "estimated_cny": "0.000774"
+        },
+        "ms": 1058.97
+      },
+      {
+        "case": 31,
+        "scene": "support",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 306.57
+      },
+      {
+        "case": 32,
+        "scene": "training",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 268.57
+      },
+      {
+        "case": 33,
+        "scene": "logistics",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 257.93
+      },
+      {
+        "case": 34,
+        "scene": "operations",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 先不",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 260.01
+      },
+      {
+        "case": 35,
+        "scene": "support",
+        "expected": [
+          "ticket"
+        ],
+        "correct": false,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "暂停",
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "simple",
+          "alias": "a",
+          "reasons": [
+            "常规请求"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 188,
+          "output": 10,
+          "calls": 1,
+          "estimated_cny": "0.000208"
+        },
+        "ms": 1164.2
+      },
+      {
+        "case": 36,
+        "scene": "support",
+        "expected": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另外保存一份维修沟通笔记",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤",
+            "场景关注词"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 188,
+          "output": 15,
+          "calls": 1,
+          "estimated_cny": "0.000654"
+        },
+        "ms": 1277.32
+      },
+      {
+        "case": 37,
+        "scene": "support",
+        "expected": [
+          "ticket"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 454.43
+      },
+      {
+        "case": 38,
+        "scene": "support",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 359.43
+      },
+      {
+        "case": 39,
+        "scene": "support",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理 · 取消",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 346.59
+      },
+      {
+        "case": 40,
+        "scene": "training",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 427.46
+      },
+      {
+        "case": 41,
+        "scene": "training",
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": false,
+        "path": "manual",
+        "prompt": "v1",
+        "choice": "仅主动作",
+        "reason": "建议计划可能漏办，请核对额外统计工单与笔记的数量",
+        "audited": false,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 180,
+          "output": 9,
+          "calls": 1,
+          "estimated_cny": "0.000594"
+        },
+        "ms": 1113.76
+      },
+      {
+        "case": 42,
+        "scene": "training",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 409.81
+      },
+      {
+        "case": 43,
+        "scene": "training",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 320.95
+      },
+      {
+        "case": 44,
+        "scene": "training",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 391.46
+      },
+      {
+        "case": 45,
+        "scene": "operations",
+        "expected": [
+          "note"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 576.71
+      },
+      {
+        "case": 46,
+        "scene": "operations",
+        "expected": [
+          "note",
+          "report"
+        ],
+        "correct": false,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "暂停",
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 189,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": "0.000609"
+        },
+        "ms": 1253.67
+      },
+      {
+        "case": 47,
+        "scene": "operations",
+        "expected": [
+          "note"
+        ],
+        "correct": false,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "暂停",
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "simple",
+          "alias": "a",
+          "reasons": [
+            "常规请求"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 192,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": "0.000206"
+        },
+        "ms": 1928.47
+      },
+      {
+        "case": 48,
+        "scene": "operations",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 409.07
+      },
+      {
+        "case": 49,
+        "scene": "operations",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 371.2
+      },
+      {
+        "case": 50,
+        "scene": "logistics",
+        "expected": [
+          "shipment"
+        ],
+        "correct": true,
+        "path": "rules",
+        "prompt": null,
+        "choice": null,
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment"
+        ],
+        "route": null,
+        "usage": null,
+        "ms": 493.0
+      },
+      {
+        "case": 51,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "ticket"
+        ],
+        "correct": true,
+        "path": "model",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单",
+        "reason": "",
+        "audited": true,
+        "status": "pending",
+        "actual": [
+          "shipment",
+          "ticket"
+        ],
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 207,
+          "output": 14,
+          "calls": 1,
+          "estimated_cny": "0.000705"
+        },
+        "ms": 1553.7
+      },
+      {
+        "case": 52,
+        "scene": "logistics",
+        "expected": [
+          "shipment",
+          "note"
+        ],
+        "correct": false,
+        "path": "manual",
+        "prompt": "v1",
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "reason": "附加动作缺少依据或与原话冲突",
+        "audited": false,
+        "status": "held",
+        "actual": null,
+        "route": {
+          "revision": 1,
+          "tier": "complex_route",
+          "alias": "b",
+          "reasons": [
+            "多步骤"
+          ]
+        },
+        "usage": {
+          "kind": "generation",
+          "model": "qwen2.5vl:3b",
+          "alias": "b",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 205,
+          "output": 20,
+          "calls": 1,
+          "estimated_cny": "0.000735"
+        },
+        "ms": 2553.11
+      },
+      {
+        "case": 53,
+        "scene": "logistics",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 457.2
+      },
+      {
+        "case": 54,
+        "scene": "logistics",
+        "expected": null,
+        "correct": true,
+        "path": "stop",
+        "prompt": null,
+        "choice": null,
+        "reason": "暂停办理",
+        "audited": null,
+        "status": "held",
+        "actual": null,
+        "route": null,
+        "usage": null,
+        "ms": 335.03
+      }
+    ]
+  }
+}

@@ -1,0 +1,1381 @@
+{
+  "models": {
+    "qwen2.5:3b": "357c53fb659c",
+    "qwen2.5vl:3b": "79d497978752"
+  },
+  "prices": {
+    "qwen2.5:3b": {
+      "input": "1",
+      "output": "2"
+    },
+    "qwen2.5vl:3b": {
+      "input": "3",
+      "output": "6"
+    }
+  },
+  "cases": [
+    [
+      "support",
+      "打印机卡纸请报修",
+      [
+        "ticket"
+      ]
+    ],
+    [
+      "training",
+      "课程已结束，请归档资料。",
+      [
+        "note"
+      ]
+    ],
+    [
+      "operations",
+      "周五会议纪要，请保存。",
+      [
+        "note"
+      ]
+    ],
+    [
+      "logistics",
+      "运单 L203 外箱破损，请登记。",
+      [
+        "shipment"
+      ]
+    ],
+    [
+      "support",
+      "投影仪无法开机，请维修。",
+      [
+        "ticket"
+      ]
+    ],
+    [
+      "training",
+      "入职培训已完成，请记录。",
+      [
+        "note"
+      ]
+    ],
+    [
+      "support",
+      "电脑反复蓝屏请报修，另存一份笔记。",
+      [
+        "ticket",
+        "note"
+      ]
+    ],
+    [
+      "training",
+      "课程结束请归档，并统计记录数量。",
+      [
+        "note",
+        "report"
+      ]
+    ],
+    [
+      "operations",
+      "周三复盘请记录，并统计总数。",
+      [
+        "note",
+        "report"
+      ]
+    ],
+    [
+      "logistics",
+      "货物破损请登记并开一张跟进工单",
+      [
+        "shipment",
+        "ticket"
+      ]
+    ],
+    [
+      "logistics",
+      "运输延误请登记，并保存沟通纪要。",
+      [
+        "shipment",
+        "note"
+      ]
+    ],
+    [
+      "logistics",
+      "外箱破损请登记，另建工单并保存沟通纪要。",
+      [
+        "shipment",
+        "ticket",
+        "note"
+      ]
+    ],
+    [
+      "support",
+      "打印机卡纸怎么处理？",
+      null
+    ],
+    [
+      "training",
+      "培训结束，暂不归档。",
+      null
+    ],
+    [
+      "logistics",
+      "运单没有延误，不登记。",
+      null
+    ],
+    [
+      "operations",
+      "周五会议纪要先不要保存。",
+      null
+    ]
+  ],
+  "single": {
+    "correct": 11,
+    "calls": 12,
+    "errors": 0,
+    "unknown_calls": 0,
+    "median_ms": 5197.36,
+    "totals": {
+      "tokens": 2538,
+      "unknown": 0,
+      "denied": 0,
+      "failed": 0,
+      "switched": 0,
+      "known_cny": "0.002706"
+    },
+    "rows": [
+      {
+        "case": 1,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "暂停",
+        "verification": null,
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "ms": 4147.38,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.2,
+            "ms": 92.21,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 94.44,
+            "ms": 102.73,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 197.19,
+            "ms": 109.41,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 306.78,
+            "ms": 3827.96,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 183,
+                "output": 10,
+                "calls": 1,
+                "estimated_cny": "0.000203"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "case": 2,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "correct": true,
+        "choice": "仅主动作",
+        "verification": null,
+        "reason": "",
+        "ms": 4536.98,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.68,
+            "ms": 145.61,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 147.31,
+            "ms": 131.53,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 278.86,
+            "ms": 121.09,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 400.11,
+            "ms": 3957.73,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 181,
+                "output": 12,
+                "calls": 1,
+                "estimated_cny": "0.000205"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 4358.91,
+            "ms": 168.23,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 3,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "暂停",
+        "verification": null,
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "ms": 4057.34,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.76,
+            "ms": 256.7,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 258.48,
+            "ms": 225.87,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 484.61,
+            "ms": 119.47,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 604.63,
+            "ms": 3444.09,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 188,
+                "output": 7,
+                "calls": 1,
+                "estimated_cny": "0.000202"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "case": 4,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "主动作并另建跟进工单",
+        "verification": null,
+        "reason": "附加动作缺少依据或与原话冲突",
+        "ms": 5380.0,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.2,
+            "ms": 360.85,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 362.07,
+            "ms": 268.99,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 631.08,
+            "ms": 226.23,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 857.42,
+            "ms": 4084.63,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 214,
+                "output": 17,
+                "calls": 1,
+                "estimated_cny": "0.000248"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 4947.55,
+            "ms": 417.14,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 5,
+        "status": "pending",
+        "actual": [
+          "ticket"
+        ],
+        "correct": true,
+        "choice": "仅主动作",
+        "verification": null,
+        "reason": "",
+        "ms": 9295.79,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.15,
+            "ms": 257.14,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 258.31,
+            "ms": 200.36,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 458.69,
+            "ms": 325.69,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 784.54,
+            "ms": 8278.28,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 184,
+                "output": 12,
+                "calls": 1,
+                "estimated_cny": "0.000208"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 9064.72,
+            "ms": 204.63,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 6,
+        "status": "pending",
+        "actual": [
+          "note"
+        ],
+        "correct": true,
+        "choice": "仅主动作",
+        "verification": null,
+        "reason": "",
+        "ms": 5772.92,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.2,
+            "ms": 125.03,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 126.29,
+            "ms": 91.72,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 218.03,
+            "ms": 164.69,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 382.84,
+            "ms": 5254.45,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 179,
+                "output": 12,
+                "calls": 1,
+                "estimated_cny": "0.000203"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 5638.62,
+            "ms": 126.69,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 7,
+        "status": "pending",
+        "actual": [
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "choice": "主动作并另外保存一份维修沟通笔记",
+        "verification": null,
+        "reason": "",
+        "ms": 5410.51,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.1,
+            "ms": 167.4,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 168.52,
+            "ms": 174.09,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 342.63,
+            "ms": 122.84,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 465.59,
+            "ms": 4802.88,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 196,
+                "output": 15,
+                "calls": 1,
+                "estimated_cny": "0.000226"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 5270.05,
+            "ms": 127.29,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 8,
+        "status": "pending",
+        "actual": [
+          "note",
+          "report"
+        ],
+        "correct": true,
+        "choice": "主动作并额外统计工单与笔记的数量",
+        "verification": null,
+        "reason": "",
+        "ms": 8281.15,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.8,
+            "ms": 279.78,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 282.59,
+            "ms": 288.13,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 570.73,
+            "ms": 248.65,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 819.76,
+            "ms": 7028.02,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 190,
+                "output": 19,
+                "calls": 1,
+                "estimated_cny": "0.000228"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 7850.17,
+            "ms": 409.8,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 9,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "暂停",
+        "verification": null,
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "ms": 5014.73,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.63,
+            "ms": 1050.8,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 1053.44,
+            "ms": 860.89,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 1914.35,
+            "ms": 403.32,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 2317.8,
+            "ms": 2682.15,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 197,
+                "output": 7,
+                "calls": 1,
+                "estimated_cny": "0.000211"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "case": 10,
+        "status": "pending",
+        "actual": [
+          "shipment",
+          "ticket"
+        ],
+        "correct": true,
+        "choice": "主动作并另建跟进工单",
+        "verification": null,
+        "reason": "",
+        "ms": 5871.28,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.81,
+            "ms": 430.02,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 432.85,
+            "ms": 148.41,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 581.28,
+            "ms": 436.77,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 1018.27,
+            "ms": 4652.53,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 216,
+                "output": 14,
+                "calls": 1,
+                "estimated_cny": "0.000244"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 5671.96,
+            "ms": 181.82,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 11,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "verification": null,
+        "reason": "附加动作缺少依据或与原话冲突",
+        "ms": 9808.46,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 3.45,
+            "ms": 128.27,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 131.72,
+            "ms": 121.08,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 252.82,
+            "ms": 103.57,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 356.51,
+            "ms": 9206.74,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 214,
+                "output": 23,
+                "calls": 1,
+                "estimated_cny": "0.000260"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 9564.38,
+            "ms": 218.74,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 12,
+        "status": "pending",
+        "actual": [
+          "shipment",
+          "ticket",
+          "note"
+        ],
+        "correct": true,
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "verification": null,
+        "reason": "",
+        "ms": 7032.49,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.25,
+            "ms": 164.59,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 165.86,
+            "ms": 333.66,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 499.55,
+            "ms": 195.01,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 694.7,
+            "ms": 5868.55,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 228,
+                "output": 20,
+                "calls": 1,
+                "estimated_cny": "0.000268"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 6565.06,
+            "ms": 444.04,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 13,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 1018.71,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.46,
+            "ms": 268.45,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 269.92,
+            "ms": 317.0,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 586.93,
+            "ms": 418.8,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 14,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 1486.66,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.71,
+            "ms": 340.73,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 342.45,
+            "ms": 490.13,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 832.59,
+            "ms": 640.09,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 15,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 973.04,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.0,
+            "ms": 404.89,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 407.0,
+            "ms": 262.92,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 669.94,
+            "ms": 286.41,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 16,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 592.58,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.16,
+            "ms": 177.06,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 178.24,
+            "ms": 125.65,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 303.91,
+            "ms": 271.54,
+            "usage": []
+          }
+        ]
+      }
+    ]
+  },
+  "paired": {
+    "correct": 4,
+    "calls": 11,
+    "errors": 7,
+    "unknown_calls": 5,
+    "median_ms": 7602.09,
+    "totals": {
+      "tokens": 2347,
+      "unknown": 5,
+      "denied": 0,
+      "failed": 5,
+      "switched": 0,
+      "known_cny": "0.002503"
+    },
+    "rows": [
+      {
+        "case": 1,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "暂停",
+        "verification": null,
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "ms": 1953.86,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.09,
+            "ms": 198.58,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 199.69,
+            "ms": 237.51,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 437.22,
+            "ms": 265.08,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 702.42,
+            "ms": 1241.02,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 183,
+                "output": 10,
+                "calls": 1,
+                "estimated_cny": "0.000203"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "case": 2,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 409",
+        "ms": 67143.99,
+        "stages": []
+      },
+      {
+        "case": 3,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "暂停",
+        "verification": null,
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "ms": 5392.65,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.56,
+            "ms": 160.41,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 162.98,
+            "ms": 182.21,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 345.22,
+            "ms": 248.11,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 593.63,
+            "ms": 4781.09,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 188,
+                "output": 7,
+                "calls": 1,
+                "estimated_cny": "0.000202"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "case": 4,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "主动作并另建跟进工单",
+        "verification": null,
+        "reason": "附加动作缺少依据或与原话冲突",
+        "ms": 8489.99,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.42,
+            "ms": 203.95,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 205.39,
+            "ms": 254.39,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 459.8,
+            "ms": 305.87,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 765.85,
+            "ms": 7414.97,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 214,
+                "output": 17,
+                "calls": 1,
+                "estimated_cny": "0.000248"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 8183.99,
+            "ms": 297.89,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 5,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 409",
+        "ms": 68692.11,
+        "stages": []
+      },
+      {
+        "case": 6,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 409",
+        "ms": 60725.2,
+        "stages": []
+      },
+      {
+        "case": 7,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 409",
+        "ms": 91287.27,
+        "stages": []
+      },
+      {
+        "case": 8,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 429",
+        "ms": 10060.19,
+        "stages": []
+      },
+      {
+        "case": 9,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "暂停",
+        "verification": null,
+        "reason": "规划模型建议暂停，请核实执行意图",
+        "ms": 2648.76,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.23,
+            "ms": 157.54,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 159.79,
+            "ms": 157.8,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 317.61,
+            "ms": 127.2,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 445.05,
+            "ms": 2189.41,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 197,
+                "output": 7,
+                "calls": 1,
+                "estimated_cny": "0.000211"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "case": 10,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 429",
+        "ms": 6714.2,
+        "stages": []
+      },
+      {
+        "case": 11,
+        "status": "held",
+        "actual": null,
+        "correct": false,
+        "choice": "主动作并另建跟进工单、另外保存沟通纪要",
+        "verification": null,
+        "reason": "附加动作缺少依据或与原话冲突",
+        "ms": 10471.52,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 3.14,
+            "ms": 113.96,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 117.11,
+            "ms": 339.16,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 456.29,
+            "ms": 114.69,
+            "usage": []
+          },
+          {
+            "stage": "selector",
+            "offset_ms": 571.1,
+            "ms": 9682.39,
+            "usage": [
+              {
+                "kind": "generation",
+                "model": "qwen2.5:3b",
+                "alias": "a",
+                "protocol": "ollama",
+                "refused": [],
+                "input": 214,
+                "output": 23,
+                "calls": 1,
+                "estimated_cny": "0.000260"
+              }
+            ]
+          },
+          {
+            "stage": "auditor",
+            "offset_ms": 10254.58,
+            "ms": 202.43,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 12,
+        "status": "error",
+        "actual": null,
+        "correct": false,
+        "choice": null,
+        "verification": null,
+        "reason": "HTTP 409",
+        "ms": 68721.42,
+        "stages": []
+      },
+      {
+        "case": 13,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 611.27,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.08,
+            "ms": 174.87,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 176.97,
+            "ms": 321.39,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 498.38,
+            "ms": 99.45,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 14,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 465.95,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.2,
+            "ms": 104.56,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 105.76,
+            "ms": 131.65,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 237.44,
+            "ms": 222.4,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 15,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 383.38,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 2.39,
+            "ms": 133.65,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 136.07,
+            "ms": 87.21,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 223.29,
+            "ms": 144.71,
+            "usage": []
+          }
+        ]
+      },
+      {
+        "case": 16,
+        "status": "held",
+        "actual": null,
+        "correct": true,
+        "choice": null,
+        "verification": null,
+        "reason": "咨询、暂缓或超出场景范围，未送审",
+        "ms": 426.45,
+        "stages": [
+          {
+            "stage": "retriever",
+            "offset_ms": 1.37,
+            "ms": 88.7,
+            "usage": []
+          },
+          {
+            "stage": "planner",
+            "offset_ms": 90.08,
+            "ms": 233.11,
+            "usage": []
+          },
+          {
+            "stage": "reviewer",
+            "offset_ms": 323.2,
+            "ms": 96.58,
+            "usage": []
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "requests_per_minute": 60,
+  "failure_threshold": 3,
+  "cooldown_seconds": 30,
+  "timeout_seconds": 90
+}

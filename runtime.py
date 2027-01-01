@@ -15,6 +15,7 @@ import monthly
 import production
 import resource_center
 import sandbox
+import strategy
 import tool_gateway
 import workflows
 import workspace
@@ -52,6 +53,7 @@ def connect(path):
         + """
     CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, body TEXT, action TEXT,
       status TEXT, result TEXT, created DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS planning_calls(job INTEGER PRIMARY KEY, ids TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS events(job INTEGER, agent TEXT, detail TEXT,
       created DEFAULT CURRENT_TIMESTAMP);
     """
@@ -101,12 +103,36 @@ def record_locked(db, text, action, verdict, plan=None, context=None, request_id
         ).fetchone()
         if prior:
             return prior[0]
+    required=(context or {}).get("delivery", {}).get("approvals")
+    if plan and strategy.SCENES.get(plan[0],{}).get("named") and not governance.owner():
+        raise ValueError("此场景仅允许具名成员提交并会签")
+    if strategy.risk(text):
+        required=max(required or 0,strategy.RULES["min_reviews"])
+        if not governance.owner():
+            raise ValueError("敏感请求仅允许具名成员提交并会签")
     if plan:
         workflows.check(db, plan[1])
     job = db.execute(
         "INSERT INTO jobs(body,action,status) VALUES (?,?,?)",
         (text, action, "pending" if verdict == "pass" else "held"),
     ).lastrowid
+    if context and "_planning_calls" in context:
+        context = context.copy()
+        db.execute(
+            "INSERT INTO planning_calls VALUES(?,?)",
+            (job, json.dumps(context.pop("_planning_calls"))),
+        )
+    sample = ((context or {}).get("selection") or {}).get("rollout")
+    if sample:
+        if sample["candidate"] and not db.execute(
+            "SELECT 1 FROM trials WHERE id=? AND state='active'", (sample["trial"],)
+        ).fetchone():
+            raise ValueError("灰度已结束，请用当前版本重新提交")
+        if not db.execute(
+            "UPDATE comparisons SET job=? WHERE id=? AND trial=? AND job IS NULL",
+            (job,sample["sample"],sample["trial"]),
+        ).rowcount:
+            raise ValueError("对照记录无效")
     tool_gateway.bind_executor(db, job)
     if plan:
         db.execute(
@@ -118,6 +144,7 @@ def record_locked(db, text, action, verdict, plan=None, context=None, request_id
         plan[0] if plan else None,
         "pending" if verdict == "pass" else "held",
         request_id,
+        required=required,
     )
     if request_id:
         db.execute("INSERT INTO receipts VALUES(?,?)", (request_id, job))

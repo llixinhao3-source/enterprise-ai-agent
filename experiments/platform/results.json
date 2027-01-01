@@ -1,0 +1,249 @@
+{
+  "request": "打印机卡纸，请报修；运单延误，请登记并另建工单",
+  "stages": [
+    [
+      {
+        "job": 1,
+        "title": "设备报修",
+        "scene": "support",
+        "text": "打印机卡纸，请报修",
+        "actions": [
+          "登记一条可追踪的报修单"
+        ],
+        "steps": [
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 1,
+        "votes": 0,
+        "status": "pending",
+        "attempts": 0,
+        "citation": "IT-02",
+        "usage": 0,
+        "events": [
+          "submitted"
+        ]
+      },
+      {
+        "job": 2,
+        "title": "运输异常",
+        "scene": "logistics",
+        "text": "运单延误，请登记并另建工单",
+        "actions": [
+          "记录破损或延误情况",
+          "另建跟进工单"
+        ],
+        "steps": [
+          [
+            "shipment",
+            3
+          ],
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 2,
+        "votes": 0,
+        "status": "pending",
+        "attempts": 0,
+        "citation": "LG-02",
+        "usage": 0,
+        "events": [
+          "submitted"
+        ]
+      }
+    ],
+    [
+      {
+        "job": 1,
+        "title": "设备报修",
+        "scene": "support",
+        "text": "打印机卡纸，请报修",
+        "actions": [
+          "登记一条可追踪的报修单"
+        ],
+        "steps": [
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 1,
+        "votes": 1,
+        "status": "done",
+        "attempts": 1,
+        "citation": "IT-02",
+        "usage": 0,
+        "events": [
+          "submitted",
+          "approved",
+          "executed"
+        ]
+      },
+      {
+        "job": 2,
+        "title": "运输异常",
+        "scene": "logistics",
+        "text": "运单延误，请登记并另建工单",
+        "actions": [
+          "记录破损或延误情况",
+          "另建跟进工单"
+        ],
+        "steps": [
+          [
+            "shipment",
+            3
+          ],
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 2,
+        "votes": 0,
+        "status": "pending",
+        "attempts": 0,
+        "citation": "LG-02",
+        "usage": 0,
+        "events": [
+          "submitted"
+        ]
+      }
+    ],
+    [
+      {
+        "job": 1,
+        "title": "设备报修",
+        "scene": "support",
+        "text": "打印机卡纸，请报修",
+        "actions": [
+          "登记一条可追踪的报修单"
+        ],
+        "steps": [
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 1,
+        "votes": 1,
+        "status": "done",
+        "attempts": 1,
+        "citation": "IT-02",
+        "usage": 0,
+        "events": [
+          "submitted",
+          "approved",
+          "executed"
+        ]
+      },
+      {
+        "job": 2,
+        "title": "运输异常",
+        "scene": "logistics",
+        "text": "运单延误，请登记并另建工单",
+        "actions": [
+          "记录破损或延误情况",
+          "另建跟进工单"
+        ],
+        "steps": [
+          [
+            "shipment",
+            3
+          ],
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 2,
+        "votes": 1,
+        "status": "pending",
+        "attempts": 0,
+        "citation": "LG-02",
+        "usage": 0,
+        "events": [
+          "submitted",
+          "approved"
+        ]
+      }
+    ],
+    [
+      {
+        "job": 1,
+        "title": "设备报修",
+        "scene": "support",
+        "text": "打印机卡纸，请报修",
+        "actions": [
+          "登记一条可追踪的报修单"
+        ],
+        "steps": [
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 1,
+        "votes": 1,
+        "status": "done",
+        "attempts": 1,
+        "citation": "IT-02",
+        "usage": 0,
+        "events": [
+          "submitted",
+          "approved",
+          "executed"
+        ]
+      },
+      {
+        "job": 2,
+        "title": "运输异常",
+        "scene": "logistics",
+        "text": "运单延误，请登记并另建工单",
+        "actions": [
+          "记录破损或延误情况",
+          "另建跟进工单"
+        ],
+        "steps": [
+          [
+            "shipment",
+            3
+          ],
+          [
+            "ticket",
+            2
+          ]
+        ],
+        "required": 2,
+        "votes": 2,
+        "status": "done",
+        "attempts": 1,
+        "citation": "LG-02",
+        "usage": 0,
+        "events": [
+          "submitted",
+          "approved",
+          "approved",
+          "executed"
+        ]
+      }
+    ]
+  ],
+  "registered": {
+    "scene": "support",
+    "name": "设备服务助手",
+    "revision": 1,
+    "generation": 1,
+    "enabled": true,
+    "approvals": 2,
+    "example": "车间电脑黑屏，请报修。",
+    "tools": [
+      "ticket",
+      "note"
+    ],
+    "blockers": []
+  }
+}

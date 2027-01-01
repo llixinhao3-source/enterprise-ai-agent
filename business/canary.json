@@ -1,0 +1,6 @@
+{
+  "max_candidate_ms": 15000,
+  "min_reviews": 3,
+  "max_drop_points": 20,
+  "window": 30
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "case": 2,
+    "scene": "support",
+    "source": "投影仪没信号，我没说不修，还是请报修。",
+    "phrase": "我没说不修",
+    "candidate": "投影仪没信号，还是请报修。",
+    "status": "pending",
+    "checks": 139,
+    "model": "qwen2.5:3b",
+    "reason": ""
+  },
+  {
+    "case": 6,
+    "scene": "training",
+    "source": "周五消防培训不是说不归档，还是请归档。",
+    "phrase": "不是说不归档",
+    "candidate": "周五消防培训还是请归档。",
+    "status": "pending",
+    "checks": 139,
+    "model": null,
+    "reason": ""
+  },
+  {
+    "case": 8,
+    "scene": "logistics",
+    "source": "并非没有延误，麻烦把这票延误登记上。",
+    "phrase": null,
+    "candidate": null,
+    "status": "held"
+  },
+  {
+    "case": 12,
+    "scene": "returns",
+    "source": "订单R-88015，原因：错发，不是不能提交，请提交退货审核。",
+    "phrase": "不是不能提交",
+    "candidate": "订单R-88015，原因：错发，请提交退货审核。",
+    "status": "pending",
+    "checks": 139,
+    "model": null,
+    "reason": ""
+  },
+  {
+    "case": 14,
+    "scene": "spend",
+    "source": "用途：帐篷，金额：811元，不是说不发起，请发起采购申请。",
+    "phrase": "不是说不发起",
+    "candidate": "用途：帐篷，金额：811元，请发起采购申请。",
+    "status": "pending",
+    "checks": 139,
+    "model": null,
+    "reason": ""
+  }
+]

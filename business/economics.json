@@ -1,0 +1,6 @@
+{
+  "hourly": 60,
+  "manual": 6,
+  "check": 1,
+  "overhead": 10
+}

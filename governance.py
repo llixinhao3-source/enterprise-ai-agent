@@ -86,8 +86,12 @@ def events(db, job=None, before=None):
     ]
 
 
-def register(db, job, scenario, status, request_id):
+def register(db, job, scenario, status, request_id, required=None):
     need = POLICY["scenarios"].get(scenario, POLICY["default"]) if owner() else 1
+    if required is not None:
+        if not owner():
+            raise ValueError("交付版本仅允许具名成员提交")
+        need = max(need, required)
     db.execute("INSERT INTO custody VALUES(?,?,?)", (job, owner(), need))
     log(
         db,

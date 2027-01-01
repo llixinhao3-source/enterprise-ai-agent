@@ -6,3 +6,11 @@
 !requirements.txt
 !desk.html
 !studio_render.cjs
+
+!experiments/routing/cases.json
+!experiments/regression/holdout.json
+!experiments/economics/results.json
+!experiments/strategy/results.json
+
+!experiments/challenge/cases.json
+!experiments/confirmation/unseen.json

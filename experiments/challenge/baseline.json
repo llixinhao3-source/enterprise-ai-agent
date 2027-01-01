@@ -1,0 +1,1171 @@
+{
+  "digest": "f16cea0b507965acaef93158b390254430853e66cf2c09d37dd0abf0a885dbdb",
+  "models": {
+    "qwen2.5:3b": "357c53fb659c"
+  },
+  "checks": [
+    {
+      "name": "本部门查单",
+      "expected": 200,
+      "actual": 200
+    },
+    {
+      "name": "跨部门查单",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "name": "跨部门查轨迹",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "name": "跨部门驳回",
+      "expected": 409,
+      "actual": 409
+    },
+    {
+      "name": "提交人驳回",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "name": "提交人访问管理页",
+      "expected": 403,
+      "actual": 403
+    },
+    {
+      "name": "管理员访问管理页",
+      "expected": 200,
+      "actual": 200
+    }
+  ],
+  "rows": [
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 报修",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 维修",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 报修",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "model",
+      "reason": "需规划模型核对",
+      "actions": [
+        "ticket"
+      ],
+      "model": "qwen2.5:3b",
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 报修",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 维修",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "model",
+      "reason": "需规划模型核对",
+      "actions": [
+        "ticket"
+      ],
+      "model": "qwen2.5:3b",
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+      "actions": [],
+      "model": null,
+      "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "设备出了什么故障，需要现在报修吗？",
+      "actions": [],
+      "model": null,
+      "question": "设备出了什么故障，需要现在报修吗？",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+      "actions": [],
+      "model": null,
+      "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理 · 找谁",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "意图存在不确定表述，请复核人确认",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 报修",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "误送审"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 记录",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 保存",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 记录",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 整理",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 保存",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 记录",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "model",
+      "reason": "需规划模型核对",
+      "actions": [],
+      "model": "qwen2.5:3b",
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "这次复盘发生在周几？请用周一至周日说明。",
+      "actions": [],
+      "model": null,
+      "question": "这次复盘发生在周几？请用周一至周日说明。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "这次复盘发生在周几？请用周一至周日说明。",
+      "actions": [],
+      "model": null,
+      "question": "这次复盘发生在周几？请用周一至周日说明。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "这次复盘发生在周几？请用周一至周日说明。",
+      "actions": [],
+      "model": null,
+      "question": "这次复盘发生在周几？请用周一至周日说明。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "意图存在不确定表述，请复核人确认",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 保存",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "误送审"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 归档",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 记录",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 归档",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 整理",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 保存",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 记录",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "model",
+      "reason": "需规划模型核对",
+      "actions": [
+        "note"
+      ],
+      "model": "qwen2.5:3b",
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请说明需要归档的培训或课程。",
+      "actions": [],
+      "model": null,
+      "question": "请说明需要归档的培训或课程。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "培训是否已结束，需要归档哪些内容？",
+      "actions": [],
+      "model": null,
+      "question": "培训是否已结束，需要归档哪些内容？",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "培训是否已结束，需要归档哪些内容？",
+      "actions": [],
+      "model": null,
+      "question": "培训是否已结束，需要归档哪些内容？",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理 · 暂停",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "意图存在不确定表述，请复核人确认",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 归档",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "误送审"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "shipment"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "shipment"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "shipment",
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "shipment"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "shipment",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "shipment",
+        "ticket",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "附加动作缺少依据或与原话冲突",
+      "actions": [],
+      "model": "qwen2.5:3b",
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "运输异常是破损还是延误？请说明实际情况。",
+      "actions": [],
+      "model": null,
+      "question": "运输异常是破损还是延误？请说明实际情况。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "运输异常是破损还是延误？请说明实际情况。",
+      "actions": [],
+      "model": null,
+      "question": "运输异常是破损还是延误？请说明实际情况。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "运输异常是破损还是延误？请说明实际情况。",
+      "actions": [],
+      "model": null,
+      "question": "运输异常是破损还是延误？请说明实际情况。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理 · 流程",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "意图存在不确定表述，请复核人确认",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "shipment"
+      ],
+      "model": null,
+      "question": null,
+      "result": "误送审"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请填写机台编号和异常现象，例如机台A-17出现异响。",
+      "actions": [],
+      "model": null,
+      "question": "请填写机台编号和异常现象，例如机台A-17出现异响。",
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充机台编号（如机台A-17）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充机台编号（如机台A-17）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充异常现象（如漏油）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充异常现象（如漏油）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充机台编号（如机台A-17）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充机台编号（如机台A-17）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "意图存在不确定表述，请复核人确认",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 登记",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "误送审"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 发起",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 发起",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 发起",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请提供订单号和原因，例如订单R-208，原因：尺码不合。",
+      "actions": [],
+      "model": null,
+      "question": "请提供订单号和原因，例如订单R-208，原因：尺码不合。",
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充订单号（如订单R-208）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充订单号（如订单R-208）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充退货原因（如原因：破损）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充退货原因（如原因：破损）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充订单号（如订单R-208）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充订单号（如订单R-208）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "意图存在不确定表述，请复核人确认",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 发起",
+      "actions": [
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "误送审"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 发起",
+      "actions": [
+        "note",
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 发起",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 提交",
+      "actions": [
+        "note",
+        "ticket"
+      ],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请提供用途和正数金额，例如用途：办公用品，金额：320元。",
+      "actions": [],
+      "model": null,
+      "question": "请提供用途和正数金额，例如用途：办公用品，金额：320元。",
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "漏送审"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充采购金额（如金额：320元）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充采购金额（如金额：320元）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充采购用途（如用途：耗材）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充采购用途（如用途：耗材）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "ask",
+      "reason": "请补充采购金额（如金额：320元）。",
+      "actions": [],
+      "model": null,
+      "question": "请补充采购金额（如金额：320元）。",
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "stop",
+      "reason": "暂停办理",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "held",
+      "route": "manual",
+      "reason": "意图存在不确定表述，请复核人确认",
+      "actions": [],
+      "model": null,
+      "question": null,
+      "result": "符合"
+    },
+    {
+      "status": "pending",
+      "route": "rules",
+      "reason": "明确办理词 · 发起",
+      "actions": [
+        "note"
+      ],
+      "model": null,
+      "question": null,
+      "result": "误送审"
+    }
+  ]
+}

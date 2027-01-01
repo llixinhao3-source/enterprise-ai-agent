@@ -46,10 +46,12 @@ call("", None, status=401)
 call("/audit", alice, status=403)
 call("/improvement/support", alice, status=403)
 call("/improvement/support", bob, status=403)
-assert call("/improvement/support", admin)["size"] == 4
+report = call("/improvement/support", admin)
+assert report["size"] == 4 and report["rollout"]["history"] == []
 call("/operations", alice, status=403)
 call("/operations", bob, status=403)
 metrics = call("/operations?period=2026-01", admin)
+assert metrics["value"]["department"]["total"] == metrics["total"]
 assert metrics["department"] == "demo.ops" and not metrics["peers"]
 assert call("/me", admin)["roster"]["alice"] == ["reviewer", "submitter"]
 assert not call("/me", bob)["roster"]
