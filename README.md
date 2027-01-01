@@ -27,6 +27,22 @@
 
 三种策略对 66 条应澄清的需求都没有直接放行。仅拦截冲突时，BGE 和 Qwen 分别少追问 11 次和 5 次。新增的 20 条里分别少问 3 次和 1 次。样本有限，继续保留当前策略。[逐条输出](experiments/preview15/matrix.tsv) · [分组统计](experiments/preview15/strategies.json)
 
+## V18 · 视频能播放，文案就能交付吗？
+
+这条模拟培训片通过了 360 帧画面信号检查，但第二镜把咖啡写成挂钟，第三镜声称「无糖」。前者与画面主体不符，后者需要配方依据。另有一条清洗要求与原文相反，产品图中也有一处人为加入的缺损。
+
+[下载离线复核报告](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/experiments/preview18/report.html) · [结构化记录](experiments/preview18/report.json) · [本机复现](PROJECT.md)
+
+![交付复核报告，含逐镜核对和原图局部对照](experiments/preview18/overview.png)
+
+| 检查 | 观察结果 | 使用边界 |
+| --- | --- | --- |
+| [自然语言推理](https://github.com/llixinhao3-source/enterprise-rag-eval/tree/23378f8e69e49241ba758e65945c743514c7a796) | 在相同的 12 条手写留出题上，BGE 分类头答对 4 条，量化 mDeBERTa 答对 11 条 | 后者仍混淆了差旅和餐费凭证 |
+| [商品图配准](https://github.com/llixinhao3-source/jewelry-ai-retouch/tree/83273d14d8866c27d1797bf09fa28a1c8a665250) | 平移和小角度旋转后均能定位 14 × 14 像素黑块 | 同一张公开照片构造的 6 个案例，25° 旋转转人工 |
+| [画面与文案](https://github.com/llixinhao3-source/ai-video-studio/tree/2cc81e8b2887b118130221c5757c5f1653312fce) | 两条测试片共 6 镜，主体一致、主体错配和文案待核各 2 镜 | 每镜采样 3 帧，只比较配置内的主体 |
+
+这是本机按需执行的复核工具。模型输出不会更改审批、发布或知识库。原工作台的逐句引用、结构和逐帧检查继续生效。
+
 ## V17 · 一条短片交付前，核对三件事
 
 一个培训短片可能引用了错误的操作步骤，配图可能少了指针，视频中间还可能闪过黑帧。员工仍按「提交需求、核对方案、获取预览」办理。管理员在同一条任务记录里检查引用、图像和镜头。
