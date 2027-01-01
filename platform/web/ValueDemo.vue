@@ -1,6 +1,8 @@
 <script setup>
+import Dispatch from './Dispatch.vue'
 import {ref,nextTick} from 'vue'
 import Walkthrough from './Walkthrough.vue'
+import dispatchRows from '../../experiments/dispatch/results.json'
 import Learning from './Learning.vue'
 import Confirmation from './Confirmation.vue'
 import Challenge from './Challenge.vue'
@@ -78,6 +80,7 @@ async function api(path,body){
   </div>
   <div v-show="page===2">
     <p>各项实验使用各自标注的模型、题集和临时环境，与首页工单分开统计。</p>
+  <Dispatch :rows="dispatchRows" offline/>
   <Learning/>
   <Confirmation/>
   <Challenge/>

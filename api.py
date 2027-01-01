@@ -29,6 +29,7 @@ import media_release
 import model_checks
 import model_gateway
 import model_policy
+import dispatch_policy
 import monthly
 import operations
 import planning
@@ -405,7 +406,9 @@ def resources(actor: Actor):
     require(actor, "admin")
     with s.database() as db:
         db.execute("BEGIN")
-        return {**resource_center.summary(db), "inference": route_guard.snapshot(db)}
+        data = resource_center.summary(db)
+        health = route_guard.snapshot(db)
+        return {**data, "inference": health, "dispatch": dispatch_policy.report(db, data, health)}
 
 
 @router.put("/resources/{subject}")

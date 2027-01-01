@@ -1,0 +1,182 @@
+[
+  {
+    "title": "择价",
+    "alias": "expert",
+    "workload": {
+      "input": 1200,
+      "output": 200
+    },
+    "reason": "同等用量下，复杂路由估价更低",
+    "regular": {
+      "alias": "standard",
+      "model": "example-a",
+      "single": true,
+      "cny": "0.008"
+    },
+    "advanced": {
+      "alias": "expert",
+      "model": "example-b",
+      "single": true,
+      "cny": "0.0036"
+    },
+    "scene": "logistics",
+    "text": "运单延误请登记",
+    "reasons": [
+      "常规请求"
+    ],
+    "status": "可尝试调用",
+    "target": "expert",
+    "balance": "1.00",
+    "reserve": "0.05"
+  },
+  {
+    "title": "复杂请求",
+    "alias": "expert",
+    "workload": {
+      "input": 2400,
+      "output": 400
+    },
+    "reason": "复杂任务保留指定路由",
+    "regular": {
+      "alias": "standard",
+      "model": "example-a",
+      "single": true,
+      "cny": "0.016"
+    },
+    "advanced": {
+      "alias": "expert",
+      "model": "example-b",
+      "single": true,
+      "cny": "0.0312"
+    },
+    "scene": "logistics",
+    "text": "外箱破损涉及索赔请登记",
+    "reasons": [
+      "场景关注词"
+    ],
+    "status": "可尝试调用",
+    "target": "expert",
+    "balance": "1.00",
+    "reserve": "0.05"
+  },
+  {
+    "title": "首选暂停",
+    "alias": "standard",
+    "workload": {
+      "input": 1200,
+      "output": 200
+    },
+    "reason": "常规路由估价更低或相同",
+    "regular": {
+      "alias": "standard",
+      "model": "example-a",
+      "single": true,
+      "cny": "0.008"
+    },
+    "advanced": {
+      "alias": "expert",
+      "model": "example-b",
+      "single": true,
+      "cny": "0.0156"
+    },
+    "scene": "logistics",
+    "text": "运单延误请登记",
+    "reasons": [
+      "常规请求"
+    ],
+    "status": "首选受限，尝试升级",
+    "target": "expert",
+    "balance": "1.00",
+    "reserve": "0.05"
+  },
+  {
+    "title": "余额不足",
+    "alias": "expert",
+    "workload": {
+      "input": 1200,
+      "output": 200
+    },
+    "reason": "同等用量下，复杂路由估价更低",
+    "regular": {
+      "alias": "standard",
+      "model": "example-a",
+      "single": true,
+      "cny": "0.008"
+    },
+    "advanced": {
+      "alias": "expert",
+      "model": "example-b",
+      "single": true,
+      "cny": "0.0036"
+    },
+    "scene": "logistics",
+    "text": "运单延误请登记",
+    "reasons": [
+      "常规请求"
+    ],
+    "status": "余额不足以预留",
+    "target": null,
+    "balance": "0.01",
+    "reserve": "0.05"
+  },
+  {
+    "title": "缺少单价",
+    "alias": "standard",
+    "workload": {
+      "input": 1200,
+      "output": 200
+    },
+    "reason": "价格不全，保留原策略",
+    "regular": {
+      "alias": "standard",
+      "model": "example-a",
+      "single": true,
+      "cny": "0.008"
+    },
+    "advanced": {
+      "alias": "expert",
+      "model": "example-b",
+      "single": true,
+      "cny": null
+    },
+    "scene": "logistics",
+    "text": "运单延误请登记",
+    "reasons": [
+      "常规请求"
+    ],
+    "status": "可尝试调用",
+    "target": "standard",
+    "balance": "1.00",
+    "reserve": "0.05"
+  },
+  {
+    "title": "两条暂停",
+    "alias": "standard",
+    "workload": {
+      "input": 1200,
+      "output": 200
+    },
+    "reason": "常规路由估价更低或相同",
+    "regular": {
+      "alias": "standard",
+      "model": "example-a",
+      "single": true,
+      "cny": "0.008"
+    },
+    "advanced": {
+      "alias": "expert",
+      "model": "example-b",
+      "single": true,
+      "cny": "0.0156"
+    },
+    "scene": "logistics",
+    "text": "运单延误请登记",
+    "reasons": [
+      "常规请求"
+    ],
+    "status": "路由受限，暂停调用",
+    "target": null,
+    "balance": "1.00",
+    "reserve": "0.05"
+  }
+]
