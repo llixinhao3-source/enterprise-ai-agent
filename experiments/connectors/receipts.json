@@ -1,0 +1,541 @@
+{
+  "calendar": {
+    "job": 1,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "calendar",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "calendar",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "calendar",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "calendar",
+          "attempt": 2,
+          "state": "done",
+          "detail": "已写入模拟日历"
+        }
+      ],
+      "name": "calendar",
+      "attempts": 2,
+      "state": "done",
+      "detail": "已写入模拟日历",
+      "receipt": {
+        "result": "已写入模拟日历",
+        "room": "东厅",
+        "day": "2030-10-12",
+        "start": "14:00",
+        "end": "15:00"
+      }
+    },
+    "conflict": {
+      "job": 2,
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "calendar",
+          "attempt": 1,
+          "state": "blocked",
+          "detail": "该时段已占用，请重新提交其他时段"
+        }
+      ],
+      "name": "calendar",
+      "attempts": 1,
+      "state": "blocked",
+      "detail": "该时段已占用，请重新提交其他时段",
+      "receipt": null
+    }
+  },
+  "wecom": {
+    "job": 3,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "wecom",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "wecom",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "wecom",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "wecom",
+          "attempt": 2,
+          "state": "done",
+          "detail": "已存入模拟收件箱，未外发"
+        }
+      ],
+      "name": "wecom",
+      "attempts": 2,
+      "state": "done",
+      "detail": "已存入模拟收件箱，未外发",
+      "receipt": {
+        "result": "已存入模拟收件箱，未外发",
+        "message": {
+          "msgtype": "text",
+          "text": {
+            "content": "设备维修进度通知\n说明：工单 T-101 已受理，请等待现场人员确认。"
+          }
+        }
+      }
+    }
+  },
+  "dingtalk": {
+    "job": 4,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "dingtalk",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "dingtalk",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "dingtalk",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "dingtalk",
+          "attempt": 2,
+          "state": "done",
+          "detail": "已存入模拟收件箱，未外发"
+        }
+      ],
+      "name": "dingtalk",
+      "attempts": 2,
+      "state": "done",
+      "detail": "已存入模拟收件箱，未外发",
+      "receipt": {
+        "result": "已存入模拟收件箱，未外发",
+        "message": {
+          "msgtype": "markdown",
+          "markdown": {
+            "title": "培训签到提醒",
+            "text": "培训签到提醒\n说明：周三 14:00 开始培训，请提前签到。"
+          }
+        }
+      }
+    }
+  },
+  "feishu": {
+    "job": 5,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "feishu",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "feishu",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "feishu",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "feishu",
+          "attempt": 2,
+          "state": "done",
+          "detail": "已存入模拟收件箱，未外发"
+        }
+      ],
+      "name": "feishu",
+      "attempts": 2,
+      "state": "done",
+      "detail": "已存入模拟收件箱，未外发",
+      "receipt": {
+        "result": "已存入模拟收件箱，未外发",
+        "message": {
+          "msg_type": "text",
+          "content": {
+            "text": "项目评审提醒\n说明：请在周五前核对本月项目评审材料。"
+          }
+        }
+      }
+    }
+  },
+  "erp": {
+    "job": 6,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "erp",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "erp",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "erp",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "erp",
+          "attempt": 2,
+          "state": "done",
+          "detail": "查询成功"
+        }
+      ],
+      "name": "erp",
+      "attempts": 2,
+      "state": "done",
+      "detail": "查询成功",
+      "receipt": {
+        "result": "查询成功",
+        "code": "SKU-101",
+        "data": {
+          "name": "便携投影仪",
+          "available": 12
+        }
+      }
+    }
+  },
+  "crm": {
+    "job": 7,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "crm",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "crm",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "crm",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "crm",
+          "attempt": 2,
+          "state": "done",
+          "detail": "查询成功"
+        }
+      ],
+      "name": "crm",
+      "attempts": 2,
+      "state": "done",
+      "detail": "查询成功",
+      "receipt": {
+        "result": "查询成功",
+        "code": "C-201",
+        "data": {
+          "stage": "需求确认",
+          "next": "安排产品演示"
+        }
+      }
+    }
+  },
+  "database": {
+    "job": 8,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "database",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "database",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "database",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "database",
+          "attempt": 2,
+          "state": "done",
+          "detail": "本部门累计数量"
+        }
+      ],
+      "name": "database",
+      "attempts": 2,
+      "state": "done",
+      "detail": "本部门累计数量",
+      "receipt": {
+        "result": "本部门累计数量",
+        "tickets": 8,
+        "notes": 0
+      }
+    }
+  },
+  "comfy": {
+    "job": 9,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "comfy",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "comfy",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "comfy",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "comfy",
+          "attempt": 2,
+          "state": "done",
+          "detail": "已存入模拟队列，未生成图片"
+        }
+      ],
+      "name": "comfy",
+      "attempts": 2,
+      "state": "done",
+      "detail": "已存入模拟队列，未生成图片",
+      "receipt": {
+        "result": "已存入模拟队列，未生成图片",
+        "prompt": {
+          "1": {
+            "class_type": "CheckpointLoaderSimple",
+            "inputs": {
+              "ckpt_name": "demo.safetensors"
+            }
+          },
+          "2": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "clip": [
+                "1",
+                1
+              ],
+              "text": "白色背景上的便携投影仪，柔和侧光，保留产品结构。"
+            }
+          },
+          "3": {
+            "class_type": "CLIPTextEncode",
+            "inputs": {
+              "clip": [
+                "1",
+                1
+              ],
+              "text": "blur"
+            }
+          },
+          "4": {
+            "class_type": "EmptyLatentImage",
+            "inputs": {
+              "width": 512,
+              "height": 512,
+              "batch_size": 1
+            }
+          },
+          "5": {
+            "class_type": "KSampler",
+            "inputs": {
+              "model": [
+                "1",
+                0
+              ],
+              "positive": [
+                "2",
+                0
+              ],
+              "negative": [
+                "3",
+                0
+              ],
+              "latent_image": [
+                "4",
+                0
+              ],
+              "steps": 20,
+              "cfg": 7,
+              "sampler_name": "euler",
+              "scheduler": "normal",
+              "denoise": 1,
+              "seed": 42
+            }
+          },
+          "6": {
+            "class_type": "VAEDecode",
+            "inputs": {
+              "samples": [
+                "5",
+                0
+              ],
+              "vae": [
+                "1",
+                2
+              ]
+            }
+          },
+          "7": {
+            "class_type": "SaveImage",
+            "inputs": {
+              "images": [
+                "6",
+                0
+              ],
+              "filename_prefix": "demo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "job": 10,
+    "failed": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "mcp",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        }
+      ],
+      "name": "mcp",
+      "attempts": 1,
+      "state": "retry",
+      "detail": "模拟超时",
+      "receipt": null
+    },
+    "done": {
+      "events": [
+        {
+          "at": "2027-01-01 04:56:02",
+          "name": "mcp",
+          "attempt": 1,
+          "state": "retry",
+          "detail": "模拟超时"
+        },
+        {
+          "at": "2027-01-01 04:56:03",
+          "name": "mcp",
+          "attempt": 2,
+          "state": "done",
+          "detail": "查询成功"
+        }
+      ],
+      "name": "mcp",
+      "attempts": 2,
+      "state": "done",
+      "detail": "查询成功",
+      "receipt": {
+        "result": "查询成功",
+        "code": "SKU-101",
+        "data": {
+          "code": "SKU-101",
+          "name": "便携投影仪"
+        }
+      }
+    }
+  }
+}

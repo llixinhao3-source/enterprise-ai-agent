@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+import connector_gateway
 import governance
 import model_gateway
 import runtime
@@ -39,6 +40,7 @@ Phrase = Annotated[str, Field(min_length=2, max_length=60)]
 
 
 class Spec(Strict):
+    connector: str = Field(default="", max_length=24)
     exclusions: list[Word] = Field(default_factory=list, max_length=5)
     aliases: list[Word] = Field(default_factory=list, max_length=5)
     terms: list[Word] = Field(default_factory=list, max_length=5)
@@ -174,6 +176,11 @@ def check(db, spec):
         "规则模式或已配置模型路由",
         not spec.model or spec.model in model_gateway.routes(),
     )
+    if spec.connector:
+        test(
+            "连接器已注册且字段匹配",
+            connector_gateway.available(db, spec.connector, sample),
+        )
     return {"tests": tests, "passed": all(t["ok"] for t in tests), "preview": text}
 
 
@@ -225,6 +232,10 @@ def prepare(db, body):
     if member not in people["submitter"]:
         raise ValueError("无此业务提交权限")
     text = render(spec, body.values)
+    if spec.connector == "calendar" and set(
+        connector_gateway.CATALOG["calendar"]["fields"]
+    ) <= set(body.values):
+        connector_gateway.slot(body.values)
     if len(people["reviewer"] - {member}) < required(spec, text):
         raise ValueError("独立审批人数不足")
     validate(db, spec)
@@ -269,6 +280,8 @@ def submit_many(db, items):
                 "studio": dict(**spec.model_dump(), revision=body.revision),
                 "usage": calls,
             }
+            if spec.connector:
+                context["connector_values"] = body.values
             job = runtime.record_locked(
                 db,
                 text,
@@ -359,11 +372,14 @@ def state(db, actor):
                 "status": status,
                 "spec": json.loads(payload)["studio"],
                 "approval": governance.snapshot(db, job),
+                "transfer": connector_gateway.history(db, job),
             }
         )
     admin = actor == "admin"
     return {
         "versions": versions,
+        "registry": connector_gateway.registry(db) if admin else {},
+        "transfers": connector_gateway.queue(db) if admin else [],
         "suggest": actor == "submitter"
         and bool(router_alias())
         and 0 < len(versions) <= 12,

@@ -11,6 +11,7 @@ import agent_catalog
 import batches
 import budget
 import canary
+import connector_gateway
 import dashboard
 import data_center
 import delivery_queue
@@ -1394,6 +1395,30 @@ def studio_lookup(body: studio.Utterance, actor: Actor):
 def studio_usage(actor: Actor):
     with studio_db(actor, "submitter") as db:
         return desk_intent.usage(db)
+
+
+class ConnectorSetting(studio.Strict):
+    name: str
+    enabled: bool
+    revision: int = Field(ge=0)
+
+
+class ConnectorDelivery(studio.Strict):
+    job: int = Field(gt=0)
+    expected: int = Field(ge=0, le=3)
+    outage: bool = False
+
+
+@router.put("/studio/register")
+def register_connector(body: ConnectorSetting, actor: Actor):
+    with studio_db(actor, "admin") as db:
+        return connector_gateway.configure(db, **body.model_dump())
+
+
+@router.put("/studio/deliver")
+def deliver_connector(body: ConnectorDelivery, actor: Actor):
+    with studio_db(actor, "admin") as db:
+        return connector_gateway.deliver(db, **body.model_dump())
 
 
 @router.put("/studio/vote")

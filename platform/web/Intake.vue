@@ -1,5 +1,6 @@
 <script setup>
 import {computed,ref,watch} from 'vue'
+import config from '../../business/connectors.json'
 import desk from '../../business/intent_desk.json'
 import DeskAction from './DeskAction.vue'
 import {dispatchIntent,route,extract,valid,monthDay} from './intake.mjs'
@@ -126,6 +127,7 @@ async function confirm(){
         </div>
       </div>
       <p>{{picked.spec.policy}}</p>
+      <small v-if="picked.spec.connector">后续投递 · {{config.catalog[picked.spec.connector].title}} · {{config.catalog[picked.spec.connector].mode}}</small>
       <div class="actions">
         <small>{{picked.spec.risk==='high'?'高风险':'常规'}} · 至少 {{picked.spec.approvals}} 人审批 · {{picked.spec.tool==='ticket'?'创建工单':'登记备注'}} · {{picked.spec.model||'仅校验字段'}}</small>
         <button type="button" class="primary confirm" :disabled="!!missing.length" @click="confirm">{{api?'确认提交':'模拟确认'}}</button>

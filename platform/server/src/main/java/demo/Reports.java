@@ -70,7 +70,7 @@ public class Reports {
     org.springframework.http.ResponseEntity<String> studioAction(@PathVariable String action, @RequestBody String body)
             throws IOException, InterruptedException {
         actor().require(switch (action) {
-            case "preview", "publish", "restore" -> "admin";
+            case "preview", "publish", "restore", "register", "deliver" -> "admin";
             case "submit", "suggest", "bundle", "withdraw", "lookup" -> "submitter";
             case "vote" -> "reviewer";
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -89,7 +89,7 @@ public class Reports {
         if (path.startsWith("/studio") && actor().demo())
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         var query = HttpRequest.newBuilder(URI.create(System.getenv("LIBRARY_URL")+path))
-            .timeout(Duration.ofSeconds(path.endsWith("/evaluate") || path.equals("/studio/bundle") || path.equals("/studio/submit") || path.equals("/studio/suggest") ? 600 : 10));
+            .timeout(Duration.ofSeconds(path.endsWith("/evaluate") || path.equals("/studio/deliver") || path.equals("/studio/bundle") || path.equals("/studio/submit") || path.equals("/studio/suggest") ? 600 : 10));
         if (!actor().demo()) query.header("Authorization",request.getHeader("Authorization"));
         if (body != null) query.header("Content-Type","application/json").PUT(HttpRequest.BodyPublishers.ofString(body));
         var reply = client.send(query.build(),HttpResponse.BodyHandlers.ofString());
