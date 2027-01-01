@@ -9,7 +9,7 @@ RUN npm run build
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src/platform/server
 COPY platform/server/ ./
-COPY business/scenarios.json /src/business/scenarios.json
+COPY business/scenarios.json business/documents.json /src/business/
 COPY --from=web /app/dist /src/platform/web/dist
 RUN mvn -B package
 

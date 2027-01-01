@@ -39,9 +39,15 @@ def run(console, library):
     assert 'id="app"' in wait(console)
     wait(library + "/library/operations/files")
     api = console + "/reports"
-    scenes = request(api + "/scenes")
+    catalog = request(api + "/scenes")
+    scenes = request(api + "/monthly-scenes")
     assert set(scenes) == {"training", "operations", "support", "logistics"}
     period = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m")
+
+    assert all(catalog[k] == v for k, v in scenes.items())
+    for unsupported in catalog.keys() - scenes.keys():
+        request(api, {"id": str(uuid.uuid4()), "scene": unsupported, "period": period, "source": "sample"}, 400)
+    assert "dispatch" in request(api + "/resources")
 
     def job(scene, source, month=period):
         key = str(uuid.uuid4())
