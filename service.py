@@ -198,9 +198,19 @@ def propose(
         release = improvement.active(db, scenario) if auto_plan else None
         config63 = triage.current(db, scenario) if auto_plan else None
         phrase_rev, phrases = learning.active(db,scenario) if auto_plan else (0,{})
+        use_grounding = (
+            auto_plan and os.getenv("AGENT_EVIDENCE_FIRST") == "1"
+            and scenario in decisions.EVIDENCE["main"]
+            and not eval_prompt and not config63["revision"] and not config63["enabled"]
+            and not release["revision"] and not canary.current(db, scenario)
+            and not os.getenv("AGENT_VERIFIER", "").strip()
+            and not strategy.risk(text)
+        )
         memory = workspace.recent(db, scenario, thread)
     steps, route = resolve(scenario, text, extra, branch)
     data = {"policy": SCENARIOS[scenario], "text": text, "scenario": scenario}
+    if use_grounding:
+        data["policy"] = decisions.grounded_policy(scenario, data["policy"])
     if confirmed_value:
         if not prepare_only or auto_plan:
             raise ValueError("确认仅适用于受控预览")
@@ -216,7 +226,8 @@ def propose(
     selection = None
     model_route = None
     usage = data["evidence"]["usage"] + review["usage"]
-    intent = decisions.interpret(scenario, data["policy"], text) if auto_plan else None
+    interpret = decisions.grounded if use_grounding else decisions.interpret
+    intent = interpret(scenario, data["policy"], text) if auto_plan else None
     audit = None
     if (
         config63 and config63["enabled"] and config63["revision"] == 0
@@ -224,7 +235,7 @@ def propose(
         and any(term in text for term in decisions.INTAKE["unsupported"])
     ):
         intent = {"intent": "pause", "extras": []}
-    if auto_plan and os.getenv("AGENT_CONFIRM_INTENT") == "1":
+    if auto_plan and (use_grounding or os.getenv("AGENT_CONFIRM_INTENT") == "1"):
         suggestion = confirmation.suggest(scenario, data["policy"], text, config63, phrases)
         if suggestion:
             intent = suggestion
@@ -243,6 +254,20 @@ def propose(
         review["reason"] = intent.get("question", "咨询、暂缓或超出场景范围，未送审")
         verdict = "hold"
     routing = None
+    if use_grounding:
+        if (not dialogue and intent.get("intent") != "pause"
+                and intent.get("field") not in ("missing", "correction")
+                and any(w in text for w in triage.DEFAULTS["uncertain"])):
+            verdict = "hold"
+            review["reason"] = "意图存在不确定表述，请复核人确认"
+            intent = {"intent": "pause", "extras": []}
+            routing = {"revision": 0, "path": "manual", "level": "low", "reason": review["reason"]}
+        elif verdict == "pass":
+            routing = {"revision": 0, "path": "rules", "level": "high",
+                       "reason": "已核对主动作和附加动作依据"}
+        else:
+            routing = {"revision": 0, "path": "ask" if intent.get("question") else "stop",
+                       "level": "low", "reason": review["reason"]}
     if config63 and (config63["enabled"] or strategy.risk(text) or intent.get("field") in ("description","correction")):
         routing = triage.route(config63, text, intent, verdict == "pass")
         if (
@@ -325,6 +350,7 @@ def propose(
                     "policy": data["policy"],
                     "text": text,
                     "scenario": scenario,
+                    "grounded": use_grounding,
                     "actions": [k for k, _ in steps],
                 },
             )

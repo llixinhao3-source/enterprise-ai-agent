@@ -1,0 +1,942 @@
+{
+  "regression": [
+    {
+      "actual": [
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "报修",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "开维修单",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "note"
+        ],
+        "main_evidence": "报修",
+        "extra_evidence": {
+          "note": "另存故障笔记"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "报修",
+        "extra_evidence": {},
+        "excluded": {
+          "note": "别再另外记笔记"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "note"
+        ],
+        "main_evidence": "报修",
+        "extra_evidence": {
+          "note": "记一条笔记"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "存档",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "归档",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "保存",
+        "extra_evidence": {
+          "report": "统计数量"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "存笔记",
+        "extra_evidence": {},
+        "excluded": {
+          "report": "无需统计数量"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "归档",
+        "extra_evidence": {
+          "report": "数量统计"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "保存",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "记录",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "保存",
+        "extra_evidence": {
+          "report": "统计数量"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "记录",
+        "extra_evidence": {},
+        "excluded": {
+          "report": "统计数量就免了"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "归档",
+        "extra_evidence": {
+          "report": "统计一下数量"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "登记",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "记录运输异常",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment",
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "ticket"
+        ],
+        "main_evidence": "登记",
+        "extra_evidence": {
+          "ticket": "建跟进工单"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "登记",
+        "extra_evidence": {},
+        "excluded": {
+          "ticket": "不用开工单"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment",
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "note"
+        ],
+        "main_evidence": "登记",
+        "extra_evidence": {
+          "note": "另存沟通笔记"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    }
+  ],
+  "unseen": [
+    {
+      "actual": [
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "报修",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "安排维修",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "note"
+        ],
+        "main_evidence": "报修",
+        "extra_evidence": {
+          "note": "保存沟通笔记"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "开维修单",
+        "extra_evidence": {},
+        "excluded": {
+          "note": "不用另存笔记"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "note"
+        ],
+        "main_evidence": "开维修单",
+        "extra_evidence": {
+          "note": "记下故障笔记"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "归档",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "保存",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "归档",
+        "extra_evidence": {
+          "report": "统计数量"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "存笔记",
+        "extra_evidence": {},
+        "excluded": {
+          "report": "不需要统计"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "保存",
+        "extra_evidence": {
+          "report": "统计一下总数"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "记录",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "保存",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "归档",
+        "extra_evidence": {
+          "report": "统计总数"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "保存",
+        "extra_evidence": {},
+        "excluded": {
+          "report": "别统计数量"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "note",
+        "report"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "report"
+        ],
+        "main_evidence": "记录",
+        "extra_evidence": {
+          "report": "数量统计"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "登记",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "记录异常",
+        "extra_evidence": {},
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment",
+        "ticket"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "ticket"
+        ],
+        "main_evidence": "登记",
+        "extra_evidence": {
+          "ticket": "建一个工单"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [],
+        "main_evidence": "登记",
+        "extra_evidence": {},
+        "excluded": {
+          "ticket": "无需另外建工单"
+        }
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": [
+        "shipment",
+        "note"
+      ],
+      "path": "rules",
+      "intent": {
+        "intent": "request",
+        "extras": [
+          "note"
+        ],
+        "main_evidence": "登记",
+        "extra_evidence": {
+          "note": "保存客户沟通笔记"
+        },
+        "excluded": {}
+      },
+      "reason": "已核对主动作和附加动作依据",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    },
+    {
+      "actual": null,
+      "path": "stop",
+      "intent": {
+        "intent": "pause",
+        "extras": []
+      },
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "correct": true
+    }
+  ]
+}
