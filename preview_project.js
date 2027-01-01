@@ -334,6 +334,8 @@
         );
         const labels = {
           color: "调色对照图",
+          cover: "神经网络背景封面",
+          motion: "动态背景短片",
           export: "视频重新封装",
           generate: "图生视频",
         };
@@ -349,15 +351,19 @@
                 if (!ready) await projectAPI(target, {});
                 const url = await media(target);
                 if (stamp !== epoch) return;
-                const sample = item(kind === "color" ? "img" : "video", "");
-                if (kind !== "color") sample.controls = true;
-                else sample.alt = "待复核的调色对照图";
+                const sample = item(
+                  ["cover", "color"].includes(kind) ? "img" : "video",
+                  "",
+                );
+                if (!["cover", "color"].includes(kind)) sample.controls = true;
+                else sample.alt = labels[kind];
                 sample.src = url;
                 sample.style.cssText =
                   "width:min(100%,300px);max-height:380px;object-fit:contain";
                 const link = item("a", "保存" + labels[kind]);
                 link.href = url;
-                link.download = kind + (kind === "color" ? ".png" : ".mp4");
+                link.download =
+                  kind + (["cover", "color"].includes(kind) ? ".png" : ".mp4");
                 group.replaceChildren(sample, link);
               } finally {
                 make.textContent = "查看或制作" + labels[kind];

@@ -7,7 +7,7 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, AutoModel
 
 
-def main(folder, serve=False, encoder=False):
+def main(folder, serve=False, encoder=False, second=None):
     torch.set_num_threads(4)
     tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
     architecture = AutoModel if encoder else AutoModelForCausalLM
@@ -15,9 +15,27 @@ def main(folder, serve=False, encoder=False):
         folder, local_files_only=True, use_safetensors=True
     ).eval()
 
+    primary = (tokenizer, model, encoder)
+    alternate = (
+        (
+            AutoTokenizer.from_pretrained(second, local_files_only=True),
+            AutoModel.from_pretrained(
+                second, local_files_only=True, use_safetensors=True
+            ).eval(),
+            True,
+        )
+        if second
+        else None
+    )
+
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+            tokenizer, model, encoder = (
+                alternate
+                if alternate and body["model"] == "bge-small-zh-v1.5"
+                else primary
+            )
             if body["model"] == "simulate-busy":
                 self.send_error(429)
                 return
@@ -142,4 +160,9 @@ def main(folder, serve=False, encoder=False):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "--serve" in sys.argv, "--encoder" in sys.argv)
+    main(
+        sys.argv[1],
+        "--serve" in sys.argv,
+        "--encoder" in sys.argv,
+        sys.argv[sys.argv.index("--bge") + 1] if "--bge" in sys.argv else None,
+    )

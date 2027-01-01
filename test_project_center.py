@@ -389,3 +389,66 @@ class Center(unittest.TestCase):
                 client.return_value.__enter__.return_value.post.side_effect = serve
                 with self.assertRaises(Submitted):
                     project_media.submit("generate", b"\x89PNG", ["第一幕", "第二幕"])
+
+    def test_replay_revisions(self):
+        key = self.deliver()
+        route = "catalog/checks/" + key
+        self.post(key + "/feedback", category="source", note="核对文件")
+        self.assertEqual(self.post(route).status_code, 403)
+        self.login("lead")
+        self.assertEqual(self.post(route).status_code, 409)
+        self.post("catalog/feedback/" + key, action="已处理")
+        self.assertTrue(self.post(route).json()["passed"])
+        policy = json.loads(Path("business/projects/clock-store.json").read_text())
+        policy["documents"][0]["text"] = "变更后的资料"
+        with patch.object(p, "settings", return_value=policy):
+            result = self.post(route).json()
+            self.assertEqual(result["revision"], 2)
+            self.assertFalse(result["passed"])
+        rows = self.get("catalog/checks").json()
+        self.assertEqual([r["passed"] for r in rows], [0, 1])
+        self.assertNotEqual(rows[0]["policy"], rows[1]["policy"])
+        self.login("lead", "clock-guide", 1)
+        self.assertEqual(self.get("catalog/checks").json(), [])
+
+    def test_local_media(self):
+        key = self.deliver()
+        expected = self.get(key + "/file/video").content
+        for kind, content_type in [("cover", "image/png"), ("motion", "video/mp4")]:
+            route = key + "/draft/" + kind
+            self.assertEqual(self.post(route).status_code, 200)
+            self.assertEqual(self.get(route).headers["content-type"], content_type)
+        self.assertEqual(self.get(key + "/file/video").content, expected)
+
+    def test_monthly_cap(self):
+        import project_controls as pc
+        import project_store
+        from fastapi import HTTPException
+
+        policy = dict(
+            routing=dict(
+                monthly=4,
+                cutoff=2,
+                short="semantic",
+                long="planner",
+                units={"semantic": 1, "planner": 3},
+            )
+        )
+        with project_store.transaction("clock-test") as db:
+            aliases = ["planner", "semantic"]
+            self.assertEqual(pc.choose(db, policy, "long", aliases, "a"), "planner")
+            self.assertEqual(pc.choose(db, policy, "long", aliases, "b"), "semantic")
+            with self.assertRaises(HTTPException) as caught:
+                pc.choose(db, policy, "Hi", aliases, "c")
+            self.assertEqual(caught.exception.status_code, 429)
+            self.assertEqual(pc.balance(db, policy)["remaining"], 0)
+            with patch.object(pc.time, "strftime", return_value="2099-06"):
+                self.assertEqual(pc.balance(db, policy)["remaining"], 4)
+
+    def test_rules_skip_budget(self):
+        with (
+            patch.dict(os.environ, PREVIEW_MODEL="auto"),
+            patch("project_controls.choose") as call,
+        ):
+            self.assertEqual(self.plan()["plan"]["routing"]["via"], "rules")
+            call.assert_not_called()

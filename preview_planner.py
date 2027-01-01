@@ -28,7 +28,7 @@ def estimate(rows, prices):
     return str(total)
 
 
-def select(p, text, record=None):
+def select(p, text, record=None, reserve=None):
     profiles = p.get("templates", {})
     if not profiles:
         if re.fullmatch(p["intent"], text.strip()):
@@ -64,6 +64,10 @@ def select(p, text, record=None):
     ):
         raise HTTPException(422, p["clarify"])
     if not picked and alias:
+        if alias == "auto":
+            if not reserve:
+                raise HTTPException(409, "自动路由需要项目额度")
+            alias = reserve()
         prompt = json.dumps(
             {
                 "task": "选择一个最贴合短片用途的模板，无法确定选 clarify",

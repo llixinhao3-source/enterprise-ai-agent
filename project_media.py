@@ -44,16 +44,26 @@ def graph(kind):
 
 
 def available():
+    local = ["cover", "motion"]
     if not os.getenv("PREVIEW_COMFY_PORT"):
-        return []
-    return ["color", "export"] + (
-        ["generate"] if os.getenv("PREVIEW_VIDEO_GRAPH") else []
+        return local
+    return (
+        local
+        + ["color", "export"]
+        + (["generate"] if os.getenv("PREVIEW_VIDEO_GRAPH") else [])
     )
 
 
 def submit(kind, source, lines):
     if kind not in available():
         raise ValueError("disabled")
+    if kind in ("cover", "motion"):
+        import project_motion
+
+        raw = project_motion.render(source, lines, kind == "cover")
+        if kind == "motion":
+            validate(kind, source, raw)
+        return raw, "neural-background-v1"
     spec = graph(kind)
     video = kind == "export"
     uid = uuid.uuid4().hex
