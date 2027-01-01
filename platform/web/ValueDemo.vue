@@ -1,4 +1,5 @@
 <script setup>
+import Coordination from './Coordination.vue'
 import IntentEvidence from './IntentEvidence.vue'
 import Selection from './Selection.vue'
 import Dispatch from './Dispatch.vue'
@@ -82,6 +83,7 @@ async function api(path,body){
   </div>
   <div v-show="page===2">
     <p>各项实验使用各自标注的模型、题集和临时环境，与首页工单分开统计。</p>
+  <Coordination/>
   <IntentEvidence/>
   <Selection/>
   <Dispatch :rows="dispatchRows" offline/>

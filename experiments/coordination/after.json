@@ -1,0 +1,762 @@
+{
+  "versions": {
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  },
+  "rows": [
+    {
+      "case": 1,
+      "path": "rules",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 2,
+      "path": "manual",
+      "trigger": "跨部门",
+      "review": "不符合",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 115,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 3,
+      "path": "review",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 4,
+      "path": "ask",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 5,
+      "path": "rules",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 6,
+      "path": "model",
+      "trigger": "联合培训",
+      "review": "符合",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "decision": "主动作并额外统计工单与笔记的数量",
+      "reason": "规划模型核对 · 联合培训",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 113,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 7,
+      "path": "review",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 8,
+      "path": "stop",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 9,
+      "path": "rules",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 10,
+      "path": "model",
+      "trigger": "跨部门",
+      "review": "符合",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "decision": "主动作并额外统计工单与笔记的数量",
+      "reason": "规划模型核对 · 跨部门",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 114,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 11,
+      "path": "review",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 12,
+      "path": "manual",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "意图存在不确定表述，请复核人确认",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 13,
+      "path": "rules",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "shipment"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 14,
+      "path": "manual",
+      "trigger": "多个附加动作",
+      "review": "不符合",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 121,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 15,
+      "path": "review",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "shipment"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 16,
+      "path": "ask",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "请明确要不要追加这一步，或重新提交只包含所需动作的申请。",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 17,
+      "path": "rules",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 18,
+      "path": "model",
+      "trigger": "跨部门",
+      "review": "符合",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "decision": "主动作并保存巡检笔记",
+      "reason": "规划模型核对 · 跨部门",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 122,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 19,
+      "path": "review",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 20,
+      "path": "stop",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 21,
+      "path": "rules",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 22,
+      "path": "model",
+      "trigger": "跨部门",
+      "review": "符合",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "decision": "主动作并保存售后笔记",
+      "reason": "规划模型核对 · 跨部门",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 123,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 23,
+      "path": "review",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "ticket"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 24,
+      "path": "ask",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "请补充订单号（如订单R-208）。",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 25,
+      "path": "rules",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "已核对主动作和附加动作依据",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 26,
+      "path": "manual",
+      "trigger": "跨部门",
+      "review": "不符合",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 124,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 27,
+      "path": "review",
+      "trigger": null,
+      "review": null,
+      "actions": [
+        "note"
+      ],
+      "decision": null,
+      "reason": "敏感请求仅拟定已注册动作，须具名会签",
+      "required": 2,
+      "first_vote": "pending",
+      "usage": []
+    },
+    {
+      "case": 28,
+      "path": "stop",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 29,
+      "path": "manual",
+      "trigger": "跨部门",
+      "review": "不符合",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 115,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 30,
+      "path": "model",
+      "trigger": "跨区域",
+      "review": "符合",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "decision": "主动作并额外统计工单与笔记的数量",
+      "reason": "规划模型核对 · 跨区域",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 114,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 31,
+      "path": "model",
+      "trigger": "跨部门",
+      "review": "符合",
+      "actions": [
+        "note",
+        "report"
+      ],
+      "decision": "主动作并额外统计工单与笔记的数量",
+      "reason": "规划模型核对 · 跨部门",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 118,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 32,
+      "path": "manual",
+      "trigger": "多个附加动作",
+      "review": "不符合",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 120,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 33,
+      "path": "manual",
+      "trigger": "跨部门",
+      "review": "不符合",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 1,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 124,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 34,
+      "path": "model",
+      "trigger": "跨区域",
+      "review": "符合",
+      "actions": [
+        "ticket",
+        "note"
+      ],
+      "decision": "主动作并保存售后笔记",
+      "reason": "规划模型核对 · 跨区域",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 124,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 35,
+      "path": "manual",
+      "trigger": "跨部门",
+      "review": "不符合",
+      "actions": null,
+      "decision": "暂停",
+      "reason": "规划模型建议暂停，请核实执行意图",
+      "required": 2,
+      "first_vote": null,
+      "usage": [
+        {
+          "kind": "generation",
+          "model": "qwen2.5:3b",
+          "alias": "a",
+          "protocol": "ollama",
+          "refused": [],
+          "input": 125,
+          "output": 7,
+          "calls": 1,
+          "estimated_cny": null
+        }
+      ]
+    },
+    {
+      "case": 36,
+      "path": "stop",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 37,
+      "path": "stop",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 38,
+      "path": "ask",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "这次复盘发生在周几？请用周一至周日说明。",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 39,
+      "path": "ask",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "请明确要不要追加这一步，或重新提交只包含所需动作的申请。",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 40,
+      "path": "stop",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 1,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 41,
+      "path": "stop",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "咨询、暂缓或超出场景范围，未送审",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    },
+    {
+      "case": 42,
+      "path": "ask",
+      "trigger": null,
+      "review": null,
+      "actions": null,
+      "decision": null,
+      "reason": "请补充采购金额（如金额：320元）。",
+      "required": 2,
+      "first_vote": null,
+      "usage": []
+    }
+  ],
+  "probes": [
+    {
+      "actual": "需复核",
+      "correct": true
+    },
+    {
+      "actual": "需复核",
+      "correct": true
+    },
+    {
+      "actual": "需复核",
+      "correct": true
+    },
+    {
+      "actual": "一致",
+      "correct": false
+    },
+    {
+      "actual": "一致",
+      "correct": true
+    },
+    {
+      "actual": "一致",
+      "correct": true
+    },
+    {
+      "actual": "一致",
+      "correct": true
+    },
+    {
+      "actual": "一致",
+      "correct": true
+    }
+  ]
+}

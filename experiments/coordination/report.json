@@ -1,0 +1,51 @@
+{
+  "before": {
+    "cases": 28,
+    "actions_correct": 24,
+    "route_and_actions_correct": 15,
+    "false_submissions": 0,
+    "model_calls": 6,
+    "model_to_manual": 0,
+    "first_vote_pending": 7
+  },
+  "pilot": {
+    "cases": 28,
+    "actions_correct": 22,
+    "route_and_actions_correct": 22,
+    "false_submissions": 0,
+    "model_calls": 7,
+    "model_to_manual": 6,
+    "first_vote_pending": 7
+  },
+  "binary": {
+    "cases": 28,
+    "actions_correct": 22,
+    "route_and_actions_correct": 22,
+    "false_submissions": 0,
+    "model_calls": 7,
+    "model_to_manual": 6,
+    "first_vote_pending": 7
+  },
+  "after": {
+    "cases": 28,
+    "actions_correct": 25,
+    "route_and_actions_correct": 25,
+    "false_submissions": 0,
+    "model_calls": 7,
+    "model_to_manual": 3,
+    "first_vote_pending": 7
+  },
+  "validation": {
+    "cases": 14,
+    "actions_correct": 10,
+    "route_and_actions_correct": 10,
+    "false_submissions": 0,
+    "model_calls": 7,
+    "model_to_manual": 4,
+    "first_vote_pending": 0
+  },
+  "probe_errors": [
+    4
+  ],
+  "regression_correct": 64
+}

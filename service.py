@@ -198,14 +198,18 @@ def propose(
         release = improvement.active(db, scenario) if auto_plan else None
         config63 = triage.current(db, scenario) if auto_plan else None
         phrase_rev, phrases = learning.active(db,scenario) if auto_plan else (0,{})
-        use_grounding = (
-            auto_plan and os.getenv("AGENT_EVIDENCE_FIRST") == "1"
-            and scenario in decisions.EVIDENCE["main"]
+        eligible = (
+            auto_plan and (os.getenv("AGENT_COORDINATION") == "1" or os.getenv("AGENT_EVIDENCE_FIRST") == "1")
             and not eval_prompt and not config63["revision"] and not config63["enabled"]
             and not release["revision"] and not canary.current(db, scenario)
             and not os.getenv("AGENT_VERIFIER", "").strip()
             and not strategy.risk(text)
         )
+        coordinate = eligible and os.getenv("AGENT_COORDINATION") == "1"
+        use_grounding = (eligible and scenario in decisions.EVIDENCE["main"]
+                         and (coordinate or os.getenv("AGENT_EVIDENCE_FIRST") == "1"))
+        form = coordinate and scenario in decisions.COORDINATION["forms"]
+        coordinate = coordinate and (form or use_grounding)
         memory = workspace.recent(db, scenario, thread)
     steps, route = resolve(scenario, text, extra, branch)
     data = {"policy": SCENARIOS[scenario], "text": text, "scenario": scenario}
@@ -227,6 +231,8 @@ def propose(
     model_route = None
     usage = data["evidence"]["usage"] + review["usage"]
     interpret = decisions.grounded if use_grounding else decisions.interpret
+    if form:
+        interpret = decisions.coordinated_form
     intent = interpret(scenario, data["policy"], text) if auto_plan else None
     audit = None
     if (
@@ -254,7 +260,7 @@ def propose(
         review["reason"] = intent.get("question", "咨询、暂缓或超出场景范围，未送审")
         verdict = "hold"
     routing = None
-    if use_grounding:
+    if use_grounding or form:
         if (not dialogue and intent.get("intent") != "pause"
                 and intent.get("field") not in ("missing", "correction")
                 and any(w in text for w in triage.DEFAULTS["uncertain"])):
@@ -281,6 +287,11 @@ def propose(
             if routing["path"] != "ask":
                 intent = {**intent, "intent": "pause", "question": None}
                 review["reason"] = routing["reason"]
+    if coordinate and verdict == "pass" and routing["path"] == "rules":
+        trigger = decisions.complexity(text, intent)
+        if trigger:
+            routing.update(path="model", level="medium", reason="规划模型核对 · " + trigger,
+                           trigger=trigger)
     if auto_plan and verdict == "pass":
         model = planning.route(scenario)
         options = planning.choices(scenario)
@@ -302,45 +313,66 @@ def propose(
                 "scenario": scenario, "extras": intent["extras"], "dialogue": dialogue,
                 "goal": data["policy"]["goal"], "source": data["evidence"]["source"]["text"],
             }
-            try:
-                result = trace.call(measured, "selector", args)
-            except route_guard.Blocked:
-                if (os.getenv("INFERENCE_ESCALATE_SIMPLE") != "1" or not model_route
-                        or model_route["tier"] != "simple"):
-                    raise
-                alternate = policy69["complex_route"]
-                if alternate == model or alternate not in model_gateway.routes():
-                    raise
-                model_route = {
-                    **model_route, "original": model, "alias": alternate,
-                    "reasons": [*model_route["reasons"], "常规路由本地拦截，改由复杂路由核对"],
+            if coordinate:
+                args["draft_review"] = {
+                    "prompt": decisions.COORDINATION["review_prompt"],
+                    "actions": [decisions.COORDINATION["labels"][scenario]]
+                    + [decisions.COORDINATION["extras"][k] for k in intent["extras"]],
                 }
-                model = alternate
-                result = trace.call(measured, "selector", {**args, "model": model})
-            rollout = None
-            if not dialogue and not eval_prompt and result.get("choice") in options:
-                rollout, candidate = canary.compare(
-                    database, scenario, release, args, result, trace.stages[-1]["ms"],
-                    lambda payload: measured("selector", payload), routed=bool(model_route),
-                )
-                if candidate is not None:
-                    model, version = candidate["target"]["model"], candidate["target"]["prompt"]
-                    result = candidate["result"]
-            choice = result.get("choice")
-            if not isinstance(choice, str) or choice not in options:
-                raise ValueError("规划结果不在候选列表中")
-            actual = result["usage"][-1]["model"] if result["usage"] else model
-            selection = {"model": actual, "choice": choice}
-            if not dialogue:
-                selection.update(prompt=version, release=release["revision"])
-                if rollout:
-                    selection["rollout"] = rollout
-            if model != actual:
-                selection["alias"] = model
-            usage += result["usage"]
+            try:
+                try:
+                    result = trace.call(measured, "selector", args)
+                except route_guard.Blocked:
+                    if (os.getenv("INFERENCE_ESCALATE_SIMPLE") != "1" or not model_route
+                            or model_route["tier"] != "simple"):
+                        raise
+                    alternate = policy69["complex_route"]
+                    if alternate == model or alternate not in model_gateway.routes():
+                        raise
+                    model_route = {
+                        **model_route, "original": model, "alias": alternate,
+                        "reasons": [*model_route["reasons"], "常规路由本地拦截，改由复杂路由核对"],
+                    }
+                    model = alternate
+                    result = trace.call(measured, "selector", {**args, "model": model})
+                rollout = None
+                if not coordinate and not dialogue and not eval_prompt and result.get("choice") in options:
+                    rollout, candidate = canary.compare(
+                        database, scenario, release, args, result, trace.stages[-1]["ms"],
+                        lambda payload: measured("selector", payload), routed=bool(model_route),
+                    )
+                    if candidate is not None:
+                        model, version = candidate["target"]["model"], candidate["target"]["prompt"]
+                        result = candidate["result"]
+                choice = result.get("choice")
+                if not isinstance(choice, str) or choice not in options:
+                    raise ValueError("规划结果不在候选列表中")
+                actual = result["usage"][-1]["model"] if result["usage"] else model
+                selection = {"model": actual, "choice": choice}
+                if coordinate:
+                    selection["review"] = result.get("verdict")
+                    if selection["review"] != "符合":
+                        choice = "暂停"
+                    version = "coordination-v1"
+                if not dialogue:
+                    selection.update(prompt=version, release=release["revision"])
+                    if rollout:
+                        selection["rollout"] = rollout
+                if model != actual:
+                    selection["alias"] = model
+                usage += result["usage"]
+            except (model_gateway.ModelError, route_guard.Blocked, WorkerUnavailable) as exc:
+                if not coordinate:
+                    raise
+                routing["failure"] = type(exc).__name__
+                choice = "暂停"
         if options[choice] is None:
             verdict = "hold"
             review["reason"] = "规划模型建议暂停，请核实执行意图"
+            if coordinate:
+                if routing.get("failure"):
+                    review["reason"] = "规划模型不可用，请人工核实"
+                routing.update(path="manual",level="low",reason=review["reason"])
         else:
             steps, _ = resolve(scenario, text, options[choice])
             audit = trace.call(
@@ -351,6 +383,7 @@ def propose(
                     "text": text,
                     "scenario": scenario,
                     "grounded": use_grounding,
+                    "coordinated_form": form,
                     "actions": [k for k, _ in steps],
                 },
             )

@@ -1,0 +1,615 @@
+{
+  "versions": {
+    "qwen2.5:3b": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+  },
+  "rows": [
+    {
+      "suite": "regression",
+      "case": 1,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 2,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 3,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 4,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 5,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 6,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 7,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 8,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 9,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 10,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 11,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 12,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 13,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 14,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 15,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 16,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 17,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 18,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 19,
+      "path": "model",
+      "called": true,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 20,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 21,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 22,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 23,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 24,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 25,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 26,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 27,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment",
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 28,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 29,
+      "path": "model",
+      "called": true,
+      "actual": [
+        "shipment",
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 30,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 31,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "regression",
+      "case": 32,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 1,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 2,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 3,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 4,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 5,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "ticket",
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 6,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 7,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 8,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 9,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 10,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 11,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 12,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 13,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 14,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 15,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 16,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 17,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 18,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 19,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 20,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 21,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "note",
+        "report"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 22,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 23,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 24,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 25,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 26,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 27,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment",
+        "ticket"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 28,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 29,
+      "path": "rules",
+      "called": false,
+      "actual": [
+        "shipment",
+        "note"
+      ],
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 30,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 31,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    },
+    {
+      "suite": "unseen",
+      "case": 32,
+      "path": "stop",
+      "called": false,
+      "actual": null,
+      "correct": true
+    }
+  ]
+}
