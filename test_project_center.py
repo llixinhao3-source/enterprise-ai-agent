@@ -249,3 +249,143 @@ class Center(unittest.TestCase):
             validate_shots(frame + bytes(len(frame)) + frame)
         with self.assertRaises(ValueError):
             validate_shots(frame * 2)
+
+    def deliver(self):
+        key = self.plan()["id"]
+        self.post(key + "/queue")
+        self.login("amy")
+        self.vote(key)
+        self.assertTrue(p.once())
+        self.login()
+        return key
+
+    def test_feedback(self):
+        key = self.deliver()
+        self.assertEqual(self.post(key + "/feedback", category="copy").status_code, 422)
+        self.assertEqual(
+            self.post(key + "/feedback", category="copy", note="检查文案").status_code,
+            200,
+        )
+        self.assertEqual(
+            self.post(key + "/feedback", category="accepted").status_code, 409
+        )
+        self.assertEqual(self.get("catalog/feedback").status_code, 403)
+        self.login("lead", "clock-guide", 1)
+        self.assertEqual(self.get("catalog/feedback").json(), [])
+        self.login("lead")
+        self.assertEqual(self.get("catalog/feedback").json()[0]["job"], key)
+        self.assertEqual(
+            self.post("catalog/feedback/" + key, action="已核对").status_code, 200
+        )
+        self.assertEqual(
+            self.post("catalog/feedback/" + key, action="重复").status_code, 409
+        )
+        self.assertEqual(
+            self.get("catalog/outcomes").json()["feedback"], {"resolved": 1}
+        )
+        self.login()
+        self.assertEqual(self.get(key).json()["feedback"]["resolution"], "已核对")
+
+    def test_draft_access(self):
+        key = self.deliver()
+        original = self.get(key + "/file/video").content
+        endpoint = key + "/draft/color"
+        with patch.dict(os.environ, PREVIEW_COMFY_PORT="18379"):
+            with patch("project_media.submit", side_effect=TimeoutError):
+                self.assertEqual(self.post(endpoint).status_code, 503)
+            with patch(
+                "project_media.submit", return_value=(b"sample", "synthetic")
+            ) as service:
+                self.assertEqual(self.post(endpoint).status_code, 200)
+                self.assertEqual(self.post(endpoint).status_code, 200)
+                service.assert_called_once()
+            self.assertEqual(self.get(endpoint).content, b"sample")
+            self.assertEqual(self.get(key + "/file/video").content, original)
+            self.assertEqual(self.post(key + "/draft/generate").status_code, 403)
+            self.login("lead")
+            sha = self.get("assets/list").json()["photo"]
+            self.post("assets/" + sha + "/revoke")
+            self.login()
+            self.assertEqual(self.get(endpoint).status_code, 403)
+
+    def test_undelivered(self):
+        key = self.plan()["id"]
+        self.assertEqual(
+            self.post(key + "/feedback", category="accepted").status_code, 409
+        )
+        self.assertEqual(self.post(key + "/draft/export").status_code, 403)
+
+    def test_benchmark(self):
+        from project_benchmark import cases, evaluate
+
+        self.assertFalse({r[2] for r in cases()} & {r[2] for r in cases(True)})
+        result = evaluate()
+        self.assertEqual(result["negative_total"], 40)
+        self.assertEqual(result["negative_refused"], 40)
+        self.assertGreaterEqual(result["positive_correct"], 32)
+        self.assertEqual(evaluate(holdout=True)["negative_refused"], 8)
+
+    @unittest.skipUnless(
+        os.getenv("PREVIEW_COMFY_TEST") == "1", "requires disposable ComfyUI"
+    )
+    def test_real_comfy(self):
+        key = self.deliver()
+        for kind in ("color", "export"):
+            path = key + "/draft/" + kind
+            self.assertEqual(self.post(path).status_code, 200)
+            self.assertGreater(len(self.get(path).content), 1024)
+        self.assertEqual(self.get(key).json()["status"], "done")
+
+    def test_generation_contract(self):
+        """Exercise image and script binding without claiming model inference."""
+        import httpx, tempfile
+        import project_media
+
+        with tempfile.TemporaryDirectory() as tmp:
+            graph = Path(tmp) / "trusted.json"
+            graph.write_text(
+                json.dumps(
+                    {
+                        "1": {"class_type": "LoadImage", "inputs": {"image": "$image"}},
+                        "2": {
+                            "class_type": "SyntheticVideoTest",
+                            "inputs": {"text": "$script", "image": ["1", 0]},
+                        },
+                        "9": {"class_type": "SaveVideo", "inputs": {"video": ["2", 0]}},
+                    }
+                )
+            )
+            with (
+                patch.dict(
+                    os.environ,
+                    PREVIEW_VIDEO_GRAPH=str(graph),
+                    PREVIEW_COMFY_PORT="18379",
+                ),
+                patch("project_media.httpx.Client") as client,
+            ):
+                import re
+
+                class Submitted(Exception):
+                    pass
+
+                def serve(path, **kwargs):
+                    if path == "/upload/image":
+                        filename = kwargs["files"]["image"][0]
+                        return httpx.Response(
+                            200,
+                            json={"name": filename},
+                            request=httpx.Request("POST", "http://localhost"),
+                        )
+                    self.assertEqual(path, "/prompt")
+                    graph = kwargs["json"]["prompt"]
+                    self.assertTrue(
+                        re.fullmatch(
+                            r"[a-f0-9]{32}\.png", graph["1"]["inputs"]["image"]
+                        )
+                    )
+                    self.assertEqual(graph["2"]["inputs"]["text"], "第一幕\n第二幕")
+                    raise Submitted
+
+                client.return_value.__enter__.return_value.post.side_effect = serve
+                with self.assertRaises(Submitted):
+                    project_media.submit("generate", b"\x89PNG", ["第一幕", "第二幕"])

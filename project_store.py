@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS revoked(project TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS registered_models(alias TEXT PRIMARY KEY,route TEXT);
 CREATE TABLE IF NOT EXISTS assistants(name TEXT PRIMARY KEY,config TEXT);
 CREATE TABLE IF NOT EXISTS decisions(job TEXT PRIMARY KEY,reviewer TEXT,approved INTEGER,note TEXT);
+CREATE TABLE IF NOT EXISTS feedback(job TEXT PRIMARY KEY,category TEXT,note TEXT,at REAL,resolution TEXT);
+CREATE TABLE IF NOT EXISTS drafts(job TEXT,kind TEXT,started REAL,data BLOB,sha TEXT,provider TEXT,PRIMARY KEY(job,kind));
 CREATE TABLE IF NOT EXISTS blocked_assets(digest TEXT PRIMARY KEY);
 """
 

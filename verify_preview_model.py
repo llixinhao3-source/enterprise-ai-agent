@@ -4,13 +4,14 @@ import json, os, sys, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM
+from transformers import AutoTokenizer, AutoModelForCausalLM, AutoModel
 
 
-def main(folder, serve=False):
+def main(folder, serve=False, encoder=False):
     torch.set_num_threads(4)
     tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
-    model = AutoModelForCausalLM.from_pretrained(
+    architecture = AutoModel if encoder else AutoModelForCausalLM
+    model = architecture.from_pretrained(
         folder, local_files_only=True, use_safetensors=True
     ).eval()
 
@@ -33,7 +34,24 @@ def main(folder, serve=False):
             rank = []
             count = 0
             subject = data.get("topic", "") + "短片" if serve else "咖啡短片"
-            for desc in descriptions:
+            if encoder:
+                texts = ["为这个句子生成表示以用于检索相关文章：" + question] + [
+                    subject + "：" + d for d in descriptions
+                ]
+                tokens = tokenizer(
+                    texts,
+                    padding=True,
+                    truncation=True,
+                    max_length=512,
+                    return_tensors="pt",
+                )
+                count = int(tokens["attention_mask"].sum())
+                with torch.inference_mode():
+                    vectors = torch.nn.functional.normalize(
+                        model(**tokens).last_hidden_state[:, 0], dim=1
+                    )
+                    rank = (vectors[1:] @ vectors[0]).tolist()
+            for desc in [] if encoder else descriptions:
                 prefix = tokenizer.encode(
                     f"用户想制作{subject}。需求类别：{desc}。用户的具体描述：",
                     add_special_tokens=False,
@@ -124,4 +142,4 @@ def main(folder, serve=False):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], "--serve" in sys.argv)
+    main(sys.argv[1], "--serve" in sys.argv, "--encoder" in sys.argv)

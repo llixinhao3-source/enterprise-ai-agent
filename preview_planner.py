@@ -39,6 +39,10 @@ def select(p, text, record=None):
         p["exclude"], clean
     ):
         raise HTTPException(422, p["clarify"])
+    if re.search(p.get("unsupported", r"(?!)"), clean) or re.search(
+        p.get("stop_terms", r"(?!)"), clean
+    ):
+        raise HTTPException(422, p["clarify"])
     durations = re.findall(r"(\d+|[一二三四五六七八九十百]+)秒", clean)
     if any(t not in ("15", "十五") for t in durations):
         raise HTTPException(422, "目前仅支持 15 秒短片")
@@ -51,6 +55,13 @@ def select(p, text, record=None):
     via = "rules"
     # A bare product + format carries no evidence of purpose.
     if not picked and re.fullmatch(p.get("bare_request", r"(?!)"), clean):
+        raise HTTPException(422, p["clarify"])
+    if (
+        not picked
+        and alias
+        and p.get("intent_evidence")
+        and not re.search(p["intent_evidence"], clean)
+    ):
         raise HTTPException(422, p["clarify"])
     if not picked and alias:
         prompt = json.dumps(
