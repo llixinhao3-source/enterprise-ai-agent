@@ -122,3 +122,45 @@ class Studio(unittest.TestCase):
             model.return_value = {"choice": "0"}
             self.assertIsNone(self.call("sam", "suggest", body)["candidate"])
             self.assertFalse(self.call()["jobs"])
+
+    def test_vocabulary_and_consensus(self):
+        self.spec.update(
+            aliases=["观星预约"],
+            terms=["望远镜"],
+            phrases=["想去看星星"],
+            exclusions=["报修"],
+        )
+        self.call("lead", "publish", self.draft)
+        self.assertEqual(self.call("sam")["versions"][0]["spec"]["terms"], ["望远镜"])
+        with (
+            patch.dict(
+                os.environ,
+                STUDIO_BGE_DIR="local",
+                STUDIO_ROUTER="local",
+                MODEL_ROUTES='{"local":[{"protocol":"ollama","model":"qwen2.5:3b"}]}',
+            ),
+            patch("studio_search.rank") as rank,
+            patch("service.metered") as model,
+        ):
+            self.assertIsNone(
+                self.call("sam", "suggest", {"text": "报修望远镜"})["candidate"]
+            )
+            rank.assert_not_called()
+            rank.return_value = ([(0, 0.4)], 12)
+            body = {"text": "我想观测天空"}
+            self.assertIsNone(self.call("sam", "suggest", body)["candidate"])
+            model.assert_not_called()
+            rank.return_value = ([(0, 0.9)], 12)
+            model.return_value = {"choice": "1"}
+            self.assertEqual(
+                self.call("sam", "suggest", body)["candidate"]["revision"], 1
+            )
+            self.spec.update(key="room", title="会议室预约")
+            self.call("lead", "publish", self.draft)
+            rank.return_value = ([(1, 0.9), (0, 0.87)], 12)
+            self.assertIsNone(self.call("sam", "suggest", body)["candidate"])
+            self.assertEqual(model.call_count, 1)
+            rank.return_value = ([(1, 0.9), (0, 0.5)], 12)
+            model.return_value = {"choice": "2"}
+            self.assertIsNone(self.call("sam", "suggest", body)["candidate"])
+            self.assertFalse(self.call()["jobs"])

@@ -4,7 +4,7 @@ import json
 import os
 import re
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -13,6 +13,7 @@ import model_gateway
 import runtime
 import service
 import strategy
+import studio_search
 import tool_gateway
 import workflows
 
@@ -33,7 +34,15 @@ class Column(Strict):
     example: str = Field(min_length=1, max_length=100)
 
 
+Word = Annotated[str, Field(min_length=2, max_length=24)]
+Phrase = Annotated[str, Field(min_length=2, max_length=60)]
+
+
 class Spec(Strict):
+    exclusions: list[Word] = Field(default_factory=list, max_length=5)
+    aliases: list[Word] = Field(default_factory=list, max_length=5)
+    terms: list[Word] = Field(default_factory=list, max_length=5)
+    phrases: list[Phrase] = Field(default_factory=list, max_length=3)
     key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,31}$")
     title: str = Field(min_length=1, max_length=48)
     fields: list[Column] = Field(min_length=1, max_length=6)
@@ -268,15 +277,21 @@ def suggest(db, body):
     available = versions_for(db, "submitter")
     if not 1 <= len(available) <= 12:
         raise ValueError("请手动选择业务，语义推荐支持 1 至 12 个可办业务")
-    options = {
-        str(i): {"业务": v["spec"].title, "字段": [f.name for f in v["spec"].fields]}
-        for i, v in enumerate(available, 1)
-    }
-    result = service.metered(
-        "selector", {"model": alias, "studio_route": options, "text": body.text}
-    )
-    choice = result["choice"]
-    if choice not in options:
+    available = [
+        v for v in available if not studio_search.excluded(body.text, v["spec"])
+    ]
+    if not available:
+        return {"candidate": None}
+    vector = bool(os.getenv("STUDIO_BGE_DIR"))
+    if vector:
+        ranked, _ = studio_search.rank(body.text, [v["spec"] for v in available])
+        indices = studio_search.shortlist(ranked)
+        if not indices:
+            return {"candidate": None}
+        available = [available[i] for i in indices]
+    request = studio_search.prompt(body.text, [v["spec"] for v in available], alias)
+    choice = service.metered("selector", request)["choice"]
+    if choice not in request["studio_route"] or (vector and choice != "1"):
         return {"candidate": None}
     picked = available[int(choice) - 1]
     key = picked["spec"].key

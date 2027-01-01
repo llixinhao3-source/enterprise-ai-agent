@@ -8,17 +8,24 @@ const field=()=>({name:'',kind:'text',example:''})
 const blank=()=>({title:'',key:'',fields:[field()],policy:'',risk:'normal',approvals:1,submitter:'',model:'',tool:'ticket'})
 const draft=ref(copy(props.example||blank())), data=ref({versions:[],jobs:[],members:offline?['sam','other']:[],models:[]})
 const selected=ref(''), report=ref(null), error=ref(''), notice=ref(''), busy=ref(false), answers=ref([])
+const vocab={aliases:'业务别名',terms:'专业术语',phrases:'典型问法',exclusions:'排除词'}
+const words=ref({})
+function loadWords(){
+  words.value=Object.fromEntries(Object.keys(vocab).map(k=>[k,(draft.value[k]||[]).join('，')]))
+}
+loadWords()
 const latest=computed(()=>data.value.versions.filter((v,i,a)=>a.findIndex(x=>x.spec.key===v.spec.key)===i))
 const intakeVersions=computed(()=>offline&&!latest.value.length?[{spec:props.example,revision:1}]:latest.value)
 const history=computed(()=>data.value.versions.filter(v=>v.spec.key===selected.value))
 const revision=ref(0), loaded=ref(false)
 const toolName=k=>k==='ticket'?'创建工单':'登记备注'
 const status={pending:'等待审批',done:'已执行',failed:'执行失败',rejected:'已退回'}
-watch(draft,()=>{report.value=null;notice.value='';error.value=''},{deep:true,flush:'sync'})
+watch([draft,words],()=>{report.value=null;notice.value='';error.value=''},{deep:true,flush:'sync'})
 function choose(key){
   selected.value=key
   revision.value=history.value[0]?.revision||0
   draft.value=copy(history.value[0]?.spec||blank())
+  loadWords()
   answers.value=[]
 }
 async function run(fn){
@@ -52,6 +59,12 @@ function save(action,source){
   run(async()=>{
     const rev=revision.value
     const s=copy(source?.spec||draft.value)
+    if(!source)for(const key of Object.keys(vocab)){
+      const list=words.value[key].split(/[,，、]/).map(x=>x.trim()).filter(Boolean)
+      const [limit,len]=key==='phrases'?[3,60]:[5,24]
+      if(list.length>limit||list.some(x=>[...x].length<2||[...x].length>len))throw Error(vocab[key]+'最多 '+limit+' 项，每项 2 至 '+len+' 字。')
+      s[key]=[...new Set(list)]
+    }
     if(!selected.value&&latest.value.some(v=>v.spec.key===s.key))throw Error('业务编码已使用，请选择已有业务或更换编码。')
     const body=source?{key:s.key,source:source.revision,revision:rev}:{spec:s,revision:rev}
     const result=offline?simulate(s):await props.api('/studio/'+action,body,'PUT')
@@ -120,6 +133,15 @@ function submit(){
         </div>
         <label>预审模型<select v-model="draft.model"><option value="">仅校验字段</option><option v-for="m in data.models" :key="m">{{m}}</option></select></label>
         <label>办理依据<textarea required maxlength="800" rows="3" v-model.trim="draft.policy"></textarea></label>
+      </div>
+      <div class="wide">
+        <h3>员工常用说法</h3>
+        <p>选填，用逗号分隔。典型问法最多三条，其他各五项。原话含排除词时，跳过这项业务。</p>
+        <div class="pair">
+          <label v-for="(label,key) in vocab" :key="key">{{label}}
+            <input v-model="words[key]" :placeholder="key==='exclusions'?'例如 维修，报修':'每项至少两个字'">
+          </label>
+        </div>
       </div>
       <div class="wide">
         <p>{{offline?'模拟发布不会写入部门工作台，刷新页面后清空。':'预检只检查配置和模型路由。提交时才会调用所选模型。'}}</p>
