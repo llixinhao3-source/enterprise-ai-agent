@@ -79,6 +79,9 @@ on:
       - "experiments/economics/results.json"
       - "verify_economics.py"
       - "platform/web/Economics.vue"
+      - "platform/web/intake.mjs"
+      - "platform/web/intake.test.mjs"
+      - "platform/web/Intake.vue"
       - "platform/web/Studio.vue"
       - "platform/web/Impact.vue"
       - "platform/web/impact.mjs"
@@ -233,7 +236,7 @@ jobs:
       - run: python demo_dispatch.py | diff - experiments/dispatch/results.json
       - run: python demo_impact.py | diff - experiments/impact/results.json
       - run: python demo_value.py | diff - experiments/value/results.json
-      - run: node --test test.cjs platform/web/return.test.mjs platform/web/impact.test.mjs
+      - run: node --test platform/web/intake.test.mjs test.cjs platform/web/return.test.mjs platform/web/impact.test.mjs
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python verify_release.py
       - run: python verify_acceptance.py

@@ -1,6 +1,7 @@
 """Workspace-scoped business forms. Only approved runtime tools are selectable."""
 
 import json
+import os
 import re
 from datetime import date
 from typing import Literal
@@ -251,7 +252,42 @@ def submit(db, body):
     return {"job": job}
 
 
-def state(db, actor):
+class Utterance(Strict):
+    text: str = Field(min_length=1, max_length=300)
+
+
+def router_alias():
+    alias = os.getenv("STUDIO_ROUTER", "")
+    return alias if alias and alias in model_gateway.routes() else ""
+
+
+def suggest(db, body):
+    alias = router_alias()
+    if not alias:
+        raise ValueError("未启用语义推荐")
+    available = versions_for(db, "submitter")
+    if not 1 <= len(available) <= 12:
+        raise ValueError("请手动选择业务，语义推荐支持 1 至 12 个可办业务")
+    options = {
+        str(i): {"业务": v["spec"].title, "字段": [f.name for f in v["spec"].fields]}
+        for i, v in enumerate(available, 1)
+    }
+    result = service.metered(
+        "selector", {"model": alias, "studio_route": options, "text": body.text}
+    )
+    choice = result["choice"]
+    if choice not in options:
+        return {"candidate": None}
+    picked = available[int(choice) - 1]
+    key = picked["spec"].key
+    rev = picked["revision"]
+    current, spec = read(db, key)
+    if current != rev or governance.owner() not in access(db, spec)["submitter"]:
+        raise ValueError("业务已变化，请刷新后再试")
+    return {"candidate": {"key": key, "revision": rev}}
+
+
+def versions_for(db, actor):
     versions = []
     seen = set()
     for key, rev, data, source in db.execute(
@@ -267,6 +303,11 @@ def state(db, actor):
             continue
         seen.add(key)
         versions.append({"revision": rev, "spec": spec, "source": source})
+    return versions
+
+
+def state(db, actor):
+    versions = versions_for(db, actor)
     jobs = []
     for job, text, status, payload in db.execute(
         """SELECT j.id,j.body,j.status,c.payload FROM jobs j JOIN context c ON j.id=c.job JOIN custody u ON u.job=j.id
@@ -285,6 +326,9 @@ def state(db, actor):
     admin = actor == "admin"
     return {
         "versions": versions,
+        "suggest": actor == "submitter"
+        and bool(router_alias())
+        and 0 < len(versions) <= 12,
         "jobs": jobs,
         "models": sorted(model_gateway.routes()) if admin else [],
         "members": tool_gateway.roster()["submitter"] if admin else [],

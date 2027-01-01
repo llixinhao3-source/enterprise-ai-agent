@@ -27,7 +27,7 @@ function download(){
 </script>
 <template>
 <div class="journey">
-  <div class="brand"><h1>企业 AI 任务平台</h1><small>V11.2　/　离线实测回放</small></div>
+  <div class="brand"><h1>企业 AI 任务平台</h1><small>V11.3　/　离线实测回放</small></div>
   <div class="steps" role="group" aria-label="演示视角">
     <button v-for="(name,i) in names" :key="i" :aria-pressed="view===i" :disabled="i===1&&!submitted" @click="view=i">{{name}}</button>
     <button class="reset" @click="restart" :disabled="!submitted&&view===0">重来</button>

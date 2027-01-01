@@ -1341,6 +1341,12 @@ def studio_state(actor: Actor):
         return studio.state(db, actor)
 
 
+@router.put("/studio/suggest")
+def studio_suggest(body: studio.Utterance, actor: Actor):
+    with studio_db(actor, "submitter") as db:
+        return studio.suggest(db, body)
+
+
 @router.put("/studio/preview")
 def studio_preview(body: studio.Draft, actor: Actor):
     with studio_db(actor, "admin") as db:

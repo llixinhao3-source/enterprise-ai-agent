@@ -97,3 +97,28 @@ class Studio(unittest.TestCase):
                     self.spec["policy"],
                 )
                 self.assertFalse(self.call()["jobs"])
+
+    def test_suggestions_are_scoped_and_read_only(self):
+        self.call("lead", "publish", self.draft)
+        body = {"text": "帮我申请观测"}
+        self.call("sam", "suggest", body, 409)
+        with (
+            patch.dict(
+                os.environ,
+                STUDIO_ROUTER="local",
+                MODEL_ROUTES='{"local":[{"protocol":"ollama","model":"qwen2.5:3b"}]}',
+            ),
+            patch("service.metered", return_value={"choice": "1"}) as model,
+        ):
+            self.call("amy", "suggest", body, 403)
+            self.call("other", "suggest", body, 409)
+            self.call("sam", "suggest", body, 409, space=1)
+            model.assert_not_called()
+            self.assertEqual(
+                self.call("sam", "suggest", body)["candidate"],
+                {"key": self.spec["key"], "revision": 1},
+            )
+            self.assertNotIn("policy", str(model.call_args))
+            model.return_value = {"choice": "0"}
+            self.assertIsNone(self.call("sam", "suggest", body)["candidate"])
+            self.assertFalse(self.call()["jobs"])

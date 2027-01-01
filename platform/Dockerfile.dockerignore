@@ -3,6 +3,7 @@
 !business/scenarios.json
 !business/documents.json
 !business/regression.json
+!platform/web/intake.mjs
 !platform/web/impact.mjs
 !platform/web/return.mjs
 !platform/
