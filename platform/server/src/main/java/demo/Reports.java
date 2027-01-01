@@ -55,11 +55,35 @@ public class Reports {
     @GetMapping("/me")
     Actor me() { return actor(); }
 
+    @GetMapping("/studio")
+    org.springframework.http.ResponseEntity<String> studio() throws IOException, InterruptedException {
+        return relay("/studio",null);
+    }
+
+    @PutMapping("/studio/{action}")
+    org.springframework.http.ResponseEntity<String> studioAction(@PathVariable String action, @RequestBody String body)
+            throws IOException, InterruptedException {
+        actor().require(switch (action) {
+            case "preview", "publish", "restore" -> "admin";
+            case "submit" -> "submitter";
+            case "vote" -> "reviewer";
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        });
+        return relay("/studio/"+action,body);
+    }
+
     private org.springframework.http.ResponseEntity<String> forward(String path, String body)
             throws IOException, InterruptedException {
         actor().require("admin");
+        return relay(path,body);
+    }
+
+    private org.springframework.http.ResponseEntity<String> relay(String path, String body)
+            throws IOException, InterruptedException {
+        if (path.startsWith("/studio") && actor().demo())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         var query = HttpRequest.newBuilder(URI.create(System.getenv("LIBRARY_URL")+path))
-            .timeout(Duration.ofSeconds(path.endsWith("/evaluate") ? 600 : 10));
+            .timeout(Duration.ofSeconds(path.endsWith("/evaluate") || path.equals("/studio/submit") ? 600 : 10));
         if (!actor().demo()) query.header("Authorization",request.getHeader("Authorization"));
         if (body != null) query.header("Content-Type","application/json").PUT(HttpRequest.BodyPublishers.ofString(body));
         var reply = client.send(query.build(),HttpResponse.BodyHandlers.ofString());

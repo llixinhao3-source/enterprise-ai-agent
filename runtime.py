@@ -103,7 +103,7 @@ def record_locked(db, text, action, verdict, plan=None, context=None, request_id
         ).fetchone()
         if prior:
             return prior[0]
-    required=(context or {}).get("delivery", {}).get("approvals")
+    required=(context or {}).get("studio", (context or {}).get("delivery", {})).get("approvals")
     if plan and strategy.SCENES.get(plan[0],{}).get("named") and not governance.owner():
         raise ValueError("此场景仅允许具名成员提交并会签")
     if strategy.risk(text):

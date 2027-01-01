@@ -23,5 +23,5 @@ const license=readFileSync('node_modules/vue/LICENSE','utf8')
 writeFileSync(process.argv[2]||'value.html',`<!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>企业 AI 任务平台 · V11.1</title><style>${base}\n${css}</style></head>
+<title>企业 AI 任务平台 · V11.2</title><style>${base}\n${css}</style></head>
 <body><div id="app"></div><!-- Vue license\n${license} --><script>${js.replaceAll('</script','<\\/script')}</script></body></html>`)

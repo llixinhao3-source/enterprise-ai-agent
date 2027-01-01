@@ -1,0 +1,11 @@
+{
+  "key":"observatory",
+  "title":"天文台观测申请",
+  "fields":[
+    {"name":"设备","kind":"text","example":"光学望远镜 A"},
+    {"name":"观测日期","kind":"date","example":"2030-10-12"},
+    {"name":"观测小时数","kind":"integer","example":"2"}
+  ],
+  "policy":"申请须写明设备、观测日期和整小时数。审批通过后由值班员核对档期，工单不代表预约成功。",
+  "risk":"high","approvals":2,"submitter":"","model":"","tool":"ticket"
+}

@@ -1,4 +1,5 @@
 <script setup>
+import Studio from "./Studio.vue"
 import Delivery from "./Delivery.vue"
 import Improvement from "./Improvement.vue"
 import Impact from './Impact.vue'
@@ -49,7 +50,7 @@ async function api(path='',body,method=body?'POST':'GET'){
     logout()
     throw new Error(hadToken?'凭据无效或岗位无权执行此操作，请重新登录。':'')
   }
-  if(!response.ok && (path.startsWith('/improvement/')||path==='/solution-delivery')){
+  if(!response.ok && (path.startsWith('/improvement/')||path.startsWith('/studio')||path==='/solution-delivery')){
     const body=await response.json().catch(()=>({}))
     throw new Error(typeof body.detail==='string'?body.detail:'评测未完成，请刷新检查运行状态。')
   }
@@ -108,6 +109,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
     <small>密钥只在当前页面使用。刷新后需重新登录。</small>
   </form>
   <template v-else>
+  <Studio v-if="me.role!=='demo'" :role="me.role" :api="api"/>
   <Delivery v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <Impact v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <Operations @evaluate="(s,j)=>improvementPanel.openCase(s,j)" v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
