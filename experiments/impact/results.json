@@ -5,6 +5,38 @@
       "department": "运营部",
       "months": [
         {
+          "confirmed": {
+            "pairs": 36,
+            "before": 864,
+            "after": 648
+          },
+          "delivery": {
+            "total": 30,
+            "automatic": 17,
+            "human": 10,
+            "human_done": 8
+          },
+          "models": [
+            {
+              "model": "标准模型",
+              "jobs": 20,
+              "done": 15,
+              "feedback": 10,
+              "resolved": 8,
+              "unknown": 0,
+              "cost": "12.00"
+            },
+            {
+              "model": "轻量模型",
+              "jobs": 60,
+              "done": 45,
+              "feedback": 30,
+              "resolved": 28,
+              "unknown": 0,
+              "cost": "28.00"
+            }
+          ],
+          "excluded": 0,
           "period": "2026-11",
           "total": 80,
           "done": 60,
@@ -21,6 +53,38 @@
           "calls": 80
         },
         {
+          "confirmed": {
+            "pairs": 54,
+            "before": 1296,
+            "after": 648
+          },
+          "delivery": {
+            "total": 45,
+            "automatic": 33,
+            "human": 6,
+            "human_done": 5
+          },
+          "models": [
+            {
+              "model": "标准模型",
+              "jobs": 25,
+              "done": 23,
+              "feedback": 15,
+              "resolved": 12,
+              "unknown": 0,
+              "cost": "12.50"
+            },
+            {
+              "model": "轻量模型",
+              "jobs": 75,
+              "done": 67,
+              "feedback": 45,
+              "resolved": 42,
+              "unknown": 0,
+              "cost": "27.50"
+            }
+          ],
+          "excluded": 0,
           "period": "2026-12",
           "total": 100,
           "done": 90,
@@ -42,6 +106,38 @@
       "department": "售后部",
       "months": [
         {
+          "confirmed": {
+            "pairs": 31,
+            "before": 465,
+            "after": 372
+          },
+          "delivery": {
+            "total": 27,
+            "automatic": 19,
+            "human": 5,
+            "human_done": 4
+          },
+          "models": [
+            {
+              "model": "标准模型",
+              "jobs": 18,
+              "done": 14,
+              "feedback": 9,
+              "resolved": 7,
+              "unknown": 0,
+              "cost": "9.00"
+            },
+            {
+              "model": "轻量模型",
+              "jobs": 52,
+              "done": 40,
+              "feedback": 26,
+              "resolved": 24,
+              "unknown": 0,
+              "cost": "19.00"
+            }
+          ],
+          "excluded": 0,
           "period": "2026-11",
           "total": 70,
           "done": 54,
@@ -58,6 +154,38 @@
           "calls": 70
         },
         {
+          "confirmed": {
+            "pairs": 40,
+            "before": 600,
+            "after": 680
+          },
+          "delivery": {
+            "total": 31,
+            "automatic": 20,
+            "human": 8,
+            "human_done": 6
+          },
+          "models": [
+            {
+              "model": "标准模型",
+              "jobs": 20,
+              "done": 16,
+              "feedback": 12,
+              "resolved": 9,
+              "unknown": 0,
+              "cost": "13.00"
+            },
+            {
+              "model": "轻量模型",
+              "jobs": 60,
+              "done": 46,
+              "feedback": 33,
+              "resolved": 31,
+              "unknown": 0,
+              "cost": "31.00"
+            }
+          ],
+          "excluded": 0,
           "period": "2026-12",
           "total": 80,
           "done": 62,
@@ -79,6 +207,38 @@
       "department": "培训部",
       "months": [
         {
+          "confirmed": {
+            "pairs": 9,
+            "before": 270,
+            "after": 162
+          },
+          "delivery": {
+            "total": 8,
+            "automatic": 5,
+            "human": 2,
+            "human_done": 1
+          },
+          "models": [
+            {
+              "model": "标准模型",
+              "jobs": 5,
+              "done": 4,
+              "feedback": 3,
+              "resolved": 2,
+              "unknown": 0,
+              "cost": "3.00"
+            },
+            {
+              "model": "轻量模型",
+              "jobs": 15,
+              "done": 12,
+              "feedback": 7,
+              "resolved": 7,
+              "unknown": 0,
+              "cost": "7.00"
+            }
+          ],
+          "excluded": 0,
           "period": "2026-11",
           "total": 20,
           "done": 16,
@@ -95,6 +255,38 @@
           "calls": 20
         },
         {
+          "confirmed": {
+            "pairs": 10,
+            "before": 300,
+            "after": 160
+          },
+          "delivery": {
+            "total": 11,
+            "automatic": 7,
+            "human": 3,
+            "human_done": 2
+          },
+          "models": [
+            {
+              "model": "标准模型",
+              "jobs": 7,
+              "done": 6,
+              "feedback": 3,
+              "resolved": 2,
+              "unknown": 1,
+              "cost": "3.60"
+            },
+            {
+              "model": "轻量模型",
+              "jobs": 21,
+              "done": 15,
+              "feedback": 9,
+              "resolved": 8,
+              "unknown": 0,
+              "cost": "9.80"
+            }
+          ],
+          "excluded": 0,
           "period": "2026-12",
           "total": 28,
           "done": 21,
@@ -106,7 +298,7 @@
           "before": 360,
           "after": 192,
           "unresolved": 2,
-          "known": "13.50",
+          "known": "13.40",
           "unknown": 1,
           "calls": 28
         }

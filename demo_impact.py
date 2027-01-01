@@ -2,6 +2,7 @@
 
 import json
 from contextlib import closing
+from decimal import Decimal
 
 import impact
 import runtime
@@ -32,10 +33,31 @@ def sample(name, counts):
                     (job, "done" if n < done else "held", period + "-11 02:00:00"),
                 )
                 db.execute("INSERT INTO custody VALUES(?,?,1)", (job, str(n % active)))
+                model = "轻量模型" if n % 4 else "标准模型"
+                # Preserve the historical total while splitting spend by model.
+                unit = Decimal(cost or "0.50")
+                price = unit + (Decimal("0.10") if n % 2 == 0 else Decimal("-0.10"))
+                missing = cost is None and n == 0
+                call = {
+                    "kind": "generation",
+                    "model": model,
+                    "estimated_cny": None if missing else str(price),
+                }
                 db.execute(
                     "INSERT INTO context VALUES(?,?)",
-                    (job, json.dumps({"routing": {"path": route}})),
+                    (job, json.dumps({"routing": {"path": route}, "usage": [call]})),
                 )
+                if n < done and n % 2 == 0:
+                    role = "admin" if n < manual else "worker"
+                    state = "retry" if n % 14 == 0 else "done"
+                    db.execute(
+                        "INSERT INTO connector_outbox(job,name,state) VALUES(?,'calendar',?)",
+                        (job, state),
+                    )
+                    db.execute(
+                        "INSERT INTO audit(role,member,action,job,detail) VALUES(?,'sample','connector_attempt',?,?)",
+                        (role, job, json.dumps({"state": state})),
+                    )
                 if n < paired:
                     db.execute(
                         "INSERT INTO employee_feedback VALUES(?,1,?,?,?,0)",
@@ -45,11 +67,7 @@ def sample(name, counts):
                         "INSERT INTO paired_time VALUES(?,1,?,?)",
                         (job, standard, assisted),
                     )
-                usage = (
-                    {}
-                    if cost is None and n == 0
-                    else {"rows": [{"estimated_cny": cost or "0.50"}]}
-                )
+                usage = {} if missing else {"rows": [call]}
                 db.execute(
                     "INSERT INTO resource_calls(id,period,status,stage,usage) VALUES(?,?,'done','selector',?)",
                     (str(job), period, json.dumps(usage)),

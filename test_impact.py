@@ -53,8 +53,23 @@ class Impact(unittest.TestCase):
         self.assertFalse(Path(self.base + ".org.hr.db").exists())
         self.assertEqual(len(rows), 2)
         peer = runtime.connect(self.base + ".org.hr.db")
+        peer.execute(
+            "INSERT INTO jobs(id,status,created) VALUES(1,'done','2026-01-05')"
+        )
+        peer.execute(
+            "INSERT INTO context VALUES(1,?)",
+            (
+                json.dumps(
+                    {"usage": [{"kind": "generation", "model": "private-model"}]}
+                ),
+            ),
+        )
+        peer.commit()
         peer.close()
-        self.assertEqual(self.req().json()["departments"][1]["months"][1]["total"], 0)
+        peer_data = self.req().json()["departments"][1]["months"][1]
+        self.assertEqual(peer_data["total"], 1)
+        self.assertIsNone(peer_data["models"])
+        self.assertNotIn("private-model", str(peer_data))
 
     def test_boundary_latest_pair_and_privacy(self):
         with self.db as db:
@@ -88,3 +103,85 @@ class Impact(unittest.TestCase):
                 (Path(__file__).parent / "experiments/impact/results.json").read_text()
             ),
         )
+
+    def test_value_evidence(self):
+        m = demo_impact.run()["departments"][0]["months"][1]
+        self.assertEqual(m["confirmed"], {"pairs": 54, "before": 1296, "after": 648})
+        self.assertEqual(
+            m["delivery"], {"total": 45, "automatic": 33, "human": 6, "human_done": 5}
+        )
+        self.assertEqual(sum(r["feedback"] for r in m["models"]), 60)
+        self.assertEqual(sum(r["resolved"] for r in m["models"]), 54)
+
+    def test_manual_recovery_and_attribution(self):
+        def call(name, cost):
+            return {"kind": "generation", "model": name, "estimated_cny": cost}
+
+        with self.db as db:
+            for j, calls in enumerate(
+                [
+                    [call("x", "1"), call("x", "0.2")],
+                    [call("x", None)],
+                    [call("y", "2"), call("x", "1")],
+                ],
+                1,
+            ):
+                db.execute(
+                    "INSERT INTO jobs(id,status,created) VALUES(?,'done','2026-01-01')",
+                    (j,),
+                )
+                db.execute(
+                    "INSERT INTO context VALUES(?,?)", (j, json.dumps({"usage": calls}))
+                )
+                db.execute(
+                    "INSERT INTO connector_outbox(job,name,state) VALUES(?,'test','done')",
+                    (j,),
+                )
+            for j, role, action in [
+                (1, "worker", "connector_attempt"),
+                (2, "admin", "dispatch_resumed"),
+                (2, "worker", "connector_attempt"),
+                (2, "worker", "connector_attempt"),
+            ]:
+                db.execute(
+                    "INSERT INTO audit(role,member,action,job,detail) VALUES(?,'person',?,?,?)",
+                    (role, action, j, json.dumps({"state": "done"})),
+                )
+        m = self.req().json()["departments"][0]["months"][1]
+        self.assertEqual(
+            m["delivery"], {"total": 3, "automatic": 1, "human": 1, "human_done": 1}
+        )
+        self.assertEqual(m["excluded"], 1)
+        self.assertEqual(
+            m["models"],
+            [
+                {
+                    "model": "x",
+                    "jobs": 2,
+                    "done": 2,
+                    "feedback": 0,
+                    "resolved": 0,
+                    "unknown": 1,
+                    "cost": "1.2",
+                }
+            ],
+        )
+
+    def test_priority_change_counts_as_intervention(self):
+        with self.db as db:
+            db.execute(
+                "INSERT INTO jobs(id,status,created) VALUES(1,'done','2026-01-05')"
+            )
+            db.execute(
+                "INSERT INTO connector_outbox(job,name,state) VALUES(1,'calendar','done')"
+            )
+            for role, event in [
+                ("admin", "dispatch_promoted"),
+                ("worker", "connector_attempt"),
+            ]:
+                db.execute(
+                    "INSERT INTO audit(role,member,action,job,detail) VALUES(?,'sample',?,1,?)",
+                    (role, event, json.dumps({"state": "done"})),
+                )
+        mix = self.req().json()["departments"][0]["months"][1]["delivery"]
+        self.assertEqual(mix, {"total": 1, "automatic": 0, "human": 1, "human_done": 1})
