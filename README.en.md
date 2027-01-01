@@ -1,0 +1,34 @@
+# Enterprise AI Agent
+
+[中文](README.md) · [Workflow and architecture](README.md) · [Interactive retail example](https://htmlpreview.github.io/?https://github.com/llixinhao3-source/enterprise-ai-agent/blob/main/public-demo/studio.html)
+
+An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
+
+## Try two policies on one image
+
+Install Python 3.12, Git, curl, FFmpeg with ffprobe and a Chinese font. Run in a fresh virtual environment from the repository root.
+
+```bash
+python -m pip install -r requirements-project.txt
+bash fetch_project.sh ../preview-labs
+export PREVIEW_LABS="$(cd ../preview-labs && pwd)"
+export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
+python run_project.py
+```
+
+Open http://127.0.0.1:8125 and use the second department's temporary employee code. The UI is in Chinese. Choose a project and use its default request.
+
+| Project | What to verify |
+| --- | --- |
+| [钟表认读教学](business/projects/time-class.json) | The lesson cites the teaching manual. Add 公开课 to require review for a public class. |
+| [仓库交接培训](business/projects/shift-brief.json) | The same clock illustrates shift handover. A supervisor must approve even below the points threshold. |
+
+Check the script, source, image and inspection together. Confirm, then use a separate window with the second department's reviewer code if needed. Retrieve the 15-second silent video under 我的短片. The local launcher clears temporary tasks on shutdown.
+
+## Design and operating limits
+
+Project files select [registered checks](project_plugins.py). Input filters run before planning. Evidence checks run on verified references. Review rules can add an approval requirement. Keyword filters only cover the configured phrases. New types of checks require reviewed Python code.
+
+The [queue monitor](project_health.py) reads a project-scoped snapshot. Redis wakes workers and PostgreSQL stores durable task state in the multi-process experiment. A [fault test](verify_project_recovery.py) exits after rendering and before committing. In [one local run](experiments/preview11/recovery.json), 48 enqueue requests at concurrency 24 represented 12 tasks. Two workers completed that batch in 23.14 seconds without pending Redis notifications. A separate interrupted task took 150.22 seconds to recover. Each of the 13 tasks recorded one delivery. Rendering ran twice for the interrupted task. External side effects still require their own idempotency controls.
+
+Use the manual Cross-project preview workflow for a disposable test environment. These figures describe one local run and carry no production latency guarantee.

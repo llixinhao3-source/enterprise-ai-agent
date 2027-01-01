@@ -452,3 +452,86 @@ class Center(unittest.TestCase):
         ):
             self.assertEqual(self.plan()["plan"]["routing"]["via"], "rules")
             call.assert_not_called()
+
+    def test_industry_checks(self):
+        self.login(project="time-class")
+        self.assertEqual(self.get("catalog/info").status_code, 403)
+        self.login(project="time-class", space=1)
+        lesson = self.plan()["plan"]
+        self.assertFalse(lesson["review"])
+        public = self.post(
+            "plan", text="制作公开课钟表认读教学短片", token="lesson-1234"
+        )
+        self.assertEqual(public.status_code, 200, public.text)
+        self.assertTrue(public.json()["plan"]["review"])
+        with patch("preview_planner.select") as select:
+            resp = self.post(
+                "plan", text="制作钟表认读教学短片并列出学生 姓名", token="lesson-1235"
+            )
+            self.assertEqual(resp.status_code, 422)
+            select.assert_not_called()
+        self.login(project="shift-brief", space=1)
+        job = self.plan()
+        self.assertNotEqual(job["plan"]["lines"], lesson["lines"])
+        self.assertTrue(job["plan"]["checks"][-1]["review"])
+        self.assertEqual(self.post(job["id"] + "/queue").json()["status"], "review")
+        self.assertEqual(self.post(job["id"] + "/execute").status_code, 409)
+
+    def test_plugins_fail_closed(self):
+        from project_plugins import run
+        from fastapi import HTTPException
+
+        rule = dict(name="evidence", items=["manual"], reason="需手册")
+        for rows in [
+            [rule, rule],
+            [dict(rule, name="missing")],
+            [dict(rule, items=[])],
+            [dict(rule, phase="input")],
+        ]:
+            with self.assertRaises(HTTPException):
+                run(dict(checks=rows), "input", "")
+        with self.assertRaises(HTTPException):
+            run(dict(checks=[rule]), "proposal", "", [dict(id="other")])
+
+    def test_queue_monitor(self):
+        self.assertEqual(self.get("catalog/health").status_code, 403)
+        key = self.plan()["id"]
+        self.post(key + "/queue")
+        self.login("amy")
+        self.vote(key)
+        self.login("lead")
+        self.assertEqual(self.get("catalog/health").json()["waiting"], 1)
+        self.login("lead", "cafe-summer")
+        self.assertEqual(self.get("catalog/health").json()["waiting"], 0)
+
+    def test_queue_alerts(self):
+        import sqlite3, project_store, project_health
+        from contextlib import closing
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.row_factory = sqlite3.Row
+            db.executescript(project_store.DDL)
+            for key, state, start, queued in [
+                ("expired", "running", 800, 790),
+                ("slow", "running", 900, 880),
+                ("retry", "failed", 990, 990),
+                ("manual", "running", 880, None),
+                ("backlog", "queued", None, 900),
+                ("failed", "failed", 950, None),
+            ]:
+                db.execute(
+                    "INSERT INTO previews(id,status,started) VALUES(?,?,?)",
+                    (key, state, start),
+                )
+                if queued:
+                    db.execute(
+                        "INSERT INTO queue(id,queued,after) VALUES(?,?,?)",
+                        (key, queued, 1001 if key == "retry" else 0),
+                    )
+            with patch("project_health.time.time", return_value=1000):
+                data = project_health.snapshot(db)
+            self.assertEqual(data["oldest_seconds"], 100)
+            self.assertEqual(
+                [a["reason"] for a in data["alerts"]],
+                ["failed", "expired", "backlog", "slow", "retry", "manual"],
+            )
