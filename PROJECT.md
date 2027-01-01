@@ -1,6 +1,6 @@
 # 企业短片联调 V7
 
-## 用一张照片验证两个部门
+## 用一张图验证两个部门
 
 按下方[本机体验](#本机体验)启动。在不同浏览器窗口使用终端打印的临时连接码。每个窗口只登录一个身份，切换项目前先保存需要保留的文案。
 
@@ -10,7 +10,7 @@
 
 ## 配置与权限
 
-- 业务方在[项目配置](business/projects)维护品牌、授权成员、审批人、素材摘要、文档和阈值。新增项目须使用全局唯一标识。示例照片来自 [scikit-image v0.22.0](https://github.com/scikit-image/scikit-image/tree/v0.22.0/skimage/data)，clock_motion.png 为 Stefan van der Walt 的公有领域作品，coffee.png 为 Rachel Michetti 的 CC0 作品。两个挂钟项目使用同一张图作基准与候选。
+- 业务方在[项目配置](business/projects)维护品牌、授权成员、审批人、素材摘要、文档和阈值。新增项目须使用全局唯一标识。咖啡照片来自 [scikit-image v0.22.0](https://github.com/scikit-image/scikit-image/tree/v0.22.0/skimage/data)，coffee.png 为 Rachel Michetti 的 CC0 作品。两个挂钟项目使用同一张[自制示意图](business/samples/clock.png)作基准与候选。质检比较图像变化，无法证明原图清晰或适合投放。
 - 管理员进入「项目管理」，选择用途、资料、模型、仅审稿或允许制作，以及全部审批或按点数分流。页面展示随条件变化的固定流程，不支持任意连线。发布会使本项目旧版任务失效。员工仍可选择默认助手，单个助手的限制不能替代员工权限。
 - GET /projects/catalog/spaces 列出当前身份可选项目。后续请求携带 X-Project，省略时沿用咖啡项目并检查部门权限。GET /projects/catalog/info 和 PUT /projects/catalog/assistant 通过 expected 校验版本。GET /projects/assets/list 列出资料、图片和成片。撤权入口针对项目图片，暂不支持上传和管理任意文件。
 - 模型只能从受信的 MODEL_ROUTES 中选取。管理员探测并登记后可绑定助手。用量以模型已返回的数据为准。V7 登记测试使用模拟响应，未验证在线模型和真实账单。
