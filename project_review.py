@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import Counter
 from pydantic import BaseModel, Field
 from fastapi import HTTPException
-from project_inference import service
+from project_pool import pool
 
 
 class Request(BaseModel, extra="forbid"):
@@ -23,7 +23,7 @@ def prepare(row, req):
         raise HTTPException(422, "请填写需要核对的说法")
     if not plan.get("evidence") or len(lines) != 3:
         raise HTTPException(409, "旧任务缺少逐句引用，请重新制作")
-    return dict(lines=lines, claim=claim, premise=lines[req.line - 1])
+    return dict(line=req.line, lines=lines, claim=claim, premise=lines[req.line - 1])
 
 
 def run(data, row, paths):
@@ -39,7 +39,7 @@ def run(data, row, paths):
             if hashlib.sha256(blob).hexdigest() != digest:
                 raise HTTPException(409, "文件已变化，停止复核")
             (Path(root) / name).write_bytes(blob)
-        result = service.call(dict(data, folder=root))
+        result = pool.call(dict(data, folder=root))
     reg = result.get("registration")
     video = result.get("captions")
     if (
@@ -57,6 +57,8 @@ def log(db, key, source, result):
         k: result[k]
         for k in (
             "state",
+            "queue_ms",
+            "priority",
             "cold",
             "latency_ms",
             "cpu_ms",
@@ -105,6 +107,8 @@ def report(db, source):
 
     return dict(
         total=len(rows),
+        pool=pool.snapshot(),
+        queue_p95_ms=p95([x["queue_ms"] for x in ready if "queue_ms" in x]),
         jobs=len(outcomes),
         feedback=dict(Counter(outcomes.values())),
         states=dict(Counter(x["state"] for x in rows)),

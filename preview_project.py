@@ -1,6 +1,7 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
 import project_review
+import project_corrections
 import project_acceptance, project_trial
 import project_trace, project_knowledge, project_followup
 import project_media, project_controls
@@ -1530,6 +1531,12 @@ def review_delivery(key: str, body: project_review.Request):
     with store() as db:
         row = get(db, key)
         data = project_review.prepare(row, body)
+        data["repeat"] = bool(
+            db.execute(
+                "SELECT 1 FROM model_reviews WHERE job=? AND source=? LIMIT 1",
+                (key, source_version()),
+            ).fetchone()
+        )
         source = source_version()
     result = project_review.run(data, row, paths())
     with store() as db:
@@ -1540,9 +1547,45 @@ def review_delivery(key: str, body: project_review.Request):
             or current["plan"] != row["plan"]
         ):
             raise HTTPException(409, "交付已变化，请刷新")
+        result = project_corrections.bind(db, row, data, source, result)
         project_review.log(db, key, source, result)
         audit(db, key, "model_review:" + result["state"])
     return result
+
+
+@router.post("/{key}/corrections")
+def correct_review(key: str, body: project_corrections.Correction):
+    with store() as db:
+        result = project_corrections.submit(db, get(db, key), source_version(), body)
+        audit(db, key, "correction_submitted")
+        return result
+
+
+@router.get("/catalog/corrections")
+def samples(use: Literal["pending", "train", "evaluation"] = "pending"):
+    with store() as db:
+        p = active_admin(db)
+        rows = list(project_corrections.samples(db, p, source_version(), use))
+        if use != "pending":
+            audit(db, p["project"], "samples_export:" + use)
+        return rows
+
+
+@router.post("/catalog/corrections/{sample_id}")
+def decide_sample(sample_id: str, body: project_corrections.Decision):
+    with store() as db:
+        p = active_admin(db)
+        if not next(
+            project_corrections.samples(db, p, source_version(), "pending", sample_id),
+            None,
+        ):
+            raise HTTPException(409, "样本已处理或依据失效，请刷新")
+        db.execute(
+            "UPDATE review_samples SET purpose=? WHERE id=? AND purpose='pending'",
+            (body.use, sample_id),
+        )
+        audit(db, sample_id, "sample:" + body.use)
+        return dict(status=body.use)
 
 
 @router.get("/catalog/model-reviews")

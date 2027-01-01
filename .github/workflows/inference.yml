@@ -1,0 +1,28 @@
+name: Inference container
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["project_*.py", "Dockerfile.inference*", "requirements*.txt", ".github/workflows/inference.yml"]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -f Dockerfile.inference -t review:ci .
+      - name: Verify live API and missing model handling
+        run: |
+          docker run -d --name review --network none review:ci
+          trap 'docker logs review; docker rm -f review' EXIT
+          for i in {1..40}; do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' review)" = healthy ]; then break; fi
+            sleep 2
+          done
+          docker exec review python -c 'import httpx; u="http://127.0.0.1:8000/health/"; assert httpx.get(u+"live").json()["live"]; assert httpx.get(u+"config").status_code==503'
+          docker exec review python -c 'import cv2,torch,onnxruntime; from transformers import CLIPModel; from project_pool import pool; assert pool.call({})["state"]=="disabled"'

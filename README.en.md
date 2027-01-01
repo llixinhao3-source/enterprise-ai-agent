@@ -4,6 +4,12 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V20 · Review a model error before reuse
+
+An employee can [flag a missed contradiction](experiments/preview20/employee.png). A [project administrator](experiments/preview20/monitor.png) can reject it or assign it to one export set. Withdrawing the source blocks future exports. No automatic training occurs.
+
+One and two workers both completed 12/12 queued checks on a local CPU. A reverse contradiction check improved the development score from 26 to 29 out of 36 but stayed at 10/18 on new examples. It remains offline. [Measurements and deployment](PROJECT.md)
+
 ## V19 · Review a claim alongside a delivered video
 
 An employee can [compare a proposed sentence](experiments/preview19/employee.png) with one authorized reference, inspect the image and check shot subjects. The [project monitor](experiments/preview19/monitor.png) counts calls separately from distinct deliveries and later feedback. Checks remain advisory.

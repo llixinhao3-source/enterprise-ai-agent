@@ -1,4 +1,61 @@
-# 企业短片联调 V19
+# 企业短片联调 V20
+
+## 让一次误判变成可复测的样本
+
+先按下方步骤启动工作台和模型。员工在咖啡培训短片中选择「冲泡前先清洗器具」，输入「不洗器具就可以冲泡」。本机模型判为证据不足，实际与手册冲突。
+
+1. [员工](experiments/preview20/employee.png)在复核结果展开「判断有误？提交纠错」，选择「可能冲突」，同意保存并提交。普通复核只记指标和匹配凭据，纠错才保存补充文案。
+2. 同项目[管理员](experiments/preview20/monitor.png)打开「项目管理 → 模型复核」，核对依据与使用授权，选择评测、训练或驳回。确认后不可重新分配。此处为模拟用户操作。
+3. 按用途导出 JSONL，每行仅含 premise、claim、label。资料过期或撤回后重新导出会排除相关样本。已下载的文件需自行管理。不会自动训练或发布。仅在同一项目及基础版本内按原文和说法精确去重，训练前仍需脱敏、按来源分组并排查近重复。
+
+## 排队与负载
+
+[调度器](project_pool.py)按服务端已有复核记录区分首次与重复请求，同级先进先出。重复请求等待时最多连续优先调度三次首次请求。每个 API 实例默认一个懒加载推理进程、四个等待位、等待上限 60 秒。PREVIEW_REVIEW_WORKERS 可设 1–4，PREVIEW_REVIEW_QUEUE 可设 0–32，PREVIEW_REVIEW_WAIT 为大于 0 且不超过 120 的秒数。队列满返回 busy，等待超时返回 queue_timeout。队列位于内存，重启后须重新发起。管理员看到共享池瞬时占用和本项目最近 100 次记录中完整返回的排队 P95。
+
+同一台 Mac CPU、同一条模拟培训片，先预热，再连续三轮每轮四个并发 HTTP 测试客户端请求。吞吐按 12 次除以三轮总时间计算，计时包含接口处理。并发实验未做独占资源隔离。
+
+| 进程 | 每轮完成时间（秒） | 完成 | 每分钟折算 | 最长排队 |
+|---|---|---|---|---|
+| [1](experiments/preview20/pool1.json) | 9.373 / 9.629 / 10.252 | 12/12 | 24.6 | 7.155 秒 |
+| [2](experiments/preview20/pool2.json) | 6.029 / 10.042 / 9.650 | 12/12 | 28.0 | 5.351 秒 |
+
+双进程增加一份常驻模型，第二轮还慢于单进程。保留单进程默认值，不能从短测试推算生产容量。
+
+## 跨行业错误分析
+
+V19 的 36 对样本已用于分析，七次漏掉必要条件等支持关系，三次漏掉冲突。仅当正向预测为证据不足时，尝试用反向冲突补判。反向支持不能证明正向支持。[原始结果](experiments/preview20/transfer.json)可按字段逐条对照。
+
+| 数据 | 正向正确 | 候选正确 | 漏冲突变化 | 错判支持变化 |
+|---|---|---|---|---|
+| 旧样本 | 26/36 | 29/36 | 3 → 0 | 0 → 0 |
+| [另写的六类业务](business/project_transfer.tsv) | 10/18 | 10/18 | 5 → 5 | 1 → 1 |
+
+新集只有六条独立原文，每条三个说法。模型甚至把「没有预约不得进入特展厅」判成支持免预约。反向补判未解决范围、否定和数值推理，暂留离线实验。涉及放行、资格或费用的结论需人工核实。
+
+配置下文 V19 环境变量后运行，使用默认队列参数。
+
+```bash
+PREVIEW_REVIEW_WORKERS=1 python verify_project_pool.py
+PREVIEW_REVIEW_WORKERS=2 python verify_project_pool.py
+"$PREVIEW_REVIEW_PYTHON" verify_project_transfer.py "$PREVIEW_LABS" "$PREVIEW_NLI"
+python -m unittest test_project_pool
+```
+
+## CPU 容器
+
+[镜像](Dockerfile.inference)在同一容器内运行 API 和独立模型子进程。只挂载受信的固定适配器目录与本地权重。先用 fetch_project.sh 准备独立的 labs 目录，准备 V18 的两个模型目录。示例只验证健康状态，业务访问需要按平台说明另配身份、持久卷和项目授权。请勿将含其他项目的父目录整体挂入。
+
+```bash
+bash fetch_project.sh /tmp/review-labs
+docker build -f Dockerfile.inference -t review:v20 .
+docker run --rm -p 127.0.0.1:8010:8000 --cpus=4 --memory=8g \
+  -v /tmp/review-labs:/labs:ro -v "$PREVIEW_NLI:/nli:ro" -v "$PREVIEW_CLIP:/clip:ro" \
+  -e PREVIEW_NLI=/nli -e PREVIEW_CLIP=/clip review:v20
+```
+
+GET /health/live 检查 HTTP 存活。GET /health/config 检查主要文件存在，缺失时返回 503。两者均不能证明模型推理成功。[容器检查](.github/workflows/inference.yml)验证无权重启动、依赖导入与降级。带权重复核数据来自本机。
+
+## V19 工作台与模型准备
 
 ## 三步复现复核流程
 
@@ -20,7 +77,7 @@ python run_project.py
 ## 服务实现与边界
 
 - `POST /projects/{key}/model-review` 只接收本人交付的行号 line（1–3）和待核实的 claim（1–160 字）。服务端从已授权方案取原句，复核前检查资料版本和媒体摘要，解锁数据库后推理，再检查权限、方案及交付记录。调用方不能指定模型路径或文件路径。
-- [单机服务](project_inference.py)通过标准输入输出与独立常驻进程通信。每个 API 进程同时执行 1 次复核，繁忙立即返回 busy，无自动排队。120 秒无响应会结束该进程，下一次调用重启。推理进程崩溃时需重试。多个 API 进程会各自加载模型并占用内存，未实现跨主机限流和自动扩容。
+- [单机服务](project_inference.py)通过标准输入输出与独立常驻进程通信。V19 对照脚本固定单进程、零等待位，繁忙立即返回 busy。当前默认值见上方 V20。120 秒无响应会结束该进程，下一次调用重启。推理进程崩溃时需重试。多个 API 进程会各自加载模型并占用内存，未实现跨主机限流和自动扩容。
 - ready 表示三个检查均已返回，含义与结论是否支持无关。partial 保留可用结果，其余项需要人工核对。disabled、busy、timeout、unavailable 均不产生通过结论。业务层状态放在 JSON 的 state 中。授权、输入或版本错误返回 HTTP 错误。
 - `GET /projects/catalog/model-reviews` 限项目管理员。完整推理 P95 采用最近秩法，含冷启动和进程通信，不含素材准备、HTTP 或浏览器等待。阶段用时含首次模型加载。CPU 为推理进程各次请求的 CPU 时间，不含 FFmpeg 子进程。峰值为共享进程的驻留内存高点，不能当作单个项目的独占用量。部分完成也可能产生冲突提示。
 - 图片是按授权原图与候选图比较。镜头只判断配置中的主体，不能证明画面里的人完成了清洗、核单等动作。语义模型只比较所选一句，不能取代对完整制度的核对。

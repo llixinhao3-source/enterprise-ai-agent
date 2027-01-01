@@ -1,0 +1,12 @@
+FROM python:3.12-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk && rm -rf /var/lib/apt/lists/* && useradd -m runner && mkdir /data && chown runner /data
+COPY requirements.txt requirements-field.txt requirements-project.txt ./
+RUN pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu && pip install --no-cache-dir -r requirements-project.txt -r requirements-field.txt && pip check
+COPY *.py *.js desk.html studio_render.cjs ./
+COPY business/ business/
+COPY experiments/ experiments/
+USER runner
+ENV TASK_DB=/data/tasks.db PREVIEW_PROJECTS=/app/business/projects PREVIEW_LABS=/labs PREVIEW_IMAGE=/labs/assets/coffee.png HF_HUB_OFFLINE=1
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health/live',timeout=3)"
+CMD ["uvicorn","project_container:app","--host","0.0.0.0","--port","8000","--no-access-log"]

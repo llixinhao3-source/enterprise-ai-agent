@@ -1,6 +1,10 @@
 """Local service experiment with an isolated demo employee, never a live tenant."""
 
 import json, threading, concurrent.futures
+import os
+
+if __name__ == "__main__":
+    os.environ.update(PREVIEW_REVIEW_QUEUE="0", PREVIEW_REVIEW_WORKERS="1")
 from test_project_center import Center
 from project_inference import service
 
