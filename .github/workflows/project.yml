@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["test_project_alerts.py","verify_project_alerts.py","verify_project_candidate.py","business/project_alert*.json","business/project_anchors.json","experiments/preview21/**","test_project_pool.py","verify_project_pool.py","verify_project_transfer.py","experiments/preview20/**","model_gateway.py","desk.html","business/project_scope.json","business/project_confidence.json","experiments/preview18/**","test_project_field.py","business/project_independent.tsv","experiments/preview19/**","test_project_serving.py","verify_project_serving.py","verify_project_independent.py","business/field_review.json","requirements-field.txt","experiments/preview16/**","verify_project_claims.py","verify_project_trial.py","experiments/preview15/**","verify_project_strategies.py","experiments/preview14/**","verify_project_matrix.py","experiments/preview13/**","business/background.json","train_background.py","verify_project_recovery.py","verify_project_load.py","public-demo/studio.html","platform/verify_studio.cjs","business/project_*.tsv","verify_project_models.py","verify_preview_model.py","project_*.py","project_center.js","business/projects/**","business/samples/**","test_project_center.py","verify_project_worker.py","requirements-project.txt","fetch_project.sh","preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
+    paths: ["business/project_bounds22.json","business/project_limits22.json","test_project_scope22.py","verify_project_scope22.py","verify_project_weights22.py","train_project_scope22.py","experiments/preview22/**","public-demo/review-cost.html","platform/review-cost.template.html","platform/verify_review_cost.cjs","test_project_alerts.py","verify_project_alerts.py","verify_project_candidate.py","business/project_alert*.json","business/project_anchors.json","experiments/preview21/**","test_project_pool.py","verify_project_pool.py","verify_project_transfer.py","experiments/preview20/**","model_gateway.py","desk.html","business/project_scope.json","business/project_confidence.json","experiments/preview18/**","test_project_field.py","business/project_independent.tsv","experiments/preview19/**","test_project_serving.py","verify_project_serving.py","verify_project_independent.py","business/field_review.json","requirements-field.txt","experiments/preview16/**","verify_project_claims.py","verify_project_trial.py","experiments/preview15/**","verify_project_strategies.py","experiments/preview14/**","verify_project_matrix.py","experiments/preview13/**","business/background.json","train_background.py","verify_project_recovery.py","verify_project_load.py","public-demo/studio.html","platform/verify_studio.cjs","business/project_*.tsv","verify_project_models.py","verify_preview_model.py","project_*.py","project_center.js","business/projects/**","business/samples/**","test_project_center.py","verify_project_worker.py","requirements-project.txt","fetch_project.sh","preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/studio" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/studio/node_modules" node platform/verify_studio.cjs
+          NODE_PATH="$RUNNER_TEMP/studio/node_modules" node platform/verify_review_cost.cjs
       - name: Fetch pinned public examples
         run: |
           bash fetch_project.sh "$RUNNER_TEMP/labs"
@@ -40,7 +41,7 @@ jobs:
         run: |
           export PREVIEW_LABS="$RUNNER_TEMP/labs"
           export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
-          python -m unittest -v test_preview_project test_gateways test_project_center test_project_field test_project_serving test_project_pool test_project_alerts
+          python -m unittest -v test_preview_project test_gateways test_project_center test_project_field test_project_serving test_project_pool test_project_alerts test_project_scope22
       - name: Recover approved projects without Redis notifications
         env:
           PREVIEW_PG: postgresql://postgres:${{ github.run_id }}@127.0.0.1:5432/postgres

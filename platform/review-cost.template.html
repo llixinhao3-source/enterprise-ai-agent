@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>复核成本对照 · 企业 AI 实验室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7f2;
+      color: #162f32;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 32px clamp(14px, 4vw, 48px) 70px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #bfcac6;
+      padding-bottom: 16px;
+      font-size: 14px;
+      color: #345d5e;
+    }
+    header b {
+      letter-spacing: 0.09em;
+    }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 46px);
+      letter-spacing: -0.035em;
+      line-height: 1.2;
+      margin: 32px 0 12px;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 0;
+    }
+    p {
+      margin: 8px 0 16px;
+      max-width: 68ch;
+      color: #42595b;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+    }
+    select,
+    input {
+      border: 1px solid #91a8a4;
+      border-radius: 6px;
+      padding: 8px;
+      background: white;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    input {
+      width: 100%;
+      font-size: 18px;
+      padding-left: 12px;
+      margin-top: 6px;
+    }
+    button {
+      border: 0;
+      background: none;
+    }
+    button:hover {
+      text-decoration: underline;
+    }
+    :focus-visible {
+      outline: 3px solid #1578ae;
+      outline-offset: 3px;
+    }
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 30px 0 12px;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin: 22px 0 12px;
+    }
+    label,
+    small {
+      font-size: 14px;
+      color: #385455;
+    }
+    .reset {
+      font-size: 14px;
+      color: #00655d;
+      text-decoration: underline;
+    }
+    .row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.55fr repeat(3, 0.65fr) 2.25fr;
+      align-items: center;
+      text-align: right;
+      padding: 14px 16px;
+      border-bottom: 1px solid #d2d9d4;
+      gap: 12px;
+    }
+    .row > *:first-child {
+      text-align: left;
+    }
+    .row:first-child {
+      color: white;
+      background: #17383b;
+      font-size: 14px;
+    }
+    .row[aria-pressed="true"] {
+      box-shadow: inset 4px 0 #007965;
+      background: #ddefe7;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rail {
+      flex: 1;
+      background: #d3dcd7;
+      height: 10px;
+    }
+    .rail i {
+      display: block;
+      background: #177c72;
+      height: 100%;
+    }
+    .bar b {
+      min-width: 72px;
+    }
+    .row:hover:not(:first-child) {
+      background: #e0eee9;
+    }
+    .legend {
+      font-size: 14px;
+      color: #466263;
+      margin-top: 12px;
+    }
+    #message {
+      color: #075c53;
+      font-weight: 650;
+      margin: 16px 0;
+    }
+    article {
+      padding: 16px 0;
+      border-top: 1px solid #bdcbc6;
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 8px;
+    }
+    article span {
+      color: #8e3e16;
+      font-size: 14px;
+    }
+    article div {
+      overflow-wrap: anywhere;
+    }
+    article small {
+      display: block;
+    }
+    details {
+      margin-top: 24px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    footer {
+      margin-top: 28px;
+      font-size: 14px;
+      color: #48615e;
+    }
+    @media (max-width: 680px) {
+      form {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .row {
+        grid-template-columns: 1fr 40px 40px 40px;
+        gap: 6px;
+        padding: 12px 8px;
+        font-size: 14px;
+      }
+      .bar {
+        grid-column: 1/-1;
+      }
+      .row:first-child > *:last-child {
+        display: none;
+      }
+      .row:first-child {
+        font-size: 13px;
+      }
+      .group {
+        margin-top: 20px;
+      }
+      article {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding-top: 18px;
+      }
+      input {
+        font-size: 16px;
+      }
+      label {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <main>
+    <header><b>企业 AI 实验室</b><span>V22　/　离线实验</span></header>
+    <h1>漏掉一个冲突，代价有多大？</h1>
+    <p>
+      调整人工复核和业务损失的估值，比较同一批话术在不同方案下的总成本。所有金额均为假设，数据只在本页计算。
+    </p>
+    <div class="group">
+      <h2>成本假设</h2>
+      <button id="reset" class="reset">恢复示例</button>
+    </div>
+    <form id="prices">
+      <label>每次复核（分钟）<input type="number" value="6" required /></label>
+      <label>人工时薪（元）<input type="number" value="60" required /></label>
+      <label
+        >每次漏报损失（元）<input type="number" value="100" required
+      /></label>
+      <label
+        >每次误报额外损失（元）<input type="number" value="20" required
+      /></label>
+    </form>
+    <small
+      >总成本 = 提醒次数 × 单次人工费用 + 漏报损失 +
+      误报额外损失。误报额外损失不含复核工时。</small
+    >
+    <div class="group">
+      <h2>方案对照</h2>
+      <select id="dataset" aria-label="评测集">
+        <option value="0">跨行业 · 60 条</option>
+        <option value="1">数量专项 · 40 条</option>
+      </select>
+    </div>
+    <div id="table"></div>
+    <div id="message" aria-live="polite"></div>
+    <div class="legend">
+      点选方案查看错题。条形长度表示本组相对成本。BGE
+      方案使用三个随机种子多数投票，联合方案任一模型提示冲突便复核。
+    </div>
+    <div class="group">
+      <h2 id="title"></h2>
+      <select id="filter" aria-label="错题类型">
+        <option>全部错题</option>
+        <option>漏报</option>
+        <option>误报</option>
+        <option>范围改变误报</option>
+      </select>
+    </div>
+    <div id="cases"></div>
+    <details>
+      <summary>样本与使用边界</summary>
+      <p>
+        跨行业集有 15 条原文，数量专项有 10 条，每条配 4
+        句自制说法。数量规则在分析跨行业集后设计，单独用数量专项复测。两组结果分别展示。基础模型为
+        mDeBERTa。模型只判断是否需要提示冲突，不能据此自动批准文案。
+      </p>
+      <p>
+        估算假定人工复核可拦截所有已提醒的冲突，不含推理、训练或部署费用。样本比例与真实业务可能不同。
+      </p>
+    </details>
+    <footer>
+      本页使用固定实验记录。修改金额或选择方案不会改变已部署的服务。
+    </footer>
+  </main>
+  <script>
+    const datasets = __RESULTS__;
+    const names = {
+      base: "基础模型",
+      v21: "基础 + V21",
+      head: "BGE 分类头",
+      tuned: "BGE 微调",
+      joint: "基础 + 微调",
+      bound: "基础 + 数量规则",
+    };
+    const $ = (id) => document.getElementById(id),
+      inputs = Array.from($("prices").elements);
+    const text = (tag, s) => {
+      const el = document.createElement(tag);
+      el.textContent = s;
+      return el;
+    };
+    let selected = "tuned";
+    function render() {
+      const rows = datasets[+$("dataset").value],
+        keys = Object.keys(rows[0].flags);
+      const [m, w, l, e] = inputs.map((x) => x.valueAsNumber);
+      const valid = inputs.every((x) => x.validity.valid);
+      const metrics = keys.map((key) => {
+        const alerts = rows.filter((r) => r.flags[key]).length,
+          miss = rows.filter(
+            (r) => !r.flags[key] && r.label === "contradiction",
+          ).length,
+          fp = rows.filter(
+            (r) => r.flags[key] && r.label !== "contradiction",
+          ).length;
+        return {
+          key,
+          alerts,
+          miss,
+          fp,
+          cost: valid
+            ? Math.round(((alerts * m * w) / 60 + miss * l + fp * e) * 100) /
+              100
+            : 0,
+        };
+      });
+      const max = Math.max(...metrics.map((x) => x.cost)),
+        min = Math.min(...metrics.map((x) => x.cost));
+      const header = text("div", "");
+      header.className = "row";
+      header.append(
+        ...["方案", "提醒", "漏报", "误报", "估算总成本（元）"].map((s) =>
+          text("span", s),
+        ),
+      );
+      $("table").replaceChildren(header);
+      for (const x of metrics) {
+        const b = text("button", "");
+        b.className = "row";
+        b.setAttribute("aria-pressed", String(selected === x.key));
+        b.dataset.key = x.key;
+        b.append(
+          ...[names[x.key], x.alerts, x.miss, x.fp].map((s) => text("span", s)),
+        );
+        const bar = text("div", ""),
+          rail = text("div", ""),
+          fill = text("i", "");
+        bar.className = "bar";
+        rail.className = "rail";
+        fill.style.width = (max ? (100 * x.cost) / max : 0) + "%";
+        rail.append(fill);
+        bar.append(rail, text("b", valid ? "¥" + x.cost.toFixed(2) : "—"));
+        b.append(bar);
+        b.onclick = () => {
+          selected = x.key;
+          for (const sibling of $("table").querySelectorAll("button"))
+            sibling.setAttribute("aria-pressed", String(sibling === b));
+          review();
+        };
+        $("table").append(b);
+      }
+      $("message").textContent = valid
+        ? "在这组假设下，最低估算为 ¥" +
+          min.toFixed(2) +
+          " · " +
+          metrics
+            .filter((x) => x.cost === min)
+            .map((x) => names[x.key])
+            .join("、")
+        : "请填写 0 至 1,000,000 之间的数值。";
+      review();
+    }
+    function review() {
+      const list = $("cases");
+      list.replaceChildren();
+      const type = $("filter").selectedIndex;
+      for (const row of datasets[+$("dataset").value]) {
+        const flag = row.flags[selected];
+        if (
+          flag === (row.label === "contradiction") ||
+          (type === 1 && flag) ||
+          (type === 2 && !flag) ||
+          (type === 3 && (!flag || row.kind !== "范围改变"))
+        )
+          continue;
+        const article = text("article", ""),
+          copy = text("div", row.claim);
+        copy.append(text("small", "原文　" + row.premise + "　·　" + row.kind));
+        article.append(
+          text("span", row.domain + " / " + (flag ? "误报" : "漏报")),
+          copy,
+        );
+        list.append(article);
+      }
+      $("title").textContent =
+        names[selected] + " · " + list.children.length + " 条";
+      if (!list.children.length)
+        list.append(text("p", "此筛选条件下没有错题。"));
+    }
+    for (const x of inputs) {
+      x.min = 0;
+      x.max = 1000000;
+      x.step = "any";
+      x.oninput = render;
+    }
+    $("prices").onsubmit = (e) => e.preventDefault();
+    $("dataset").onchange = () => {
+      selected = $("dataset").value === "0" ? "tuned" : "bound";
+      $("filter").selectedIndex = 0;
+      render();
+    };
+    $("filter").onchange = review;
+    $("reset").onclick = () => {
+      $("prices").reset();
+      render();
+    };
+    render();
+  </script>
+</html>

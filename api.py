@@ -1454,3 +1454,7 @@ app.include_router(router)
 if os.getenv("PREVIEW_LABS"):
     import preview_project
     app.include_router(preview_project.router)
+
+    @app.get("/review-cost", response_class=HTMLResponse)
+    def public_review_cost():
+        return (s.ROOT / "public-demo/review-cost.html").read_text()

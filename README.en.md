@@ -4,6 +4,12 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V22 · What does a missed conflict cost?
+
+[Download the offline comparison](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/public-demo/review-cost.html) · [Preview](experiments/preview22/cost.png) · [Predictions](experiments/preview22/comparison.json)
+
+On 60 new synthetic pairs, fine-tuning the last two BGE layers reduced false alarms from 20 to 11 versus head-only training. The original baseline had five. A separate 40-pair quantity check caught five more conflicts with an explicit bounds rule. All candidates remain offline. Cost assumptions are editable.
+
 ## V21 · Why the candidate stayed offline
 
 A small logistic classifier flagged four previously missed conflicts, but false alarms rose from one to three on 24 synthetic pairs. One additional simulated employee correction changed the weights without improving the outcome. The project blocked rollout. [Review costs and release decision](experiments/preview21/monitor.png) · [Reproducible comparison](experiments/preview21/candidate.json)
