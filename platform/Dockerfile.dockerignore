@@ -1,6 +1,7 @@
 **
 !business/
 !business/scenarios.json
+!business/documents.json
 !business/regression.json
 !platform/web/impact.mjs
 !platform/web/return.mjs

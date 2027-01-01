@@ -19,7 +19,7 @@
     <resources>
       <resource><directory>src/main/resources</directory></resource>
       <resource><directory>../web/dist</directory><targetPath>static</targetPath></resource>
-      <resource><directory>../../business</directory><includes><include>scenarios.json</include></includes></resource>
+      <resource><directory>../../business</directory><includes><include>scenarios.json</include><include>documents.json</include></includes></resource>
     </resources>
     <plugins><plugin>
     <groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>

@@ -7,7 +7,7 @@ import Tools from "./Tools.vue"
 import Resources from "./Resources.vue"
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 const improvementPanel=ref(null)
-const scenes=ref({}), jobs=ref([]), current=ref(null), error=ref(''), busy=ref(false)
+const monthlyScenes=ref({}), scenes=ref({}), jobs=ref([]), current=ref(null), error=ref(''), busy=ref(false)
 const source=ref('sample'), scene=ref('operations'), note=ref('')
 const period=ref(new Date(Date.now()+28800000).toISOString().slice(0,7))
 const state={queued:'排队中',running:'核对中',ready:'待复核',approved:'已确认',returned:'已退回',failed:'生成失败'}
@@ -23,7 +23,7 @@ const canSubmit=computed(()=>['demo','submitter'].includes(me.value?.role))
 const canReview=computed(()=>me.value?.role==='demo'||(me.value?.role==='reviewer'&&current.value?.creator!==me.value.member))
 function logout(){
   clearTimeout(timer); generation++; pending=null; token=''
-  me.value=null; jobs.value=[]; current.value=null; audit.value=[]; scenes.value={}
+  me.value=null; jobs.value=[]; current.value=null; audit.value=[]; scenes.value={}; monthlyScenes.value={}
   note.value=''; credential.value=''; error.value=''; source.value='sample';scene.value='operations'
 }
 function login(){
@@ -36,6 +36,8 @@ function login(){
 }
 async function load(){
   scenes.value=await api('/scenes')
+  monthlyScenes.value=await api('/monthly-scenes')
+  if(!monthlyScenes.value[scene.value])scene.value=Object.keys(monthlyScenes.value)[0]||''
   if(me.value.role==='admin')audit.value=await api('/audit')
   await show(current.value?.id)
 }
@@ -126,10 +128,10 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
     </details>
   </section>
   <form v-if="canSubmit" @submit.prevent="generate">
-    <label>业务范围<select v-model="scene"><option v-for="(name,key) in scenes" :key="key" :value="key">{{name}}</option></select></label>
+    <label>业务范围<select v-model="scene"><option v-for="(name,key) in monthlyScenes" :key="key" :value="key">{{name}}</option></select></label>
     <label>报告月份<input v-model="period" type="month" min="2000-01" max="2099-12" required></label>
     <label>数据来源<select v-model="source"><option v-for="(name,key) in sources" :key="key" :value="key">{{name}}</option></select></label>
-    <button class="primary" :disabled="busy||!scenes[scene]">生成月报</button>
+    <button class="primary" :disabled="busy||!monthlyScenes[scene]">生成月报</button>
   </form>
   <p v-if="source==='library'">仅使用当前空间的资料。请先在<a :href="library.href" target="_blank" rel="noopener">原工作台</a>发布相应月份的模拟文件。</p>
   <div class="layout">

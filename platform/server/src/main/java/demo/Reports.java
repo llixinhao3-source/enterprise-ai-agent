@@ -157,6 +157,8 @@ public class Reports {
     private final ObjectMapper mapper;
     private final Map<String, String> scenes = new LinkedHashMap<>();
 
+    private final Map<String, String> monthlyScenes = new LinkedHashMap<>();
+
     public Reports(JdbcTemplate db, ObjectMapper mapper, HttpServletRequest request) throws IOException {
         this.request=request;
         this.db = db;
@@ -164,6 +166,12 @@ public class Reports {
         try (var stream = new ClassPathResource("scenarios.json").getInputStream()) {
             mapper.readTree(stream).properties().forEach(entry ->
                 scenes.put(entry.getKey(), entry.getValue().get("title").asString()));
+        }
+        try (var stream = new ClassPathResource("documents.json").getInputStream()) {
+            var rules = mapper.readTree(stream);
+            scenes.forEach((key, title) -> {
+                if (rules.has(key)) monthlyScenes.put(key, title);
+            });
         }
     }
 
@@ -173,6 +181,9 @@ public class Reports {
 
     record Submission(UUID id, String scene, String period, String source) {}
     record Review(String decision, String note) {}
+
+    @GetMapping("/monthly-scenes")
+    Map<String, String> monthlyScenes() { return monthlyScenes; }
 
     @GetMapping("/scenes")
     Map<String, String> scenes() { return scenes; }
@@ -202,7 +213,7 @@ public class Reports {
     @ResponseStatus(HttpStatus.ACCEPTED)
     Map<String, Object> submit(@RequestBody Submission body) {
         actor().require("submitter");
-        if (body.id == null || !scenes.containsKey(body.scene)
+        if (body.id == null || !monthlyScenes.containsKey(body.scene)
                 || !("sample".equals(body.source) || "library".equals(body.source))
                 || body.period == null || !body.period.matches("20[0-9]{2}-(0[1-9]|1[0-2])"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
