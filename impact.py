@@ -139,7 +139,7 @@ def report(db, period):
     if member and origin and role == "admin":
         try:
             targets = (
-                json.loads(os.getenv("VALUE_COMPARISONS", "{}"))
+                json.loads(os.getenv("VALUE_COMPARISONS") or "{}")
                 .get(origin, {})
                 .get(member, [])
             )
