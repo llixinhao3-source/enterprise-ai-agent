@@ -797,10 +797,11 @@
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (!res.ok)
-        throw Error(
-          typeof data.detail === "string" ? data.detail : "请检查输入",
-        );
+      if (!res.ok) {
+        const error=Error(typeof data.detail==="string"?data.detail:"请检查输入");
+        if(data.detail?.kind==="confirm_purpose")error.purpose=data.detail;
+        throw error;
+      }
       return data;
     }
     async function run(fn) {

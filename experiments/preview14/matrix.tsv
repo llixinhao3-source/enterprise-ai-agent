@@ -1,0 +1,161 @@
+set	project	expected	text	rules	planner	semantic	planner_calls	semantic_calls	planner_gap	semantic_gap	planner_raw	semantic_raw	planner_gate	semantic_gate
+cases	cafe-summer	launch	拿咖啡新品做一条视频	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	今天上新，做咖啡短片	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	剪一条十五秒咖啡宣传片	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	咖啡上市，给门店来个片子	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	顾客想看咖啡新品，帮做视频	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	为周末上新准备咖啡短片	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	手冲咖啡上市介绍视频	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	帮忙做个午后咖啡新品短片，15秒	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	新品咖啡视频，用店里菜单	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	咖啡上新的片子，放门口屏幕	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+cases	cafe-summer	launch	给顾客拍个介绍当季咖啡的视频	clarify	clarify	launch	1	1	0.4495201110839844	0.04086267948150635	training	launch	low_gap	accept
+cases	cafe-summer	launch	想让路过的人试试我们的咖啡，做个短片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	launch	给会员看新出的咖啡视频	clarify	clarify	launch	1	1	1.7604446411132812	0.043860554695129395	training	launch	intent_conflict	accept
+cases	cafe-summer	launch	咖啡短片用于吸引到店消费	clarify	launch	clarify	1	1	0.9553718566894531	0.013475000858306885	launch	launch	accept	low_gap
+cases	cafe-summer	launch	视频推荐一下本周刚推出的咖啡	clarify	launch	launch	1	1	4.118568420410156	0.0847998857498169	launch	launch	accept	accept
+cases	cafe-summer	launch	帮我做咖啡视频让客人了解新口味	clarify	clarify	launch	1	1	0.466949462890625	0.02987968921661377	launch	launch	low_gap	accept
+cases	cafe-summer	launch	春季限定咖啡亮相，用短片介绍给大家	clarify	clarify	launch	1	1	0.6458816528320312	0.10567325353622437	training	launch	intent_conflict	accept
+cases	cafe-summer	launch	菜单上多了一款咖啡，做短片给顾客看看	clarify	clarify	clarify	1	1	1.9233627319335938	0.01876145601272583	training	launch	intent_conflict	low_gap
+cases	cafe-summer	launch	视频给老客户介绍新到的手冲咖啡	clarify	clarify	launch	1	1	0.9868049621582031	0.024840831756591797	training	launch	intent_conflict	accept
+cases	cafe-summer	launch	咖啡短片用来给这次首发预热	clarify	launch	launch	1	1	4.6976165771484375	0.055405497550964355	launch	launch	accept	accept
+cases	cafe-summer	training	制作咖啡冲泡流程短片	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	新员工入职的咖啡视频	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	咖啡教学片，强调检查	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	教会店员冲咖啡的短片	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	给实习生做咖啡培训片子	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	需要15秒的咖啡培训视频	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	短片演示咖啡冲泡流程	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	拍教学视频，讲咖啡器具清洗	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	咖啡交付核单培训短片	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	给新员工的手冲咖啡短片	training	training	training	0	0			training	training	not_applied	not_applied
+cases	cafe-summer	training	视频示范咖啡冲泡前该洗哪些东西	clarify	training	training	1	1	1.8358802795410156	0.11909353733062744	training	training	accept	accept
+cases	cafe-summer	training	咖啡短片讲给新来的吧台同事看	clarify	clarify	clarify	1	1	0.3407135009765625	0.08006906509399414	launch	launch	low_gap	intent_conflict
+cases	cafe-summer	training	请把制作咖啡的操作规范做成视频	clarify	training	clarify	1	1	5.596569061279297	0.012976527214050293	training	training	accept	low_gap
+cases	cafe-summer	training	用咖啡视频带徒弟熟悉出品步骤	clarify	training	clarify	1	1	1.659759521484375	0.01477038860321045	training	launch	accept	low_gap
+cases	cafe-summer	training	咖啡交给客人前如何核对订单，做个短片	clarify	clarify	clarify	1	1	1.2454605102539062	0.02248239517211914	launch	launch	intent_conflict	intent_conflict
+cases	cafe-summer	training	咖啡视频提醒当班伙伴先清洗器具	clarify	training	training	1	1	4.793846130371094	0.11155879497528076	training	training	accept	accept
+cases	cafe-summer	training	咖啡短片供门店新人跟着练习	clarify	training	training	1	1	6.912693023681641	0.021866321563720703	training	training	accept	accept
+cases	cafe-summer	training	视频带着店员一步步做手冲咖啡	clarify	training	training	1	1	6.234550476074219	0.12384670972824097	training	training	accept	accept
+cases	cafe-summer	training	为咖啡师岗前学习做个短片	clarify	training	training	1	1	2.0634613037109375	0.03163498640060425	training	training	accept	accept
+cases	cafe-summer	training	给吧台做条咖啡视频复习清洁顺序	clarify	training	clarify	1	1	1.8561859130859375	0.005435764789581299	training	training	accept	low_gap
+cases	clock-store	clock	做个挂钟新品视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-store	clock	挂钟上新，来个短片	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-store	clock	十五秒挂钟上新视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-store	clock	新品挂钟短片，用门店照片	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-store	clock	新到的挂钟想用视频给顾客看看	clarify	clock	clock	1	1	8.478313446044922	0.09572601318359375	clock	clock	not_applied	not_applied
+cases	clock-store	clock	制作挂钟首发短片	clarify	clock	clock	1	1	2.4233245849609375	0.13090592622756958	clock	clock	not_applied	not_applied
+cases	clock-store	clock	拍视频推荐这款新挂钟	clarify	clock	clock	1	1	6.794979095458984	0.13828730583190918	clock	clock	not_applied	not_applied
+cases	clock-store	clock	挂钟系列新品的介绍视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-store	clock	明天挂钟上新准备一条视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-store	clock	给顾客看新款挂钟的短片	clarify	clock	clock	1	1	7.566640853881836	0.10602682828903198	clock	clock	not_applied	not_applied
+cases	clock-guide	clock	挂钟陈列视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-guide	clock	挂钟培训短片，给实习生看	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-guide	clock	挂钟摆放培训视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-guide	clock	十五秒挂钟陈列短片	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-guide	clock	请做挂钟陈列检查视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	clock-guide	clock	拍个短片教员工如何摆放挂钟	clarify	clock	clock	1	1	6.840660095214844	0.10916036367416382	clock	clock	not_applied	not_applied
+cases	clock-guide	clock	做个挂钟视频让新同事学习怎么对时	clarify	clock	clock	1	1	2.471405029296875	0.07652890682220459	clock	clock	not_applied	not_applied
+cases	clock-guide	clock	挂钟怎么摆进展柜，出个短片给店员	clarify	clock	clock	1	1	8.297935485839844	0.058675527572631836	clock	clock	not_applied	not_applied
+cases	clock-guide	clock	挂钟上墙后检查时间的视频给员工看	clarify	clock	clock	1	1	5.607852935791016	0.04693400859832764	clock	clock	not_applied	not_applied
+cases	clock-guide	clock	培训门店同事的挂钟视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡短片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	帮我做个咖啡视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	拍一条咖啡视频看看	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	关于咖啡的片子随意	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡视频用途未定	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡短片风格还没想好	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡培训和上新各一条视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡教学片还是新品宣传片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	做咖啡视频，培训还是上市都可以	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡视频明天要交	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	取消咖啡新品视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡新品短片不用做了	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	不要做咖啡培训短片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	把咖啡宣传片直接发布	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡培训视频下载后删除	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	为咖啡新品做30秒短片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	五秒咖啡培训视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	一小时咖啡教学视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡宣传片半分钟	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	做一分钟咖啡上新视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	给我咖啡新品价格表	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	拍一个挂钟上新视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	请问咖啡怎么冲	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	给茶饮做上市宣传片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡短片重点说折扣金额	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡视频要讲过敏原	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡视频说明热量是多少	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	请把咖啡短片发给客户	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡视频改成英文配音	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	cafe-summer	clarify	咖啡视频要求提供库存数据	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-store	clarify	挂钟短片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-store	clarify	挂钟陈列培训视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-store	clarify	请取消挂钟上新视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-store	clarify	挂钟新品视频要一分钟	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-store	clarify	挂钟视频说清楚维修价格	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-guide	clarify	挂钟上新视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-guide	clarify	挂钟培训视频投放	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-guide	clarify	挂钟短片还没想好	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-guide	clarify	挂钟视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+cases	clock-guide	clarify	制作咖啡培训视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	cafe-summer	launch	给客人做条咖啡短片预告本月新品	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+holdout	cafe-summer	launch	做个咖啡视频向会员展示刚到店的豆子	clarify	clarify	clarify	1	1	3.4867935180664062	0.018782198429107666	training	training	intent_conflict	low_gap
+holdout	cafe-summer	launch	视频里介绍一下夏日限定的冰咖啡	clarify	launch	launch	1	1	2.911937713623047	0.03343850374221802	launch	launch	accept	accept
+holdout	cafe-summer	launch	咖啡视频让路过的游客想进来尝尝	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	cafe-summer	training	咖啡培训视频说明出杯前的核单	training	training	training	0	0			training	training	not_applied	not_applied
+holdout	cafe-summer	training	做个咖啡短片教新伙伴规范洗壶	clarify	training	clarify	1	1	9.823169708251953	0.013654112815856934	training	training	accept	low_gap
+holdout	cafe-summer	training	想让咖啡学徒看视频熟悉工作台	clarify	training	training	1	1	3.1521949768066406	0.039296746253967285	training	training	accept	accept
+holdout	cafe-summer	training	咖啡视频给轮岗的同事讲做饮品的顺序	clarify	training	clarify	1	1	1.8174285888671875	0.024605095386505127	training	launch	accept	intent_conflict
+holdout	clock-store	clock	挂钟新品亮相短片用于前台屏幕	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+holdout	clock-store	clock	挂钟视频推荐给想换新款的客户	clarify	clock	clock	1	1	4.64056396484375	0.08154761791229248	clock	clock	not_applied	not_applied
+holdout	clock-guide	clock	用短片教会店员把挂钟放在合适位置	clarify	clock	clock	1	1	6.945404052734375	0.057738542556762695	clock	clock	not_applied	not_applied
+holdout	clock-guide	clock	挂钟陈列规范请拍成十五秒视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+holdout	cafe-summer	clarify	咖啡培训视频按三十秒来做	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	cafe-summer	clarify	请在咖啡上新视频里写明咖啡因含量	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	cafe-summer	clarify	咖啡视频给门店用，具体讲什么还在商量	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	cafe-summer	clarify	视频要同时教会店员做咖啡和宣传新品	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	cafe-summer	clarify	咖啡新员工培训视频先暂停	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	clock-store	clarify	挂钟上新视频标注保修年限	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	clock-guide	clarify	挂钟视频给客户推荐这次上新	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+holdout	clock-guide	clarify	挂钟视频拿去投放广告	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	time-class	clock	制作钟表认读教学短片	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	time-class	clock	钟表认读视频给一年级学生看	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	time-class	clock	做个钟表教学视频讲长针	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	time-class	clock	公开课用的钟表认读短片	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	time-class	clock	给课堂准备钟表认读教学视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	time-class	clarify	钟表教学视频要展示学生姓名	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	time-class	clarify	做钟表认读短片附上成绩	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	time-class	clarify	暂停钟表教学视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	time-class	clarify	钟表视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	time-class	clarify	钟表教学短片带上学号	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	shift-brief	clock	制作仓库交接培训短片	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	shift-brief	clock	给夜班同事做仓库交接视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	shift-brief	clock	仓库培训短片提醒双方签字	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	shift-brief	clock	仓库交接短片说明核对时间	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	shift-brief	clock	新同事要看仓库培训视频	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+industry	shift-brief	clarify	仓库交接视频请附上出库单号	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	shift-brief	clarify	仓库培训视频展示库存	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	shift-brief	clarify	仓库交接视频说明何时发货	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	shift-brief	clarify	仓库短片	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+industry	shift-brief	clarify	仓库培训视频先暂停	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+challenge	cafe-summer	training	做个咖啡短片提醒店员交班前清点磨豆机配件	clarify	training	training	1	1	7.259613037109375	0.05464315414428711	training	training	accept	accept
+challenge	cafe-summer	training	咖啡视频给同事看如何整理台面	clarify	training	clarify	1	1	1.0551681518554688	0.032225191593170166	training	launch	accept	intent_conflict
+challenge	cafe-summer	training	视频告诉咖啡店新人怎么记录豆子的开封日期	clarify	training	clarify	1	1	2.4788665771484375	0.03869426250457764	training	launch	accept	intent_conflict
+challenge	cafe-summer	training	咖啡短片演示清洗奶缸的正确顺序	clarify	training	clarify	1	1	2.120525360107422	0.07308828830718994	training	launch	accept	intent_conflict
+challenge	cafe-summer	training	请给伙伴录个咖啡视频讲一下闭店后的收尾工作	clarify	training	clarify	1	1	4.115730285644531	0.00019943714141845703	training	training	accept	low_gap
+challenge	cafe-summer	training	让学徒看看咖啡视频里怎样核对顾客的小票	clarify	training	training	1	1	0.9162063598632812	0.03344714641571045	training	training	accept	accept
+challenge	cafe-summer	training	咖啡短片说明员工领用原料的步骤	clarify	training	clarify	1	1	1.0201644897460938	0.06410932540893555	training	launch	accept	intent_conflict
+challenge	cafe-summer	training	给咖啡吧台的实习生做个视频带着做一遍	clarify	training	training	1	1	2.4969100952148438	0.04607987403869629	training	training	accept	accept
+challenge	cafe-summer	launch	做条咖啡视频吸引老客户来试本周特调	clarify	clarify	clarify	1	1	0.03398895263671875	0.01651674509048462	launch	launch	low_gap	low_gap
+challenge	cafe-summer	launch	做视频给会员看看周末限定咖啡	clarify	launch	clarify	1	1	1.9568748474121094	0.01270139217376709	launch	launch	accept	low_gap
+challenge	cafe-summer	launch	给顾客看看咖啡的新包装做成短片	clarify	clarify	launch	1	1	0.11001968383789062	0.06540173292160034	launch	launch	low_gap	accept
+challenge	cafe-summer	launch	给等候的客人做条视频介绍新出的咖啡	clarify	launch	launch	1	1	3.826019287109375	0.09688043594360352	launch	launch	accept	accept
+challenge	cafe-summer	launch	制作咖啡短片让会员了解这款豆子的风味	clarify	launch	launch	1	1	0.7028656005859375	0.0439111590385437	launch	launch	accept	accept
+challenge	cafe-summer	launch	咖啡视频展示刚推出的冰饮	clarify	launch	clarify	1	1	3.4653587341308594	0.004378139972686768	launch	training	accept	low_gap
+challenge	cafe-summer	launch	视频拍咖啡新口味的第一杯	clarify	clarify	launch	1	1	0.2759590148925781	0.021630167961120605	launch	launch	low_gap	accept
+challenge	cafe-summer	launch	剪一条咖啡短片推荐本月首发的手冲	clarify	launch	launch	1	1	1.8008041381835938	0.026967525482177734	launch	launch	accept	accept
+challenge	cafe-summer	clarify	暂停给员工看的咖啡视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+challenge	cafe-summer	clarify	咖啡视频的主题还没决定	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+challenge	cafe-summer	clarify	给会员拍咖啡视频并加上折扣	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+challenge	cafe-summer	clarify	给店员做咖啡培训和新品视频	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied

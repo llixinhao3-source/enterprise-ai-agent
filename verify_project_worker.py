@@ -76,6 +76,12 @@ def check():
                 dept,
             )
             assert call(project, "lead", "catalog/versions", dept=dept)["revision"] == 2
+            current = call(project, "lead", "config/current", dept=dept)
+            current.pop("revision")
+            current["templates"]["clock"]["title"] = "简明指引"
+            trial = call(project, "lead", "config/test", current, dept)
+            updated = call(project, "lead", "config/publish/" + trial["id"], {}, dept)
+            assert updated["revision"] == 1
             jobs.append((project, dept, key))
         assert client.llen("preview:v7:ready") == 2
         # Restart before pickup. Consume one wake-up and deliberately lose the other.
@@ -93,6 +99,9 @@ def check():
                     time.sleep(0.5)
                 assert task["status"] == "done", task["status"]
                 assert task["receipt"]["attempt"] == 1
+                trace = call(project, "lead", "catalog/traces/" + key, dept=dept)
+                assert trace["edition"] == 0 and trace["state"] == "done"
+                assert trace["receipt"]["sha256"] == task["receipt"]["sha256"]
                 assert task["decision"]["reviewer"] == "amy"
                 call(
                     project,

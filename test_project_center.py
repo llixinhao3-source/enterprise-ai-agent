@@ -764,7 +764,7 @@ class Center(unittest.TestCase):
         result = self.get("catalog/operations").json()
         self.assertEqual(len(result["projects"]), 2)
         self.assertEqual(result["cap"], 200)
-        self.assertEqual(result["benchmark"]["overall"]["total"], 140)
+        self.assertEqual(result["benchmark"]["overall"]["total"], 160)
         self.login("lead", "clock-guide", 1)
         self.assertEqual(len(self.get("catalog/operations").json()["projects"]), 3)
         import project_controls, project_store
@@ -780,3 +780,179 @@ class Center(unittest.TestCase):
             meter = project_controls.monthly_usage(db, config)
             self.assertEqual(meter["units_per_delivery"], 4)
             self.assertTrue(meter["warning"])
+
+    def test_template_history_and_trace(self):
+        key = self.plan()["id"]
+        self.post(key + "/queue")
+        self.assertEqual(self.get("catalog/traces").status_code, 403)
+        self.login("lead")
+        old = self.get("config/history").json()["current"]
+        old.pop("revision")
+        old["templates"]["clock"]["title"] = "时钟陈列"
+        test = self.post("config/test", **old)
+        self.assertEqual(test.status_code, 200, test.text)
+        self.assertEqual(self.get("config/history").json()["current"]["revision"], 0)
+        url = "config/publish/" + test.json()["id"]
+        self.assertEqual(self.post(url).json()["revision"], 1)
+        self.assertEqual(self.post(url).status_code, 409)
+        self.assertEqual(self.post("config/test", **old).status_code, 409)
+        history = self.get("config/history").json()
+        self.assertEqual(history["items"][-1]["revision"], 0)
+        self.login("amy")
+        self.assertEqual(self.get("reviews/open").json()[0]["id"], key)
+        self.assertEqual(self.vote(key).status_code, 200)
+        self.login("lead")
+        trial = self.post(
+            "config/test",
+            expected=history["current"]["expected"],
+            templates=history["items"][-1]["templates"],
+        ).json()
+        self.assertEqual(
+            self.post("config/publish/" + trial["id"]).json()["revision"], 2
+        )
+        self.assertTrue(p.once())
+        trace = self.get("catalog/traces/" + key).json()
+        self.assertEqual(trace["edition"], 0)
+        self.assertEqual(trace["state"], "done")
+        self.assertNotIn("已经核对", json.dumps(trace, ensure_ascii=False))
+        events = [e["event"] for e in trace["events"]]
+        self.assertEqual(events[0], "received")
+        self.assertEqual(events.count("delivered"), 1)
+        self.assertLess(events.index("approved"), events.index("render:start"))
+        self.login("lead", "cafe-summer")
+        self.assertEqual(self.get("catalog/traces/" + key).status_code, 404)
+        self.login()
+        self.assertEqual(self.get(key + "/file/video").status_code, 200)
+        self.login("lead")
+        self.post("assets/" + self.get("assets/list").json()["photo"] + "/revoke")
+        self.assertEqual(self.get("catalog/traces/" + key).status_code, 403)
+        self.assertEqual(self.get("config/history").status_code, 403)
+
+    def test_uncertain_retry(self):
+        self.login(project="cafe-summer")
+        text = "咖啡短片讲给新来的吧台同事看"
+        for i, (gap, choice, reason) in enumerate(
+            [
+                (0.08, "launch", "intent_conflict"),
+                (0.001, "training", "low_gap"),
+                (None, "training", "missing_gap"),
+            ]
+        ):
+
+            def simulate(alias, prompt, choices, rows):
+                rows.append(
+                    dict(
+                        model="bge-small-zh-v1.5",
+                        alias=alias,
+                        input=8,
+                        output=1,
+                        decision_gap=gap,
+                    )
+                )
+                return choice
+
+            with (
+                patch.dict(os.environ, PREVIEW_MODEL="semantic"),
+                patch("model_gateway.generate", side_effect=simulate),
+                patch.object(p, "dispatch") as tools,
+            ):
+                r = self.post("plan", text=text, token=f"gate-000{i}")
+                self.assertEqual(r.status_code, 422, r.text)
+                key = r.json()["detail"]["request_id"]
+                tools.assert_not_called()
+            self.login("lead", "cafe-summer")
+            trace = self.get("catalog/traces/" + key).json()
+            self.assertEqual(trace["usage"][0]["gate"]["result"], reason)
+            self.assertNotIn(text, json.dumps(trace, ensure_ascii=False))
+            self.login(project="cafe-summer")
+        with patch("model_gateway.generate") as model:
+            job = self.post(
+                "plan", text=text + "，用途为培训", token="retry-001", retry_of=key
+            ).json()
+            self.assertEqual(job["plan"]["routing"]["template"], "training")
+            model.assert_not_called()
+        self.login("lead", "cafe-summer")
+        self.assertEqual(self.get("catalog/traces/" + job["id"]).json()["parent"], key)
+        self.login()
+        self.assertEqual(
+            self.post(
+                "plan", text="挂钟上新短片", token="other-001", retry_of=key
+            ).status_code,
+            409,
+        )
+
+    def test_matrix_replay(self):
+        import csv, preview_planner
+
+        cfg = json.loads(Path("business/preview_project.json").read_text())
+        with open("experiments/preview14/matrix.tsv") as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual(len(rows), 160)
+        for r in rows:
+            if r["project"] != "cafe-summer":
+                continue
+            for k, name in [
+                ("planner", "Qwen2.5-0.5B-Instruct"),
+                ("semantic", "bge-small-zh-v1.5"),
+            ]:
+                if not r[k + "_gap"]:
+                    continue
+                item = dict(model=name, decision_gap=float(r[k + "_gap"]))
+                picked = r[k + "_raw"]
+                ask = preview_planner.confidence(cfg, r["text"], picked, [item])
+                self.assertEqual("clarify" if ask else picked, r[k])
+                self.assertEqual(item["gate"]["result"], r[k + "_gate"])
+
+    def test_restore_evaluated_templates(self):
+        self.login("lead", "cafe-summer")
+        base = self.get("config/current").json()
+        templates = json.loads(json.dumps(base["templates"]))
+        templates["launch"]["points"] += 1
+
+        def publish(expected, items):
+            key = self.post("config/test", expected=expected, templates=items).json()[
+                "id"
+            ]
+            return self.post("config/publish/" + key).json()
+
+        changed = publish(base["expected"], templates)
+
+        def infer(alias, prompt, choices, usage):
+            usage.append(
+                dict(
+                    alias=alias,
+                    model="bge-small-zh-v1.5",
+                    input=10,
+                    output=0,
+                    decision_gap=0.08,
+                )
+            )
+            return "launch"
+
+        text = "给会员拍咖啡新口味短片"
+        with (
+            patch.dict(os.environ, PREVIEW_MODEL="auto"),
+            patch.object(p, "enabled_models", return_value=["semantic"]),
+            patch(
+                "model_gateway.routes",
+                return_value={"semantic": [dict(model="bge-small-zh-v1.5")]},
+            ),
+            patch("model_gateway.generate", side_effect=infer) as model,
+        ):
+            self.login(project="cafe-summer")
+            self.assertEqual(
+                self.post("plan", text=text, token="changed-001").status_code, 409
+            )
+            model.assert_not_called()
+            self.login("lead", "cafe-summer")
+            self.assertEqual(
+                publish(changed["expected"], base["templates"])["revision"], 2
+            )
+            self.login(project="cafe-summer")
+            response = self.post("plan", text=text, token="restored-001")
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json()["plan"]["template_revision"], 2)
+            self.login("lead", "cafe-summer")
+            trace = self.get("catalog/traces/" + response.json()["id"]).json()
+            self.assertEqual(trace["credit"]["units"], 1)
+            self.assertEqual(trace["usage"][0]["gate"]["result"], "accept")

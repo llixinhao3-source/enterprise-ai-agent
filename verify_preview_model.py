@@ -91,6 +91,9 @@ def main(folder, serve=False, encoder=False, second=None):
                 json.dumps(
                     dict(
                         response=json.dumps(dict(decision=allowed[best])),
+                        decision_gap=sorted(rank)[-1] - sorted(rank)[-2]
+                        if len(rank) > 1
+                        else None,
                         prompt_eval_count=count,
                         eval_count=0,
                     )

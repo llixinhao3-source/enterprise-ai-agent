@@ -1,0 +1,155 @@
+{
+  "id": "e1f6b82296474879b8c218fa3d512cd4",
+  "at": 1798798094.9752939,
+  "owner": "sam",
+  "flow": 1,
+  "edition": 0,
+  "parent": "",
+  "state": "done",
+  "title": "钟表认读教学",
+  "template": "clock",
+  "via": "rules",
+  "selection": null,
+  "review": true,
+  "branch": "review",
+  "references": [
+    {
+      "id": "manual",
+      "digest": "d0555204e06b46b21b5745fd858370e9492f9bdc7456219604d7a74e6e8c98a5"
+    }
+  ],
+  "inspection": "no_alert",
+  "checks": [
+    "exclude",
+    "evidence",
+    "review"
+  ],
+  "receipt": {
+    "attempt": 1,
+    "sha256": "06434ed0c64b6dd70492d0a6736c5f72c59f5823e89140fc1cefc319124ba13a",
+    "render_ms": 2368,
+    "points": 2
+  },
+  "events": [
+    {
+      "event": "received",
+      "actor": "sam",
+      "at": 1798798094.976023,
+      "offset_ms": 1
+    },
+    {
+      "event": "routing",
+      "actor": "sam",
+      "at": 1798798094.9806259,
+      "offset_ms": 5
+    },
+    {
+      "event": "plan:rules",
+      "actor": "sam",
+      "at": 1798798094.983128,
+      "offset_ms": 8
+    },
+    {
+      "event": "search:start",
+      "actor": "sam",
+      "at": 1798798095.220613,
+      "offset_ms": 245
+    },
+    {
+      "event": "search:ok",
+      "actor": "sam",
+      "at": 1798798096.6076381,
+      "offset_ms": 1632
+    },
+    {
+      "event": "inspect:start",
+      "actor": "sam",
+      "at": 1798798096.612062,
+      "offset_ms": 1637
+    },
+    {
+      "event": "inspect:ok",
+      "actor": "sam",
+      "at": 1798798097.512633,
+      "offset_ms": 2537
+    },
+    {
+      "event": "pending",
+      "actor": "sam",
+      "at": 1798798097.520062,
+      "offset_ms": 2545
+    },
+    {
+      "event": "submitted",
+      "actor": "sam",
+      "at": 1798798097.9682188,
+      "offset_ms": 2993
+    },
+    {
+      "event": "approved",
+      "actor": "amy",
+      "at": 1798798099.8287349,
+      "offset_ms": 4853
+    },
+    {
+      "event": "scheduled",
+      "actor": "amy",
+      "at": 1798798099.829221,
+      "offset_ms": 4854
+    },
+    {
+      "event": "running",
+      "actor": "sam",
+      "at": 1798798099.948124,
+      "offset_ms": 4973
+    },
+    {
+      "event": "render:start",
+      "actor": "sam",
+      "at": 1798798099.951145,
+      "offset_ms": 4976
+    },
+    {
+      "event": "render:ok",
+      "actor": "sam",
+      "at": 1798798101.281367,
+      "offset_ms": 6306
+    },
+    {
+      "event": "delivered",
+      "actor": "sam",
+      "at": 1798798102.31762,
+      "offset_ms": 7342
+    },
+    {
+      "event": "draft:cover",
+      "actor": "sam",
+      "at": 1798798103.503304,
+      "offset_ms": 8528
+    },
+    {
+      "event": "draft_ready:cover",
+      "actor": "sam",
+      "at": 1798798103.559841,
+      "offset_ms": 8585
+    },
+    {
+      "event": "draft:motion",
+      "actor": "sam",
+      "at": 1798798103.617682,
+      "offset_ms": 8642
+    },
+    {
+      "event": "draft_ready:motion",
+      "actor": "sam",
+      "at": 1798798111.684132,
+      "offset_ms": 16709
+    },
+    {
+      "event": "feedback:video",
+      "actor": "sam",
+      "at": 1798798112.169131,
+      "offset_ms": 17194
+    }
+  ]
+}

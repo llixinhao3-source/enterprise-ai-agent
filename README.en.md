@@ -4,9 +4,15 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## Follow one request across template releases
+
+An employee can [clarify the audience](experiments/preview14/clarify.png) before retrieval. A project administrator can [test a template](experiments/preview14/template.png), publish a new revision and restore an earlier configuration. Confirmed work keeps its original script and approval requirements under unchanged source permissions. The [trace export](experiments/preview14/trace.json) omits employee prompts and review notes but includes account identifiers.
+
+On [160 examples](experiments/preview14/matrix.tsv), the clarification policy reduced observed wrong assignments from 8 to 0 with Qwen and from 10 to 0 with BGE. First-pass correct decisions also dropped from 150 to 146 and from 148 to 140 respectively. These results include development data. Follow-up completion was not measured.
+
 ## Publish while work is in progress
 
-An administrator can save and [dry-run an assistant](experiments/preview13/trial.png) before publishing. Restoring the project's previous assistant list creates a new revision. Confirmed jobs keep their original review requirements. Access still depends on current authorization and the underlying project policy. Changes to project templates or assets can invalidate earlier work.
+An administrator can save and [dry-run an assistant](experiments/preview13/trial.png) before publishing. Restoring the project's previous assistant list creates a new revision. Confirmed jobs keep their original review requirements. Access still depends on current authorization and the underlying project policy. Changes to the underlying project files or asset authorization can invalidate earlier work.
 
 The [offline matrix](experiments/preview13/matrix.tsv) compares 140 requests across five public examples. Rules alone matched 104 labels. Adding Qwen matched 130 and adding BGE matched 133. Each combination called its model 34 times. All three paths blocked all 58 negative requests. The sample includes development cases. Rules handled every new teaching and warehouse request.
 

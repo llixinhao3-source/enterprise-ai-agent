@@ -13,14 +13,44 @@
         token = crypto.randomUUID();
         lastText = field.value;
       }
-      const task = await projectAPI("/projects/plan", {
-        text: field.value,
-        token,
-        assistant: currentAssistant.value,
-      });
-      await displayProject(task);
+      await submit();
     }),
   );
+  async function submit(retry_of = "") {
+    const text = field.value;
+    try {
+      const task = await projectAPI("/projects/plan", {
+        text,
+        token,
+        assistant: currentAssistant.value,
+        retry_of,
+      });
+      await displayProject(task);
+    } catch (error) {
+      if (!error.purpose) throw error;
+      const prompt = item("section", "");
+      prompt.id = "confirmPurpose";
+      prompt.append(
+        item("h3", "这条短片用来做什么？"),
+        item("p", "还不能确定用途。选好后再核对方案，当前没有开始制作。"),
+      );
+      for (const choice of error.purpose.choices)
+        prompt.append(
+          button(choice.title, () =>
+            run(async () => {
+              if (field.value !== text) throw Error("需求已经修改，请重新提交");
+              const revised = text + "，用途为" + choice.term;
+              if (revised.length > 240) throw Error("请缩短需求并注明用途");
+              field.value = lastText = revised;
+              token = crypto.randomUUID();
+              prompt.remove();
+              await submit(error.purpose.request_id);
+            }),
+          ),
+        );
+      box.replaceChildren(prompt);
+    }
+  }
   start.id = "projectStart";
   const jobs = button("我的短片", () =>
     run(async () => {
@@ -426,91 +456,136 @@
   }
 })();
 
-// Administrative editing stays within the existing department settings.
-(() => {
+// All project configuration is scoped to the currently selected project.
+function templatePanel(label, refresh) {
   const area = item("details", ""),
     editor = item("div", "");
   area.id = "projectConfig";
-  area.append(item("summary", "短片模板 · 用途与点数"), editor);
-  $("agentAdmin").append(area);
-  $("login").addEventListener("submit", () => {
-    area.open = false;
-    editor.replaceChildren();
-  });
+  area.append(item("summary", "短片模板 · 编辑、试跑与恢复"), editor);
   area.ontoggle = () => {
     if (area.open) run(load);
   };
   async function load() {
-    const cfg = await projectAPI("/projects/config/current");
-    const select = item("select", ""),
-      title = item("input", ""),
-      terms = item("input", ""),
-      points = item("input", ""),
-      note = item("p", ""),
-      approval = item("input", "");
-    points.type = "number";
-    points.min = 0;
-    points.max = 1000;
-    title.maxLength = 32;
-    approval.type = "checkbox";
-    approval.style.width = "auto";
-    for (const [id, t] of Object.entries(cfg.templates))
-      select.add(new Option(t.title, id));
-    function label(name, field) {
-      const l = item("label", name);
-      l.append(field);
-      return l;
-    }
-    const save = button(
-      "发布模板",
-      () =>
-        run(async () => {
-          if (!approval.checked) throw Error("请先核对发布影响");
-          const id = select.value;
-          const template = {
-            ...cfg.templates[id],
-            title: title.value.trim(),
-            terms: terms.value.split(/[、，,]/).map((s) => s.trim()),
-            points: Number(points.value),
-          };
-          if (
-            !template.title ||
-            !points.value ||
-            template.terms.some((w) => !w)
-          )
-            throw Error("请补全名称、识别词和点数");
-          const result = await projectAPI(
-            "/projects/config/current",
-            {
-              expected: cfg.expected,
-              templates: { ...cfg.templates, [id]: template },
-            },
-            "PUT",
-          );
-          await load();
-          $("alert").textContent = "短片模板已发布 · 版本 " + result.revision;
-        }),
-      true,
+    const { current, items, draft, docs } = await projectAPI(
+      "/projects/config/history",
     );
+    const versions = item("select", ""),
+      purpose = item("select", ""),
+      form = item("div", ""),
+      test = item("div", "");
+    test.id = "templateTrial";
+    test.setAttribute("aria-live", "polite");
+    for (const r of items)
+      versions.add(
+        new Option(
+          "T" +
+            r.revision +
+            (r.revision === current.revision ? " · 当前模板" : " · 历史模板"),
+          r.revision,
+        ),
+      );
+    if (draft && draft.expected === current.expected)
+      versions.add(new Option("最近试跑的草稿", "draft"));
+    let templates;
+    function chooseVersion() {
+      templates = structuredClone(
+        versions.value === "draft"
+          ? draft.templates
+          : items.find((r) => r.revision === Number(versions.value)).templates,
+      );
+      purpose.replaceChildren();
+      for (const [key, t] of Object.entries(templates))
+        purpose.add(new Option(t.title, key));
+      change();
+    }
     function change() {
-      const t = cfg.templates[select.value];
+      test.replaceChildren();
+      const t = templates[purpose.value],
+        title = item("input", ""),
+        terms = item("input", ""),
+        points = item("input", "");
+      title.maxLength = 32;
       title.value = t.title;
       terms.value = t.terms.join("、");
+      points.type = "number";
+      points.min = 0;
+      points.max = 1000;
       points.value = t.points;
-      approval.checked = false;
-      note.textContent =
-        "当前版本 " + cfg.revision + " · 引用 " + t.sources.join("、");
+      const sources = docs.filter((d) => t.sources.includes(d.id));
+      const fields = t.script.map(([id, n], i) => {
+        const field = item("select", "");
+        for (const doc of sources)
+          doc.lines.forEach((line, j) =>
+            field.add(
+              new Option(
+                doc.source + " · " + line,
+                JSON.stringify([doc.id, j]),
+              ),
+            ),
+          );
+        field.value = JSON.stringify([id, n]);
+        return field;
+      });
+      const action = button("保存并试跑模板", () =>
+        run(async () => {
+          test.replaceChildren();
+          if (!points.value || !title.value.trim())
+            throw Error("请填写用途和点数");
+          const selected = {
+            ...t,
+            title: title.value.trim(),
+            points: Number(points.value),
+            terms: terms.value.split(/[、，,]/).map((x) => x.trim()),
+            script: fields.map((c) => JSON.parse(c.value)),
+          };
+          const result = await projectAPI("/projects/config/test", {
+            expected: current.expected,
+            templates: { ...templates, [purpose.value]: selected },
+          });
+          test.append(item("strong", "引用核对通过 · 尚未发布"));
+          for (const r of result.results)
+            test.append(
+              item("p", r.title + " · " + r.points + " 点"),
+              item("small", r.lines.join(" / ")),
+            );
+          test.append(
+            item(
+              "p",
+              "发布整套模板将清除项目草稿。已确认任务保留原方案，未确认的需重提。自动选模需要重新评测。",
+            ),
+            button(
+              "发布为 T" + (current.revision + 1),
+              () =>
+                run(async () => {
+                  await projectAPI("/projects/config/publish/" + result.id, {});
+                  await refresh();
+                  $("alert").textContent =
+                    "模板已发布为 T" + (current.revision + 1);
+                }),
+              true,
+            ),
+          );
+        }),
+      );
+      form.replaceChildren(
+        label("用途名称", title),
+        label("识别词，顿号分隔", terms),
+        label("模拟点数", points),
+        ...fields.map((c, i) => label("第 " + (i + 1) + " 段依据", c)),
+        item("small", "本次只编辑一个用途。切换用途会重置未保存的输入。"),
+        action,
+      );
+      form.oninput = () => test.replaceChildren();
     }
-    select.onchange = change;
-    change();
+    versions.onchange = chooseVersion;
+    purpose.onchange = change;
+    chooseVersion();
     editor.replaceChildren(
-      label("模板", select),
-      note,
-      label("用途名称", title),
-      label("识别词，顿号分隔", terms),
-      label("模拟点数", points),
-      label("我已确认发布后本项目旧方案、队列和下载链接将失效", approval),
-      save,
+      label("载入模板版本", versions),
+      label("选择用途", purpose),
+      form,
+      test,
     );
   }
-})();
+  return area;
+}

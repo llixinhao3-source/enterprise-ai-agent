@@ -43,6 +43,14 @@ function projectGraph(host, steps) {
 #projectCenter details{margin-top:14px}
 #projectCenter .benchRow{display:grid;grid-template-columns:minmax(62px,1fr) 2fr 82px;align-items:center;gap:8px;max-width:640px;margin:12px 0;font-variant-numeric:tabular-nums}
 #projectCenter meter{width:100%;height:16px;min-width:0}
+#projectConfig,#taskTrace{padding:12px 0;border-top:1px solid #43616b}
+#projectCenter #projectConfig label,#projectCenter #taskTrace label{display:grid;gap:6px;margin:12px 0;max-width:650px}
+#projectConfig input,#projectConfig select,#taskTrace select{width:100%;min-width:0}
+#templateTrial:not(:empty),#traceLine{border-left:2px solid #78dabe;padding-left:16px;margin-top:16px}
+#traceLine li{display:grid;grid-template-columns:minmax(84px,120px) 1fr;gap:8px;align-items:baseline;padding:7px 0;font-variant-numeric:tabular-nums}
+#traceLine small{color:#b4d4dc}
+#projectConfig button{display:block}
+#projectConfig button,#taskTrace button,#confirmPurpose button{margin:10px 8px 0 0}
 #projectCenter label{min-width:0;max-width:100%;margin:0;display:block}
 #projectCenter select{max-width:100%;min-width:0}
 #projectCenter section{margin:16px 0 0}
@@ -74,7 +82,7 @@ function projectGraph(host, steps) {
     panel.replaceChildren();
     urls.forEach((u) => URL.revokeObjectURL(u));
     urls = [];
-    $("projectConfig").open = false;
+
     $("requestText").value = "";
     $("requestText").dispatchEvent(new Event("input"));
   }
@@ -485,7 +493,13 @@ function projectGraph(host, steps) {
             ),
           );
       }
-      panel.append(summary, monitor, costs);
+      panel.append(
+        summary,
+        tracePanel(label),
+        templatePanel(label, openPanel),
+        monitor,
+        costs,
+      );
       if (department.benchmark) {
         const sample = department.benchmark;
         bench.append(
@@ -539,6 +553,23 @@ function projectGraph(host, steps) {
                   " 条",
               ),
             );
+            if (x.route !== "rules")
+              scores.append(
+                item(
+                  "p",
+                  "启用追问前后 · 首次正确 " +
+                    x.raw_correct +
+                    " → " +
+                    x.correct +
+                    " · 错误分流 " +
+                    x.raw_wrong +
+                    " → " +
+                    x.wrong +
+                    " · 正例待澄清 " +
+                    x.withheld +
+                    " 条",
+                ),
+              );
           }
         }
         filter.onchange = report;
@@ -546,7 +577,7 @@ function projectGraph(host, steps) {
         bench.append(
           item(
             "p",
-            "离线用途分类结果，含开发样本。先运行规则，需要时再调用模型。",
+            "离线用途分类，含开发样本。正确数按首次结果统计，正例追问不算答对。",
           ),
           label("样例范围", filter),
           scores,
@@ -968,3 +999,191 @@ function projectGraph(host, steps) {
     panel.append(close);
   }
 })();
+
+function tracePanel(label) {
+  const root = item("details", ""),
+    body = item("div", "");
+  root.id = "taskTrace";
+  root.append(item("summary", "任务追踪 · 决策、审批与交付"), body);
+  const names = {
+    planning: "规划中",
+    received: "收到需求",
+    routing: "开始匹配用途",
+    inference: "模型返回",
+    uncertain: "等待确认用途",
+    clarify: "已拦截或需澄清",
+    pending: "待员工确认",
+    review: "待审批",
+    submitted: "已送审",
+    confirmed: "员工已确认",
+    approved: "审批通过",
+    rejected: "退回",
+    rework: "需要返工",
+    running: "开始制作",
+    scheduled: "已入队",
+    queued: "排队中",
+    delivered: "完成交付",
+    done: "已交付",
+    failed: "制作失败",
+    stopped: "已停止",
+    duplicate: "重复请求",
+    search: "检索",
+    inspect: "图片质检",
+    render: "渲染",
+    start: "开始",
+    ok: "完成",
+    denied: "未授权",
+    reserve: "预扣点数",
+    plan: "匹配方案",
+    rules: "规则",
+    model: "模型",
+    feedback: "反馈",
+    error: "请求失败",
+    draft: "生成候选稿",
+    draft_ready: "候选稿完成",
+    cover: "封面",
+    motion: "动态背景",
+    video: "视频",
+    source: "引用",
+    script: "脚本",
+    color: "调色",
+    export: "导出",
+    image: "图片",
+    resolved: "已处理",
+    low_gap: "候选得分接近",
+    intent_conflict: "模型与用途线索冲突",
+    model_clarify: "模型建议追问",
+    missing_gap: "缺少候选分数",
+    accept: "通过",
+  };
+  const describe = (v) =>
+    v
+      .split(":")
+      .map((k) => names[k] || k)
+      .join(" · ");
+  root.ontoggle = () => {
+    if (root.open) run(load);
+  };
+  async function load() {
+    const rows = await projectAPI("/projects/catalog/traces");
+    const pick = item("select", ""),
+      view = item("div", ""),
+      reload = button("刷新记录", () => run(load));
+    if (!rows.length) {
+      body.replaceChildren(
+        item("p", "暂无新请求。员工提交需求后可以在这里查看处理经过。"),
+        reload,
+      );
+      return;
+    }
+    for (const r of rows)
+      pick.add(
+        new Option(
+          new Date(r.at * 1000).toLocaleString() +
+            " · " +
+            r.id.slice(0, 8) +
+            " · " +
+            describe(r.state),
+          r.id,
+        ),
+      );
+    pick.onchange = () => run(() => show(pick.value));
+    body.replaceChildren(label("最近 50 条请求", pick), reload, view);
+    async function show(key) {
+      view.replaceChildren();
+      const x = await projectAPI("/projects/catalog/traces/" + key);
+      view.append(
+        item("h3", (x.title || "用途判断") + " · " + describe(x.state)),
+        item(
+          "p",
+          "流程 V" +
+            x.flow +
+            " · 模板 T" +
+            x.edition +
+            " · " +
+            (x.credit ? x.credit.units + " 预扣点数" : "未扣自动路由点数"),
+        ),
+      );
+      if (x.parent)
+        view.append(
+          button("查看上次追问 " + x.parent.slice(0, 8), () =>
+            run(async () => {
+              pick.value = x.parent;
+              await show(x.parent);
+            }),
+          ),
+        );
+      for (const u of x.usage || []) {
+        view.append(
+          item(
+            "p",
+            u.model +
+              " · 输入 " +
+              (u.input ?? "未知") +
+              " / 输出 " +
+              (u.output ?? "未知") +
+              " token",
+          ),
+        );
+        if (u.gate)
+          view.append(
+            item(
+              "p",
+              describe(u.gate.result) +
+                " · 候选分差 " +
+                (u.decision_gap?.toFixed(4) ?? "未知") +
+                " · 门槛 " +
+                u.gate.minimum,
+            ),
+          );
+      }
+      if (x.usage)
+        view.append(
+          item(
+            "small",
+            x.estimated_cny == null
+              ? "未定价，无法估算费用"
+              : "估算 ¥" + x.estimated_cny,
+          ),
+        );
+      if (x.references)
+        view.append(
+          item(
+            "p",
+            "引用 " +
+              (x.references
+                .map((r) => r.id + " · " + r.digest.slice(0, 8))
+                .join("，") || "暂无") +
+              " · " +
+              (x.review ? "需要审批" : "无需审批"),
+          ),
+        );
+      const line = item("ol", "");
+      line.id = "traceLine";
+      for (const e of x.events) {
+        const row = item("li", "");
+        row.append(
+          item("small", "+" + (e.offset_ms / 1000).toFixed(2) + " 秒"),
+          item("span", describe(e.event) + " · " + e.actor),
+        );
+        line.append(row);
+      }
+      view.append(
+        line,
+        button("下载追踪记录", () => {
+          const a = document.createElement("a");
+          a.download = "trace-" + x.id + ".json";
+          a.href = URL.createObjectURL(
+            new Blob([JSON.stringify(x, null, 2)], {
+              type: "application/json",
+            }),
+          );
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }),
+      );
+    }
+    await show(pick.value);
+  }
+  return root;
+}

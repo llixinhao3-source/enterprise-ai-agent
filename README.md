@@ -12,13 +12,30 @@
 
 ![两项申请分别审批，报修已办结，运输异常等待第二票](experiments/platform/review.png)
 
+## V14 · 模型认错了受众，系统该怎么做？
+
+员工输入「咖啡短片讲给新来的吧台同事看」。本地 BGE 选择了新品介绍，但“同事”和“吧台”指向员工培训。系统暂停制作，员工选定用途后才检索资料。管理员可以从新任务回看这次追问。
+
+![员工选择新品介绍或门店冲泡培训](experiments/preview14/clarify.png)
+
+[追问原因](experiments/preview14/gate.png) · [一单任务的时间线](experiments/preview14/trace.png) · [下载记录样例](experiments/preview14/trace.json) · [模板试跑](experiments/preview14/template.png) · [本地复现](PROJECT.md)
+
+| 160 条离线样例 | 首次正确 | 分到错误用途 | 正例仍需澄清 |
+| --- | ---: | ---: | ---: |
+| 规则 + Qwen | 150 → 146 | 8 → 0 | 2 → 14 |
+| 规则 + BGE | 148 → 140 | 10 → 0 | 2 → 20 |
+
+箭头表示同一批模型输出在启用追问策略前后的变化。两条路径都拦住了 62 条负例。追问避免了样本中的错误分流，也让一些原本判对的请求多了一步。数据包含历史开发样本，尚未测量追问后的用户完成率。
+
+[逐题分差与判定](experiments/preview14/matrix.tsv) · [评测看板](experiments/preview14/comparison.png) · [业务策略](business/project_confidence.json)
+
 ## V13 · 发布新流程时，正在审批的任务怎么办？
 
 管理员把教学助手改为必须审批，先试跑脚本和审批条件，再发布 V1。教师提交方案后，管理员恢复 V0 的配置，系统将这次恢复记为 V2。原申请依然需要审批。同意后，员工能取回 V1 的成片。
 
 [三分钟复现](PROJECT.md) · [查看试跑界面](experiments/preview13/trial.png) · [版本逻辑](project_versions.py) · [跨进程验证](verify_project_worker.py)
 
-助手发布只影响新任务和未确认的方案。历史任务能否继续执行，还取决于当前身份、资料、素材授权和项目基础配置。项目模板发布仍有独立的失效规则。
+助手发布只影响新任务和未确认的方案。历史任务能否继续执行，还取决于当前身份、资料、素材授权和项目基础配置。V14 将已确认任务的保留机制扩展到模板发布。
 
 ### 模型能多解决多少需求？
 

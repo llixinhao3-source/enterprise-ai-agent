@@ -1,0 +1,7 @@
+{
+  "cafe-summer": {
+    "version": "coffee-1",
+    "minimum_gap": {"Qwen2.5-0.5B-Instruct": 0.5, "bge-small-zh-v1.5": 0.02},
+    "intent": {"操作教学": "training", "上新介绍": "launch"}
+  }
+}
