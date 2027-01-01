@@ -1,4 +1,5 @@
 <script setup>
+import Overview from "./Overview.vue"
 import Studio from "./Studio.vue"
 import Delivery from "./Delivery.vue"
 import Improvement from "./Improvement.vue"
@@ -7,7 +8,15 @@ import Operations from "./Operations.vue"
 import Tools from "./Tools.vue"
 import Resources from "./Resources.vue"
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
-const improvementPanel=ref(null)
+const improvementPanel=ref(null),summary=ref(null),monthlyPanel=ref(null),studioPanel=ref(null)
+async function summarize(){
+  const [report,studio]=await Promise.all([api('/operations/impact'),api('/studio')])
+  if(me.value?.role==='admin')summary.value={report,alerts:studio.diagnostics}
+}
+function drill(target,options){
+  if(target==='impact')monthlyPanel.value.reveal(summary.value.report,options)
+  else studioPanel.value.reveal()
+}
 const monthlyScenes=ref({}), scenes=ref({}), jobs=ref([]), current=ref(null), error=ref(''), busy=ref(false)
 const source=ref('sample'), scene=ref('operations'), note=ref('')
 const period=ref(new Date(Date.now()+28800000).toISOString().slice(0,7))
@@ -24,7 +33,7 @@ const canSubmit=computed(()=>['demo','submitter'].includes(me.value?.role))
 const canReview=computed(()=>me.value?.role==='demo'||(me.value?.role==='reviewer'&&current.value?.creator!==me.value.member))
 function logout(){
   clearTimeout(timer); generation++; pending=null; token=''
-  me.value=null; jobs.value=[]; current.value=null; audit.value=[]; scenes.value={}; monthlyScenes.value={}
+  summary.value=null;me.value=null; jobs.value=[]; current.value=null; audit.value=[]; scenes.value={}; monthlyScenes.value={}
   note.value=''; credential.value=''; error.value=''; source.value='sample';scene.value='operations'
 }
 function login(){
@@ -98,7 +107,7 @@ onMounted(login)
 onBeforeUnmount(()=>{clearTimeout(timer);generation++})
 </script>
 <template>
-<header><div class="wrap"><h1>月报复核台</h1><div v-if="me" class="line"><small>{{me.role==='demo'?'本地演示':me.department+' / '+me.member}} · {{roles[me.role]}}</small>
+<header><div class="wrap"><h1>{{me?.role==='submitter'?'员工工作台':me?.role==='admin'?'部门管理工作台':me?.role==='reviewer'?'审批工作台':'企业 AI 任务平台'}}</h1><div v-if="me" class="line"><small>{{me.role==='demo'?'本地演示':me.department+' / '+me.member}} · {{roles[me.role]}}</small>
 <button v-if="me.role!=='demo'" :disabled="busy" @click="logout">退出</button></div></div></header>
 <main class="wrap">
   <p v-if="error" role="alert">{{error}}</p>
@@ -109,9 +118,14 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
     <small>密钥只在当前页面使用。刷新后需重新登录。</small>
   </form>
   <template v-else>
-  <Studio v-if="me.role!=='demo'" :role="me.role" :api="api"/>
+  <details class="departmentOverview" v-if="me.role==='admin'" @toggle="e=>{if(e.target.open&&!summary)run(summarize)}">
+    <summary>部门管理概览</summary>
+    <button :disabled="busy" @click="run(summarize)">{{busy?'读取中…':'刷新概览'}}</button>
+    <Overview v-if="summary" :report="summary.report" :alerts="summary.alerts" @open="drill"/>
+  </details>
+  <Studio ref="studioPanel" v-if="me.role!=='demo'" :role="me.role" :api="api"/>
   <Delivery v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
-  <Impact v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
+  <Impact ref="monthlyPanel" v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <Operations @evaluate="(s,j)=>improvementPanel.openCase(s,j)" v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   <Improvement ref="improvementPanel" v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   <Resources v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
@@ -184,6 +198,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
 </template>
 <style>
 *{box-sizing:border-box}
+.departmentOverview{margin-top:22px}.departmentOverview>summary{font-size:20px;color:#9af0cc}.departmentOverview>button{margin:12px 0}
 form.login{grid-template-columns:1fr;width:min(430px,100%);margin:10vh auto}
 section{margin:24px 0}
 section .line{padding:6px 0}

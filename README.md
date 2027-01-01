@@ -4,11 +4,25 @@
 
 员工一次确认两项申请。设备报修只需一人同意，运输异常需要两人会签。第一张单已完成时，第二张单仍然等待另一位审批人，登记和建单都还没有执行。
 
-**[下载单文件演示](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/public-demo/index.html)** · [三分钟演示与验收](WALKTHROUGH.md) · [快速启动](#快速启动) · [版本与实验记录](HISTORY.md)
+**[下载单文件演示](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/public-demo/index.html)** · [五分钟导览与验收](WALKTHROUGH.md) · [快速启动](#快速启动) · [版本与实验记录](HISTORY.md)
 
 下载 HTML 后用浏览器打开。演示按真实接口在临时部门的运行记录回放，使用模拟数据，不需要密钥。自由输入和多人操作请运行本地服务。
 
 ![两项申请分别审批，报修已办结，运输异常等待第二票](experiments/platform/review.png)
+
+## V12.0 · 五分钟体验
+
+打开演示，沿主按钮依次走完五个视角。也可以从顶部直接进入管理概览、技术架构或行业案例。查看详细记录后点击「返回演示」，继续刚才的步骤。
+
+| 时间 | 视角 | 值得验证的问题 |
+| --- | --- | --- |
+| 0:00–0:45 | 员工申请 | 一句话能否拆成两张申请，只确认一次？ |
+| 0:45–1:45 | 独立审批 | 运输单只有一票时，报修能否先完成？ |
+| 1:45–2:45 | [管理概览](experiments/platform/management.png) | 只计算已解决的申请，估算净收益会变化多少？ |
+| 2:45–4:00 | [技术架构](experiments/platform/trace.png) | 哪些节点参与这次执行，何时才需要模型和 MCP？ |
+| 4:00–5:00 | [行业案例](experiments/platform/cases.png) | 制造、电商和行政可以共用哪些工具，哪些操作必须停下？ |
+
+首页两张申请、模拟部门月报、独立告警样本和行业测试分别取自不同实验。技术页可下载四阶段记录。管理概览可进入月报和任务诊断。[查看演示脚本与数据来源](WALKTHROUGH.md) · [手机宽度预览](experiments/platform/walkthrough-mobile.png)
 
 ## 三个视角看同一笔业务
 
