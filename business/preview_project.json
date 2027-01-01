@@ -133,5 +133,12 @@
       ],
       "points": 2
     }
-  }
+  },
+  "title": "咖啡新品与培训",
+  "brand": "午后",
+  "reviewers": [
+    "amy",
+    "bob"
+  ],
+  "review_at": 10
 }

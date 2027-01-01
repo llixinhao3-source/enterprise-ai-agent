@@ -132,7 +132,7 @@ async def invalid(request, error):
 def home():
     page = (s.ROOT / "desk.html").read_text()
     if os.getenv("PREVIEW_LABS"):
-        script=(s.ROOT/"preview_project.js").read_text()
+        script=(s.ROOT/"preview_project.js").read_text()+"\n"+(s.ROOT/"project_center.js").read_text()
         page=page.replace("</html>","<script>"+script+"</script></html>")
     if getattr(app.state, "synthetic", False):
         return page.replace(

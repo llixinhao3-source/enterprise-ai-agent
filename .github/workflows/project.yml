@@ -4,13 +4,22 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
+    paths: ["project_*.py","project_center.js","business/projects/**","test_project_center.py","verify_project_worker.py","requirements-project.txt","fetch_project.sh","preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
 permissions:
   contents: read
 jobs:
   preview:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports: ["5432:5432"]
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,7 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
-      - run: python -m pip install -r requirements.txt sqlite-vec==0.1.9 numpy Pillow
+      - run: python -m pip install -r requirements-project.txt
       - name: Fetch pinned public examples
         run: |
           bash fetch_project.sh "$RUNNER_TEMP/labs"
@@ -27,4 +36,13 @@ jobs:
         run: |
           export PREVIEW_LABS="$RUNNER_TEMP/labs"
           export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
-          python -m unittest -v test_preview_project test_gateways
+          python -m unittest -v test_preview_project test_gateways test_project_center
+      - name: Recover approved projects without Redis notifications
+        env:
+          PREVIEW_PG: postgresql://postgres:${{ github.run_id }}@127.0.0.1:5432/postgres
+          PREVIEW_REDIS: redis://127.0.0.1:6379/0
+          PREVIEW_TEST_DATABASE: disposable
+        run: |
+          export PREVIEW_LABS="$RUNNER_TEMP/labs"
+          export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
+          python verify_project_worker.py

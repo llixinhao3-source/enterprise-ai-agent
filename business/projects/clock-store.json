@@ -1,0 +1,77 @@
+{
+  "project": "clock-store",
+  "space": "lab.alpha",
+  "members": [
+    "sam"
+  ],
+  "active": true,
+  "version": "v7.0",
+  "asset": "f029226b28b642e80113d86622e9b215ee067a0966feaf5e60604a1e05733955",
+  "reference": "f029226b28b642e80113d86622e9b215ee067a0966feaf5e60604a1e05733955",
+  "license": "Stefan van der Walt · 公有领域 · clock_motion.png",
+  "brief": "制作挂钟上新短片",
+  "documents": [
+    {
+      "space": "lab.alpha",
+      "project": "clock-store",
+      "id": "manual",
+      "active": true,
+      "source": "时光手册 v1",
+      "text": "挂钟｜时光 · 挂钟上新｜门店新品展示"
+    }
+  ],
+  "tools": [
+    "search",
+    "inspect",
+    "render"
+  ],
+  "required": [
+    [
+      "挂钟"
+    ],
+    [
+      "视频",
+      "短片"
+    ]
+  ],
+  "exclude": "主题还没决定|用途未定|还没想好|不要|不做|取消|删除|发布|投放|小时|分钟|分半|不需要|秒钟以外",
+  "clarify": "请明确挂钟短片用途",
+  "bare_request": "挂钟短片",
+  "prices": {},
+  "templates": {
+    "clock": {
+      "title": "挂钟上新",
+      "terms": [
+        "上新",
+        "新品"
+      ],
+      "query": "挂钟 挂钟上新",
+      "sources": [
+        "manual"
+      ],
+      "script": [
+        [
+          "manual",
+          0
+        ],
+        [
+          "manual",
+          1
+        ],
+        [
+          "manual",
+          2
+        ]
+      ],
+      "points": 4
+    }
+  },
+  "title": "挂钟上新",
+  "brand": "时光",
+  "reviewers": [
+    "amy",
+    "bob"
+  ],
+  "review_at": 3,
+  "image": "clock.png"
+}

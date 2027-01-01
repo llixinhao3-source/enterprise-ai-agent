@@ -1,4 +1,29 @@
-# 企业短片联调 V6
+# 企业短片联调 V7
+
+## 用一张照片验证两个部门
+
+按下方[本机体验](#本机体验)启动。在不同浏览器窗口使用终端打印的临时连接码。每个窗口只登录一个身份，切换项目前先保存需要保留的文案。
+
+1. 第一部门员工选「挂钟上新」，输入「制作挂钟上新短片」，核对脚本、配图、引用和质检后确认。任务需 4 个模拟点，达到 3 点审批线，停在待审批。
+2. 第一部门审批人选同一项目，打开「待我审批」。同意后系统排队制作，员工从「我的短片」下载。驳回后原单停止，可修改需求另提。咖啡项目的默认示例低于 10 点审批线，可直接制作。
+3. 第二部门员工提交「制作挂钟陈列培训短片」，由第二部门审批人处理。两份方案应分别引用「时光手册 v1」和「晨间手册 v1」。可在完成演示后用第一部门管理员撤回挂钟图片权限，再验证第一部门不能重新下载，第二部门仍能下载。已保存到设备的副本无法撤回。
+
+## 配置与权限
+
+- 业务方在[项目配置](business/projects)维护品牌、授权成员、审批人、素材摘要、文档和阈值。新增项目须使用全局唯一标识。示例照片来自 [scikit-image v0.22.0](https://github.com/scikit-image/scikit-image/tree/v0.22.0/skimage/data)，clock_motion.png 为 Stefan van der Walt 的公有领域作品，coffee.png 为 Rachel Michetti 的 CC0 作品。两个挂钟项目使用同一张图作基准与候选。
+- 管理员进入「项目管理」，选择用途、资料、模型、仅审稿或允许制作，以及全部审批或按点数分流。页面展示随条件变化的固定流程，不支持任意连线。发布会使本项目旧版任务失效。员工仍可选择默认助手，单个助手的限制不能替代员工权限。
+- GET /projects/catalog/spaces 列出当前身份可选项目。后续请求携带 X-Project，省略时沿用咖啡项目并检查部门权限。GET /projects/catalog/info 和 PUT /projects/catalog/assistant 通过 expected 校验版本。GET /projects/assets/list 列出资料、图片和成片。撤权入口针对项目图片，暂不支持上传和管理任意文件。
+- 模型只能从受信的 MODEL_ROUTES 中选取。管理员探测并登记后可绑定助手。用量以模型已返回的数据为准。V7 登记测试使用模拟响应，未验证在线模型和真实账单。
+
+## 独立进程与故障复现
+
+本机启动器默认使用 SQLite 与后台线程。常驻部署按下文配置 API 与独立进程，双方同时设置 PREVIEW_PROJECTS 为 business/projects 的绝对路径，PREVIEW_PG 为专用 PostgreSQL 连接串，PREVIEW_REDIS 为 Redis 地址。首次启动需要建 schema 权限。两端使用相同的模型路由与素材。已有 SQLite 数据不会自动迁入。
+
+短片队列、审批、视频和交付记录按部门与项目隔离。Redis 只发送唤醒通知，Worker 定期检查数据库。视频存入数据库适用于短片演示，尚未验证高并发或大文件负载。主平台其他业务仍使用原存储。
+
+在已配置 PREVIEW_LABS 和 PREVIEW_IMAGE 的环境运行 `python -m unittest test_project_center test_preview_project`。如需验证丢失通知后的恢复，另备全新、可销毁的 PostgreSQL 和 Redis 实例，设置上述连接串，运行 `PREVIEW_TEST_DATABASE=disposable python verify_project_worker.py`。脚本会清除测试通知并保留数据库记录。参见[持续集成配置](.github/workflows/project.yml)。
+
+## V6 咖啡示例与兼容接口
 
 ## 员工操作
 
@@ -6,7 +31,7 @@
 
 ## 管理与版本
 
-本地启动器会输出两种临时连接码，分别用于体验员工和管理员视角。正式部署请分配独立身份。管理员在「部门助手 → 短片模板」调整用途名称、识别词和点数。发布需确认影响范围，旧版本方案、排队任务与下载链接都会失效，已保存到本机的文件无法撤回。
+本地启动器会输出员工、审批人和管理员的临时连接码。正式部署请分配独立身份。管理员在「部门助手 → 短片模板」调整用途名称、识别词和点数。发布需确认影响范围，旧版本方案、排队任务与下载链接都会失效，已保存到本机的文件无法撤回。
 
 管理员还可通过 GET /projects/config/current 读取配置。复制 templates 中的一项，设定新的英文标识、title、terms、query、sources、script、points，然后 PUT 到同一地址，提交 expected 与完整 templates，去掉只读 revision。来源仅限项目中已启用的文档。脚本为三条 [文档编号, 字段索引]，索引从零开始，文档按全角竖线切分。接口检查字段及范围，实际检索能否命中仍需试单。版本冲突需重新读取，覆盖前先核对变更。版本快照按项目和基础配置摘要保存，修改基础 JSON 后使用新的基础版本。
 
@@ -15,8 +40,8 @@
 - [编排](preview_planner.py)优先匹配规则；检测到多个用途、明确要求其他时长或已知的含糊句式时停止。未命中用途时可通过 PREVIEW_MODEL 指定模型别名，默认关闭。模型只能建议配置中的模板或要求澄清。查询、脚本字段、权限和执行工具都由服务端指定。
 - [模型网关](model_gateway.py)复用 MODEL_ROUTES。示例值为 `{"planner":[{"protocol":"ollama","model":"local-a"},{"protocol":"chat","model":"local-b"}]}`，需另设 PREVIEW_MODEL=planner 并自行部署本机兼容端点。只有明确的 404 或 429 才切换，超时和不确定响应停止。GET /projects/tasks/usage 汇总本人该项目已返回用量的成功模型决策，含要求澄清的返回。不含未返回用量的失败请求。prices 以实际模型名映射到每百万输入、输出 token 的人民币单价数组。未配置价格单独计数，估算与交付模拟点数分开。
 - [工具网关](preview_tools.py)支持 local 与 mcp。演示默认选 mcp。每次调用启动一次本地 stdio 会话，只注册该次已授权操作，参数由服务端锁定。审计记录包含开始、成功、失败或拒绝事件，未开放外部工具注册。三个专项仓库继续使用 V5 接口。
-- POST /projects/{id}/queue 原子确认并入队。演示在本地线程运行消费者。常驻部署给 API 设置 PREVIEW_ASYNC=1，另起 python preview_project.py。两端使用相同的具名成员、文件目录、TASK_DB 绝对路径、策略和 PREVIEW_TRANSPORT=mcp。修改进程环境后需同步重启。队列由 SQLite 存储，执行前重新核对成员、项目和授权，成片提交前复核版本。失败 3 秒后自动再试一次，执行超出 150 秒可接管。达到上限可人工重试。页面关闭不影响领取，临时启动器退出会删除整个演示库。
-- 支持一个已配置项目内的多个短片用途，未验证多机部署、真实计费或任意时长的开放生成。当前仍使用三张静态图文画面、同一张 CC0 照片和模拟资料。业务流程使用输入关键词和可选模型路由，不能证明图片获授权或业务内容真实。
+- POST /projects/{id}/queue 原子确认并入队。演示在本地线程运行消费者。常驻部署给 API 设置 PREVIEW_ASYNC=1，另起 python preview_project.py。两端使用相同的具名成员、文件目录、TASK_DB 绝对路径、策略和 PREVIEW_TRANSPORT=mcp。修改进程环境后需同步重启。默认队列由 SQLite 存储，执行前重新核对成员、项目和授权，成片提交前复核版本。失败 3 秒后自动再试一次，执行超出 150 秒可接管。达到上限可人工重试。页面关闭不影响领取，临时启动器退出会删除整个演示库。
+- V6 支持一个已配置项目内的多个短片用途，未验证多机部署、真实计费或任意时长的开放生成。当前仍使用三张静态图文画面、同一张 CC0 照片和模拟资料。业务流程使用输入关键词和可选模型路由，不能证明图片获授权或业务内容真实。
 
 ### 路由实验
 
@@ -29,7 +54,7 @@
 使用 Python 3.12、Git、curl、FFmpeg 和中文字体。Linux 可安装 fonts-noto-cjk，其他环境按需设置 PREVIEW_FONT 指向中文字库文件。在本仓库根目录执行。已下载包含四个仓库及 assets 的整包时跳过 fetch_project.sh 即可。
 
 ```bash
-python -m pip install -r requirements.txt sqlite-vec==0.1.9 numpy Pillow
+python -m pip install -r requirements-project.txt
 bash fetch_project.sh ../preview-labs
 export PREVIEW_LABS="$(cd ../preview-labs && pwd)"
 export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
