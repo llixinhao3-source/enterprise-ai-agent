@@ -1,7 +1,7 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
 import asyncio, threading, logging
-import preview_tools, preview_planner
+import preview_tools, preview_planner, project_catalog, project_store, model_gateway
 import hashlib, json, os, sqlite3, tempfile, time, uuid
 from contextlib import contextmanager
 from pathlib import Path
@@ -11,7 +11,9 @@ from access import role
 import governance, workspace
 
 ROOT = Path(__file__).resolve().parent
-router = APIRouter(prefix="/projects", dependencies=[Depends(role)])
+router = APIRouter(
+    prefix="/projects", dependencies=[Depends(role), Depends(project_catalog.choose)]
+)
 
 
 def digest(data):
@@ -23,11 +25,7 @@ def encode(data):
 
 
 def settings():
-    return json.loads(
-        Path(
-            os.getenv("PREVIEW_POLICY", ROOT / "business/preview_project.json")
-        ).read_text()
-    )
+    return project_catalog.current()
 
 
 def configured(db):
@@ -36,9 +34,15 @@ def configured(db):
         "SELECT revision,body FROM editions WHERE project=? AND base=? ORDER BY revision DESC LIMIT 1",
         (base["project"], digest(encode(base).encode())),
     ).fetchone()
-    if not row:
-        return base
-    return dict(base, templates=json.loads(row["body"]), edition=row["revision"])
+    if row:
+        base = dict(base, templates=json.loads(row["body"]), edition=row["revision"])
+    agents = {
+        r["name"]: json.loads(r["config"])
+        for r in db.execute("SELECT name,config FROM assistants")
+    }
+    if agents:
+        base = dict(base, assistants=agents)
+    return base
 
 
 class Template(BaseModel, extra="forbid"):
@@ -147,32 +151,33 @@ def dispatch(key, tool, **payload):
     return result
 
 
-@contextmanager
 def store():
-    db = sqlite3.connect(
-        workspace.path() + ".preview.db", timeout=5, isolation_level=None
-    )
-    db.row_factory = sqlite3.Row
-    try:
-        db.executescript("""CREATE TABLE IF NOT EXISTS previews(
-          id TEXT PRIMARY KEY,owner TEXT,token TEXT,plan TEXT,rev TEXT,status TEXT,
-          attempt INTEGER DEFAULT 0,started REAL,video BLOB,receipt TEXT,UNIQUE(owner,token));
-          CREATE TABLE IF NOT EXISTS events(job TEXT,actor TEXT,event TEXT,at REAL);
-          CREATE TABLE IF NOT EXISTS inference(project TEXT,owner TEXT,key TEXT PRIMARY KEY,usage TEXT,estimate TEXT);
-          CREATE TABLE IF NOT EXISTS editions(project TEXT,base TEXT,revision INTEGER,body TEXT,PRIMARY KEY(project,base,revision));
-          CREATE TABLE IF NOT EXISTS queue(id TEXT PRIMARY KEY, queued REAL, tries INTEGER DEFAULT 0, after REAL DEFAULT 0);
-          CREATE TABLE IF NOT EXISTS revoked(project TEXT PRIMARY KEY);""")
-        db.execute("BEGIN IMMEDIATE")
-        yield db
-        db.commit()
-    finally:
-        db.close()
+    return project_store.transaction(settings()["project"])
 
 
 def audit(db, key, event):
     db.execute(
-        "INSERT INTO events VALUES(?,?,?,?)",
+        "INSERT INTO events(job,actor,event,at) VALUES(?,?,?,?)",
         (key, governance.identity.get()[0], event, time.time()),
+    )
+
+
+def authorized_docs(p):
+    return [
+        d
+        for d in p["documents"]
+        if d["active"] and d["space"] == p["space"] and d["project"] == p["project"]
+    ]
+
+
+def blocked(db, p):
+    return (
+        db.execute(
+            "SELECT 1 FROM blocked_assets WHERE digest=?", (p["asset"],)
+        ).fetchone()
+        or db.execute(
+            "SELECT 1 FROM revoked WHERE project=?", (p["project"],)
+        ).fetchone()
     )
 
 
@@ -181,6 +186,7 @@ def authorize(db, p):
     if (
         not who
         or position != "submitter"
+        or blocked(db, p)
         or not p["active"]
         or who not in p["members"]
         or workspace.scope.get() != p["space"]
@@ -193,8 +199,7 @@ def authorize(db, p):
 
 
 def paths():
-    image = Path(os.environ["PREVIEW_IMAGE"]).resolve()
-    return image, Path(os.getenv("PREVIEW_REFERENCE", str(image))).resolve()
+    return project_catalog.files()
 
 
 def version(p):
@@ -233,6 +238,13 @@ def view(db, row):
         plan=json.loads(row["plan"]),
         receipt=json.loads(row["receipt"] or "null"),
         history=history,
+        decision=dict(vote)
+        if (
+            vote := db.execute(
+                "SELECT reviewer,approved,note FROM decisions WHERE job=?", (row["id"],)
+            ).fetchone()
+        )
+        else None,
         background=os.getenv("PREVIEW_ASYNC") == "1",
         scheduled=bool(
             db.execute("SELECT 1 FROM queue WHERE id=?", (row["id"],)).fetchone()
@@ -242,6 +254,7 @@ def view(db, row):
 
 class Brief(BaseModel, extra="forbid"):
     text: str = Field(min_length=1, max_length=240)
+    assistant: str = Field(default="", max_length=48)
     token: str = Field(min_length=8, max_length=100)
 
 
@@ -255,8 +268,11 @@ def plan(body: Brief):
             "SELECT id FROM previews WHERE owner=? AND token=?", (owner, body.token)
         ).fetchone()
         if existing:
-            data = view(db, get(db, existing[0]))
-            if data["plan"]["text"] != body.text:
+            data = view(db, get(db, existing["id"]))
+            if (
+                data["plan"]["text"] != body.text
+                or data["plan"].get("assistant", "") != body.assistant
+            ):
                 raise HTTPException(409, "请求号已使用")
             return data
     key = uuid.uuid4().hex
@@ -268,6 +284,31 @@ def plan(body: Brief):
                 (p["project"], owner, key, encode(rows), estimate),
             )
 
+    agent = p.get("assistants", {}).get(body.assistant)
+    if body.assistant and not agent:
+        raise HTTPException(404, "助手已移除")
+    if agent:
+        with store() as db:
+            if agent["model"] and agent["model"] not in enabled_models(db):
+                raise HTTPException(409, "请重新核对模型路由")
+        if not set(agent["tools"]) <= set(p["tools"]) or not {
+            "search",
+            "inspect",
+        } <= set(agent["tools"]):
+            raise HTTPException(403, "助手工具未授权")
+        profiles = {
+            k: t
+            for k, t in p["templates"].items()
+            if k in agent["profiles"] and set(t["sources"]) <= set(agent["sources"])
+        }
+        if not profiles:
+            raise HTTPException(409, "助手与资料授权不匹配")
+        p = dict(
+            p,
+            templates=profiles,
+            model=agent["model"],
+            documents=[d for d in p["documents"] if d["id"] in agent["sources"]],
+        )
     t, routing = preview_planner.select(p, body.text, meter)
     with store() as db:
         audit(db, key, "plan:" + routing["via"])
@@ -277,7 +318,7 @@ def plan(body: Brief):
         space=p["space"],
         project=p["project"],
         query=t.get("query", body.text),
-        documents=p["documents"],
+        documents=authorized_docs(p),
     )
     lines, refs = preview_planner.compose(t, refs)
     image, ref = paths()
@@ -287,6 +328,10 @@ def plan(body: Brief):
     status = "pending" if report["state"] == "no_alert" else "rework"
     data = dict(
         project=p["project"],
+        assistant=body.assistant,
+        review=t["points"] >= p.get("review_at", 1001)
+        or bool(agent and agent["review"]),
+        tools=agent["tools"] if agent else p["tools"],
         version=p["version"],
         text=body.text,
         lines=lines,
@@ -300,7 +345,7 @@ def plan(body: Brief):
     )
     with store() as db:
         inserted = db.execute(
-            "INSERT OR IGNORE INTO previews(id,owner,token,plan,rev,status) VALUES(?,?,?,?,?,?)",
+            "INSERT INTO previews(id,owner,token,plan,rev,status) VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING",
             (key, owner, body.token, encode(data), rev, status),
         ).rowcount
         if inserted:
@@ -308,9 +353,12 @@ def plan(body: Brief):
         else:
             key = db.execute(
                 "SELECT id FROM previews WHERE owner=? AND token=?", (owner, body.token)
-            ).fetchone()[0]
+            ).fetchone()["id"]
         row = get(db, key)
-        if json.loads(row["plan"])["text"] != body.text:
+        if (
+            json.loads(row["plan"])["text"] != body.text
+            or json.loads(row["plan"]).get("assistant", "") != body.assistant
+        ):
             raise HTTPException(409, "请求号已使用")
         return view(db, row)
 
@@ -321,16 +369,35 @@ def read(key: str):
         return view(db, get(db, key))
 
 
+def advance(db, row, queue):
+    draft = json.loads(row["plan"])
+    if "render" not in draft.get("tools", preview_tools.TOOLS):
+        raise HTTPException(403, "该助手仅允许生成方案")
+    key = row["id"]
+    if row["status"] in ("rework", "rejected"):
+        raise HTTPException(409, "请返工并重新提交")
+    if row["status"] == "pending":
+        state = "review" if draft.get("review") else "queued"
+        db.execute("UPDATE previews SET status=? WHERE id=?", (state, key))
+        audit(db, key, "submitted" if state == "review" else "confirmed")
+    row = get(db, key)
+    if queue and row["status"] in ("queued", "failed", "running"):
+        schedule(db, key)
+    return view(db, row)
+
+
+def schedule(db, key):
+    if db.execute(
+        "INSERT INTO queue(id,queued) VALUES(?,?) ON CONFLICT DO NOTHING",
+        (key, time.time()),
+    ).rowcount:
+        audit(db, key, "scheduled")
+
+
 @router.post("/{key}/confirm")
 def confirm(key: str):
     with store() as db:
-        row = get(db, key)
-        if row["status"] == "rework":
-            raise HTTPException(409, "请先返工")
-        if row["status"] == "pending":
-            db.execute("UPDATE previews SET status='queued' WHERE id=?", (key,))
-            audit(db, key, "confirmed")
-        return view(db, get(db, key))
+        return advance(db, get(db, key), False)
 
 
 @router.post("/{key}/execute")
@@ -343,6 +410,14 @@ def execute(key: str):
             row["status"] == "running" and time.time() - row["started"] > 150
         ):
             raise HTTPException(409, "任务未确认或正在执行")
+        draft = json.loads(row["plan"])
+        if (
+            draft.get("review")
+            and not db.execute(
+                "SELECT 1 FROM decisions WHERE job=? AND approved=1", (key,)
+            ).fetchone()
+        ):
+            raise HTTPException(409, "尚未签批")
         attempt = row["attempt"] + 1
         db.execute(
             "UPDATE previews SET status='running',attempt=?,started=? WHERE id=?",
@@ -406,7 +481,9 @@ def revoke():
     if not user or position != "admin" or workspace.scope.get() != p["space"]:
         raise HTTPException(403, "仅限项目管理员")
     with store() as db:
-        db.execute("INSERT OR IGNORE INTO revoked VALUES(?)", (p["project"],))
+        db.execute(
+            "INSERT INTO revoked VALUES(?) ON CONFLICT DO NOTHING", (p["project"],)
+        )
         audit(db, p["project"], "revoked")
     return {"revoked": True}
 
@@ -414,7 +491,16 @@ def revoke():
 @router.get("/{key}/file/{kind}")
 def file(key: str, kind: str):
     with store() as db:
-        row = get(db, key)
+        if governance.identity.get()[1] == "reviewer" and kind == "image":
+            p, name = reviewer(db)
+            row = db.execute(
+                "SELECT plan FROM previews WHERE id=? AND rev=? AND status='review' AND owner<>?",
+                (key, version(p), name),
+            ).fetchone()
+            if not row:
+                raise HTTPException(404, "待审批任务不存在")
+        else:
+            row = get(db, key)
         if kind == "image":
             raw = paths()[0].read_bytes()
             if digest(raw) != json.loads(row["plan"])["check"]["asset"]:
@@ -487,22 +573,250 @@ def recent():
 @router.post("/{key}/queue")
 def enqueue(key: str):
     with store() as db:
-        row = get(db, key)
-        if row["status"] == "pending":
-            db.execute("UPDATE previews SET status='queued' WHERE id=?", (key,))
-            audit(db, key, "confirmed")
-        if row["status"] == "rework":
-            raise HTTPException(409, "需先返工")
-        if row["status"] != "done":
-            if db.execute(
-                "INSERT OR IGNORE INTO queue(id,queued) VALUES(?,?)", (key, time.time())
-            ).rowcount:
-                audit(db, key, "scheduled")
-        return view(db, get(db, key))
+        result = advance(db, get(db, key), True)
+    if result["scheduled"]:
+        project_store.signal()
+    return result
+
+
+@router.get("/catalog/spaces")
+def spaces():
+    return project_catalog.visible()
+
+
+@router.get("/catalog/info")
+def info():
+    with store() as db:
+        p = configured(db)
+        name, role = governance.identity.get()
+        if not any(r["id"] == p["project"] for r in project_catalog.visible()):
+            raise HTTPException(403, "项目未授权")
+        if blocked(db, p) and role != "admin":
+            raise HTTPException(403, "素材或项目已撤回")
+        return dict(
+            title=p.get("title", p["project"]),
+            brief=p["brief"],
+            brand=p.get("brand", ""),
+            assistants=p.get("assistants", {}),
+            review_at=p.get("review_at", 1001),
+            sources=[d["id"] for d in authorized_docs(p)],
+            profiles=list(p["templates"]),
+            titles={k: v["title"] for k, v in p["templates"].items()},
+            docs={d["id"]: d["source"] for d in authorized_docs(p)},
+            tools=p["tools"],
+            expected=catalog(p)["expected"],
+        )
+
+
+class Assistant(BaseModel, extra="forbid"):
+    name: str = Field(min_length=1, max_length=32)
+    expected: str
+    profiles: list[str] = Field(min_length=1)
+    sources: list[str] = Field(min_length=1)
+    tools: list[str] = Field(min_length=1)
+    model: str = ""
+    review: bool = True
+
+
+@router.put("/catalog/assistant")
+def register(body: Assistant):
+    with store() as db:
+        p = admin(db)
+        if catalog(p)["expected"] != body.expected:
+            raise HTTPException(409, "配置已更新")
+        if not body.name.strip() or not set(body.profiles) <= p["templates"].keys():
+            raise HTTPException(422, "请选择已发布用途")
+        if not {"inspect", "search"} <= set(body.tools) <= set(p["tools"]):
+            raise HTTPException(403, "工具范围无效")
+        if not set(body.sources) <= {d["id"] for d in authorized_docs(p)} or any(
+            not set(p["templates"][k]["sources"]) <= set(body.sources)
+            for k in body.profiles
+        ):
+            raise HTTPException(403, "知识范围与用途不匹配")
+        if body.model and body.model not in enabled_models(db):
+            raise HTTPException(422, "请先注册模型")
+        db.execute(
+            "INSERT INTO assistants(name,config) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET config=excluded.config",
+            (body.name, encode(body.model_dump(exclude={"expected", "name"}))),
+        )
+        audit(db, p["project"], "assistant:" + body.name)
+        return catalog(configured(db))
+
+
+def reviewer(db):
+    p = configured(db)
+    name, role = governance.identity.get()
+    if (
+        role != "reviewer"
+        or name not in p.get("reviewers", [])
+        or p["space"] != workspace.scope.get()
+        or not p["active"]
+        or blocked(db, p)
+    ):
+        raise HTTPException(403, "没有项目审批权限")
+    return p, name
+
+
+@router.get("/reviews/open")
+def inbox():
+    with store() as db:
+        p, name = reviewer(db)
+        rows = db.execute(
+            "SELECT id,owner,plan FROM previews WHERE rev=? AND status='review' AND owner<>? ORDER BY rowid LIMIT 50",
+            (version(p), name),
+        )
+        return [
+            dict(id=r["id"], owner=r["owner"], plan=json.loads(r["plan"])) for r in rows
+        ]
+
+
+class Vote(BaseModel, extra="forbid"):
+    approved: bool
+    note: str = Field(min_length=1, max_length=240)
+
+
+@router.post("/reviews/{key}/vote")
+def vote(key: str, body: Vote):
+    with store() as db:
+        p, name = reviewer(db)
+        row = db.execute(
+            "SELECT owner FROM previews WHERE id=? AND rev=? AND status='review'",
+            (key, version(p)),
+        ).fetchone()
+        if not row or not body.note.strip():
+            raise HTTPException(409, "请核对审批版本和意见")
+        if row["owner"] == name:
+            raise HTTPException(403, "不可自行审批")
+        db.execute(
+            "INSERT INTO decisions VALUES(?,?,?,?)",
+            (key, name, int(body.approved), body.note),
+        )
+        state = "queued" if body.approved else "rejected"
+        db.execute("UPDATE previews SET status=? WHERE id=?", (state, key))
+        audit(db, key, "approved" if body.approved else "rejected")
+        if body.approved:
+            schedule(db, key)
+    if body.approved:
+        project_store.signal()
+    return dict(status=state)
+
+
+def enabled_models(db):
+    routes = model_gateway.routes()
+    return [
+        r["alias"]
+        for r in db.execute("SELECT alias,route FROM registered_models")
+        if r["alias"] in routes and r["route"] == encode(routes[r["alias"]])
+    ]
+
+
+@router.get("/catalog/models")
+def models():
+    with store() as db:
+        p = admin(db)
+        rows = db.execute(
+            "SELECT usage,estimate FROM inference WHERE project=?", (p["project"],)
+        ).fetchall()
+        entries = [e for row in rows for e in json.loads(row["usage"])]
+        from decimal import Decimal
+
+        return dict(
+            available=list(model_gateway.routes()),
+            registered=enabled_models(db),
+            calls=len(entries),
+            tokens=sum((r["input"] or 0) + (r["output"] or 0) for r in entries),
+            unpriced=sum(r["estimate"] is None for r in rows),
+            estimated=str(
+                sum(Decimal(r["estimate"]) for r in rows if r["estimate"] is not None)
+            ),
+        )
+
+
+@router.post("/catalog/models/{alias}")
+def probe(alias: str):
+    with store() as db:
+        p = admin(db)
+        route = model_gateway.routes().get(alias)
+        if not route:
+            raise HTTPException(404, "未配置模型别名")
+    usage = []
+    start = time.monotonic()
+    try:
+        model_gateway.generate(alias, "选择 ready 以核对本地服务", ["ready"], usage)
+    except model_gateway.ModelError:
+        with store() as db:
+            audit(db, p["project"], "probe_failed:" + alias)
+        raise HTTPException(503, "模型探测失败") from None
+    with store() as db:
+        admin(db)
+        db.execute(
+            "INSERT INTO registered_models VALUES(?,?) ON CONFLICT(alias) DO UPDATE SET route=excluded.route",
+            (alias, encode(route)),
+        )
+        db.execute(
+            "INSERT INTO inference VALUES(?,?,?,?,?)",
+            (
+                p["project"],
+                governance.identity.get()[0],
+                uuid.uuid4().hex,
+                encode(usage),
+                preview_planner.estimate(usage, p.get("prices", {})),
+            ),
+        )
+        audit(db, p["project"], "probe_ok:" + alias)
+    return dict(ready=True, elapsed_ms=round((time.monotonic() - start) * 1000))
+
+
+@router.get("/assets/list")
+def assets():
+    with store() as db:
+        p = admin(db)
+        rows = db.execute(
+            "SELECT id,receipt FROM previews WHERE rev=? AND status='done' ORDER BY rowid DESC LIMIT 100",
+            (version(p),),
+        )
+        return dict(
+            active=not bool(blocked(db, p)),
+            photo=p["asset"],
+            license=p["license"],
+            documents=[dict(id=d["id"], title=d["source"]) for d in authorized_docs(p)],
+            videos=[
+                dict(id=r["id"], digest=json.loads(r["receipt"])["sha256"])
+                for r in rows
+            ],
+        )
+
+
+@router.post("/assets/{asset}/revoke")
+def withdraw(asset: str):
+    with store() as db:
+        p = admin(db)
+        if asset != p["asset"]:
+            raise HTTPException(404, "未知授权")
+        db.execute(
+            "INSERT INTO blocked_assets VALUES(?) ON CONFLICT DO NOTHING", (asset,)
+        )
+        audit(db, p["project"], "withdraw:" + asset)
+        return dict(active=False)
 
 
 def once():
-    """Pick one due task. execute() rechecks ownership and claims atomically."""
+    worked = False
+    for p in project_catalog.catalog():
+        scope = workspace.scope.set(p["space"])
+        active = project_catalog.selected.set(p["project"])
+        try:
+            worked = process_project() or worked
+        except Exception:
+            logging.exception("Project worker failed for %s", p["project"])
+        finally:
+            workspace.scope.reset(scope)
+            project_catalog.selected.reset(active)
+    return worked
+
+
+def process_project():
+
     ctx = workspace.scope.set(settings()["space"])
     try:
         with store() as db:
@@ -560,7 +874,8 @@ def worker(stop):
                 continue
         except Exception:
             logging.exception("Preview worker failed")
-        stop.wait(0.75)
+        if not project_store.signal(wait=True):
+            stop.wait(0.75)
 
 
 @contextmanager

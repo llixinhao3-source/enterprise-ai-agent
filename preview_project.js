@@ -5,20 +5,26 @@
   const start = button("制作项目短片", () =>
     run(async () => {
       if (!field.value.trim())
-        field.value = (await api("/projects/options/current/brief")).brief;
+        field.value = (
+          await projectAPI("/projects/options/current/brief")
+        ).brief;
       resetPreview();
       if (lastText !== field.value) {
         token = crypto.randomUUID();
         lastText = field.value;
       }
-      const task = await api("/projects/plan", { text: field.value, token });
+      const task = await projectAPI("/projects/plan", {
+        text: field.value,
+        token,
+        assistant: currentAssistant.value,
+      });
       await displayProject(task);
     }),
   );
   start.id = "projectStart";
   const jobs = button("我的短片", () =>
     run(async () => {
-      const rows = await api("/projects/tasks/recent");
+      const rows = await projectAPI("/projects/tasks/recent");
       cleanup();
       resetPreview();
       box.append(item("h3", "我的短片 · 最近 20 条"));
@@ -33,7 +39,7 @@
           ),
           button("查看", () =>
             run(async () => {
-              const current = await api("/projects/" + row.id);
+              const current = await projectAPI("/projects/" + row.id);
               cleanup();
               resetPreview();
               field.value = current.plan.text;
@@ -48,6 +54,8 @@
   jobs.id = "projectJobs";
   const states = {
     pending: "待确认",
+    review: "待审批",
+    rejected: "已退回",
     queued: "排队中",
     running: "正在制作",
     done: "已交付",
@@ -89,7 +97,7 @@
   document.head.append(css);
   async function media(path) {
     const res = await fetch(path, {
-      headers: { Authorization: "Bearer " + key },
+      headers: { ...projectHeaders(), Authorization: "Bearer " + key },
     });
     if (!res.ok) throw Error("素材不可用，请核对授权后重新提交");
     const url = URL.createObjectURL(await res.blob());
@@ -144,20 +152,45 @@
       grid,
       status,
     );
+    const diagram = item("div", "");
+    grid.before(diagram);
+    projectGraph(diagram, [
+      "检索",
+      "质检",
+      "确认",
+      ...(p.review ? ["审批"] : []),
+      "交付",
+    ]);
+    if (task.status === "rejected") {
+      status.textContent = "已退回 · " + task.decision.note;
+      return;
+    }
+    if (task.status === "review") {
+      status.textContent = "已送审，可从我的短片查看进度。";
+      return;
+    }
+    if (!p.tools?.includes("render") && p.tools) {
+      status.textContent = "仅审稿 · 当前助手不能制作成片";
+      return;
+    }
     if (task.status === "rework") return;
     const action = button(
-      task.status === "failed" ? "重试制作" : "确认并制作预览",
+      task.status === "failed"
+        ? "重试制作"
+        : p.review
+          ? "确认并提交审批"
+          : "确认并制作预览",
       () =>
         run(async () => {
           action.disabled = true;
           try {
-            if (task.background) {
-              const queued = await api(path + "/queue", {});
+            if (task.background || p.review) {
+              const queued = await projectAPI(path + "/queue", {});
               follow(queued);
             } else {
               status.textContent = "正在制作预览…";
-              await api(path + "/confirm", {});
-              await finish(await api(path + "/execute", {}));
+              await projectAPI(path + "/confirm", {});
+              await finish(await projectAPI(path + "/execute", {}));
             }
           } finally {
             action.disabled = false;
@@ -217,6 +250,11 @@
     async function follow(current) {
       if (stamp !== epoch) return;
       try {
+        if (current.status === "review") {
+          action.hidden = true;
+          status.textContent = "已送审，可从我的短片查看进度。";
+          return;
+        }
         if (current.status === "done") {
           await finish(current);
           return;
@@ -237,7 +275,7 @@
         setTimeout(async () => {
           if (stamp !== epoch) return;
           try {
-            await follow(await api(path));
+            await follow(await projectAPI(path));
           } catch (e) {
             status.textContent = e.message + "。请从我的短片重新查看。";
           }
@@ -266,7 +304,7 @@
     if (area.open) run(load);
   };
   async function load() {
-    const cfg = await api("/projects/config/current");
+    const cfg = await projectAPI("/projects/config/current");
     const select = item("select", ""),
       title = item("input", ""),
       terms = item("input", ""),
@@ -304,7 +342,7 @@
             template.terms.some((w) => !w)
           )
             throw Error("请补全名称、识别词和点数");
-          const result = await api(
+          const result = await projectAPI(
             "/projects/config/current",
             {
               expected: cfg.expected,

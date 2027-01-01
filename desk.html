@@ -810,12 +810,14 @@
       $("staff").setAttribute("aria-busy","true");
       $("alert").textContent = "";
       document.querySelector("main").inert = true;
+      if ($("projectCenter")) $("projectCenter").inert = true;
       try {
         await fn();
       } catch (e) {
         $("alert").textContent = e.message;
       } finally {
         document.querySelector("main").inert = false;
+        if ($("projectCenter")) $("projectCenter").inert = false;
         $("knowledge").inert=$("staff").inert=false;
         $("staff").setAttribute("aria-busy","false");
         busy = false;
@@ -2300,6 +2302,9 @@
     async function refresh() {
       const o = await api("/overview");
       role = o.role;
+      if (window.loadPreviewCenter) {
+        await window.loadPreviewCenter().catch(e => { $("alert").textContent = e.message; });
+      }
       $("staffTab").hidden=!can("submitter");
       if(can("submitter")) staffHistory(o);
       $("releasePanel").hidden=$("fileAdmin").hidden=!can("admin");

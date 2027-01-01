@@ -1,0 +1,79 @@
+"""Run only against fresh disposable PostgreSQL and Redis instances."""
+
+import os, sys, subprocess, json
+from pathlib import Path
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from verify_reliability import isolated, SPACES
+import preview_project as p
+import redis, psycopg
+
+
+def check():
+    assert os.environ.get("PREVIEW_TEST_DATABASE") == "disposable"
+    with psycopg.connect(os.environ["PREVIEW_PG"]) as db:
+        assert not db.execute(
+            "SELECT 1 FROM pg_namespace WHERE nspname LIKE 'preview_%'"
+        ).fetchone()
+    client = redis.Redis.from_url(os.environ["PREVIEW_REDIS"])
+    assert client.dbsize() == 0
+    os.environ["PREVIEW_PROJECTS"] = str(Path("business/projects").resolve())
+    with isolated() as members:
+        app = FastAPI()
+        app.include_router(p.router)
+
+        def call(project, user, path, data=None, dept=0):
+            headers = {
+                "X-Project": project,
+                "Authorization": "Bearer "
+                + next(iter(members[SPACES[dept]][user].values())),
+            }
+            with TestClient(app, headers=headers) as c:
+                res = c.request(
+                    "POST" if data is not None else "GET",
+                    "/projects/" + path,
+                    json=data,
+                )
+                assert res.status_code == 200, (res.status_code, res.text[:240])
+                return res.json()
+
+        jobs = []
+        for project, dept in [("clock-store", 0), ("clock-guide", 1)]:
+            text = call(project, "sam", "options/current/brief", dept=dept)["brief"]
+            job = call(project, "sam", "plan", dict(text=text, token="sample-v7"), dept)
+            key = job["id"]
+            assert call(project, "sam", key + "/queue", {}, dept)["status"] == "review"
+            call(
+                project,
+                "amy",
+                "reviews/" + key + "/vote",
+                dict(approved=True, note="reviewed"),
+                dept,
+            )
+            jobs.append((project, dept, key))
+        assert client.llen("preview:v7:ready") == 2
+        # Restart before pickup. Consume one wake-up and deliberately lose the other.
+        assert p.project_store.signal(wait=True)
+        client.delete("preview:v7:ready")
+        proc = subprocess.Popen([sys.executable, "preview_project.py"])
+        try:
+            import time
+
+            for project, dept, key in jobs:
+                for _ in range(100):
+                    task = call(project, "sam", key, dept=dept)
+                    if task["status"] == "done":
+                        break
+                    time.sleep(0.5)
+                assert task["status"] == "done", task["status"]
+                assert task["receipt"]["attempt"] == 1
+                assert task["decision"]["reviewer"] == "amy"
+                print(project, task["receipt"]["seconds"], task["status"])
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
+        assert not p.once()
+
+
+if __name__ == "__main__":
+    check()

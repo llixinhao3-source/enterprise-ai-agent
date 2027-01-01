@@ -45,7 +45,7 @@ def select(p, text, record=None):
     matches = [k for k, v in profiles.items() if any(w in clean for w in v["terms"])]
     if len(matches) > 1:
         raise HTTPException(422, "请一次选择一个用途")
-    alias = os.getenv("PREVIEW_MODEL", "")
+    alias = p.get("model", os.getenv("PREVIEW_MODEL", ""))
     rows = []
     picked = matches[0] if matches else None
     via = "rules"

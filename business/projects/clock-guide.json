@@ -1,0 +1,77 @@
+{
+  "project": "clock-guide",
+  "space": "lab.beta",
+  "members": [
+    "sam"
+  ],
+  "active": true,
+  "version": "v7.0",
+  "asset": "6a2a7fca965fc61e891e446df84c78ceee5651c07955851648de4bac5bd90221",
+  "reference": "6a2a7fca965fc61e891e446df84c78ceee5651c07955851648de4bac5bd90221",
+  "license": "自制挂钟示意图 · 公开演示",
+  "brief": "制作挂钟陈列培训短片",
+  "documents": [
+    {
+      "space": "lab.beta",
+      "project": "clock-guide",
+      "id": "manual",
+      "active": true,
+      "source": "晨间手册 v1",
+      "text": "挂钟｜晨间 · 挂钟陈列培训｜陈列后核对时间"
+    }
+  ],
+  "tools": [
+    "search",
+    "inspect",
+    "render"
+  ],
+  "required": [
+    [
+      "挂钟"
+    ],
+    [
+      "视频",
+      "短片"
+    ]
+  ],
+  "exclude": "主题还没决定|用途未定|还没想好|不要|不做|取消|删除|发布|投放|小时|分钟|分半|不需要|秒钟以外",
+  "clarify": "请明确挂钟短片用途",
+  "bare_request": "挂钟短片",
+  "prices": {},
+  "templates": {
+    "clock": {
+      "title": "挂钟陈列培训",
+      "terms": [
+        "培训",
+        "陈列"
+      ],
+      "query": "挂钟 挂钟陈列培训",
+      "sources": [
+        "manual"
+      ],
+      "script": [
+        [
+          "manual",
+          0
+        ],
+        [
+          "manual",
+          1
+        ],
+        [
+          "manual",
+          2
+        ]
+      ],
+      "points": 4
+    }
+  },
+  "title": "挂钟陈列培训",
+  "brand": "晨间",
+  "reviewers": [
+    "amy",
+    "bob"
+  ],
+  "review_at": 3,
+  "image": "clock.png"
+}
