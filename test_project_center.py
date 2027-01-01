@@ -1329,3 +1329,47 @@ class Center(unittest.TestCase):
         self.login()
         self.assertEqual(self.get(task["id"]).json()["status"], "failed")
         self.assertNotEqual(self.get(task["id"] + "/file/video").status_code, 200)
+
+    def test_review_authorization(self):
+        job = self.plan()["id"]
+        path = job + "/model-review"
+        fields = dict(line=1, claim="不应写入追踪记录的补充文案")
+        self.assertEqual(self.post(path, **fields).status_code, 409)
+        self.assertEqual(self.get("catalog/model-reviews").status_code, 403)
+        self.post(job + "/queue")
+        self.login("amy")
+        self.vote(job)
+        self.assertTrue(p.once())
+        self.assertEqual(self.post(path, **fields).status_code, 403)
+        self.login()
+        self.assertEqual(self.post(path, **dict(fields, line=4)).status_code, 422)
+        with patch.dict(os.environ, PREVIEW_CLIP="", PREVIEW_NLI=""):
+            self.assertEqual(self.post(path, **fields).json()["state"], "disabled")
+        sample = dict(
+            state="ready",
+            cold=False,
+            timings=dict(nli=70, registration=30, captions=400),
+            latency_ms=510,
+            peak_mib=123,
+            cpu_ms=500,
+            nli=dict(predicted="contradiction"),
+        )
+        with patch("project_review.run", return_value=sample):
+            self.assertEqual(self.post(path, **fields).json()["state"], "ready")
+        self.login("lead")
+        result = self.get("catalog/model-reviews").json()
+        self.assertEqual(result["total"], 2)
+        self.assertEqual(result["conflicts"], 1)
+        self.assertEqual(result["warm_p95_ms"], 510)
+        self.assertNotIn(fields["claim"], self.get("catalog/traces/" + job).text)
+        self.login("lead", "cafe-summer")
+        self.assertEqual(self.get("catalog/model-reviews").json()["total"], 0)
+        self.login()
+        with patch("project_review.run", return_value=sample) as run:
+            self.login("lead")
+            edit = dict(document="manual", expected=0, action="withdraw")
+            sig = self.post("catalog/knowledge/preview", **edit).json()["confirmation"]
+            self.post("catalog/knowledge/apply", **edit, confirmation=sig)
+            self.login()
+            self.assertEqual(self.post(path, **fields).status_code, 409)
+            run.assert_not_called()

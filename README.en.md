@@ -4,6 +4,12 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V19 · Review a claim alongside a delivered video
+
+An employee can [compare a proposed sentence](experiments/preview19/employee.png) with one authorized reference, inspect the image and check shot subjects. The [project monitor](experiments/preview19/monitor.png) counts calls separately from distinct deliveries and later feedback. Checks remain advisory.
+
+One persistent local worker handles a single review at a time. In the [concurrency exercise](experiments/preview19/serving.json), one of four simultaneous calls ran and three returned busy. A new worker handled the next request after a forced shutdown. The model answered 26 of [36 new author-written pairs](experiments/preview19/nli.json) correctly and missed three contradictions. These small local tests do not establish production capacity.
+
 ## V18 · The video plays, but can we trust its captions?
 
 The [offline review](experiments/preview18/report.html) flags a coffee shot labeled as a wall clock and leaves a sugar-free claim for human review. It also compares a proposed instruction with a source sentence and locates an injected image defect after alignment. [Reproduction steps](PROJECT.md) cover the optional local CLI. The tool has no release authority.

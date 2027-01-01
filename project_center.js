@@ -480,6 +480,7 @@ function projectGraph(host, steps) {
       }
       panel.append(
         summary,
+        modelMonitor(),
         trialPanel(label),
         followupPanel(),
         knowledgePanel(label, openPanel),
@@ -1648,4 +1649,82 @@ function trialPanel(label) {
     if (el.open) run(() => load());
   };
   return el;
+}
+
+function modelMonitor() {
+  const root = item("details", ""),
+    body = item("div", "");
+  root.id = "modelMonitor";
+  root.append(item("summary", "模型复核 · 服务与业务结果"), body);
+  const ms = (n) => (n == null ? "暂无数据" : n + " ms");
+  async function load() {
+    const d = await projectAPI("/projects/catalog/model-reviews");
+    const ok = d.states.ready || 0,
+      grid = item("div", "");
+    grid.className = "numbers";
+    body.replaceChildren(item("h3", `本项目最近 ${d.total} 次复核`));
+    for (const [name, value] of [
+      ["完整返回", ok],
+      ["需人工补核", d.total - ok],
+      ["完整推理 P95", ms(d.p95_ms)],
+      ["模型已加载 P95", ms(d.warm_p95_ms)],
+    ]) {
+      const entry = item("div", "");
+      entry.append(item("small", name), item("strong", String(value)));
+      grid.append(entry);
+    }
+    const states = {
+      busy: "繁忙",
+      disabled: "未配置",
+      timeout: "超时",
+      partial: "部分完成",
+      unavailable: "服务异常",
+    };
+    body.append(
+      grid,
+      item(
+        "p",
+        Object.entries(states)
+          .map(([k, v]) => v + " " + (d.states[k] || 0))
+          .join(" · "),
+      ),
+      item(
+        "p",
+        `可能冲突 ${d.conflicts} 次 · 配图待复核 ${d.image_reviews} 次 · 主体错配 ${d.mismatches} 镜`,
+      ),
+      item(
+        "small",
+        "同一任务多次复核分别统计。业务提示含部分完成的结果，需人工确认。",
+      ),
+    );
+    if (ok) {
+      body.append(
+        item(
+          "p",
+          `完整复核 ${d.jobs} 单 · 后续可用 ${d.feedback.accepted || 0} · 要求修改 ${d.feedback.rework || 0} · 暂无评价 ${d.feedback.pending || 0} · 复核前已评价 ${d.feedback.prior || 0}`,
+        ),
+        item("small", "按任务去重，使用窗口内第一次完整复核作为分界。"),
+        item(
+          "p",
+          `阶段 P95　原文 ${ms(d.stages.nli)} · 配图 ${ms(d.stages.registration)} · 镜头 ${ms(d.stages.captions)}`,
+        ),
+        item(
+          "p",
+          `冷启动 ${d.cold} 次 · 进程 CPU 累计 ${d.cpu_ms} ms · 进程峰值 ${d.peak_mib} MiB`,
+        ),
+        item(
+          "small",
+          "耗时仅统计完整返回的请求。峰值为共享推理进程生命周期内的内存高点。小样本不代表长期性能。",
+        ),
+      );
+    }
+    body.append(
+      item("p", ""),
+      button("刷新复核数据", () => run(load)),
+    );
+  }
+  root.ontoggle = () => {
+    if (root.open) run(load);
+  };
+  return root;
 }

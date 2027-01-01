@@ -105,6 +105,20 @@ def check():
                 assert trace["edition"] == 0 and trace["state"] == "done"
                 assert trace["receipt"]["sha256"] == task["receipt"]["sha256"]
                 assert task["decision"]["reviewer"] == "amy"
+                from unittest.mock import patch
+
+                with patch.dict(os.environ, PREVIEW_NLI="", PREVIEW_CLIP=""):
+                    result = call(
+                        project,
+                        "sam",
+                        key + "/model-review",
+                        dict(line=1, claim="核对原文"),
+                        dept,
+                    )
+                    assert result["state"] == "disabled"
+                assert call(project, "lead", "catalog/model-reviews", dept=dept)[
+                    "states"
+                ] == {"disabled": 1}
                 call(
                     project,
                     "sam",

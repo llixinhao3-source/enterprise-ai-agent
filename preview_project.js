@@ -136,6 +136,15 @@
  #projectReview li{padding:9px 0;border-bottom:1px solid #36505c;display:flex;align-items:center;gap:18px}
  #projectReview h3{margin:0 0 8px}
  #projectReview p{margin:6px 0;overflow-wrap:anywhere}
+ #deliveryReview,#modelMonitor{border-top:1px solid #43616b;padding:16px 0;margin-top:14px;font-variant-numeric:tabular-nums}
+ #deliveryReview label{display:grid;gap:6px;max-width:680px;margin:16px 0}
+ #deliveryReview :is(input,select){min-width:0;width:100%}
+ #deliveryReview output{display:block;max-width:680px;overflow-wrap:anywhere}
+ #deliveryReview h3,#modelMonitor h3{margin:18px 0 10px}
+ #deliveryReview p,#modelMonitor p{margin:10px 0;line-height:1.65}
+ #deliveryReview .notice{color:#ffce95}
+ #modelMonitor strong{font-size:22px;color:#b4edd5;display:block}
+ #modelMonitor .numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;margin:16px 0}
  #proposal video{display:block;width:min(100%,320px);margin:16px auto}
  @media(max-width:650px){#projectReview{grid-template-columns:1fr;gap:12px}}
  `,
@@ -325,6 +334,7 @@
       );
       info.style.overflowWrap = "anywhere";
       box.replaceChildren(status, video, save, info);
+      if (done.plan.evidence) box.append(deliveryReview(done, path));
       const feedback = item("section", "");
       feedback.id = "deliveryFeedback";
       feedback.append(item("h3", "成片符合需求吗？"));
@@ -604,4 +614,124 @@ function templatePanel(label, refresh) {
     );
   }
   return area;
+}
+
+function deliveryReview(done, path) {
+  const root = item("details", ""),
+    source = item("select", ""),
+    claim = item("input", ""),
+    result = item("output", "");
+  root.id = "deliveryReview";
+  const field = (title, input) => {
+    const label = item("label", title);
+    label.append(input);
+    return label;
+  };
+  done.plan.lines.forEach((line, i) =>
+    source.add(new Option(`第 ${i + 1} 句 · ${line}`, i + 1)),
+  );
+  claim.placeholder = "输入一句待核实的补充文案";
+  claim.maxLength = 160;
+  claim.required = true;
+  source.onchange = claim.oninput = () => result.replaceChildren();
+  const submit = button(
+    "开始复核",
+    async () => {
+      if (!claim.value.trim()) {
+        result.textContent = "请先填写待核实的说法。";
+        claim.focus();
+        return;
+      }
+      submit.disabled = source.disabled = claim.disabled = true;
+      result.textContent =
+        "正在核对原文、配图和三个镜头。首次加载模型可能需要一两分钟。";
+      try {
+        const d = await projectAPI(path + "/model-review", {
+          line: Number(source.value),
+          claim: claim.value.trim(),
+        });
+        const states = {
+          busy: "服务正忙，稍后可重试",
+          timeout: "复核超时，请重试",
+          unavailable: "复核服务暂不可用",
+          disabled: "未配置本地复核模型",
+          partial: "部分检查未完成",
+        };
+        result.replaceChildren();
+        if (states[d.state])
+          result.append(
+            item("p", states[d.state] + "。未完成的部分请人工核对。"),
+          );
+        if (!["ready", "partial"].includes(d.state)) return;
+        const relation = {
+          entailment: "原文支持",
+          neutral: "证据不足",
+          contradiction: "可能冲突",
+        };
+        const header = item(
+          "h3",
+          d.nli ? relation[d.nli.predicted] : "原文未核验",
+        );
+        if (d.nli?.predicted !== "entailment") header.className = "notice";
+        result.append(header);
+        if (d.nli)
+          result.append(
+            item(
+              "p",
+              {
+                entailment: "模型认为选中的原文支持这句话，请确认适用条件。",
+                neutral: "这句原文不足以证明补充说法，请另查依据。",
+                contradiction: "补充说法与所选原文可能相反，请核清后再使用。",
+              }[d.nli.predicted],
+            ),
+          );
+        const image = d.registration;
+        result.append(
+          item(
+            "p",
+            "配图　" +
+              (!image
+                ? "未核验"
+                : image.state === "manual_review"
+                  ? "无法可靠对齐，请查看原图"
+                  : `重叠区域 ${(image.coverage * 100).toFixed(1)}%，${image.count} 处疑点`),
+          ),
+        );
+        const labels = {
+          subject_match: "主体一致",
+          review_copy: "文案需查证",
+          mismatch: "主体错配",
+          review_image: "画面待核对",
+        };
+        if (d.captions)
+          for (const x of d.captions.shots)
+            result.append(
+              item(
+                "p",
+                `镜头 ${x.shot}　${done.plan.lines[x.shot - 1]} · ${labels[x.status]}`,
+              ),
+            );
+        else result.append(item("p", "镜头未核验"));
+        result.append(
+          item(
+            "small",
+            "仅检查主体，成分、价格及功效仍需另查依据。复核不会改写成片或更改审批。",
+          ),
+        );
+      } catch (e) {
+        result.textContent = e.message + "。请刷新后核对任务状态。";
+      } finally {
+        submit.disabled = source.disabled = claim.disabled = false;
+      }
+    },
+    true,
+  );
+  root.append(
+    item("summary", "核对补充文案与成片"),
+    field("选择引用原文", source),
+    field("待核实的说法", claim),
+    submit,
+    result,
+  );
+  return root;
 }

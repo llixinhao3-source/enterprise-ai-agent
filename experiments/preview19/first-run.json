@@ -1,0 +1,113 @@
+{
+  "metrics": {
+    "total": 8,
+    "states": {
+      "ready": 5,
+      "busy": 3
+    },
+    "cold": 2,
+    "p95_ms": 17145,
+    "warm_p95_ms": 812,
+    "cpu_ms": 15290,
+    "peak_mib": 2144,
+    "stages": {
+      "nli": 2691,
+      "registration": 828,
+      "captions": 13560
+    },
+    "conflicts": 5,
+    "mismatches": 0,
+    "image_reviews": 0
+  },
+  "requests": [
+    {
+      "state": "busy"
+    },
+    {
+      "timings": {
+        "nli": 2691,
+        "registration": 828,
+        "captions": 13560
+      },
+      "nli": {
+        "predicted": "contradiction",
+        "score": 0.9853
+      },
+      "cpu_ms": 7531,
+      "peak_mib": 1715,
+      "state": "ready",
+      "cold": true,
+      "latency_ms": 17145
+    },
+    {
+      "state": "busy"
+    },
+    {
+      "state": "busy"
+    },
+    {
+      "timings": {
+        "nli": 15,
+        "registration": 130,
+        "captions": 604
+      },
+      "nli": {
+        "predicted": "contradiction",
+        "score": 0.9853
+      },
+      "cpu_ms": 529,
+      "peak_mib": 1753,
+      "state": "ready",
+      "cold": false,
+      "latency_ms": 749
+    },
+    {
+      "timings": {
+        "nli": 15,
+        "registration": 112,
+        "captions": 599
+      },
+      "nli": {
+        "predicted": "contradiction",
+        "score": 0.9853
+      },
+      "cpu_ms": 530,
+      "peak_mib": 1755,
+      "state": "ready",
+      "cold": false,
+      "latency_ms": 727
+    },
+    {
+      "timings": {
+        "nli": 16,
+        "registration": 121,
+        "captions": 675
+      },
+      "nli": {
+        "predicted": "contradiction",
+        "score": 0.9853
+      },
+      "cpu_ms": 540,
+      "peak_mib": 1756,
+      "state": "ready",
+      "cold": false,
+      "latency_ms": 812
+    },
+    {
+      "timings": {
+        "nli": 1961,
+        "registration": 242,
+        "captions": 8098
+      },
+      "nli": {
+        "predicted": "contradiction",
+        "score": 0.9853
+      },
+      "cpu_ms": 6160,
+      "peak_mib": 2144,
+      "state": "ready",
+      "cold": true,
+      "latency_ms": 10346
+    }
+  ]
+}
