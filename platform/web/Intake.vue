@@ -31,7 +31,8 @@ function start(){
   const result=route(text.value,props.versions)
   if(result.blocked){message.value='没有生成申请。请直接描述要办理的事项，取消或咨询请联系负责人。';return}
   if(result.matches.length===1)return choose(result.matches[0])
-  options.value=result.matches.length?result.matches:props.versions
+  if(!result.eligible.length){message.value='原话与当前业务的办理范围不符，请核实后手动填表。';return}
+  options.value=result.matches.length?result.matches:result.eligible
   message.value=result.matches.length?'匹配到多项业务，请选择本次要办的一项。':'暂时没认出业务，请选择要办的事项。'
   canSuggest.value=!result.matches.length&&props.suggest
 }

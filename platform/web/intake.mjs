@@ -8,13 +8,16 @@ export function route(text, versions) {
   const t = normalized(text)
   if (!t || /取消|撤销|撤回|不用|不要|不想|不需要|先别|别帮|暂缓|如何|怎么|能否|是否|吗|[?？]/.test(t))
     return {blocked:true, matches:[]}
-  const matches = versions.filter(({spec}) => {
+  const eligible = versions.filter(({spec})=>!(spec.exclusions||[]).some(word=>t.includes(normalized(word))))
+  const matches = eligible.filter(({spec}) => {
     const title = normalized(spec.title).replace(/申请$|预约$/, '')
-    return (title.length >= 2 && t.includes(title)) || t.includes(spec.title) ||
+    const vocabulary=[...spec.aliases||[],...spec.terms||[],...spec.phrases||[]]
+    return vocabulary.some(word=>normalized(word).length>=2 && t.includes(normalized(word))) ||
+      (title.length >= 2 && t.includes(title)) || t.includes(spec.title) ||
       spec.fields.some(f => (f.kind==='text' && stem(f).length>=2 && t.includes(stem(f))) ||
         (f.name.length>=2 && t.includes(f.name) && /[:=]/.test(t)))
   })
-  return {blocked:false,matches}
+  return {blocked:false,matches,eligible}
 }
 
 function integer(x) {

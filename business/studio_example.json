@@ -1,6 +1,10 @@
 {
   "key":"observatory",
   "title":"天文台观测申请",
+  "aliases":["观星预约"],
+  "terms":["望远镜","观测时段"],
+  "phrases":["想去看星星"],
+  "exclusions":["维修","报修","没想好"],
   "fields":[
     {"name":"设备","kind":"text","example":"光学望远镜 A"},
     {"name":"观测日期","kind":"date","example":"2030-10-12"},

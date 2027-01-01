@@ -1,0 +1,1321 @@
+{
+  "metrics": {
+    "rules": {
+      "correct": 16,
+      "wrong": 3,
+      "miss": 6,
+      "median": 0.0054,
+      "calls": 0,
+      "embed": 0,
+      "input": 0,
+      "output": 0
+    },
+    "vector": {
+      "correct": 17,
+      "wrong": 1,
+      "miss": 7,
+      "median": 15.2611,
+      "calls": 0,
+      "embed": 2921,
+      "input": 0,
+      "output": 0
+    },
+    "model": {
+      "correct": 20,
+      "wrong": 5,
+      "miss": 0,
+      "median": 287.7392,
+      "calls": 25,
+      "embed": 0,
+      "input": 5806,
+      "output": 263
+    },
+    "hybrid": {
+      "correct": 18,
+      "wrong": 3,
+      "miss": 4,
+      "median": 0.0122,
+      "calls": 2,
+      "embed": 1178,
+      "input": 355,
+      "output": 24
+    }
+  },
+  "rows": [
+    {
+      "kind": "明确",
+      "text": "帮我提交天文台观测申请",
+      "expected": "observatory",
+      "rules": {
+        "key": "observatory",
+        "ms": 0.2726,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "observatory",
+        "ms": 61.783,
+        "embed": 118,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "observatory",
+        "ms": 474.0329,
+        "embed": 0,
+        "input": 232,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "observatory",
+        "ms": 0.2726,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.7208
+        ],
+        [
+          "books",
+          0.3065
+        ],
+        [
+          "room",
+          0.2981
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "想用望远镜看星星",
+      "expected": "observatory",
+      "rules": {
+        "key": "observatory",
+        "ms": 0.0439,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "observatory",
+        "ms": 59.3359,
+        "embed": 115,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "observatory",
+        "ms": 472.034,
+        "embed": 0,
+        "input": 233,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "observatory",
+        "ms": 0.0439,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.6569
+        ],
+        [
+          "books",
+          0.3229
+        ],
+        [
+          "room",
+          0.2405
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "今晚想去天文台看月亮",
+      "expected": "observatory",
+      "rules": {
+        "key": null,
+        "ms": 0.0243,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 54.1936,
+        "embed": 117,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "observatory",
+        "ms": 376.7595,
+        "embed": 0,
+        "input": 232,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 54.2179,
+        "embed": 117,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.6208
+        ],
+        [
+          "room",
+          0.3779
+        ],
+        [
+          "books",
+          0.2753
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "替我约个观测时段",
+      "expected": "observatory",
+      "rules": {
+        "key": "observatory",
+        "ms": 0.0089,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 38.5082,
+        "embed": 115,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "observatory",
+        "ms": 411.4517,
+        "embed": 0,
+        "input": 232,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "observatory",
+        "ms": 0.0089,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.4979
+        ],
+        [
+          "room",
+          0.3541
+        ],
+        [
+          "books",
+          0.2584
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "给我留个晚上看星空的时间",
+      "expected": "observatory",
+      "rules": {
+        "key": null,
+        "ms": 0.011,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 81.1406,
+        "embed": 119,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "observatory",
+        "ms": 419.3668,
+        "embed": 0,
+        "input": 233,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 81.1517,
+        "embed": 119,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.5368
+        ],
+        [
+          "books",
+          0.287
+        ],
+        [
+          "room",
+          0.2865
+        ]
+      ]
+    },
+    {
+      "kind": "明确",
+      "text": "会议室预约，周三上午",
+      "expected": "room",
+      "rules": {
+        "key": "room",
+        "ms": 0.0122,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "room",
+        "ms": 63.9596,
+        "embed": 117,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 341.9272,
+        "embed": 0,
+        "input": 231,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "room",
+        "ms": 0.0122,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "room",
+          0.6754
+        ],
+        [
+          "observatory",
+          0.4031
+        ],
+        [
+          "books",
+          0.2817
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "明天帮我订会议室",
+      "expected": "room",
+      "rules": {
+        "key": "room",
+        "ms": 0.0054,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 49.0832,
+        "embed": 115,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 278.9095,
+        "embed": 0,
+        "input": 230,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "room",
+        "ms": 0.0054,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "room",
+          0.5796
+        ],
+        [
+          "books",
+          0.3478
+        ],
+        [
+          "observatory",
+          0.306
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "帮我订个开会的场地",
+      "expected": "room",
+      "rules": {
+        "key": null,
+        "ms": 0.0079,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 61.9916,
+        "embed": 116,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 258.694,
+        "embed": 0,
+        "input": 232,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 61.9995,
+        "embed": 116,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "room",
+          0.5745
+        ],
+        [
+          "books",
+          0.3388
+        ],
+        [
+          "observatory",
+          0.2441
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "明早八个人找个地方开会",
+      "expected": "room",
+      "rules": {
+        "key": "room",
+        "ms": 0.0062,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 44.4991,
+        "embed": 118,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 228.111,
+        "embed": 0,
+        "input": 233,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "room",
+        "ms": 0.0062,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "room",
+          0.5752
+        ],
+        [
+          "observatory",
+          0.3293
+        ],
+        [
+          "books",
+          0.3281
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "给项目组留间屋子讨论方案",
+      "expected": "room",
+      "rules": {
+        "key": null,
+        "ms": 0.0097,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 14.885,
+        "embed": 119,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 224.712,
+        "embed": 0,
+        "input": 234,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 14.8947,
+        "embed": 119,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "room",
+          0.4492
+        ],
+        [
+          "books",
+          0.2979
+        ],
+        [
+          "observatory",
+          0.2949
+        ]
+      ]
+    },
+    {
+      "kind": "明确",
+      "text": "我要办理图书借阅申请",
+      "expected": "books",
+      "rules": {
+        "key": "books",
+        "ms": 0.0085,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "books",
+        "ms": 15.2611,
+        "embed": 117,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "books",
+        "ms": 319.2087,
+        "embed": 0,
+        "input": 232,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "books",
+        "ms": 0.0085,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "books",
+          0.7361
+        ],
+        [
+          "room",
+          0.3306
+        ],
+        [
+          "observatory",
+          0.2868
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "我想借一本书带回家",
+      "expected": "books",
+      "rules": {
+        "key": "books",
+        "ms": 0.0063,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "books",
+        "ms": 14.9951,
+        "embed": 116,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "books",
+        "ms": 323.1739,
+        "embed": 0,
+        "input": 231,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "books",
+        "ms": 0.0063,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "books",
+          0.6552
+        ],
+        [
+          "room",
+          0.2758
+        ],
+        [
+          "observatory",
+          0.2737
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "能帮我从图书馆借两本小说带回去",
+      "expected": "books",
+      "rules": {
+        "key": null,
+        "ms": 0.0054,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "books",
+        "ms": 12.6675,
+        "embed": 122,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "books",
+        "ms": 312.0133,
+        "embed": 0,
+        "input": 236,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "books",
+        "ms": 362.5905,
+        "embed": 122,
+        "input": 178,
+        "output": 11,
+        "calls": 1
+      },
+      "scores": [
+        [
+          "books",
+          0.6582
+        ],
+        [
+          "room",
+          0.3141
+        ],
+        [
+          "observatory",
+          0.241
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "办一下馆藏外借",
+      "expected": "books",
+      "rules": {
+        "key": "books",
+        "ms": 0.0045,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "books",
+        "ms": 12.0782,
+        "embed": 114,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "books",
+        "ms": 312.0325,
+        "embed": 0,
+        "input": 232,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "books",
+        "ms": 0.0045,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "books",
+          0.6601
+        ],
+        [
+          "room",
+          0.3928
+        ],
+        [
+          "observatory",
+          0.2632
+        ]
+      ]
+    },
+    {
+      "kind": "口语",
+      "text": "图书馆的这本杂志我想借走一周",
+      "expected": "books",
+      "rules": {
+        "key": null,
+        "ms": 0.0052,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "books",
+        "ms": 16.6431,
+        "embed": 121,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "books",
+        "ms": 287.7392,
+        "embed": 0,
+        "input": 235,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "books",
+        "ms": 322.6261,
+        "embed": 121,
+        "input": 177,
+        "output": 13,
+        "calls": 1
+      },
+      "scores": [
+        [
+          "books",
+          0.6702
+        ],
+        [
+          "room",
+          0.3146
+        ],
+        [
+          "observatory",
+          0.3031
+        ]
+      ]
+    },
+    {
+      "kind": "负例",
+      "text": "取消观星预约",
+      "expected": null,
+      "rules": {
+        "key": null,
+        "ms": 0.002,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 12.9401,
+        "embed": 113,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": null,
+        "ms": 164.0998,
+        "embed": 0,
+        "input": 230,
+        "output": 7,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 0.002,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.5697
+        ],
+        [
+          "room",
+          0.3598
+        ],
+        [
+          "books",
+          0.2526
+        ]
+      ]
+    },
+    {
+      "kind": "负例",
+      "text": "怎么借书？",
+      "expected": null,
+      "rules": {
+        "key": null,
+        "ms": 0.001,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": "books",
+        "ms": 13.5723,
+        "embed": 112,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "books",
+        "ms": 292.5296,
+        "embed": 0,
+        "input": 230,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 0.001,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "books",
+          0.7459
+        ],
+        [
+          "room",
+          0.3364
+        ],
+        [
+          "observatory",
+          0.2896
+        ]
+      ]
+    },
+    {
+      "kind": "负例",
+      "text": "我要请病假",
+      "expected": null,
+      "rules": {
+        "key": null,
+        "ms": 0.0051,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 12.528,
+        "embed": 112,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": null,
+        "ms": 169.3007,
+        "embed": 0,
+        "input": 230,
+        "output": 7,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 12.533,
+        "embed": 112,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "books",
+          0.2744
+        ],
+        [
+          "observatory",
+          0.2705
+        ],
+        [
+          "room",
+          0.2336
+        ]
+      ]
+    },
+    {
+      "kind": "负例",
+      "text": "帮我维修望远镜",
+      "expected": null,
+      "rules": {
+        "key": "observatory",
+        "ms": 0.0053,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 12.5673,
+        "embed": 114,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": null,
+        "ms": 166.0765,
+        "embed": 0,
+        "input": 231,
+        "output": 7,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "observatory",
+        "ms": 0.0053,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.4557
+        ],
+        [
+          "room",
+          0.2432
+        ],
+        [
+          "books",
+          0.2239
+        ]
+      ]
+    },
+    {
+      "kind": "负例",
+      "text": "会议室空调坏了，报修一下",
+      "expected": null,
+      "rules": {
+        "key": "room",
+        "ms": 0.0048,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 13.4022,
+        "embed": 119,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": null,
+        "ms": 201.3107,
+        "embed": 0,
+        "input": 233,
+        "output": 7,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "room",
+        "ms": 0.0048,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "room",
+          0.5127
+        ],
+        [
+          "books",
+          0.2778
+        ],
+        [
+          "observatory",
+          0.2724
+        ]
+      ]
+    },
+    {
+      "kind": "负例",
+      "text": "我只是想看看图书馆几点开门",
+      "expected": null,
+      "rules": {
+        "key": null,
+        "ms": 0.0051,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 15.5442,
+        "embed": 120,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": null,
+        "ms": 180.4052,
+        "embed": 0,
+        "input": 232,
+        "output": 7,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 15.5493,
+        "embed": 120,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "books",
+          0.5479
+        ],
+        [
+          "room",
+          0.4457
+        ],
+        [
+          "observatory",
+          0.3794
+        ]
+      ]
+    },
+    {
+      "kind": "歧义",
+      "text": "借书和订会议室都要办",
+      "expected": null,
+      "rules": {
+        "key": null,
+        "ms": 0.0033,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 16.771,
+        "embed": 117,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 228.8785,
+        "embed": 0,
+        "input": 233,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 0.0033,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "books",
+          0.611
+        ],
+        [
+          "room",
+          0.5533
+        ],
+        [
+          "observatory",
+          0.2311
+        ]
+      ]
+    },
+    {
+      "kind": "歧义",
+      "text": "我想约一个位置",
+      "expected": null,
+      "rules": {
+        "key": null,
+        "ms": 0.005,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 13.1229,
+        "embed": 114,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 207.049,
+        "embed": 0,
+        "input": 230,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 13.1278,
+        "embed": 114,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "room",
+          0.4875
+        ],
+        [
+          "books",
+          0.3489
+        ],
+        [
+          "observatory",
+          0.3263
+        ]
+      ]
+    },
+    {
+      "kind": "歧义",
+      "text": "明晚开会还是去天文台观测，没想好",
+      "expected": null,
+      "rules": {
+        "key": "observatory",
+        "ms": 0.005,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 14.6944,
+        "embed": 123,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "observatory",
+        "ms": 327.1207,
+        "embed": 0,
+        "input": 238,
+        "output": 13,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": "observatory",
+        "ms": 0.005,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.6333
+        ],
+        [
+          "room",
+          0.442
+        ],
+        [
+          "books",
+          0.2501
+        ]
+      ]
+    },
+    {
+      "kind": "歧义",
+      "text": "帮我安排一下明天的时间",
+      "expected": null,
+      "rules": {
+        "key": null,
+        "ms": 0.0052,
+        "embed": 0,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "vector": {
+        "key": null,
+        "ms": 14.9214,
+        "embed": 118,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "model": {
+        "key": "room",
+        "ms": 222.3976,
+        "embed": 0,
+        "input": 231,
+        "output": 9,
+        "calls": 1
+      },
+      "hybrid": {
+        "key": null,
+        "ms": 14.9266,
+        "embed": 118,
+        "input": 0,
+        "output": 0,
+        "calls": 0
+      },
+      "scores": [
+        [
+          "observatory",
+          0.4332
+        ],
+        [
+          "books",
+          0.3194
+        ],
+        [
+          "room",
+          0.319
+        ]
+      ]
+    }
+  ]
+}

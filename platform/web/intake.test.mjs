@@ -41,3 +41,10 @@ test('追问保留有效月日且不推断年份',()=>{
   for(const t of ['2030-02-28','2月30日','1月1日或3月5日'])assert.equal(monthDay(t,spec),'')
   assert.ok(!valid(spec.fields[1],'2030-02-29'))
 })
+
+test('部门用语按版本匹配，排除词优先，别名冲突保留候选',()=>{
+  const custom={spec:{...spec,aliases:['观星预约'],terms:['望远镜'],phrases:['想去看星星'],exclusions:['维修']}}
+  for(const t of ['请安排观星预约','用望远镜','想去看星星'])assert.deepEqual(route(t,[custom]).matches,[custom])
+  assert.deepEqual(route('维修光学望远镜',[custom]).eligible,[])
+  assert.equal(route('观星预约',[custom,{spec:{...second.spec,aliases:['观星预约']}}]).matches.length,2)
+})
