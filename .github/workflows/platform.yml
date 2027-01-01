@@ -1,4 +1,4 @@
-name: V8 monthly reports
+name: Enterprise platform and offline walkthrough
 on:
   workflow_dispatch:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/platform.yml"
       - "platform/**"
+      - "public-demo/index.html"
       - "business/**"
       - "compose.v8.yaml"
       - "compose.named.yaml"
@@ -18,6 +19,20 @@ on:
 permissions:
   contents: read
 jobs:
+  tour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the published file offline in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tour" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/tour/node_modules" node platform/verify_tour.cjs
   compose:
     runs-on: ubuntu-latest
     timeout-minutes: 18

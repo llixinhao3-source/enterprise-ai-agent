@@ -14,11 +14,25 @@ import Hybrid from './Hybrid.vue'
 import Scheduling from './Scheduling.vue'
 import Collaboration from "./Collaboration.vue"
 const page=ref(0)
-async function show(n){
+const monthly=ref(null)
+async function show(n,target,options){
   page.value=n
   await nextTick()
   window.scrollTo(0,0)
+  if(target){
+    if(target==='impact')monthly.value.selectScope(options.index,options.resolved)
+    const panel=document.querySelector('.'+target)
+    if(panel){
+      if(target==='studioTrace')panel.closest('.studio').open=true
+      panel.open=true
+      await nextTick()
+      panel.querySelector('summary').focus({preventScroll:true})
+      panel.scrollIntoView()
+      return
+    }
+  }
   if(n)document.getElementById('sectionTitle').focus()
+  else document.querySelector('.journey h1').focus({preventScroll:true})
 }
 import Industry from "./Industry.vue"
 import Strategy from "./Strategy.vue"
@@ -77,14 +91,14 @@ async function api(path,body){
 <template>
 <main class="wrap">
   <Walkthrough v-show="page===0" @more="show"/>
-  <div v-show="page!==0">
-    <button class="link back" @click="show(0)">← 返回双任务演示</button>
+  <div v-show="page!==0" class="sectionHead">
+    <button class="link back" @click="show(0)">← 返回演示</button>
     <h1 id="sectionTitle" tabindex="-1">{{['','审批与成本','工程验证','更多业务案例'][page]}}</h1>
   </div>
   <div v-show="page===1">
   <p>模拟部门有两位审批人。选择业务模板，配置流程并检查交付条件。下方运营分析使用独立的模拟月报。</p>
   <Studio :diagnostics="diagnostics" :recovery="recovery" :samples="receipts" role="admin" :example="example" phrase="帮我申请10月12日使用光学望远镜两个小时"/>
-  <Impact :sample="impactSample"/>
+  <Impact ref="monthly" :sample="impactSample"/>
   <Delivery :offline="true" :api="api" :busy="busy" :run="run"/>
   <Operations :offline="true" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   </div>
@@ -123,7 +137,10 @@ async function api(path,body){
 <style>
 body{margin:0}
 .back{margin:20px 0 6px;padding-left:0}
-#sectionTitle{outline:none}
+#sectionTitle{outline:none;margin:0;font-size:18px}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:#10232b;border-bottom:1px solid #40606a}
+.sectionHead .back{margin:4px 0;min-height:44px}
+.impact,.studioTrace{scroll-margin-top:62px}
 button:focus-visible,summary:focus-visible{outline:2px solid #9af0cc;outline-offset:3px}
 ::selection{background:#9af0cc;color:#10232b}
 </style>

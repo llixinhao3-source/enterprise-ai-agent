@@ -4,7 +4,7 @@ import Connectors from './Connectors.vue'
 import config from '../../business/connectors.json'
 import desk from '../../business/intent_desk.json'
 import Intake from './Intake.vue'
-import {computed,ref,watch} from 'vue'
+import {computed,ref,watch,nextTick} from 'vue'
 const props=defineProps({role:String,api:Function,example:Object,phrase:String,diagnostics:Array,recovery:Object,samples:Object})
 const offline=!!props.example, admin=props.role==='admin'
 const copy=x=>JSON.parse(JSON.stringify(x))
@@ -72,6 +72,28 @@ async function refresh(){
   loaded.value=true
   if(!admin)choose(history.value.length?selected.value:latest.value[0]?.spec.key||'')
 }
+const root=ref(null),personal=ref('all')
+const visibleJobs=computed(()=>roleFilter(data.value.jobs))
+async function refreshProgress(){
+  const updated=await props.api('/studio')
+  data.value.jobs=updated.jobs
+}
+function roleFilter(jobs){
+  if(props.role!=='submitter'||personal.value==='all')return jobs
+  return jobs.filter(j=>personal.value==='pending'?j.status==='pending':j.status!=='pending')
+}
+function reveal(){
+  run(async()=>{
+    await refresh()
+    root.value.open=true
+    await nextTick()
+    const panel=root.value.querySelector('.studioTrace')
+    panel.open=true
+    panel.querySelector('summary').focus()
+    panel.scrollIntoView()
+  })
+}
+defineExpose({reveal})
 function simulate(s){
   const tests=[]
   const test=(name,ok)=>tests.push({name,ok})
@@ -113,10 +135,12 @@ function send(action,body){
   run(async()=>{
     const res=await props.api('/studio/'+action,body,'PUT')
     await refresh()
+    if(action==='submit')personal.value='all'
     notice.value=action==='submit'?'已提交申请 #'+res.job:'已记录审批意见'
   })
 }
 async function submitted(job){
+  personal.value='all'
   await run(refresh)
   notice.value=typeof job==='string'?job:'已提交申请 #'+job+'，等待审批。'
 }
@@ -125,7 +149,7 @@ function submit(){
 }
 </script>
 <template>
-<details class="studio" @toggle="e=>e.target.open&&!loaded&&run(refresh)">
+<details ref="root" class="studio" @toggle="e=>e.target.open&&!loaded&&run(refresh)">
   <summary><b>{{offline?'一句话办事 · 业务配置中心':admin?'业务配置中心':role==='submitter'?'提交业务申请':'业务审批'}}</b> <small>{{offline?'离线试配 · 仅本页有效':'部门工作台'}}</small></summary>
   <fieldset :disabled="busy">
     <Intake v-if="offline||role==='submitter'"
@@ -216,8 +240,17 @@ function submit(){
       </div>
     </template>
     <p v-if="!admin&&!data.jobs.length&&!selected">暂无可办理的申请</p>
-    <details v-for="j in data.jobs" :key="j.job">
+    <div v-if="role==='submitter'" class="personal">
+      <h3>我的申请 · 当前 {{data.jobs.length}} 笔</h3>
+      <div class="templates">
+        <button v-for="(name,k) in {all:'全部',pending:'等待审批',other:'处理结果'}" :key="k" :aria-pressed="personal===k" @click="personal=k">{{name}}</button>
+        <button @click="run(refreshProgress)">刷新进度</button>
+      </div>
+      <p v-if="!visibleJobs.length">当前没有符合条件的申请。</p>
+    </div>
+    <details v-for="j in visibleJobs" class="jobRow" :key="j.job">
       <summary>#{{j.job}} {{j.spec.title}} · v{{j.spec.revision}} · {{j.transfer?'本地已完成 · '+({ready:'待投递',retry:'待重试',done:'投递完成',failed:'投递失败',blocked:'业务冲突'})[j.transfer.state]:status[j.status]||j.status}}</summary>
+      <p v-if="role==='submitter'&&j.status==='pending'">还需 {{j.approval.required-j.approval.approved}} 票，审批通过后执行。</p>
       <pre>{{j.text}}</pre>
       <p>{{j.spec.policy}} · {{toolName(j.spec.tool)}} · {{j.spec.model||'仅校验字段'}}</p>
       <p v-if="j.spec.connector">{{config.catalog[j.spec.connector].title}} · {{config.catalog[j.spec.connector].mode}} · {{j.transfer?.detail|| (j.transfer?'待投递':'尚未投递')}}</p>
@@ -231,6 +264,7 @@ function submit(){
 </details>
 </template>
 <style scoped>
+.personal{margin:24px 0 14px}.personal button[aria-pressed=true]{background:#9af0cc;color:#10232b}
 .templates{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}.templates button{font-size:14px}
 .studio{margin:24px 0;border-block:1px solid #52707b;padding:18px 0;overflow-wrap:anywhere}
 .studio>summary{font-size:20px}.studio small{margin-left:12px}

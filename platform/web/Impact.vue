@@ -22,6 +22,22 @@ async function load(){
   const result=await props.api('/operations/impact'+(period.value?'?period='+period.value:''))
   data.value=result;period.value=result.period;index.value=0;reset()
 }
+function selectScope(i,scope){
+  if(!data.value?.departments[i])return
+  if(index.value!==i||props.sample){index.value=i;reset()}
+  confirmed.value=scope
+}
+const root=ref(null)
+function reveal(report,options){
+  if(data.value?.period!==report.period)reset()
+  data.value=report
+  period.value=report.period
+  selectScope(options.index,options.resolved)
+  root.value.open=true
+  root.value.querySelector('summary').focus()
+  root.value.scrollIntoView()
+}
+defineExpose({selectScope,reveal})
 function download(){
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([report(dept.value,rate.value,fees.value,!!props.sample)],{type:'text/plain;charset=utf-8'}))
@@ -30,7 +46,7 @@ function download(){
 }
 </script>
 <template>
-<details class="impact" :open="!!sample" @toggle="e=>{if(e.target.open&&!data&&!busy)run(load)}">
+<details ref="root" class="impact" :open="!!sample" @toggle="e=>{if(e.target.open&&!data&&!busy)run(load)}">
   <summary>V11.9 · 部门 AI 业务价值</summary>
   <form v-if="!sample" @submit.prevent="run(load)">
     <input type="month" v-model="period" aria-label="报告月份" min="2000-01" max="2099-12" required>
