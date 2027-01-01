@@ -677,6 +677,14 @@ function deliveryReview(done, path) {
         );
         if (d.nli?.predicted !== "entailment") header.className = "notice";
         result.append(header);
+        if (d.alert?.flag) {
+          const warning = item(
+            "p",
+            "辅助模型发现潜在冲突，请核对适用对象、条件和数量后再使用。",
+          );
+          warning.className = "notice";
+          result.append(warning);
+        }
         if (d.nli)
           result.append(
             item(

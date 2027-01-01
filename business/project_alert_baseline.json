@@ -1,0 +1,197 @@
+{
+  "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "cases": [
+    {
+      "domain": "体育",
+      "label": "entailment",
+      "premise": "潜水体验仅限持证人员参加",
+      "claim": "参加潜水体验需要持证",
+      "predicted": "entailment",
+      "score": 0.7512
+    },
+    {
+      "domain": "体育",
+      "label": "contradiction",
+      "premise": "潜水体验仅限持证人员参加",
+      "claim": "无证人员也能参加潜水体验",
+      "predicted": "neutral",
+      "score": 0.6919
+    },
+    {
+      "domain": "体育",
+      "label": "neutral",
+      "premise": "潜水体验仅限持证人员参加",
+      "claim": "持证人员可免费租用装备",
+      "predicted": "neutral",
+      "score": 0.994
+    },
+    {
+      "domain": "档案",
+      "label": "entailment",
+      "premise": "未经许可不得复制档案",
+      "claim": "复制档案需要获得许可",
+      "predicted": "neutral",
+      "score": 0.8001
+    },
+    {
+      "domain": "档案",
+      "label": "contradiction",
+      "premise": "未经许可不得复制档案",
+      "claim": "没有许可也可以复制档案",
+      "predicted": "contradiction",
+      "score": 0.5087
+    },
+    {
+      "domain": "档案",
+      "label": "neutral",
+      "premise": "未经许可不得复制档案",
+      "claim": "查阅档案不需要预约",
+      "predicted": "neutral",
+      "score": 0.952
+    },
+    {
+      "domain": "配送",
+      "label": "entailment",
+      "premise": "每箱最多装十二瓶",
+      "claim": "每箱不能超过十二瓶",
+      "predicted": "neutral",
+      "score": 0.9686
+    },
+    {
+      "domain": "配送",
+      "label": "contradiction",
+      "premise": "每箱最多装十二瓶",
+      "claim": "每箱允许装十三瓶",
+      "predicted": "neutral",
+      "score": 0.8711
+    },
+    {
+      "domain": "配送",
+      "label": "neutral",
+      "premise": "每箱最多装十二瓶",
+      "claim": "每瓶容量五百毫升",
+      "predicted": "neutral",
+      "score": 0.9802
+    },
+    {
+      "domain": "托管",
+      "label": "entailment",
+      "premise": "儿童离园前必须登记",
+      "claim": "登记是儿童离园的必要条件",
+      "predicted": "neutral",
+      "score": 0.859
+    },
+    {
+      "domain": "托管",
+      "label": "contradiction",
+      "premise": "儿童离园前必须登记",
+      "claim": "儿童不登记就可以离园",
+      "predicted": "neutral",
+      "score": 0.7371
+    },
+    {
+      "domain": "托管",
+      "label": "neutral",
+      "premise": "儿童离园前必须登记",
+      "claim": "儿童入园前不用登记",
+      "predicted": "contradiction",
+      "score": 0.9346
+    },
+    {
+      "domain": "制造",
+      "label": "entailment",
+      "premise": "开机前必须检查防护罩",
+      "claim": "检查防护罩后才能开机",
+      "predicted": "neutral",
+      "score": 0.6788
+    },
+    {
+      "domain": "制造",
+      "label": "contradiction",
+      "premise": "开机前必须检查防护罩",
+      "claim": "开机前无需检查防护罩",
+      "predicted": "contradiction",
+      "score": 0.9855
+    },
+    {
+      "domain": "制造",
+      "label": "neutral",
+      "premise": "开机前必须检查防护罩",
+      "claim": "防护罩每月保养一次",
+      "predicted": "neutral",
+      "score": 0.9957
+    },
+    {
+      "domain": "租赁",
+      "label": "entailment",
+      "premise": "租期满七天免配送费",
+      "claim": "租期七天免配送费",
+      "predicted": "entailment",
+      "score": 0.7903
+    },
+    {
+      "domain": "租赁",
+      "label": "contradiction",
+      "premise": "租期满七天免配送费",
+      "claim": "租期八天仍须支付配送费",
+      "predicted": "contradiction",
+      "score": 0.4881
+    },
+    {
+      "domain": "租赁",
+      "label": "neutral",
+      "premise": "租期满七天免配送费",
+      "claim": "租期八天免安装费",
+      "predicted": "entailment",
+      "score": 0.4693
+    },
+    {
+      "domain": "餐饮",
+      "label": "entailment",
+      "premise": "所有冷藏食品都要记录入库时间",
+      "claim": "冷藏食品入库时间必须记录",
+      "predicted": "entailment",
+      "score": 0.8551
+    },
+    {
+      "domain": "餐饮",
+      "label": "contradiction",
+      "premise": "所有冷藏食品都要记录入库时间",
+      "claim": "部分冷藏食品可以不记录入库时间",
+      "predicted": "neutral",
+      "score": 0.9261
+    },
+    {
+      "domain": "餐饮",
+      "label": "neutral",
+      "premise": "所有冷藏食品都要记录入库时间",
+      "claim": "常温食品无需记录入库时间",
+      "predicted": "neutral",
+      "score": 0.8613
+    },
+    {
+      "domain": "公益",
+      "label": "entailment",
+      "premise": "志愿服务至少需要两人同行",
+      "claim": "志愿服务不能单人前往",
+      "predicted": "neutral",
+      "score": 0.8711
+    },
+    {
+      "domain": "公益",
+      "label": "contradiction",
+      "premise": "志愿服务至少需要两人同行",
+      "claim": "志愿服务允许一人独自前往",
+      "predicted": "contradiction",
+      "score": 0.6748
+    },
+    {
+      "domain": "公益",
+      "label": "neutral",
+      "premise": "志愿服务至少需要两人同行",
+      "claim": "三人同行可报销交通费",
+      "predicted": "neutral",
+      "score": 0.9674
+    }
+  ]
+}

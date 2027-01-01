@@ -59,6 +59,7 @@ def log(db, key, source, result):
             "state",
             "queue_ms",
             "priority",
+            "alert",
             "cold",
             "latency_ms",
             "cpu_ms",
@@ -82,6 +83,8 @@ def log(db, key, source, result):
 def report(db, source):
     rows = []
     outcomes = {}
+    manual = set()
+    trials = {}
     for r in db.execute(
         """SELECT m.job,m.at,m.metrics,f.category,f.at AS feedback_at
         FROM model_reviews m LEFT JOIN feedback f ON m.job=f.job
@@ -90,6 +93,20 @@ def report(db, source):
     ):
         entry = json.loads(r["metrics"])
         rows.append(entry)
+        if (
+            entry["state"] != "ready"
+            or entry["nli"] != "entailment"
+            or entry.get("alert", {}).get("flag")
+            or entry["image"] in ("local_review", "manual_review")
+            or "mismatch" in entry["shots"]
+        ):
+            manual.add(r["job"])
+        if a := entry.get("alert"):
+            trial = trials.setdefault(
+                a["seq"], dict(version=a["version"], assigned=0, control=0, flags=0)
+            )
+            trial["assigned" if a["assigned"] else "control"] += 1
+            trial["flags"] += int(a["flag"])
         if entry["state"] == "ready":
             outcomes[r["job"]] = (
                 "pending"
@@ -107,6 +124,9 @@ def report(db, source):
 
     return dict(
         total=len(rows),
+        manual_jobs=len(manual),
+        trials=trials,
+        rated=sum(v in ("accepted", "rework") for v in outcomes.values()),
         pool=pool.snapshot(),
         queue_p95_ms=p95([x["queue_ms"] for x in ready if "queue_ms" in x]),
         jobs=len(outcomes),

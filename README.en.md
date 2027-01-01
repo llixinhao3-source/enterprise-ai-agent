@@ -4,6 +4,10 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V21 · Why the candidate stayed offline
+
+A small logistic classifier flagged four previously missed conflicts, but false alarms rose from one to three on 24 synthetic pairs. One additional simulated employee correction changed the weights without improving the outcome. The project blocked rollout. [Review costs and release decision](experiments/preview21/monitor.png) · [Reproducible comparison](experiments/preview21/candidate.json)
+
 ## V20 · Review a model error before reuse
 
 An employee can [flag a missed contradiction](experiments/preview20/employee.png). A [project administrator](experiments/preview20/monitor.png) can reject it or assign it to one export set. Withdrawing the source blocks future exports. No automatic training occurs.
