@@ -167,3 +167,22 @@ second = call("/studio/submit", sam, request)["job"]
 call("/studio/vote", bob, {"job":second, "approved":True})
 assert call("/studio/deliver", admin, {"job":second,"expected":0})["state"] == "blocked"
 print("PASS connector registration, isolation, timeout, replay and calendar conflict")
+
+auto = {"name": "calendar", "action": "enable", "version": 0}
+call("/studio/schedule", sam, auto, 403)
+call("/studio/schedule", admin, auto)
+request["values"]["时段"] = "16:00-17:00"
+third = call("/studio/submit", sam, request)["job"]
+call("/studio/vote", bob, {"job": third, "approved": True})
+for _ in range(40):
+    panel = call("/studio", admin)
+    record = next(r for r in panel["transfers"] if r["job"] == third)
+    if record["state"] == "done":
+        assert record["attempts"] == 1 and record["schedule"]["phase"] == "done"
+        assert panel["scheduler"]["online"] and panel["scheduler"]["transport"] == "redis"
+        break
+    time.sleep(0.5)
+else:
+    raise AssertionError("named connector worker timed out")
+call("/studio/schedule", admin, {**auto, "action": "disable", "version": 1})
+print("PASS named automatic dispatch through Java, Redis and connector worker")

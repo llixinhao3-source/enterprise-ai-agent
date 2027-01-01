@@ -59,4 +59,4 @@ jobs:
         run: docker compose -f compose.v8.yaml logs --tail 60
       - name: Remove isolated stack
         if: always()
-        run: docker compose -f compose.v8.yaml down -v
+        run: docker compose -f compose.v8.yaml down -v --remove-orphans

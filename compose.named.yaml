@@ -10,3 +10,14 @@ services:
   worker:
     environment:
       WORKFLOW_MEMBERS: ${WORKFLOW_MEMBERS:?Configure named members}
+  connector-worker:
+    build: .
+    command: ["python", "-u", "connector_worker.py"]
+    restart: unless-stopped
+    environment:
+      TASK_DB: /data/tasks.db
+      WORKFLOW_MEMBERS: ${WORKFLOW_MEMBERS:?Configure named members}
+      REDIS_URL: redis://redis:6379/1
+    volumes: ["library:/data"]
+    depends_on:
+      redis: {condition: service_healthy}
