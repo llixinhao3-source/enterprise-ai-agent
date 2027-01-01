@@ -1,6 +1,7 @@
 <script setup>
 import Delivery from "./Delivery.vue"
 import Improvement from "./Improvement.vue"
+import Impact from './Impact.vue'
 import Operations from "./Operations.vue"
 import Tools from "./Tools.vue"
 import Resources from "./Resources.vue"
@@ -106,6 +107,7 @@ onBeforeUnmount(()=>{clearTimeout(timer);generation++})
   </form>
   <template v-else>
   <Delivery v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
+  <Impact v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>
   <Operations @evaluate="(s,j)=>improvementPanel.openCase(s,j)" v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   <Improvement ref="improvementPanel" v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   <Resources v-if="me.role==='admin'||me.role==='demo'" :api="api" :busy="busy" :run="run"/>

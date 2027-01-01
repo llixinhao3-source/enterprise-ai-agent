@@ -23,6 +23,8 @@ import Inference from "./Inference.vue"
 import Reliability from "./Reliability.vue"
 import Delivery from './Delivery.vue'
 import templates from '../../experiments/delivery/samples.json'
+import impactSample from '../../experiments/impact/results.json'
+import Impact from './Impact.vue'
 import Operations from './Operations.vue'
 import samples from '../../experiments/value/results.json'
 import record from '../../experiments/diagnosis/results.json'
@@ -70,6 +72,7 @@ async function api(path,body){
   </div>
   <div v-show="page===1">
   <p>模拟部门有两位审批人。选择业务模板，配置流程并检查交付条件。下方运营分析使用独立的模拟月报。</p>
+  <Impact :sample="impactSample"/>
   <Delivery :offline="true" :api="api" :busy="busy" :run="run"/>
   <Operations :offline="true" :api="api" :busy="busy" :run="run" :scenes="scenes"/>
   </div>

@@ -1,0 +1,116 @@
+{
+  "period": "2026-12",
+  "departments": [
+    {
+      "department": "运营部",
+      "months": [
+        {
+          "period": "2026-11",
+          "total": 80,
+          "done": 60,
+          "manual": 20,
+          "asked": 8,
+          "eligible": 20,
+          "active": 12,
+          "pairs": 40,
+          "before": 960,
+          "after": 720,
+          "unresolved": 4,
+          "known": "40.00",
+          "unknown": 0,
+          "calls": 80
+        },
+        {
+          "period": "2026-12",
+          "total": 100,
+          "done": 90,
+          "manual": 12,
+          "asked": 10,
+          "eligible": 20,
+          "active": 17,
+          "pairs": 60,
+          "before": 1440,
+          "after": 720,
+          "unresolved": 6,
+          "known": "40.00",
+          "unknown": 0,
+          "calls": 100
+        }
+      ]
+    },
+    {
+      "department": "售后部",
+      "months": [
+        {
+          "period": "2026-11",
+          "total": 70,
+          "done": 54,
+          "manual": 9,
+          "asked": 6,
+          "eligible": 20,
+          "active": 11,
+          "pairs": 35,
+          "before": 525,
+          "after": 420,
+          "unresolved": 4,
+          "known": "28.00",
+          "unknown": 0,
+          "calls": 70
+        },
+        {
+          "period": "2026-12",
+          "total": 80,
+          "done": 62,
+          "manual": 16,
+          "asked": 9,
+          "eligible": 20,
+          "active": 12,
+          "pairs": 45,
+          "before": 675,
+          "after": 765,
+          "unresolved": 5,
+          "known": "44.00",
+          "unknown": 0,
+          "calls": 80
+        }
+      ]
+    },
+    {
+      "department": "培训部",
+      "months": [
+        {
+          "period": "2026-11",
+          "total": 20,
+          "done": 16,
+          "manual": 3,
+          "asked": 2,
+          "eligible": 20,
+          "active": 5,
+          "pairs": 10,
+          "before": 300,
+          "after": 180,
+          "unresolved": 1,
+          "known": "10.00",
+          "unknown": 0,
+          "calls": 20
+        },
+        {
+          "period": "2026-12",
+          "total": 28,
+          "done": 21,
+          "manual": 5,
+          "asked": 4,
+          "eligible": 20,
+          "active": 6,
+          "pairs": 12,
+          "before": 360,
+          "after": 192,
+          "unresolved": 2,
+          "known": "13.50",
+          "unknown": 1,
+          "calls": 28
+        }
+      ]
+    }
+  ]
+}

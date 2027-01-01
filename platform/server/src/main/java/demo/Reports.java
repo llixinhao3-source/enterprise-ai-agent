@@ -93,6 +93,14 @@ public class Reports {
         return forward("/solution-delivery", body);
     }
 
+    @GetMapping("/operations/impact")
+    org.springframework.http.ResponseEntity<String> impact(@RequestParam(required=false) String period)
+            throws IOException, InterruptedException {
+        if (period != null && !period.matches("20[0-9]{2}-(0[1-9]|1[0-2])"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return forward(period == null ? "/operations/impact" : "/operations/impact?period="+period,null);
+    }
+
     @GetMapping("/operations")
     org.springframework.http.ResponseEntity<String> operations(@RequestParam(required=false) String period)
             throws IOException, InterruptedException {

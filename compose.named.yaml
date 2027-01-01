@@ -1,6 +1,7 @@
 services:
   library:
     environment:
+      VALUE_COMPARISONS: ${VALUE_COMPARISONS:-}
       OPS_COMPARISONS: ${OPS_COMPARISONS:-}
       WORKFLOW_MEMBERS: ${WORKFLOW_MEMBERS:?Configure named members}
   console:

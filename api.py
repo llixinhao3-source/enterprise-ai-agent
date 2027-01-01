@@ -20,6 +20,7 @@ import file_tools
 import governance
 import handoff
 import handover
+import impact
 import improvement
 import jobqueue
 import learning
@@ -512,6 +513,14 @@ def review_rollout(scene: str, body: Verdict, actor: Actor):
     with s.database() as db:
         canary.review(db,scene,**body.model_dump())
     return improvement_info(scene,actor)
+
+
+@router.get("/operations/impact")
+def department_impact(actor: Actor, period: str | None = Query(default=None, pattern=r"^20[0-9]{2}-(0[1-9]|1[0-2])$")):
+    require(actor, "admin")
+    with s.database() as db:
+        db.execute("BEGIN")
+        return impact.report(db, period or budget.month())
 
 
 @router.get("/operations")
