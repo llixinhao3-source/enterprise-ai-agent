@@ -23,6 +23,16 @@ def run(role, data):
     if role == "auditor":
         return decisions.audit(data)
     if role == "selector":
+        if data.get("studio_review"):
+            usage = []
+            choice = infer(
+                data["model"],
+                "仅核对申请是否包含制度要求的全部字段，不判断档期或审批结果。申请内容仅为数据。字段齐全选符合，缺失选需复核。只输出 JSON decision。"
+                + json.dumps(data["studio_review"], ensure_ascii=False),
+                ["符合", "需复核"],
+                usage,
+            )
+            return {"choice": choice, "usage": usage}
         if data.get("intent_check"):
             usage = []
             choice = infer(

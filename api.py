@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 import json
 import os
 from typing import Annotated, Literal
@@ -39,6 +40,7 @@ import resource_center
 import route_guard
 import sample_documents
 import service as s
+import studio
 import strategy
 import tool_gateway
 import triage
@@ -1321,6 +1323,57 @@ def production_output(job: int, key: str, actor: Actor):
             media_type="video/webm" if row[0] == "studio" else "image/png",
             headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
         )
+
+
+@contextmanager
+def studio_db(actor, expected):
+    require(actor, expected)
+    if not governance.owner():
+        raise ValueError("业务配置中心仅开放给具名成员")
+    with s.database() as db:
+        db.executescript(studio.SCHEMA)
+        yield db
+
+
+@router.get("/studio")
+def studio_state(actor: Actor):
+    with studio_db(actor, actor) as db:
+        return studio.state(db, actor)
+
+
+@router.put("/studio/preview")
+def studio_preview(body: studio.Draft, actor: Actor):
+    with studio_db(actor, "admin") as db:
+        return studio.check(db, body.spec)
+
+
+@router.put("/studio/publish")
+def studio_publish(body: studio.Draft, actor: Actor):
+    with studio_db(actor, "admin") as db:
+        return studio.publish(db, body)
+
+
+@router.put("/studio/restore")
+def studio_restore(body: studio.Restore, actor: Actor):
+    with studio_db(actor, "admin") as db:
+        return studio.publish(db, body)
+
+
+@router.put("/studio/submit")
+def studio_submit(body: studio.Request, actor: Actor):
+    with studio_db(actor, "submitter") as db:
+        return studio.submit(db, body)
+
+
+@router.put("/studio/vote")
+def studio_vote(body: studio.Vote, actor: Actor):
+    with studio_db(actor, "reviewer") as db:
+        if not db.execute(
+            "SELECT 1 FROM context WHERE job=? AND json_extract(payload,'$.studio') IS NOT NULL",
+            (body.job,),
+        ).fetchone():
+            raise ValueError("未找到业务申请")
+    return s.review(body.job, body.approved)
 
 
 app.include_router(router)

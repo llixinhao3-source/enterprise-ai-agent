@@ -1,0 +1,291 @@
+"""Workspace-scoped business forms. Only approved runtime tools are selectable."""
+
+import json
+import re
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+import governance
+import model_gateway
+import runtime
+import service
+import strategy
+import tool_gateway
+import workflows
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS studio_versions(
+ name TEXT, rev INTEGER, spec TEXT NOT NULL, source INTEGER,
+ PRIMARY KEY(name,rev));
+"""
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
+
+
+class Column(Strict):
+    name: str = Field(min_length=1, max_length=24, pattern=r"^[^\r\n：:]+$")
+    kind: Literal["text", "integer", "date"]
+    example: str = Field(min_length=1, max_length=100)
+
+
+class Spec(Strict):
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,31}$")
+    title: str = Field(min_length=1, max_length=48)
+    fields: list[Column] = Field(min_length=1, max_length=6)
+    policy: str = Field(min_length=1, max_length=800)
+    risk: Literal["normal", "high"]
+    approvals: int = Field(ge=1, le=2)
+    submitter: str = Field(max_length=80)
+    model: str = Field(max_length=80)
+    tool: Literal["ticket", "note"]
+
+
+class Draft(Strict):
+    spec: Spec
+    revision: int = Field(ge=0)
+
+
+class Version(Strict):
+    key: str
+    revision: int = Field(gt=0)
+
+
+class Restore(Version):
+    source: int = Field(gt=0)
+
+
+class Request(Version):
+    values: dict[str, str]
+
+
+class Vote(Strict):
+    job: int = Field(gt=0)
+    approved: bool
+
+
+def read(db, key, rev=None):
+    row = db.execute(
+        "SELECT rev,spec FROM studio_versions WHERE name=? AND (? IS NULL OR rev=?) ORDER BY rev DESC LIMIT 1",
+        (key, rev, rev),
+    ).fetchone()
+    if not row:
+        raise ValueError("未找到业务版本")
+    return row[0], Spec.model_validate_json(row[1])
+
+
+def render(spec, values):
+    if len(values) != len(spec.fields) or set(values) != {f.name for f in spec.fields}:
+        raise ValueError("请按当前版本填写所有字段，字段名不可重复")
+    lines = [spec.title]
+    for f in spec.fields:
+        val = values[f.name].strip()
+        if not val or len(val) > 100 or not val.isprintable():
+            raise ValueError(f"{f.name} 需填写 1 到 100 个可打印字符")
+        if f.kind == "integer" and not re.fullmatch("[1-9][0-9]{0,8}", val):
+            raise ValueError(f"{f.name} 需填写最多九位的正整数")
+        if f.kind == "date":
+            try:
+                if date.fromisoformat(val).isoformat() != val:
+                    raise ValueError()
+            except ValueError:
+                raise ValueError(f"{f.name} 需填写有效日期 YYYY-MM-DD") from None
+        lines.append(f"{f.name}：{val}")
+    return "\n".join(lines)
+
+
+def access(db, spec):
+    people = tool_gateway.roster()
+    control = tool_gateway.controls(db, spec.tool)
+    for role, names in people.items():
+        allowed = control[role + "s"]
+        people[role] = set(
+            names if allowed is None else set(names).intersection(allowed)
+        )
+    if spec.submitter:
+        people["submitter"] &= {spec.submitter}
+    return people
+
+
+def required(spec, text):
+    return max(
+        spec.approvals,
+        governance.POLICY["default"],
+        strategy.RULES["min_reviews"] if strategy.risk(text) else 1,
+    )
+
+
+def check(db, spec):
+    tests = []
+
+    def test(name, ok):
+        tests.append({"name": name, "ok": bool(ok)})
+
+    sample = {f.name: f.example for f in spec.fields}
+    text = ""
+    try:
+        text = render(spec, sample)
+        test("示例申请通过", True)
+    except ValueError as e:
+        test(str(e), False)
+    for f in spec.fields:
+        for label, invalid in [
+            ("缺失", {k: v for k, v in sample.items() if k != f.name}),
+            ("错误", {**sample, f.name: " " if f.kind == "text" else "-1"}),
+        ]:
+            try:
+                render(spec, invalid)
+            except ValueError:
+                blocked = True
+            else:
+                blocked = False
+            test(f"拒绝{label}的{f.name}", blocked)
+    test("高风险须双人审批", spec.risk != "high" or spec.approvals == 2)
+    people = access(db, spec)
+    test(
+        "有可提交成员且独立审批人数充足",
+        people["submitter"]
+        and all(
+            len(people["reviewer"] - {s}) >= required(spec, text)
+            for s in people["submitter"]
+        ),
+    )
+    rule = tool_gateway.policy(db, spec.tool)
+    test(
+        "工具启用、业务获准且有剩余额度",
+        spec.tool not in workflows.disabled(db)
+        and (rule["allowed"] is None or "custom_" + spec.key in rule["allowed"])
+        and (rule["daily_limit"] is None or rule["used"] < rule["daily_limit"]),
+    )
+    test(
+        "规则模式或已配置模型路由",
+        not spec.model or spec.model in model_gateway.routes(),
+    )
+    return {"tests": tests, "passed": all(t["ok"] for t in tests), "preview": text}
+
+
+def validate(db, spec):
+    report = check(db, spec)
+    if not report["passed"]:
+        raise ValueError(
+            "预检失败，" + "、".join(t["name"] for t in report["tests"] if not t["ok"])
+        )
+    return report
+
+
+def publish(db, body):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        source = None
+        if isinstance(body, Restore):
+            if body.source >= body.revision:
+                raise ValueError("请选择更早版本")
+            source, spec = read(db, body.key, body.source)
+        else:
+            spec = body.spec
+        rev = db.execute(
+            "SELECT COALESCE(MAX(rev),0) FROM studio_versions WHERE name=?", (spec.key,)
+        ).fetchone()[0]
+        if rev != body.revision:
+            raise ValueError("版本已变化，请刷新后重试")
+        result = validate(db, spec)
+        db.execute(
+            "INSERT INTO studio_versions VALUES(?,?,?,?)",
+            (spec.key, rev + 1, spec.model_dump_json(), source),
+        )
+        governance.log(
+            db,
+            "studio_restore" if source else "studio_publish",
+            scenario="custom_" + spec.key,
+            revision=rev + 1,
+            source=source,
+        )
+        return dict(**result, revision=rev + 1)
+
+
+def prepare(db, body):
+    rev, spec = read(db, body.key)
+    if rev != body.revision:
+        raise ValueError("版本已变化，请刷新后重试")
+    people = access(db, spec)
+    member = governance.owner()
+    if member not in people["submitter"]:
+        raise ValueError("无此业务提交权限")
+    text = render(spec, body.values)
+    if len(people["reviewer"] - {member}) < required(spec, text):
+        raise ValueError("独立审批人数不足")
+    validate(db, spec)
+    return spec, text
+
+
+def submit(db, body):
+    spec, text = prepare(db, body)
+    result = {"usage": []}
+    if spec.model:
+        result = service.metered(
+            "selector",
+            {"model": spec.model, "studio_review": {"制度": spec.policy, "申请": text}},
+        )
+        if result["choice"] != "符合":
+            raise ValueError("模型预审未通过，请核对申请和制度")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        spec, text = prepare(db, body)
+        scene = "custom_" + spec.key
+        context = {
+            "citation": f"{scene}@{body.revision}",
+            "studio": dict(**spec.model_dump(), revision=body.revision),
+            "usage": result["usage"],
+        }
+        job = runtime.record_locked(
+            db,
+            text,
+            spec.tool,
+            "pass",
+            (scene, workflows.prepare(scene, spec.tool, [])),
+            context,
+        )
+    return {"job": job}
+
+
+def state(db, actor):
+    versions = []
+    seen = set()
+    for key, rev, data, source in db.execute(
+        "SELECT name,rev,spec,source FROM studio_versions ORDER BY name,rev DESC"
+    ):
+        spec = Spec.model_validate_json(data)
+        if actor != "admin" and (
+            key in seen
+            or actor != "submitter"
+            or governance.owner() not in access(db, spec)["submitter"]
+        ):
+            seen.add(key)
+            continue
+        seen.add(key)
+        versions.append({"revision": rev, "spec": spec, "source": source})
+    jobs = []
+    for job, text, status, payload in db.execute(
+        """SELECT j.id,j.body,j.status,c.payload FROM jobs j JOIN context c ON j.id=c.job JOIN custody u ON u.job=j.id
+    WHERE json_extract(c.payload,'$.studio') IS NOT NULL AND (?='' OR u.owner=?) ORDER BY j.status='pending' DESC,j.id DESC LIMIT 100""",
+        (governance.private(), governance.private()),
+    ):
+        jobs.append(
+            {
+                "job": job,
+                "text": text,
+                "status": status,
+                "spec": json.loads(payload)["studio"],
+                "approval": governance.snapshot(db, job),
+            }
+        )
+    admin = actor == "admin"
+    return {
+        "versions": versions,
+        "jobs": jobs,
+        "models": sorted(model_gateway.routes()) if admin else [],
+        "members": tool_gateway.roster()["submitter"] if admin else [],
+    }

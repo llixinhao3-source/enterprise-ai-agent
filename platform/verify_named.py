@@ -6,6 +6,7 @@ import sys
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -30,6 +31,7 @@ def call(path, key, body=None, status=200):
         with urlopen(
             Request(
                 url,
+                method="PUT" if path.startswith("/studio/") and body else None,
                 headers=headers,
                 data=None if body is None else json.dumps(body).encode(),
             ),
@@ -98,3 +100,24 @@ assert not call("/audit", hr["lead"]["admin"])
 print(
     "PASS named identity, published records, department and owner visibility, self-review denial, audit"
 )
+
+spec = json.loads((Path(__file__).resolve().parents[1] / "business/studio_example.json").read_text())
+spec["submitter"] = "sam"
+draft = {"spec": spec, "revision": 0}
+call("/studio/publish", alice, draft, 403)
+assert call("/studio/preview", admin, draft)["passed"]
+assert call("/studio/publish", admin, draft)["revision"] == 1
+assert not call("/studio", hr["lead"]["admin"])["versions"]
+form = {
+    "key": spec["key"],
+    "revision": 1,
+    "values": {f["name"]: f["example"] for f in spec["fields"]},
+}
+sam = ops["sam"]["submitter"]
+job = call("/studio/submit", sam, form)["job"]
+assert not call("/studio", alice)["jobs"]
+vote = {"job": job, "approved": True}
+assert call("/studio/vote", bob, vote)["status"] == "pending"
+assert call("/studio/vote", ops["alice"]["reviewer"], vote)["status"] == "done"
+assert call("/studio", sam)["jobs"][0]["approval"]["approved"] == 2
+print("PASS business studio, two named votes and tool execution")
