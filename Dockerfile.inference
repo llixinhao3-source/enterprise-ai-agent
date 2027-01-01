@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir torch==2.8.0 --index-url https://download.pytorch
 COPY *.py *.js desk.html studio_render.cjs ./
 COPY business/ business/
 COPY experiments/ experiments/
+COPY public-demo/review-cost.html public-demo/
 USER runner
 ENV TASK_DB=/data/tasks.db PREVIEW_PROJECTS=/app/business/projects PREVIEW_LABS=/labs PREVIEW_IMAGE=/labs/assets/coffee.png HF_HUB_OFFLINE=1
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health/live',timeout=3)"

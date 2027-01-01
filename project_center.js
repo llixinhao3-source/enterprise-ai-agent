@@ -1940,5 +1940,11 @@ async function reviewLearning(d, load) {
     }
     panel.append(details);
   }
+  const compare = item("a", "用公开错题比较不同方案的复核成本 ↗");
+  compare.href = "/review-cost";
+  compare.target = "_blank";
+  compare.rel = "noopener noreferrer";
+  compare.style.color = "#b4edd5";
+  panel.append(item("p", ""), compare);
   return panel;
 }

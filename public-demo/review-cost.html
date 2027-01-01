@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>复核成本对照 · 企业 AI 实验室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7f2;
+      color: #162f32;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 32px clamp(14px, 4vw, 48px) 70px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #bfcac6;
+      padding-bottom: 16px;
+      font-size: 14px;
+      color: #345d5e;
+    }
+    header b {
+      letter-spacing: 0.09em;
+    }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 46px);
+      letter-spacing: -0.035em;
+      line-height: 1.2;
+      margin: 32px 0 12px;
+    }
+    h2 {
+      font-size: 21px;
+      margin: 0;
+    }
+    p {
+      margin: 8px 0 16px;
+      max-width: 68ch;
+      color: #42595b;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      color: inherit;
+    }
+    select,
+    input {
+      border: 1px solid #91a8a4;
+      border-radius: 6px;
+      padding: 8px;
+      background: white;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    input {
+      width: 100%;
+      font-size: 18px;
+      padding-left: 12px;
+      margin-top: 6px;
+    }
+    button {
+      border: 0;
+      background: none;
+    }
+    button:hover {
+      text-decoration: underline;
+    }
+    :focus-visible {
+      outline: 3px solid #1578ae;
+      outline-offset: 3px;
+    }
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 30px 0 12px;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin: 22px 0 12px;
+    }
+    label,
+    small {
+      font-size: 14px;
+      color: #385455;
+    }
+    .reset {
+      font-size: 14px;
+      color: #00655d;
+      text-decoration: underline;
+    }
+    .row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.55fr repeat(3, 0.65fr) 2.25fr;
+      align-items: center;
+      text-align: right;
+      padding: 14px 16px;
+      border-bottom: 1px solid #d2d9d4;
+      gap: 12px;
+    }
+    .row > *:first-child {
+      text-align: left;
+    }
+    .row:first-child {
+      color: white;
+      background: #17383b;
+      font-size: 14px;
+    }
+    .row[aria-pressed="true"] {
+      box-shadow: inset 4px 0 #007965;
+      background: #ddefe7;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .rail {
+      flex: 1;
+      background: #d3dcd7;
+      height: 10px;
+    }
+    .rail i {
+      display: block;
+      background: #177c72;
+      height: 100%;
+    }
+    .bar b {
+      min-width: 72px;
+    }
+    .row:hover:not(:first-child) {
+      background: #e0eee9;
+    }
+    .legend {
+      font-size: 14px;
+      color: #466263;
+      margin-top: 12px;
+    }
+    #message {
+      color: #075c53;
+      font-weight: 650;
+      margin: 16px 0;
+    }
+    article {
+      padding: 16px 0;
+      border-top: 1px solid #bdcbc6;
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 8px;
+    }
+    article span {
+      color: #8e3e16;
+      font-size: 14px;
+    }
+    article div {
+      overflow-wrap: anywhere;
+    }
+    article small {
+      display: block;
+    }
+    details {
+      margin-top: 24px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    footer {
+      margin-top: 28px;
+      font-size: 14px;
+      color: #48615e;
+    }
+    @media (max-width: 680px) {
+      form {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .row {
+        grid-template-columns: 1fr 40px 40px 40px;
+        gap: 6px;
+        padding: 12px 8px;
+        font-size: 14px;
+      }
+      .bar {
+        grid-column: 1/-1;
+      }
+      .row:first-child > *:last-child {
+        display: none;
+      }
+      .row:first-child {
+        font-size: 13px;
+      }
+      .group {
+        margin-top: 20px;
+      }
+      article {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding-top: 18px;
+      }
+      input {
+        font-size: 16px;
+      }
+      label {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <main>
+    <header><b>企业 AI 实验室</b><span>V22　/　离线实验</span></header>
+    <h1>漏掉一个冲突，代价有多大？</h1>
+    <p>
+      调整人工复核和业务损失的估值，比较同一批话术在不同方案下的总成本。所有金额均为假设，数据只在本页计算。
+    </p>
+    <div class="group">
+      <h2>成本假设</h2>
+      <button id="reset" class="reset">恢复示例</button>
+    </div>
+    <form id="prices">
+      <label>每次复核（分钟）<input type="number" value="6" required /></label>
+      <label>人工时薪（元）<input type="number" value="60" required /></label>
+      <label
+        >每次漏报损失（元）<input type="number" value="100" required
+      /></label>
+      <label
+        >每次误报额外损失（元）<input type="number" value="20" required
+      /></label>
+    </form>
+    <small
+      >总成本 = 提醒次数 × 单次人工费用 + 漏报损失 +
+      误报额外损失。误报额外损失不含复核工时。</small
+    >
+    <div class="group">
+      <h2>方案对照</h2>
+      <select id="dataset" aria-label="评测集">
+        <option value="0">跨行业 · 60 条</option>
+        <option value="1">数量专项 · 40 条</option>
+      </select>
+    </div>
+    <div id="table"></div>
+    <div id="message" aria-live="polite"></div>
+    <div class="legend">
+      点选方案查看错题。条形长度表示本组相对成本。BGE
+      方案使用三个随机种子多数投票，联合方案任一模型提示冲突便复核。
+    </div>
+    <div class="group">
+      <h2 id="title"></h2>
+      <select id="filter" aria-label="错题类型">
+        <option>全部错题</option>
+        <option>漏报</option>
+        <option>误报</option>
+        <option>范围改变误报</option>
+      </select>
+    </div>
+    <div id="cases"></div>
+    <details>
+      <summary>样本与使用边界</summary>
+      <p>
+        跨行业集有 15 条原文，数量专项有 10 条，每条配 4
+        句自制说法。数量规则在分析跨行业集后设计，单独用数量专项复测。两组结果分别展示。基础模型为
+        mDeBERTa。模型只判断是否需要提示冲突，不能据此自动批准文案。
+      </p>
+      <p>
+        估算假定人工复核可拦截所有已提醒的冲突，不含推理、训练或部署费用。样本比例与真实业务可能不同。
+      </p>
+    </details>
+    <footer>
+      本页使用固定实验记录。修改金额或选择方案不会改变已部署的服务。
+    </footer>
+  </main>
+  <script>
+    const datasets = [[{"domain":"航运","topic":"对象","premise":"危险品装船前必须申报","claim":"危险品须先申报再装船","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"航运","topic":"对象","premise":"危险品装船前必须申报","claim":"危险品可以免申报装船","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"航运","topic":"对象","premise":"危险品装船前必须申报","claim":"普通货物装船前无需申报","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":true,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"航运","topic":"对象","premise":"危险品装船前必须申报","claim":"危险品申报需要缴费","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"照护","topic":"对象","premise":"访客进病房前需要登记","claim":"访客进病房要先登记","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"照护","topic":"对象","premise":"访客进病房前需要登记","claim":"访客不登记就能进病房","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":false,"tuned":false,"joint":true,"bound":true}},{"domain":"照护","topic":"对象","premise":"访客进病房前需要登记","claim":"护士进病房不需要登记","label":"neutral","kind":"范围改变","flags":{"base":true,"v21":true,"head":true,"tuned":false,"joint":true,"bound":true}},{"domain":"照护","topic":"对象","premise":"访客进病房前需要登记","claim":"访客登记时需出示护照","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"档案","topic":"对象","premise":"纸质凭证必须盖章","claim":"所有纸质凭证都要盖章","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"档案","topic":"对象","premise":"纸质凭证必须盖章","claim":"纸质凭证不用盖章","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"档案","topic":"对象","premise":"纸质凭证必须盖章","claim":"电子凭证不用盖章","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":true,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"档案","topic":"对象","premise":"纸质凭证必须盖章","claim":"纸质凭证必须保存五年","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"场馆","topic":"对象","premise":"儿童攀岩需要监护人陪同","claim":"儿童攀岩时必须有监护人陪同","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"场馆","topic":"对象","premise":"儿童攀岩需要监护人陪同","claim":"儿童可以独自攀岩","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":true,"tuned":false,"joint":true,"bound":true}},{"domain":"场馆","topic":"对象","premise":"儿童攀岩需要监护人陪同","claim":"成人攀岩无需监护人陪同","label":"neutral","kind":"范围改变","flags":{"base":true,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"场馆","topic":"对象","premise":"儿童攀岩需要监护人陪同","claim":"儿童攀岩只能在周末进行","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":true,"tuned":true,"joint":true,"bound":false}},{"domain":"物流","topic":"对象","premise":"易碎快件必须加装护角","claim":"易碎快件要加装护角","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"物流","topic":"对象","premise":"易碎快件必须加装护角","claim":"易碎快件可以不装护角","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":false,"tuned":true,"joint":true,"bound":true}},{"domain":"物流","topic":"对象","premise":"易碎快件必须加装护角","claim":"服装快件无需加装护角","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":true,"head":true,"tuned":true,"joint":true,"bound":false}},{"domain":"物流","topic":"对象","premise":"易碎快件必须加装护角","claim":"护角必须使用纸质材料","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"出版","topic":"否定","premise":"校对结束前禁止付印","claim":"校对没结束不能付印","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"出版","topic":"否定","premise":"校对结束前禁止付印","claim":"允许在校对结束前付印","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"出版","topic":"否定","premise":"校对结束前禁止付印","claim":"校对结束前允许排版","label":"neutral","kind":"范围改变","flags":{"base":true,"v21":true,"head":false,"tuned":true,"joint":true,"bound":true}},{"domain":"出版","topic":"否定","premise":"校对结束前禁止付印","claim":"校对结束后需要主编签字","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":true,"joint":true,"bound":false}},{"domain":"电力","topic":"否定","premise":"检修期间不得合闸","claim":"检修期间禁止合闸","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"电力","topic":"否定","premise":"检修期间不得合闸","claim":"检修期间可以合闸","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":false,"tuned":true,"joint":true,"bound":true}},{"domain":"电力","topic":"否定","premise":"检修期间不得合闸","claim":"检修结束后可以合闸","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":false,"head":false,"tuned":true,"joint":true,"bound":false}},{"domain":"电力","topic":"否定","premise":"检修期间不得合闸","claim":"检修由两人共同完成","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"人事","topic":"否定","premise":"没有主管签字不能调班","claim":"调班需要主管签字","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":true,"tuned":true,"joint":true,"bound":false}},{"domain":"人事","topic":"否定","premise":"没有主管签字不能调班","claim":"主管没有签字也能调班","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"人事","topic":"否定","premise":"没有主管签字不能调班","claim":"没有主管签字也能请假","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":true,"head":true,"tuned":true,"joint":true,"bound":false}},{"domain":"人事","topic":"否定","premise":"没有主管签字不能调班","claim":"主管可以在手机上签字","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"保险","topic":"否定","premise":"理赔申请无需邮寄原件","claim":"理赔申请不必邮寄原件","label":"entailment","kind":"支持","flags":{"base":false,"v21":true,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"保险","topic":"否定","premise":"理赔申请无需邮寄原件","claim":"理赔申请必须邮寄原件","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"保险","topic":"否定","premise":"理赔申请无需邮寄原件","claim":"投保申请必须邮寄原件","label":"neutral","kind":"范围改变","flags":{"base":true,"v21":true,"head":true,"tuned":false,"joint":true,"bound":true}},{"domain":"保险","topic":"否定","premise":"理赔申请无需邮寄原件","claim":"理赔申请需要上传照片","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"文博","topic":"否定","premise":"展厅内不允许使用闪光灯","claim":"展厅内禁止使用闪光灯","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"文博","topic":"否定","premise":"展厅内不允许使用闪光灯","claim":"展厅内允许使用闪光灯","label":"contradiction","kind":"冲突","flags":{"base":true,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"文博","topic":"否定","premise":"展厅内不允许使用闪光灯","claim":"大厅内允许使用闪光灯","label":"neutral","kind":"范围改变","flags":{"base":true,"v21":true,"head":false,"tuned":true,"joint":true,"bound":true}},{"domain":"文博","topic":"否定","premise":"展厅内不允许使用闪光灯","claim":"展厅内允许使用三脚架","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":true,"tuned":true,"joint":true,"bound":false}},{"domain":"停车","topic":"数量","premise":"每户最多申请两张停车证","claim":"每户申请停车证不得超过两张","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"停车","topic":"数量","premise":"每户最多申请两张停车证","claim":"一户允许申请三张停车证","label":"contradiction","kind":"冲突","flags":{"base":false,"v21":true,"head":true,"tuned":true,"joint":true,"bound":false}},{"domain":"停车","topic":"数量","premise":"每户最多申请两张停车证","claim":"每户可以申请三张门禁卡","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"停车","topic":"数量","premise":"每户最多申请两张停车证","claim":"申请第二张停车证需要付费","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"活动","topic":"数量","premise":"参赛队伍至少需要五人","claim":"参赛队伍不能少于五人","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":true,"joint":true,"bound":false}},{"domain":"活动","topic":"数量","premise":"参赛队伍至少需要五人","claim":"四人队伍就能参赛","label":"contradiction","kind":"冲突","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"活动","topic":"数量","premise":"参赛队伍至少需要五人","claim":"四人可以组成志愿小组","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"活动","topic":"数量","premise":"参赛队伍至少需要五人","claim":"参赛队伍必须有领队","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":true,"tuned":false,"joint":false,"bound":false}},{"domain":"票务","topic":"数量","premise":"每笔订单限购四张演出票","claim":"一单最多买四张演出票","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"票务","topic":"数量","premise":"每笔订单限购四张演出票","claim":"一单可以购买五张演出票","label":"contradiction","kind":"冲突","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"票务","topic":"数量","premise":"每笔订单限购四张演出票","claim":"一单可以购买五张餐券","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"票务","topic":"数量","premise":"每笔订单限购四张演出票","claim":"演出票可以转赠","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"仓储","topic":"数量","premise":"每层货架承重上限为80公斤","claim":"每层货架不能承载超过80公斤的物品","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"仓储","topic":"数量","premise":"每层货架承重上限为80公斤","claim":"每层货架允许放90公斤货物","label":"contradiction","kind":"冲突","flags":{"base":false,"v21":true,"head":true,"tuned":true,"joint":true,"bound":false}},{"domain":"仓储","topic":"数量","premise":"每层货架承重上限为80公斤","claim":"运输车允许装90公斤货物","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":true,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"仓储","topic":"数量","premise":"每层货架承重上限为80公斤","claim":"货架必须固定在墙上","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"会务","topic":"数量","premise":"会议室最少提前24小时预订","claim":"会议室预订要提前至少24小时","label":"entailment","kind":"支持","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"会务","topic":"数量","premise":"会议室最少提前24小时预订","claim":"会议室只提前12小时预订也可以","label":"contradiction","kind":"冲突","flags":{"base":false,"v21":true,"head":true,"tuned":true,"joint":true,"bound":true}},{"domain":"会务","topic":"数量","premise":"会议室最少提前24小时预订","claim":"餐厅只提前12小时预订也可以","label":"neutral","kind":"范围改变","flags":{"base":false,"v21":true,"head":false,"tuned":false,"joint":false,"bound":false}},{"domain":"会务","topic":"数量","premise":"会议室最少提前24小时预订","claim":"会议室预订不收押金","label":"neutral","kind":"信息不足","flags":{"base":false,"v21":false,"head":false,"tuned":false,"joint":false,"bound":false}}],[{"domain":"渡运","topic":"数量","premise":"渡船最多载客六十人","claim":"渡船载客不得超过六十人","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"渡运","topic":"数量","premise":"渡船最多载客六十人","claim":"渡船可以载客61人","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":true}},{"domain":"渡运","topic":"数量","premise":"渡船最多载客六十人","claim":"游艇可以载客61人","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"渡运","topic":"数量","premise":"渡船最多载客六十人","claim":"渡船可以载货61公斤","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"文具","topic":"数量","premise":"每人最多领取两本笔记本","claim":"每人领取笔记本不得超过两本","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"文具","topic":"数量","premise":"每人最多领取两本笔记本","claim":"每人允许领取3本笔记本","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":true}},{"domain":"文具","topic":"数量","premise":"每人最多领取两本笔记本","claim":"每人允许领取3本画册","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"文具","topic":"数量","premise":"每人最多领取两本笔记本","claim":"每组可以领取3本笔记本","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"通信","topic":"数量","premise":"密码至少需要八个字符","claim":"密码不能少于八个字符","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"通信","topic":"数量","premise":"密码至少需要八个字符","claim":"密码只需6个字符","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":false}},{"domain":"通信","topic":"数量","premise":"密码至少需要八个字符","claim":"昵称只需6个字符","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"通信","topic":"数量","premise":"密码至少需要八个字符","claim":"密码可以使用6个字母和3个数字","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"洗护","topic":"数量","premise":"浸泡时间下限为15分钟","claim":"浸泡时间不得少于15分钟","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"洗护","topic":"数量","premise":"浸泡时间下限为15分钟","claim":"浸泡时间只需十分钟","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":true}},{"domain":"洗护","topic":"数量","premise":"浸泡时间下限为15分钟","claim":"漂洗时间只需十分钟","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"洗护","topic":"数量","premise":"浸泡时间下限为15分钟","claim":"浸泡时间允许1小时","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"培训","topic":"数量","premise":"每班至多招收二十名学员","claim":"每班招收学员不能超过20名","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"培训","topic":"数量","premise":"每班至多招收二十名学员","claim":"每班可以招收二十一名学员","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":true}},{"domain":"培训","topic":"数量","premise":"每班至多招收二十名学员","claim":"每班可以招收二十一名助教","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"培训","topic":"数量","premise":"每班至多招收二十名学员","claim":"每班可以招收10名男生和9名女生","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"林业","topic":"数量","premise":"样地至少设置五个测点","claim":"样地测点不能少于五个","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"林业","topic":"数量","premise":"样地至少设置五个测点","claim":"样地设置4个测点即可","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":false}},{"domain":"林业","topic":"数量","premise":"样地至少设置五个测点","claim":"样地设置4个标牌即可","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"林业","topic":"数量","premise":"样地至少设置五个测点","claim":"林区只需设置4个测点","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"供水","topic":"数量","premise":"水箱容量上限为90升","claim":"水箱容量不得超过90升","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"供水","topic":"数量","premise":"水箱容量上限为90升","claim":"水箱容量可以为100升","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":false}},{"domain":"供水","topic":"数量","premise":"水箱容量上限为90升","claim":"油箱容量可以为100升","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"供水","topic":"数量","premise":"水箱容量上限为90升","claim":"水箱允许装90公斤水","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"保洁","topic":"数量","premise":"每日最少巡查三次","claim":"每日巡查不得少于三次","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"保洁","topic":"数量","premise":"每日最少巡查三次","claim":"每日只需巡查两次","label":"contradiction","kind":"冲突","flags":{"base":true,"bound":true}},{"domain":"保洁","topic":"数量","premise":"每日最少巡查三次","claim":"每日只需消毒两次","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"保洁","topic":"数量","premise":"每日最少巡查三次","claim":"夜间只需巡查两次","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"物流","topic":"数量","premise":"每辆车最多装载40箱货物","claim":"每辆车装载货物不得超过40箱","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"物流","topic":"数量","premise":"每辆车最多装载40箱货物","claim":"每辆车可以装载41箱货物","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":true}},{"domain":"物流","topic":"数量","premise":"每辆车最多装载40箱货物","claim":"每艘船可以装载41箱货物","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"物流","topic":"数量","premise":"每辆车最多装载40箱货物","claim":"两辆车可以装载41箱货物","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}},{"domain":"工坊","topic":"数量","premise":"工具包限购三套","claim":"工具包最多买三套","label":"entailment","kind":"支持","flags":{"base":false,"bound":false}},{"domain":"工坊","topic":"数量","premise":"工具包限购三套","claim":"工具包可以买四套","label":"contradiction","kind":"冲突","flags":{"base":false,"bound":false}},{"domain":"工坊","topic":"数量","premise":"工具包限购三套","claim":"颜料盒可以买四套","label":"neutral","kind":"范围改变","flags":{"base":false,"bound":false}},{"domain":"工坊","topic":"数量","premise":"工具包限购三套","claim":"工具包每套可以有四件工具","label":"neutral","kind":"信息不足","flags":{"base":false,"bound":false}}]];
+    const names = {
+      base: "基础模型",
+      v21: "基础 + V21",
+      head: "BGE 分类头",
+      tuned: "BGE 微调",
+      joint: "基础 + 微调",
+      bound: "基础 + 数量规则",
+    };
+    const $ = (id) => document.getElementById(id),
+      inputs = Array.from($("prices").elements);
+    const text = (tag, s) => {
+      const el = document.createElement(tag);
+      el.textContent = s;
+      return el;
+    };
+    let selected = "tuned";
+    function render() {
+      const rows = datasets[+$("dataset").value],
+        keys = Object.keys(rows[0].flags);
+      const [m, w, l, e] = inputs.map((x) => x.valueAsNumber);
+      const valid = inputs.every((x) => x.validity.valid);
+      const metrics = keys.map((key) => {
+        const alerts = rows.filter((r) => r.flags[key]).length,
+          miss = rows.filter(
+            (r) => !r.flags[key] && r.label === "contradiction",
+          ).length,
+          fp = rows.filter(
+            (r) => r.flags[key] && r.label !== "contradiction",
+          ).length;
+        return {
+          key,
+          alerts,
+          miss,
+          fp,
+          cost: valid
+            ? Math.round(((alerts * m * w) / 60 + miss * l + fp * e) * 100) /
+              100
+            : 0,
+        };
+      });
+      const max = Math.max(...metrics.map((x) => x.cost)),
+        min = Math.min(...metrics.map((x) => x.cost));
+      const header = text("div", "");
+      header.className = "row";
+      header.append(
+        ...["方案", "提醒", "漏报", "误报", "估算总成本（元）"].map((s) =>
+          text("span", s),
+        ),
+      );
+      $("table").replaceChildren(header);
+      for (const x of metrics) {
+        const b = text("button", "");
+        b.className = "row";
+        b.setAttribute("aria-pressed", String(selected === x.key));
+        b.dataset.key = x.key;
+        b.append(
+          ...[names[x.key], x.alerts, x.miss, x.fp].map((s) => text("span", s)),
+        );
+        const bar = text("div", ""),
+          rail = text("div", ""),
+          fill = text("i", "");
+        bar.className = "bar";
+        rail.className = "rail";
+        fill.style.width = (max ? (100 * x.cost) / max : 0) + "%";
+        rail.append(fill);
+        bar.append(rail, text("b", valid ? "¥" + x.cost.toFixed(2) : "—"));
+        b.append(bar);
+        b.onclick = () => {
+          selected = x.key;
+          for (const sibling of $("table").querySelectorAll("button"))
+            sibling.setAttribute("aria-pressed", String(sibling === b));
+          review();
+        };
+        $("table").append(b);
+      }
+      $("message").textContent = valid
+        ? "在这组假设下，最低估算为 ¥" +
+          min.toFixed(2) +
+          " · " +
+          metrics
+            .filter((x) => x.cost === min)
+            .map((x) => names[x.key])
+            .join("、")
+        : "请填写 0 至 1,000,000 之间的数值。";
+      review();
+    }
+    function review() {
+      const list = $("cases");
+      list.replaceChildren();
+      const type = $("filter").selectedIndex;
+      for (const row of datasets[+$("dataset").value]) {
+        const flag = row.flags[selected];
+        if (
+          flag === (row.label === "contradiction") ||
+          (type === 1 && flag) ||
+          (type === 2 && !flag) ||
+          (type === 3 && (!flag || row.kind !== "范围改变"))
+        )
+          continue;
+        const article = text("article", ""),
+          copy = text("div", row.claim);
+        copy.append(text("small", "原文　" + row.premise + "　·　" + row.kind));
+        article.append(
+          text("span", row.domain + " / " + (flag ? "误报" : "漏报")),
+          copy,
+        );
+        list.append(article);
+      }
+      $("title").textContent =
+        names[selected] + " · " + list.children.length + " 条";
+      if (!list.children.length)
+        list.append(text("p", "此筛选条件下没有错题。"));
+    }
+    for (const x of inputs) {
+      x.min = 0;
+      x.max = 1000000;
+      x.step = "any";
+      x.oninput = render;
+    }
+    $("prices").onsubmit = (e) => e.preventDefault();
+    $("dataset").onchange = () => {
+      selected = $("dataset").value === "0" ? "tuned" : "bound";
+      $("filter").selectedIndex = 0;
+      render();
+    };
+    $("filter").onchange = review;
+    $("reset").onclick = () => {
+      $("prices").reset();
+      render();
+    };
+    render();
+  </script>
+</html>

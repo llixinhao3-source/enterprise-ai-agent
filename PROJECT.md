@@ -1,4 +1,50 @@
-# 企业短片联调 V21
+# 企业短片联调 V22
+
+## 一条冲突提示值多少人工时间？
+
+[下载离线成本对照页](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/public-demo/review-cost.html) · [页面预览](experiments/preview22/cost.png) · [逐题对照](experiments/preview22/comparison.json)
+
+下载 HTML 后在浏览器打开，或在本机工作台的「项目管理 → 模型复核」底部打开同一页。切换评测集、选中方案、按漏报或误报看错题。页面只读自制实验记录，不上传输入，不影响员工审核。所有候选保持离线。
+
+### 先看业务取舍
+
+样例按每条提醒核对 6 分钟、时薪 60 元、漏报损失 100 元、误报额外损失 20 元计算。估算假定复核能拦截所有提示的冲突，未含模型成本。更换参数后排名可能改变。
+
+| 跨行业 60 条 | 提醒 | 漏报 / 15 | 误报 / 45 | 其中变更范围误报 / 15 | 总成本估算 |
+|---|---:|---:|---:|---:|---:|
+| 基础 mDeBERTa | 15 | 5 | 5 | 5 | ¥690 |
+| 基础 + V21 辅助分类器 | 25 | 2 | 12 | 11 | ¥590 |
+| BGE 仅训练分类头 | 31 | 4 | 20 | 9 | ¥986 |
+| BGE 微调后两层及分类头 | 22 | 4 | 11 | 6 | ¥752 |
+| 基础或微调任一提示 | 26 | 2 | 13 | 8 | ¥616 |
+| 基础 + 数量规则（探索） | 16 | 4 | 5 | 5 | ¥596 |
+
+V21 在示例参数下比基础少漏 3 条，多出 10 次人工复核和 7 次误报。因此每次漏报损失超过 (10 × 6 + 7 × 20) / 3 ≈ 66.67 元时，V21 的估算成本才低于基础。误报仍未满足 V21 发布条件。单独微调的三个种子分别漏 2、6、4 条，结果不稳定。不能据此承诺实际节省或自动放行。
+
+### 实验如何控制
+
+- [跨行业集](business/project_scope22.tsv)含 15 条原文，每条对应支持、冲突、变化范围和其他信息不足各一句。后两类均为中立。对象、否定、数量各有五组。比如「访客进病房前需要登记」无法决定护士是否需要登记。评测按是否提示冲突计数，不是三分类准确率。
+- [训练脚本](train_project_scope22.py)组合固定 RAG 仓库的合成语料、既有公开样本和[数量模板](business/project_limits22.json)，精确去重后共 1,436 对。两套测试句与训练句无完全相同文本。自制数据可能共享措辞，四句共用原文，不能按独立用户样本解读。
+- 中文 BGE 采用句对输入、CLS 表示与三分类头。两个条件使用相同初始模型、分类头初始化和样本顺序。每组种子 22、23、24，4 轮，批量 48，AdamW，头部学习率 0.002，解冻层 0.00005。仅训练头部有 1,539 个参数，解冻最后两层合计 6,306,307 个。各组至少两个种子判冲突才提示。[六次 MPS 训练记录](experiments/preview22/fit.json)保留损失、参数变化与预测。逐份在 CPU 重载增量权重，[360 个判断与原记录一致](experiments/preview22/reload.txt)。
+- [数量规则](project_bounds22.py)在看过第一批漏报后编写，第一组规则结果仅供探索。匹配单个显式整数上下限、相同主体前缀、动作文本、量词和尾部对象，不确定时不补报。词表见[配置](business/project_bounds22.json)。不能做单位换算、跨句推断或可靠处理例外。
+- 另用 [10 条原文、40 句数量专项](business/project_bounds22.tsv)复测。基础命中 1/10，加入规则后命中 6/10，两者在 30 条非冲突中均无误报。其余 4 条冲突仍漏报，例如「水箱容量上限为90升」与「水箱容量可以为100升」的表达不完全对应。专项是开发者编写的小样本，未经过外部盲测。两组不合并计分。
+
+### 如何重跑
+
+平台环境可直接重算统计与页面。先按下方说明准备同级仓库与 PREVIEW_LABS。完整训练需要 Python 3.12、requirements-project.txt 和 requirements-field.txt、[BGE 本地文件](https://huggingface.co/BAAI/bge-small-zh-v1.5)以及 V19 的 NLI 模型。基础权重与分词器摘要见 fit.json。CPU 可替换 mps，数值可能因设备不同而变化。权重目录必须是新路径，示例不会改动归档预测。
+
+```bash
+python project_scope_eval.py
+python -m unittest -v test_project_scope22
+python verify_project_scope22.py "$PREVIEW_LABS" "$PREVIEW_NLI" > /tmp/base22.json
+python verify_project_scope22.py "$PREVIEW_LABS" "$PREVIEW_NLI" --bounds > /tmp/bounds22.json
+python train_project_scope22.py "$PREVIEW_LABS" /tmp/bge /tmp/overlay22 mps > /tmp/fit22.json
+python verify_project_weights22.py /tmp/bge /tmp/overlay22 /tmp/fit22.json
+```
+
+CI 检查样本摘要、分组、指标、成本公式、离线页面和浏览器交互。训练与权重重载在本机执行，GitHub 仓库不含基础模型或训练权重。
+
+## V21 纠错与发布检查
 
 ## 这次纠错值得上线吗？
 

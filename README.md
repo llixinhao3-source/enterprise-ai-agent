@@ -12,6 +12,12 @@
 
 ![两项申请分别审批，报修已办结，运输异常等待第二票](experiments/platform/review.png)
 
+## V22 · 漏掉一个冲突，代价有多大？
+
+[下载单文件成本对照页](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/public-demo/review-cost.html) · [查看截图](experiments/preview22/cost.png) · [实验与复现](PROJECT.md)
+
+用 1,436 对自制与公开语句训练中文 BGE。60 条新题里，微调后两层比只训练分类头少 9 次误报，但仍高于基础模型。另做 40 条数量专项测试，基础模型加规则多发现 5 条冲突。打开离线页，修改复核时长和漏报损失，点选任一方案查看它错在哪里。候选尚未上线。
+
 ## V21 · 纠错训练后，为什么暂缓发布？
 
 基础模型漏掉 4 个冲突。新分类器全部提醒，但把常温食品也纳入了冷藏食品的核对范围。24 条自制测试中误报从 1 增至 3，发布检查拦住了候选版本。加入一条模拟员工纠错没有进一步改善结果。
