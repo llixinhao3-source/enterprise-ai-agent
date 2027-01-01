@@ -1,0 +1,62 @@
+{
+  "before": {
+    "semantic_control": {
+      "correct": 19,
+      "wrong": 0,
+      "ask": 5,
+      "false_accept": 0,
+      "calls": 12
+    },
+    "semantic_candidate": {
+      "correct": 20,
+      "wrong": 0,
+      "ask": 4,
+      "false_accept": 0,
+      "calls": 12
+    },
+    "planner_control": {
+      "correct": 20,
+      "wrong": 1,
+      "ask": 3,
+      "false_accept": 1,
+      "calls": 12
+    },
+    "planner_candidate": {
+      "correct": 22,
+      "wrong": 1,
+      "ask": 1,
+      "false_accept": 1,
+      "calls": 12
+    }
+  },
+  "after": {
+    "semantic_control": {
+      "correct": 19,
+      "wrong": 0,
+      "ask": 5,
+      "false_accept": 0,
+      "calls": 10
+    },
+    "semantic_candidate": {
+      "correct": 20,
+      "wrong": 0,
+      "ask": 4,
+      "false_accept": 0,
+      "calls": 10
+    },
+    "planner_control": {
+      "correct": 21,
+      "wrong": 0,
+      "ask": 3,
+      "false_accept": 0,
+      "calls": 10
+    },
+    "planner_candidate": {
+      "correct": 23,
+      "wrong": 0,
+      "ask": 1,
+      "false_accept": 0,
+      "calls": 10
+    }
+  }
+}

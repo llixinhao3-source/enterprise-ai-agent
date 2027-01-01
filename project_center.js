@@ -50,7 +50,15 @@ function projectGraph(host, steps) {
 #followupPanel .totals{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));margin:16px 0}
 #followupPanel .totals strong{display:block;font-size:23px;color:#b4edd5;font-variant-numeric:tabular-nums}
 #followupPanel button,#knowledgePanel button{display:block;margin:12px 0}
-#followupPanel,#knowledgePanel,#projectConfig,#taskTrace{padding:12px 0;border-top:1px solid #43616b}
+#trialPanel,#valuePanel{font-variant-numeric:tabular-nums;max-width:760px}
+#projectCenter :is(#trialPanel,#valuePanel) label{display:grid;gap:6px;min-width:0}
+#valuePanel .numbers{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin:16px 0}
+#valuePanel input{width:100%;min-width:0}
+#valuePanel output{display:block;margin-top:16px}
+#valuePanel strong{display:block;font-size:22px;line-height:1.55;color:#b4edd5}
+#trialPanel button{margin:12px 12px 4px 0}
+#trialPanel select{max-width:240px}
+#trialPanel,#valuePanel,#followupPanel,#knowledgePanel,#projectConfig,#taskTrace{padding:12px 0;border-top:1px solid #43616b}
 #projectCenter #projectConfig label,#projectCenter #taskTrace label{display:grid;gap:6px;margin:12px 0;max-width:650px}
 #projectConfig input,#projectConfig select,#taskTrace select{width:100%;min-width:0}
 #templateTrial:not(:empty),#traceLine{border-left:2px solid #78dabe;padding-left:16px;margin-top:16px}
@@ -256,41 +264,7 @@ function projectGraph(host, steps) {
             " 单交付。",
         ),
       );
-      const calc = item("details", ""),
-        inputs = item("div", ""),
-        estimate = item("output", "");
-      calc.append(item("summary", "估算节省工时与人工成本"), inputs, estimate);
-      inputs.className = "row";
-      const fields = [
-        "原流程每条用时（分钟）",
-        "现流程人工用时（分钟）",
-        "人工时薪（元）",
-      ].map((n) => {
-        const input = item("input", "");
-        input.type = "number";
-        input.min = 0;
-        input.max = 100000;
-        input.step = "any";
-        input.style.width = "100%";
-        inputs.append(label(n, input));
-        return input;
-      });
-      function calculate() {
-        const [before, after, wage] = fields.map((x) => x.valueAsNumber);
-        const hours = ((before - after) * outcomes.done) / 60;
-        estimate.textContent = fields.some((x) => !x.value || !x.validity.valid)
-          ? "请填写三项非负数。仅供测算，输入不会保存。"
-          : "预计" +
-            (hours < 0 ? "增加" : "节省") +
-            " " +
-            Math.abs(hours).toFixed(2) +
-            " 工时，折合 ¥" +
-            Math.abs(hours * wage).toFixed(2) +
-            "。未扣除模型与设备费用。";
-      }
-      inputs.oninput = calculate;
-      calculate();
-      summary.append(calc);
+      summary.append(valuePanel(label));
       const feedback = outcomes.feedback || {};
       summary.append(
         item("h3", "交付反馈"),
@@ -502,6 +476,7 @@ function projectGraph(host, steps) {
       }
       panel.append(
         summary,
+        trialPanel(label),
         followupPanel(),
         knowledgePanel(label, openPanel),
         tracePanel(label),
@@ -1065,6 +1040,7 @@ function tracePanel(label) {
     intent_conflict: "模型与用途线索冲突",
     model_clarify: "模型建议追问",
     missing_gap: "缺少候选分数",
+    trial_accept: "试验组跳过追问",
     accept: "通过",
   };
   const describe = (v) =>
@@ -1453,4 +1429,173 @@ function knowledgePanel(label, refresh) {
     draw();
   }
   return root;
+}
+
+function valuePanel(label) {
+  const el = item("details", ""),
+    body = item("div", "");
+  el.id = "valuePanel";
+  el.append(item("summary", "成本与回报 · 估算净节省"), body);
+  el.ontoggle = () => {
+    if (el.open)
+      run(async () => {
+        const d = await projectAPI("/projects/catalog/trial");
+        const grid = item("div", ""),
+          result = item("output", ""),
+          fields = {};
+        grid.className = "numbers";
+        body.replaceChildren(
+          item(
+            "p",
+            `当前配置累计交付 ${d.done} 单，其中 ${d.rework} 单要求修改。已定价推理合计 ¥${d.priced}，另有 ${d.unknown} 次未定价。`,
+          ),
+        );
+        if (!d.done) {
+          body.append(item("p", "交付首条短片后可测算回报。"));
+          return;
+        }
+        const names = {
+          before: "原流程每单人工（分钟）",
+          after: "现流程每单人工（分钟）",
+          wage: "人工时薪（元）",
+          redo: "每单修改用时（分钟）",
+          equipment: "累计设备及其他费用（元）",
+        };
+        if (d.unknown) names.unpriced = "未定价推理总费用（元）";
+        for (const [k, name] of Object.entries(names)) {
+          const input = item("input", "");
+          input.type = "number";
+          input.min = 0;
+          input.max =
+            k === "equipment" || k === "unpriced" ? 100000000 : 100000;
+          input.step = "any";
+          input.required = true;
+          input.name = k;
+          fields[k] = input;
+          grid.append(label(name, input));
+        }
+        grid.oninput = () => result.replaceChildren();
+        body.append(
+          item(
+            "small",
+            "现流程人工不含返工，每条修改反馈按一次返工估算。输入仅用于本次计算。",
+          ),
+          grid,
+          button(
+            "计算净节省",
+            () => {
+              const payload = {};
+              for (const [k, input] of Object.entries(fields)) {
+                if (!input.reportValidity()) return;
+                payload[k] = input.valueAsNumber;
+              }
+              run(async () => {
+                const x = await projectAPI(
+                  "/projects/catalog/estimate",
+                  payload,
+                );
+                result.replaceChildren(
+                  item(
+                    "strong",
+                    `${Number(x.net) < 0 ? "预计多支出" : "预计净节省"} ¥${x.net.replace(/^-/, "")} · ${x.roi === null ? "投入为零，回报率不可算" : "回报率 " + x.roi + "%"}`,
+                  ),
+                  item(
+                    "p",
+                    `按 ${x.done} 单交付、${x.rework_count} 单修改估算，原人工 ¥${x.baseline}，现总成本 ¥${x.total}。`,
+                  ),
+                  item(
+                    "small",
+                    `现人工 ¥${x.labor} · 返工 ¥${x.rework} · 推理 ¥${x.models} · 设备及其他 ¥${x.equipment}`,
+                  ),
+                );
+              });
+            },
+            true,
+          ),
+          result,
+        );
+      });
+  };
+  return el;
+}
+
+function trialPanel(label) {
+  const el = item("details", ""),
+    body = item("div", "");
+  el.id = "trialPanel";
+  el.append(item("summary", "用途追问 · 小范围试验"), body);
+  const load = async (payload) => {
+    const d = await projectAPI("/projects/catalog/trial", payload);
+    const reason = {
+      source: "收到资料问题反馈，已自动停止",
+      copy: "收到文案问题反馈，已自动停止",
+      manual: "已手动停止",
+      default: "当前使用原策略",
+    };
+    body.replaceChildren(
+      item(
+        "h3",
+        d.percent ? `试验进行中 · 候选策略占 ${d.percent}%` : reason[d.reason],
+      ),
+    );
+    if (d.experiment) {
+      body.append(
+        item(
+          "small",
+          `第 ${(d.experiment + 1) / 2} 轮 · 按模型请求随机分组，交付含追问后完成的任务。样本少时请勿据此扩大比例。`,
+        ),
+      );
+      for (const [arm, name] of [
+        ["control", "原策略"],
+        ["candidate", "候选策略"],
+      ]) {
+        const a = d.arms[arm];
+        body.append(
+          item(
+            "p",
+            `${name}　${a.total} 次请求 · 追问 ${a.asked} · 交付 ${a.done} · 要求修改 ${a.issues}`,
+          ),
+        );
+      }
+      body.append(
+        item(
+          "p",
+          `候选策略有 ${d.arms.candidate.relaxed} 次因用途线索一致而跳过追问。`,
+        ),
+      );
+    }
+    if (!d.eligible)
+      body.append(item("p", "当前模板未通过试验配置检查，使用原策略。"));
+    if (d.eligible || d.percent) {
+      body.append(
+        item(
+          "p",
+          "仅当用途线索唯一且与模型一致，才允许跳过分差过小引起的追问。此类交付收到文案或资料问题反馈时，系统自动停止本轮试验。",
+        ),
+      );
+      const select = item("select", "");
+      if (!d.percent) {
+        for (const n of [5, 10, 20]) select.add(new Option(n + "%", n));
+        body.append(label("候选策略请求比例", select));
+      }
+      body.append(
+        button(
+          d.percent ? "停止并恢复原策略" : "开始小范围试验",
+          () =>
+            run(() =>
+              load({
+                expected: d.seq,
+                percent: d.percent ? 0 : Number(select.value),
+              }),
+            ),
+          true,
+        ),
+      );
+    }
+    body.append(button("刷新对照结果", () => run(() => load())));
+  };
+  el.ontoggle = () => {
+    if (el.open) run(() => load());
+  };
+  return el;
 }

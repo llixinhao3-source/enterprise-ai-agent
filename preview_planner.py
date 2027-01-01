@@ -4,6 +4,7 @@ import json, os, re
 from decimal import Decimal
 from fastapi import HTTPException
 import model_gateway
+import project_scope
 
 
 def estimate(rows, prices):
@@ -69,6 +70,16 @@ def confidence(p, clean, picked, rows):
         reason = "low_gap"
     elif expected and picked != expected:
         reason = "intent_conflict"
+    trial = p.get("_trial")
+    if (
+        trial
+        and trial["arm"] == "candidate"
+        and reason == "low_gap"
+        and gap >= 0
+        and expected == picked
+        and len([g for g in groups if any(w in clean for w in g["terms"])]) == 1
+    ):
+        reason = "trial_accept"
     row["gate"] = dict(
         result=reason,
         minimum=minimum,
@@ -76,7 +87,9 @@ def confidence(p, clean, picked, rows):
         prediction=picked,
         evidence=expected,
     )
-    return reason != "accept"
+    if trial:
+        row["gate"]["trial"] = trial
+    return reason not in ("accept", "trial_accept")
 
 
 def select(p, text, record=None, reserve=None):
@@ -86,6 +99,7 @@ def select(p, text, record=None, reserve=None):
             return dict(p, title="短片"), {"via": "legacy", "usage": []}
         raise HTTPException(422, "请核对商品与时长")
     clean = re.sub(r"[，。！、,！!\s]", "", text)
+    project_scope.check_request(p.get("project"), clean)
     if not all(any(x in clean for x in group) for group in p["required"]) or re.search(
         p["exclude"], clean
     ):

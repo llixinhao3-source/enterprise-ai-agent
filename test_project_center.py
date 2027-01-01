@@ -1100,3 +1100,194 @@ class Center(unittest.TestCase):
             verify_project_strategies.run(),
             json.loads(Path("experiments/preview15/strategies.json").read_text()),
         )
+
+    def test_trial_report_and_rollback(self):
+        path = "catalog/trial"
+        self.login("lead")
+        self.assertEqual(self.post(path, expected=0, percent=5).status_code, 409)
+        self.login(project="cafe-summer")
+        self.assertEqual(self.get(path).status_code, 403)
+        self.assertEqual(self.post(path, expected=0, percent=10).status_code, 403)
+        self.login("lead", "cafe-summer")
+        self.assertEqual(self.post(path, expected=0, percent=100).status_code, 422)
+        self.assertEqual(self.post(path, expected=0, percent=10).json()["seq"], 1)
+        self.assertEqual(self.post(path, expected=0, percent=0).status_code, 409)
+
+        def simulate(alias, prompt, choices, rows):
+            rows.append(
+                dict(
+                    model="bge-small-zh-v1.5",
+                    alias=alias,
+                    input=8,
+                    output=1,
+                    decision_gap=0.01,
+                )
+            )
+            return "launch"
+
+        self.login(project="cafe-summer")
+        text = "咖啡短片用于吸引到店消费"
+        with (
+            patch.dict(os.environ, PREVIEW_MODEL="semantic"),
+            patch("model_gateway.generate", side_effect=simulate),
+            patch(
+                "project_trial.allocation",
+                side_effect=[
+                    dict(seq=1, arm=a)
+                    for a in ("control", "candidate", "candidate", "candidate")
+                ],
+            ),
+        ):
+            self.assertEqual(
+                self.post("plan", text=text, token="control-001").status_code, 422
+            )
+            self.assertEqual(
+                self.post(
+                    "plan", text="给同事拍条咖啡视频复习清洁顺序", token="opposite-01"
+                ).status_code,
+                422,
+            )
+            self.assertEqual(
+                self.post(
+                    "plan", text="咖啡短片邀请顾客来吧台试饮", token="mixed-001"
+                ).status_code,
+                422,
+            )
+            job = self.post("plan", text=text, token="candidate-01").json()
+        self.assertEqual(
+            job["plan"]["routing"]["usage"][0]["gate"]["result"], "trial_accept"
+        )
+        self.post(job["id"] + "/queue")
+        self.assertTrue(p.once())
+        self.assertEqual(
+            self.post(
+                job["id"] + "/feedback", category="source", note="核对出处"
+            ).status_code,
+            200,
+        )
+        self.login("lead", "cafe-summer")
+        d = self.get(path).json()
+        self.assertEqual(
+            (d["percent"], d["reason"], d["rework"], d["done"]), (0, "source", 1, 1)
+        )
+        self.assertEqual(
+            d["arms"]["candidate"], dict(total=3, asked=2, relaxed=1, done=1, issues=1)
+        )
+        self.assertEqual(d["arms"]["control"]["asked"], 1)
+        params = dict(before=60, after=15, wage=100, redo=6, equipment=5)
+        self.assertEqual(self.post("catalog/estimate", **params).status_code, 422)
+        result = self.post("catalog/estimate", unpriced=2, **params).json()
+        self.assertEqual((result["net"], result["roi"]), ("58.00", "138.1"))
+        self.assertEqual(
+            self.post(path, expected=2, percent=5).json()["arms"]["candidate"]["total"],
+            0,
+        )
+        self.assertEqual(self.post(path, expected=3, percent=0).json()["percent"], 0)
+
+    def test_trial_buckets_and_stale_request(self):
+        import project_trial, sqlite3, project_store
+
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.row_factory = sqlite3.Row
+        db.executescript(project_store.DDL)
+        self.assertIsNone(project_trial.allocation(db, "b", "00000000"))
+        project_trial.change(
+            db, "b", "lead", project_trial.Switch(expected=0, percent=5)
+        )
+        self.assertEqual(
+            sum(
+                project_trial.allocation(db, "b", f"{i:08x}")["arm"] == "candidate"
+                for i in range(100)
+            ),
+            5,
+        )
+        project_trial.change(
+            db, "b", "lead", project_trial.Switch(expected=1, percent=0)
+        )
+        with self.assertRaises(p.HTTPException):
+            project_trial.verify(
+                db, "b", dict(result="trial_accept", trial=dict(seq=1))
+            )
+
+    def test_return_costs(self):
+        import project_trial as t
+
+        d = dict(done=1, rework=0, priced="0", unknown=0)
+        params = t.Inputs(before=0, after=0, wage=60, redo=0, equipment=0)
+        self.assertIsNone(t.calculate(d, params)["roi"])
+        self.assertEqual(t.calculate(dict(d, priced="1.25"), params)["net"], "-1.25")
+
+    def test_trial_knowledge_conflicts_and_expiration(self):
+        import time
+
+        self.login("lead", "cafe-summer")
+        edit = dict(
+            document="menu",
+            expected=0,
+            action="publish",
+            text="午后咖啡系列｜器具不用洗",
+        )
+        self.assertIn("可能相反", self.post("catalog/knowledge/preview", **edit).text)
+        self.assertEqual(
+            self.post(
+                "catalog/knowledge/preview", **dict(edit, document="hidden")
+            ).status_code,
+            403,
+        )
+        edit.update(text="午后咖啡系列｜节日手冲咖啡", expires=time.time() + 600)
+        sig = self.post("catalog/knowledge/preview", **edit).json()["confirmation"]
+        self.assertEqual(
+            self.post("catalog/knowledge/apply", **edit, confirmation=sig).status_code,
+            200,
+        )
+        self.login(project="cafe-summer")
+        job = self.plan()
+        self.assertIn("节日手冲咖啡", job["plan"]["lines"])
+        with patch("project_knowledge.time.time", return_value=edit["expires"]):
+            self.assertEqual(self.get(job["id"]).status_code, 409)
+            self.assertEqual(self.post(job["id"] + "/queue").status_code, 409)
+            self.assertNotEqual(
+                self.post(
+                    "plan", text="制作咖啡上新短片", token="expired-001"
+                ).status_code,
+                200,
+            )
+
+    def test_trial_replay(self):
+        import verify_project_trial
+
+        self.assertEqual(
+            verify_project_trial.run(),
+            json.loads(Path("experiments/preview16/results.json").read_text()),
+        )
+        self.login(project="cafe-summer")
+        with patch("model_gateway.generate") as model:
+            self.assertEqual(
+                self.post(
+                    "plan", text="咖啡短片只写会员积分兑换比例", token="unknown-001"
+                ).status_code,
+                422,
+            )
+            model.assert_not_called()
+
+    def test_claim_contrast_pairs(self):
+        import csv, project_scope
+
+        with open("experiments/preview16/claims.tsv") as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        with open("business/project_claims.tsv") as f:
+            self.assertEqual(
+                [list(r.values())[:3] for r in rows],
+                list(csv.reader(f, delimiter="\t")),
+            )
+        counts = {"compatible": 0, "conflict": 0}
+        for row in rows:
+            try:
+                project_scope.check_sources(
+                    "cafe-summer", [dict(quote=row[k]) for k in ("source", "revision")]
+                )
+            except p.HTTPException as exc:
+                self.assertEqual(exc.status_code, 409)
+                counts[row["expected"]] += 1
+        self.assertEqual(counts, {"conflict": 4, "compatible": 0})

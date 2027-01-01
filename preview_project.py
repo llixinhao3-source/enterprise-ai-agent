@@ -1,5 +1,6 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
+import project_trial
 import project_trace, project_knowledge, project_followup
 import project_media, project_controls
 from typing import Literal
@@ -507,6 +508,8 @@ def build_plan(body, p, owner, rev, key):
     checks = project_plugins.run(p, "input", body.text)
     with store() as db:
         audit(db, key, "routing")
+        if trial_enabled(p) and not body.retry_of:
+            p = dict(p, _trial=project_trial.allocation(db, source_version(), key))
     t, routing = preview_planner.select(p, body.text, meter, reserve)
     if decision:
         routing["selection"] = decision
@@ -590,6 +593,8 @@ def build_plan(body, p, owner, rev, key):
         authorize(db, current)
         if version(current) != rev:
             raise HTTPException(409, "配置已变化，请重新核对")
+        for entry in routing.get("usage", []):
+            project_trial.verify(db, source_version(), entry.get("gate", {}))
         project_knowledge.require(current, data)
         if body.retry_of and (routing["via"] != "rules" or status != "pending"):
             raise HTTPException(409, "请核对用途和资料")
@@ -1244,6 +1249,14 @@ def feedback(key: str, body: Feedback):
             (key, body.category, note, time.time()),
         ).rowcount:
             raise HTTPException(409, "已经提交过反馈")
+        if project_trial.incident(
+            db,
+            source_version(),
+            governance.identity.get()[0],
+            json.loads(row["plan"]),
+            body.category,
+        ):
+            audit(db, key, "trial:auto_stop")
         audit(db, key, "feedback:" + body.category)
         return view(db, row)
 
@@ -1534,6 +1547,41 @@ def abandon(key: str):
         project_followup.close(db, key, "")
         audit(db, key, "abandoned")
         return dict(abandoned=True)
+
+
+def trial_enabled(p):
+    return (
+        p["project"]
+        in json.loads((ROOT / "business/project_confidence.json").read_text())
+        and p["templates"] == settings()["templates"]
+    )
+
+
+@router.get("/catalog/trial")
+def trial_report():
+    with store() as db:
+        p = active_admin(db)
+        return project_trial.dashboard(db, source_version(), trial_enabled(p))
+
+
+@router.post("/catalog/estimate")
+def estimate_value(body: project_trial.Inputs):
+    with store() as db:
+        p = active_admin(db)
+        return project_trial.calculate(
+            project_trial.dashboard(db, source_version(), trial_enabled(p)), body
+        )
+
+
+@router.post("/catalog/trial")
+def switch_trial(body: project_trial.Switch):
+    with store() as db:
+        p = active_admin(db)
+        if body.percent and not trial_enabled(p):
+            raise HTTPException(409, "当前项目模板未完成策略评测")
+        project_trial.change(db, source_version(), governance.identity.get()[0], body)
+        audit(db, p["project"], "trial:" + str(body.percent))
+        return project_trial.dashboard(db, source_version(), trial_enabled(p))
 
 
 @router.get("/catalog/followups")
