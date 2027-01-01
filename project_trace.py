@@ -3,8 +3,8 @@
 import json
 from fastapi import HTTPException
 
-SELECT = """SELECT r.id,r.at,r.owner,r.flow,r.edition,r.parent,COALESCE(p.status,r.result) AS state
-FROM requests r LEFT JOIN previews p ON p.id=r.id WHERE r.source=?"""
+SELECT = """SELECT r.id,r.at,r.owner,r.flow,r.edition,r.parent,COALESCE(p.status,NULLIF(f.outcome,''),r.result) AS state
+FROM requests r LEFT JOIN previews p ON p.id=r.id LEFT JOIN followups f ON f.id=r.id WHERE r.source=?"""
 
 
 def recent(db, source):
@@ -18,6 +18,11 @@ def detail(db, source, key):
     if not row:
         raise HTTPException(404, "没有对应的任务记录")
     data = dict(row)
+    answer = db.execute(
+        "SELECT outcome,job FROM followups WHERE id=?", (key,)
+    ).fetchone()
+    if answer and answer["outcome"]:
+        data.update(state=answer["outcome"], child=answer["job"])
     job = db.execute("SELECT plan,receipt FROM previews WHERE id=?", (key,)).fetchone()
     if job:
         plan = json.loads(job["plan"])
@@ -29,7 +34,10 @@ def detail(db, source, key):
             selection=plan["routing"].get("selection"),
             review=plan["review"],
             branch=plan["branch"],
-            references=[dict(id=r["id"], digest=r["digest"]) for r in plan["refs"]],
+            references=[
+                dict(id=r["id"], digest=r["digest"], revision=r.get("revision", 0))
+                for r in plan["refs"]
+            ],
             inspection=plan["check"]["state"],
             checks=[x["name"] for x in plan["checks"]],
             receipt={

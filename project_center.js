@@ -43,7 +43,14 @@ function projectGraph(host, steps) {
 #projectCenter details{margin-top:14px}
 #projectCenter .benchRow{display:grid;grid-template-columns:minmax(62px,1fr) 2fr 82px;align-items:center;gap:8px;max-width:640px;margin:12px 0;font-variant-numeric:tabular-nums}
 #projectCenter meter{width:100%;height:16px;min-width:0}
-#projectConfig,#taskTrace{padding:12px 0;border-top:1px solid #43616b}
+#projectCenter #knowledgePanel label{display:grid;gap:6px;margin:12px 0;max-width:680px}
+#knowledgePanel textarea{min-height:95px}
+#knowledgePanel :is(select,input,textarea){min-width:0;width:100%}
+#impactPreview:not(:empty){border-left:2px solid #78dabe;margin-top:14px;padding-left:14px}
+#followupPanel .totals{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));margin:16px 0}
+#followupPanel .totals strong{display:block;font-size:23px;color:#b4edd5;font-variant-numeric:tabular-nums}
+#followupPanel button,#knowledgePanel button{display:block;margin:12px 0}
+#followupPanel,#knowledgePanel,#projectConfig,#taskTrace{padding:12px 0;border-top:1px solid #43616b}
 #projectCenter #projectConfig label,#projectCenter #taskTrace label{display:grid;gap:6px;margin:12px 0;max-width:650px}
 #projectConfig input,#projectConfig select,#taskTrace select{width:100%;min-width:0}
 #templateTrial:not(:empty),#traceLine{border-left:2px solid #78dabe;padding-left:16px;margin-top:16px}
@@ -495,6 +502,8 @@ function projectGraph(host, steps) {
       }
       panel.append(
         summary,
+        followupPanel(),
+        knowledgePanel(label, openPanel),
         tracePanel(label),
         templatePanel(label, openPanel),
         monitor,
@@ -1011,6 +1020,8 @@ function tracePanel(label) {
     routing: "开始匹配用途",
     inference: "模型返回",
     uncertain: "等待确认用途",
+    answered: "已选择用途",
+    abandoned: "已放弃",
     clarify: "已拦截或需澄清",
     pending: "待员工确认",
     review: "待审批",
@@ -1113,6 +1124,15 @@ function tracePanel(label) {
             }),
           ),
         );
+      if (x.child)
+        view.append(
+          button("查看后续任务 " + x.child.slice(0, 8), () =>
+            run(async () => {
+              pick.value = x.child;
+              await show(x.child);
+            }),
+          ),
+        );
       for (const u of x.usage || []) {
         view.append(
           item(
@@ -1152,7 +1172,14 @@ function tracePanel(label) {
             "p",
             "引用 " +
               (x.references
-                .map((r) => r.id + " · " + r.digest.slice(0, 8))
+                .map(
+                  (r) =>
+                    r.id +
+                    " · K" +
+                    (r.revision || 0) +
+                    " · " +
+                    r.digest.slice(0, 8),
+                )
                 .join("，") || "暂无") +
               " · " +
               (x.review ? "需要审批" : "无需审批"),
@@ -1184,6 +1211,246 @@ function tracePanel(label) {
       );
     }
     await show(pick.value);
+  }
+  return root;
+}
+
+function followupPanel() {
+  const panel = item("details", ""),
+    body = item("div", "");
+  panel.id = "followupPanel";
+  panel.append(item("summary", "追问结果 · 交付、放弃与纠错"), body);
+  panel.ontoggle = () => {
+    if (panel.open) run(load);
+  };
+  async function load() {
+    const d = await projectAPI("/projects/catalog/followups");
+    const grid = item("div", "");
+    grid.className = "totals";
+    const pct = (n) => (n === null ? "暂无样本" : n + "%");
+    for (const [title, n, k, total] of [
+      ["追问后交付率", d.completion_rate, d.delivered, d.total],
+      ["主动放弃率", d.abandon_rate, d.abandoned, d.total],
+      ["员工纠正率", d.correction_rate, d.corrected, d.labeled],
+    ]) {
+      const cell = item("div", "");
+      cell.append(
+        item("small", title),
+        item("strong", pct(n)),
+        item("small", k + " / " + total + " 单"),
+      );
+      grid.append(cell);
+    }
+    body.replaceChildren(
+      item(
+        "p",
+        "本项目累计追问 " +
+          d.total +
+          " 单 · 已选择用途 " +
+          d.answered +
+          " 单 · 等待回答 " +
+          d.waiting +
+          " 单",
+      ),
+      grid,
+      item(
+        "small",
+        "交付和放弃按全部追问计算。关闭页面仍记为等待回答。纠正率只比较有明确模型预测和员工选择的记录。",
+      ),
+      button("刷新追问结果", () => run(load)),
+    );
+    if (!d.labeled) return;
+    const names = {
+      direct: "采纳模型建议",
+      conflict: "仅线索冲突时追问",
+      current: "实际执行策略",
+    };
+    body.append(
+      item("h3", "历史决策回放"),
+      item(
+        "p",
+        "仅回放已回答的追问。员工选择作对照，不能代表全部请求。原请求自动路由共预扣 " +
+          d.units +
+          " 点。",
+      ),
+    );
+    for (const r of d.replay)
+      body.append(
+        item(
+          "p",
+          names[r.strategy] +
+            " · 一致 " +
+            r.right +
+            " · 不一致 " +
+            r.wrong +
+            " · 追问 " +
+            r.ask,
+        ),
+      );
+    body.append(
+      button("下载复测样本", () => {
+        const a = document.createElement("a");
+        a.download = "followup-replay.json";
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }),
+        );
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      }),
+    );
+  }
+  return panel;
+}
+
+function knowledgePanel(label, refresh) {
+  const root = item("details", ""),
+    body = item("div", "");
+  root.id = "knowledgePanel";
+  root.append(item("summary", "知识资料 · 版本、有效期与影响范围"), body);
+  root.ontoggle = () => {
+    if (root.open) run(load);
+  };
+  async function load() {
+    const docs = await projectAPI("/projects/catalog/knowledge");
+    if (!docs.length) {
+      body.replaceChildren(item("p", "本项目没有登记资料。"));
+      return;
+    }
+    const select = item("select", ""),
+      editor = item("div", "");
+    for (const d of docs)
+      select.add(new Option(d.source + " · K" + d.revision, d.id));
+    body.replaceChildren(label("选择资料", select), editor);
+    function draw() {
+      const d = docs.find((x) => x.id === select.value);
+      const state = { active: "有效", expired: "已过期", withdrawn: "已撤回" };
+      const history = item("details", "");
+      history.append(item("summary", "查看历史版本摘要"));
+      for (const h of d.history)
+        history.append(
+          item(
+            "p",
+            "K" +
+              h.rev +
+              " · " +
+              { publish: "发布", withdraw: "撤回", initial: "初始版本" }[
+                h.action
+              ] +
+              (h.at
+                ? " · " +
+                  new Date(h.at * 1000).toLocaleString() +
+                  " · " +
+                  h.actor
+                : "") +
+              " · " +
+              h.digest.slice(0, 12),
+          ),
+        );
+      editor.replaceChildren(
+        item(
+          "strong",
+          state[d.state] +
+            (d.expires
+              ? " · 到期 " + new Date(d.expires * 1000).toLocaleString()
+              : ""),
+        ),
+        history,
+      );
+      if (d.state === "withdrawn") return;
+      const action = item("select", ""),
+        text = item("textarea", ""),
+        expiry = item("input", ""),
+        preview = item("div", "");
+      action.add(new Option("发布新版本", "publish"));
+      action.add(new Option("撤回资料", "withdraw"));
+      text.value = d.text;
+      text.maxLength = 4000;
+      expiry.type = "datetime-local";
+      if (d.expires) {
+        const date = new Date(d.expires * 1000);
+        expiry.value = new Date(date - date.getTimezoneOffset() * 60000)
+          .toISOString()
+          .slice(0, 16);
+      }
+      preview.id = "impactPreview";
+      preview.setAttribute("aria-live", "polite");
+      const fields = item("div", "");
+      fields.append(
+        label("原文 · 用「｜」分隔片段", text),
+        label("到期时间 · 本机时区，留空长期有效", expiry),
+        item(
+          "small",
+          "用「字段＝值」标注项目统一事实。同名字段值冲突时将暂停发布。",
+        ),
+      );
+      action.onchange = () => (fields.hidden = action.value === "withdraw");
+      editor.oninput = () => preview.replaceChildren();
+      const read = () => ({
+        document: d.id,
+        expected: d.revision,
+        action: action.value,
+        text: text.value,
+        expires: expiry.value ? new Date(expiry.value).getTime() / 1000 : null,
+      });
+      editor.append(
+        label("操作", action),
+        fields,
+        button("预览影响范围", () =>
+          run(async () => {
+            preview.replaceChildren();
+            const req = read(),
+              r = await projectAPI("/projects/catalog/knowledge/preview", req);
+            preview.append(
+              item(
+                "strong",
+                "将影响 " + r.count + " 单 · " + r.templates.length + " 个用途",
+              ),
+              item("p", r.templates.join("、") || "没有模板引用此资料"),
+            );
+            if (r.tasks.length)
+              preview.append(
+                item(
+                  "small",
+                  "任务编号前八位（最多 20 条） " +
+                    r.tasks.map((k) => k.slice(0, 8)).join("、"),
+                ),
+              );
+            preview.append(
+              item(
+                "p",
+                "引用此版本的任务将停止审批、制作与下载，项目草稿会清空。" +
+                  (req.action === "withdraw"
+                    ? "撤回后不能在这里恢复。"
+                    : "已下载文件不受影响。"),
+              ),
+              button(
+                req.action === "withdraw"
+                  ? "确认撤回资料"
+                  : "确认发布 K" + (d.revision + 1),
+                () =>
+                  run(async () => {
+                    if (JSON.stringify(read()) !== JSON.stringify(req))
+                      throw Error("请重新预览影响范围");
+                    await projectAPI("/projects/catalog/knowledge/apply", {
+                      ...req,
+                      confirmation: r.confirmation,
+                    });
+                    await refresh();
+                    $("alert").textContent =
+                      req.action === "withdraw"
+                        ? "资料已撤回"
+                        : "资料已发布为 K" + (d.revision + 1);
+                  }),
+                true,
+              ),
+            );
+          }),
+        ),
+        preview,
+      );
+    }
+    select.onchange = draw;
+    draw();
   }
   return root;
 }

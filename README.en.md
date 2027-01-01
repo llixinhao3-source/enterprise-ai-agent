@@ -4,11 +4,17 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V15 · What changes when a training manual expires?
+
+Administrators can [preview affected work](experiments/preview15/knowledge.png) before publishing a revision. Tasks citing stale material lose approval and download access. Unrelated work continues. Explicit field conflicts are checked, while prose still needs human review.
+
+The [follow-up dashboard](experiments/preview15/followup.png) distinguishes delivery, abandonment and pending replies. The four browser scenarios use scripted choices. On [180 offline examples](experiments/preview15/strategies.json), asking only on conflicting evidence saved 11 BGE and 5 Qwen follow-ups with no observed misroutes. The sample includes development cases, so the current policy remains in place.
+
 ## Follow one request across template releases
 
 An employee can [clarify the audience](experiments/preview14/clarify.png) before retrieval. A project administrator can [test a template](experiments/preview14/template.png), publish a new revision and restore an earlier configuration. Confirmed work keeps its original script and approval requirements under unchanged source permissions. The [trace export](experiments/preview14/trace.json) omits employee prompts and review notes but includes account identifiers.
 
-On [160 examples](experiments/preview14/matrix.tsv), the clarification policy reduced observed wrong assignments from 8 to 0 with Qwen and from 10 to 0 with BGE. First-pass correct decisions also dropped from 150 to 146 and from 148 to 140 respectively. These results include development data. Follow-up completion was not measured.
+On [160 examples](experiments/preview14/matrix.tsv), the clarification policy reduced observed wrong assignments from 8 to 0 with Qwen and from 10 to 0 with BGE. First-pass correct decisions also dropped from 150 to 146 and from 148 to 140 respectively. These results include development data. This earlier experiment did not measure follow-up completion.
 
 ## Publish while work is in progress
 

@@ -12,7 +12,11 @@ def revision(db):
 def base(p):
     import hashlib
 
-    data = {k: v for k, v in p.items() if k not in ("assistants", "workflow_revision")}
+    data = {
+        k: v
+        for k, v in p.items()
+        if k not in ("assistants", "workflow_revision", "knowledge")
+    }
     return hashlib.sha256(
         json.dumps(data, sort_keys=True, ensure_ascii=False).encode()
     ).hexdigest()

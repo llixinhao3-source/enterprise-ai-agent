@@ -1,6 +1,6 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
-import project_trace
+import project_trace, project_knowledge, project_followup
 import project_media, project_controls
 from typing import Literal
 import project_health, project_versions
@@ -50,6 +50,8 @@ def configured(db):
         base = dict(base, assistants=agents)
     if seq := project_versions.revision(db):
         base = dict(base, workflow_revision=seq)
+    if docs := project_knowledge.load(db, digest(encode(settings()).encode())):
+        base = dict(base, knowledge=docs)
     return base
 
 
@@ -100,11 +102,7 @@ def validate_edition(db, p, body):
 
     if catalog(p)["expected"] != body.expected:
         raise HTTPException(409, "配置已更新，请重新读取")
-    refs = [
-        dict(id=d["id"], quote=d["text"])
-        for d in p["documents"]
-        if d["space"] == p["space"] and d["project"] == p["project"] and d["active"]
-    ]
+    refs = [dict(id=d["id"], quote=d["text"]) for d in authorized_docs(p)]
     terms = set()
     templates = body.model_dump()["templates"]
     results = []
@@ -270,11 +268,7 @@ def audit(db, key, event):
 
 
 def authorized_docs(p):
-    return [
-        d
-        for d in p["documents"]
-        if d["active"] and d["space"] == p["space"] and d["project"] == p["project"]
-    ]
+    return list(project_knowledge.active(p))
 
 
 def blocked(db, p):
@@ -316,7 +310,7 @@ def version(p):
         or digest(ref.read_bytes()) != p["reference"]
     ):
         raise HTTPException(409, "图片与授权版本不符，请重新核对")
-    return digest(encode(p).encode())
+    return digest(encode({k: v for k, v in p.items() if k != "knowledge"}).encode())
 
 
 def get(db, key):
@@ -338,6 +332,7 @@ def get(db, key):
         )
     ):
         raise HTTPException(409, "资料或授权已变化，请重新提交")
+    project_knowledge.require(p, json.loads(row["plan"]))
     return row
 
 
@@ -416,6 +411,8 @@ def plan(body: Brief):
             ).fetchone()
         ):
             raise HTTPException(409, "请重新核对需求")
+        if body.retry_of:
+            project_followup.guard(db, body.retry_of, body)
         db.execute(
             "INSERT INTO requests VALUES(?,?,?,?,?,?,?,?)",
             (
@@ -445,6 +442,8 @@ def plan(body: Brief):
         )
         with store() as db:
             db.execute("UPDATE requests SET result=? WHERE id=?", (reason, key))
+            if isinstance(err, preview_planner.Uncertain):
+                project_followup.record(db, key, body, err.detail["choices"])
             audit(db, key, reason)
         raise
 
@@ -557,6 +556,8 @@ def build_plan(body, p, owner, rev, key):
         for r in refs
     ):
         raise HTTPException(409, "引用与授权原文不符")
+    for r in refs:
+        r["revision"] = p.get("knowledge", {}).get(r["id"], {}).get("rev", 0)
     status = "pending" if report["state"] == "no_alert" else "rework"
     if status == "pending":
         checks.extend(project_plugins.run(p, "proposal", body.text, refs))
@@ -589,6 +590,9 @@ def build_plan(body, p, owner, rev, key):
         authorize(db, current)
         if version(current) != rev:
             raise HTTPException(409, "配置已变化，请重新核对")
+        project_knowledge.require(current, data)
+        if body.retry_of and (routing["via"] != "rules" or status != "pending"):
+            raise HTTPException(409, "请核对用途和资料")
         inserted = db.execute(
             "INSERT INTO previews(id,owner,token,plan,rev,status) VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING",
             (key, owner, body.token, encode(data), rev, status),
@@ -598,6 +602,9 @@ def build_plan(body, p, owner, rev, key):
             ("saved" if inserted else "duplicate", key),
         )
         if inserted:
+            if body.retry_of:
+                project_followup.close(db, body.retry_of, key)
+                audit(db, body.retry_of, "answered")
             audit(db, key, status)
         else:
             key = db.execute(
@@ -751,6 +758,7 @@ def file(key: str, kind: str):
             ).fetchone()
             if not row:
                 raise HTTPException(404, "待审批任务不存在")
+            project_knowledge.require(p, json.loads(row["plan"]))
         else:
             row = get(db, key)
         if kind == "image":
@@ -813,7 +821,9 @@ def recent():
         return [
             dict(
                 id=r["id"],
-                status=r["status"],
+                status=r["status"]
+                if project_knowledge.valid(p, json.loads(r["plan"]))
+                else "outdated",
                 title=json.loads(r["plan"]).get("title", "短片"),
                 attempt=r["attempt"],
                 points=json.loads(r["receipt"])["points"] if r["receipt"] else 0,
@@ -1012,7 +1022,9 @@ def inbox():
             (version(p), project_versions.base(p), source_version(), name),
         )
         return [
-            dict(id=r["id"], owner=r["owner"], plan=json.loads(r["plan"])) for r in rows
+            dict(id=r["id"], owner=r["owner"], plan=json.loads(r["plan"]))
+            for r in rows
+            if project_knowledge.valid(p, json.loads(r["plan"]))
         ]
 
 
@@ -1026,11 +1038,12 @@ def vote(key: str, body: Vote):
     with store() as db:
         p, name = reviewer(db)
         row = db.execute(
-            "SELECT owner FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='review'",
+            "SELECT owner,plan FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='review'",
             (key, version(p), project_versions.base(p), source_version()),
         ).fetchone()
         if not row or not body.note.strip():
             raise HTTPException(409, "请核对审批版本和意见")
+        project_knowledge.require(p, json.loads(row["plan"]))
         if row["owner"] == name:
             raise HTTPException(403, "不可自行审批")
         db.execute(
@@ -1124,7 +1137,7 @@ def assets():
     with store() as db:
         p = admin(db)
         rows = db.execute(
-            "SELECT id,receipt FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='done' ORDER BY rowid DESC LIMIT 100",
+            "SELECT id,receipt,plan FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='done' ORDER BY rowid DESC LIMIT 100",
             (version(p), project_versions.base(p), source_version()),
         )
         return dict(
@@ -1135,6 +1148,7 @@ def assets():
             videos=[
                 dict(id=r["id"], digest=json.loads(r["receipt"])["sha256"])
                 for r in rows
+                if project_knowledge.valid(p, json.loads(r["plan"]))
             ],
         )
 
@@ -1365,11 +1379,19 @@ def replay(key: str):
         if not row:
             raise HTTPException(409, "需先处理已交付任务的反馈")
     ok, detail = project_controls.check(
-        row["category"], json.loads(row["plan"]), p, row["video"], paths()[0]
+        row["category"],
+        json.loads(row["plan"]),
+        dict(p, documents=authorized_docs(p)),
+        row["video"],
+        paths()[0],
     )
     with store() as db:
         current = admin(db)
-        if blocked(db, current) or rev != version(current):
+        if (
+            blocked(db, current)
+            or rev != version(current)
+            or p.get("knowledge") != current.get("knowledge")
+        ):
             raise HTTPException(409, "授权或策略已变更")
         n = db.execute(
             "SELECT COALESCE(MAX(revision),0)+1 AS next FROM checks WHERE job=?", (key,)
@@ -1473,6 +1495,54 @@ def background():
         thread.join(135)
 
 
+def active_admin(db):
+    p = admin(db)
+    if blocked(db, p) or not p["active"]:
+        raise HTTPException(403, "项目已撤回")
+    return p
+
+
+@router.get("/catalog/knowledge")
+def knowledge():
+    with store() as db:
+        return project_knowledge.inventory(db, active_admin(db), source_version())
+
+
+@router.post("/catalog/knowledge/{mode}")
+def change_knowledge(mode: Literal["preview", "apply"], body: project_knowledge.Edit):
+    with store() as db:
+        p = active_admin(db)
+        result = project_knowledge.change(
+            db, p, source_version(), governance.identity.get()[0], body, mode == "apply"
+        )
+        if mode == "apply":
+            db.execute("DELETE FROM flow_drafts")
+            db.execute("DELETE FROM template_drafts")
+            audit(db, p["project"], "knowledge:" + body.action + ":" + body.document)
+        return result
+
+
+@router.post("/clarifications/{key}/abandon")
+def abandon(key: str):
+    with store() as db:
+        owner = authorize(db, configured(db))
+        if not db.execute(
+            "SELECT 1 FROM requests WHERE id=? AND owner=? AND source=? AND result='uncertain'",
+            (key, owner, source_version()),
+        ).fetchone():
+            raise HTTPException(404, "未找到追问")
+        project_followup.close(db, key, "")
+        audit(db, key, "abandoned")
+        return dict(abandoned=True)
+
+
+@router.get("/catalog/followups")
+def followups():
+    with store() as db:
+        active_admin(db)
+        return project_followup.report(db, source_version())
+
+
 @router.get("/catalog/traces")
 def traces():
     with store() as db:
@@ -1501,7 +1571,7 @@ def department_operations():
             continue
         with project_store.transaction(entry["project"]) as db:
             projects.append(project_controls.monthly_usage(db, entry))
-    path = ROOT / "experiments/preview14/matrix.tsv"
+    path = ROOT / "experiments/preview15/matrix.tsv"
     return dict(
         projects=projects,
         used=sum(r["used"] for r in projects),

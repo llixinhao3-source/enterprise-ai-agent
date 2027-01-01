@@ -1,0 +1,59 @@
+{
+  "total": 4,
+  "answered": 2,
+  "waiting": 1,
+  "abandoned": 1,
+  "delivered": 1,
+  "labeled": 2,
+  "corrected": 1,
+  "completion_rate": 25,
+  "abandon_rate": 25,
+  "correction_rate": 50,
+  "units": 0,
+  "examples": [
+    {
+      "request": "23f5a738667541259799cff3ba3f8f9b",
+      "job": "8e4587c616684f75afce42197b91db0e",
+      "model": "bge-small-zh-v1.5",
+      "predicted": "launch",
+      "chosen": "launch",
+      "reason": "low_gap",
+      "evidence": "launch",
+      "gap": 0.013475000858306885,
+      "units": 0,
+      "delivered": false
+    },
+    {
+      "request": "61bd7c0d19e94624a9b85b1a84bcddf2",
+      "job": "7795e8c5943e407fa97f6001025b5806",
+      "model": "bge-small-zh-v1.5",
+      "predicted": "launch",
+      "chosen": "training",
+      "reason": "intent_conflict",
+      "evidence": "training",
+      "gap": 0.08006906509399414,
+      "units": 0,
+      "delivered": true
+    }
+  ],
+  "replay": [
+    {
+      "strategy": "direct",
+      "right": 1,
+      "wrong": 1,
+      "ask": 0
+    },
+    {
+      "strategy": "conflict",
+      "right": 1,
+      "wrong": 0,
+      "ask": 1
+    },
+    {
+      "strategy": "current",
+      "right": 0,
+      "wrong": 0,
+      "ask": 2
+    }
+  ]
+}

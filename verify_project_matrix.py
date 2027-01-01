@@ -70,7 +70,7 @@ def run(qwen, bge):
                 "semantic_gate",
             ]
         )
-        for name in ("cases", "holdout", "industry", "challenge"):
+        for name in ("cases", "holdout", "industry", "challenge", "followup"):
             with open("business/project_" + name + ".tsv") as f:
                 for key, expected, text in csv.reader(f, delimiter="\t"):
                     results = [classify(projects[key], text, k) for k in ("", *models)]

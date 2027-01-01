@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS template_drafts(actor TEXT PRIMARY KEY,id TEXT,body T
 CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY,at REAL,owner TEXT,flow INTEGER,edition INTEGER,result TEXT,source TEXT,parent TEXT);
 CREATE INDEX IF NOT EXISTS requests_source ON requests(source,at);
 CREATE INDEX IF NOT EXISTS events_job ON events(job);
+CREATE TABLE IF NOT EXISTS knowledge(base TEXT,doc TEXT,rev INTEGER,action TEXT,body TEXT,digest TEXT,expires REAL,actor TEXT,at REAL,impact TEXT,PRIMARY KEY(base,doc,rev));
+CREATE TABLE IF NOT EXISTS followups(id TEXT PRIMARY KEY,assistant TEXT,answers TEXT,outcome TEXT,job TEXT,at REAL);
 CREATE TABLE IF NOT EXISTS queue(id TEXT PRIMARY KEY,queued REAL,tries INTEGER DEFAULT 0,after REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS revoked(project TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS registered_models(alias TEXT PRIMARY KEY,route TEXT);
