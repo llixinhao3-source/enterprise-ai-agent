@@ -1,6 +1,6 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
-import project_media
+import project_media, project_controls
 from typing import Literal
 import project_pipeline
 import asyncio, threading, logging
@@ -327,7 +327,20 @@ def plan(body: Brief):
             model=agent["model"],
             documents=[d for d in p["documents"] if d["id"] in agent["sources"]],
         )
-    t, routing = preview_planner.select(p, body.text, meter)
+
+    def reserve():
+        with store() as db:
+            current = configured(db)
+            authorize(db, current)
+            if version(current) != rev:
+                raise HTTPException(409, "配置已变化")
+            alias = project_controls.choose(
+                db, current, body.text, enabled_models(db), key
+            )
+            audit(db, key, "reserve:" + alias)
+            return alias
+
+    t, routing = preview_planner.select(p, body.text, meter, reserve)
     with store() as db:
         audit(db, key, "plan:" + routing["via"])
     image, ref = paths()
@@ -763,11 +776,14 @@ def vote(key: str, body: Vote):
 
 def enabled_models(db):
     routes = model_gateway.routes()
-    return [
+    registered = [
         r["alias"]
         for r in db.execute("SELECT alias,route FROM registered_models")
         if r["alias"] in routes and r["route"] == encode(routes[r["alias"]])
     ]
+    if set(registered) & set(settings().get("routing", {}).get("units", {})):
+        registered.append("auto")
+    return registered
 
 
 @router.get("/catalog/models")
@@ -783,6 +799,7 @@ def models():
         return dict(
             available=list(model_gateway.routes()),
             registered=enabled_models(db),
+            budget=project_controls.balance(db, p),
             calls=len(entries),
             tokens=sum((r["input"] or 0) + (r["output"] or 0) for r in entries),
             unpriced=sum(r["estimate"] is None for r in rows),
@@ -796,6 +813,8 @@ def models():
 def probe(alias: str):
     with store() as db:
         p = admin(db)
+        if alias == "auto":
+            raise HTTPException(422, "auto 是自动选择模式")
         route = model_gateway.routes().get(alias)
         if not route:
             raise HTTPException(404, "未配置模型别名")
@@ -965,7 +984,7 @@ def resolve(key: str, body: Remedy):
         ).rowcount:
             raise HTTPException(409, "未找到待处理反馈")
         audit(db, key, "resolved")
-        return dict(resolved=True)
+    return dict(resolved=True)
 
 
 @router.post("/{key}/draft/{kind}")
@@ -1031,9 +1050,54 @@ def read_draft(key: str, kind: str):
             raise HTTPException(404, "暂无候选稿")
         return Response(
             content=row["data"],
-            media_type="image/png" if kind == "color" else "video/mp4",
+            media_type="image/png" if kind in ("color", "cover") else "video/mp4",
             headers={"Cache-Control": "no-store"},
         )
+
+
+@router.get("/catalog/checks")
+def checks():
+    with store() as db:
+        p = admin(db)
+        if blocked(db, p) or not p["active"]:
+            raise HTTPException(403, "授权已撤回")
+        return [
+            dict(x)
+            for x in db.execute(
+                "SELECT f.job,f.category,c.revision,c.passed,c.detail,c.policy FROM feedback f LEFT JOIN checks c ON f.job=c.job WHERE f.resolution IS NOT NULL ORDER BY f.at DESC,c.revision DESC LIMIT 100"
+            )
+        ]
+
+
+@router.post("/catalog/checks/{key}")
+def replay(key: str):
+    with store() as db:
+        p = admin(db)
+        if blocked(db, p) or not p["active"]:
+            raise HTTPException(403, "授权已撤回")
+        rev = version(p)
+        row = db.execute(
+            "SELECT f.category,p.plan,p.video FROM feedback f JOIN previews p ON f.job=p.id WHERE f.job=? AND f.resolution IS NOT NULL AND p.status='done'",
+            (key,),
+        ).fetchone()
+        if not row:
+            raise HTTPException(409, "需先处理已交付任务的反馈")
+    ok, detail = project_controls.check(
+        row["category"], json.loads(row["plan"]), p, row["video"], paths()[0]
+    )
+    with store() as db:
+        current = admin(db)
+        if blocked(db, current) or rev != version(current):
+            raise HTTPException(409, "授权或策略已变更")
+        n = db.execute(
+            "SELECT COALESCE(MAX(revision),0)+1 AS next FROM checks WHERE job=?", (key,)
+        ).fetchone()["next"]
+        db.execute(
+            "INSERT INTO checks VALUES(?,?,?,?,?,?,?)",
+            (key, n, rev, row["category"], int(ok), detail, time.time()),
+        )
+        audit(db, key, "check:" + str(n))
+    return dict(passed=ok, detail=detail, revision=n)
 
 
 def once():

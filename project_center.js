@@ -277,6 +277,59 @@ function projectGraph(host, steps) {
           );
         }
       }
+      if (assets.active && feedback.resolved) {
+        const history = await projectAPI("/projects/catalog/checks");
+        const latest = new Set();
+        const rows = item("div", "");
+        rows.id = "projectChecks";
+        rows.append(
+          item("h3", "反馈回归"),
+          item(
+            "small",
+            "按问题类型复查已交付内容。自动检查仅覆盖可量化项目，仍需人工确认。",
+          ),
+        );
+        for (const entry of history) {
+          const row = item("div", "");
+          row.className = "row";
+          row.append(
+            item(
+              "strong",
+              entry.job.slice(0, 8) +
+                " · " +
+                { video: "视频", copy: "脚本", source: "引用", image: "图片" }[
+                  entry.category
+                ],
+            ),
+          );
+          if (entry.revision)
+            row.append(
+              item(
+                "span",
+                "第 " +
+                  entry.revision +
+                  " 次 · " +
+                  (entry.passed ? "通过" : "需核对") +
+                  " · " +
+                  entry.detail,
+              ),
+              item("small", "配置 " + entry.policy.slice(0, 8)),
+            );
+          if (!latest.has(entry.job)) {
+            latest.add(entry.job);
+            row.append(
+              button(entry.revision ? "重新检查" : "运行检查", () =>
+                run(async () => {
+                  await projectAPI("/projects/catalog/checks/" + entry.job, {});
+                  await openPanel();
+                }),
+              ),
+            );
+          }
+          rows.append(row);
+        }
+        summary.append(rows);
+      }
       panel.append(summary);
       const columns = item("div", "");
       columns.className = "manager";
@@ -303,6 +356,8 @@ function projectGraph(host, steps) {
         opt.textContent = info.titles[opt.value];
       if (info.profiles.length > 1)
         purpose.add(new Option("全部用途，按需求匹配", ""));
+      for (const opt of model.options)
+        if (opt.value === "auto") opt.textContent = "自动选择 · 按项目额度";
       model.prepend(new Option("仅用规则", ""));
       model.selectedIndex = 0;
       const permit = choices(["允许制作", "仅审稿"]),
@@ -438,6 +493,18 @@ function projectGraph(host, steps) {
       );
       registry.append(
         item("h3", "模型与用量"),
+        item(
+          "strong",
+          "自动路由剩余 " +
+            models.budget.remaining +
+            " / " +
+            models.budget.cap +
+            " 点",
+        ),
+        item(
+          "small",
+          models.budget.period + " · 按 UTC 月份重置，仅统计自动选择的调用。",
+        ),
         item("p", models.calls + " 次返回 · " + models.tokens + " token"),
         item(
           "p",

@@ -10,6 +10,14 @@
 
 ![两项申请分别审批，报修已办结，运输异常等待第二票](experiments/platform/review.png)
 
+## 跨项目联调 V10 · 制作候选稿、控制推理额度、复查交付
+
+[在线体验短片工作台（HTMLPreview）](https://htmlpreview.github.io/?https://github.com/llixinhao3-source/enterprise-ai-agent/blob/main/public-demo/studio.html) · [下载单文件](https://raw.githubusercontent.com/llixinhao3-source/enterprise-ai-agent/main/public-demo/studio.html) · [本机复现](PROJECT.md)
+
+试着把「制作挂钟上新短片」改成「先暂停」或要求标注保修年限。演示页用模拟账号切换审批视角，播放预先制作的样片。真实服务可用自训的小型模型生成动态背景，保留商品原图和审核后的文案。
+
+[自动路由与并发实测](experiments/preview10/load.json) · [反馈复查记录](experiments/preview10/history.png) · [训练代码](train_background.py)
+
 ## 跨项目联调 V9 · 识别需求、核对候选稿、跟进反馈
 
 员工一句「咖啡新员工培训视频先暂停」，原来会命中培训模板。现在先检查停止条件，再判断用途。交付后，员工可以指出文案、图片、引用或视频问题，管理员处理后，原提交人能看到结果。
