@@ -70,7 +70,7 @@ public class Reports {
     org.springframework.http.ResponseEntity<String> studioAction(@PathVariable String action, @RequestBody String body)
             throws IOException, InterruptedException {
         actor().require(switch (action) {
-            case "preview", "publish", "restore", "register", "deliver" -> "admin";
+            case "preview", "publish", "restore", "register", "deliver", "schedule" -> "admin";
             case "submit", "suggest", "bundle", "withdraw", "lookup" -> "submitter";
             case "vote" -> "reviewer";
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST);

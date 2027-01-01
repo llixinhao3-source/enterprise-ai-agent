@@ -8,6 +8,7 @@ from copy import deepcopy
 from datetime import date
 from pathlib import Path
 
+import connector_queue as scheduler
 import governance
 import tool_gateway
 
@@ -15,7 +16,7 @@ CONFIG = json.loads(
     Path(__file__).with_name("business").joinpath("connectors.json").read_text()
 )
 CATALOG = CONFIG["catalog"]
-SCHEMA = """
+SCHEMA = scheduler.SCHEMA + """
 CREATE TABLE IF NOT EXISTS connector_registry(
  name TEXT PRIMARY KEY, enabled INTEGER, revision INTEGER);
 CREATE TABLE IF NOT EXISTS connector_outbox(
@@ -72,6 +73,7 @@ def enqueue(db, job):
     ).fetchone()
     if row and row[0]:
         db.execute("INSERT INTO connector_outbox(job,name) VALUES(?,?)", (job, row[0]))
+        scheduler.enqueue(db, job, row[0])
         governance.log(db, "connector_queued", job, name=row[0])
 
 
@@ -84,6 +86,7 @@ def history(db, job):
         return None
     name, attempts, state, detail, receipt = row
     return {
+        "schedule": scheduler.info(db, job),
         "events": [
             {"at": at, **json.loads(payload)}
             for at, payload in db.execute(
@@ -229,7 +232,7 @@ def check_delivery(db, job, item):
 
 def queue(db):
     rows = db.execute("""SELECT o.job FROM connector_outbox o
-        ORDER BY o.state IN ('ready','retry') DESC, o.job DESC LIMIT 100""")
+        LEFT JOIN connector_tasks t ON t.job=o.job ORDER BY coalesce(t.phase IN ('dead','paused'),0) DESC, o.state IN ('ready','retry') DESC, o.job DESC LIMIT 100""")
     return [{"job": job, **history(db, job)} for (job,) in rows]
 
 
@@ -242,7 +245,7 @@ def deliver(db, job, expected, outage=False):
         raise
 
 
-def attempt(db, job, expected, outage):
+def attempt(db, job, expected, outage, lease=None):
     with db:
         db.execute("BEGIN IMMEDIATE")
         item = history(db, job)
@@ -250,13 +253,21 @@ def attempt(db, job, expected, outage):
             raise ValueError("找不到待投递记录")
         if item["state"] == "done":
             return item
+        base = scheduler.guard(item["schedule"], lease)
         if (
             item["attempts"] != expected
-            or expected >= 3
+            or expected - base >= 3
             or item["state"] not in ("ready", "retry")
         ):
             raise ValueError("记录已变化或重试已结束，请刷新核对")
-        body, values = check_delivery(db, job, item)
+        try:
+            body, values = check_delivery(db, job, item)
+        except ValueError as error:
+            if lease is None:
+                raise
+            governance.log(db, "connector_denied", job, reason=str(error))
+            scheduler.finish(db, job, "paused", 0)
+            return history(db, job)
         name = item["name"]
         receipt = None
         db.execute("SAVEPOINT adapter")
@@ -271,7 +282,7 @@ def attempt(db, job, expected, outage):
             state, detail = "blocked", str(error)
         except Exception as exc:  # noqa: BLE001 -- isolate adapter failures and keep the attempt
             db.execute("ROLLBACK TO adapter")
-            state = "retry" if expected < 2 else "failed"
+            state = "retry" if expected - base < 2 else "failed"
             detail = "模拟超时" if outage else "调用失败 · " + type(exc).__name__
         db.execute("RELEASE adapter")
         db.execute(
@@ -287,4 +298,6 @@ def attempt(db, job, expected, outage):
             state=state,
             detail=detail,
         )
+        if lease is not None:
+            scheduler.finish(db, job, state, expected - base + 1)
     return history(db, job)

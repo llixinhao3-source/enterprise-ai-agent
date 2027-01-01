@@ -4,7 +4,7 @@ import config from '../../business/connectors.json'
 import desk from '../../business/intent_desk.json'
 import Intake from './Intake.vue'
 import {computed,ref,watch} from 'vue'
-const props=defineProps({role:String,api:Function,example:Object,phrase:String,samples:Object})
+const props=defineProps({role:String,api:Function,example:Object,phrase:String,recovery:Object,samples:Object})
 const offline=!!props.example, admin=props.role==='admin'
 const copy=x=>JSON.parse(JSON.stringify(x))
 const field=()=>({name:'',kind:'text',example:''})
@@ -18,6 +18,12 @@ function toggle(name,on){
     data.value.registry=offline?{...data.value.registry,[name]:{enabled:on,revision:revision+1}}:
       await props.api('/studio/register',{name,enabled:on,revision},'PUT')
     report.value=null
+  })
+}
+function schedule(payload){
+  run(async()=>{
+    await props.api('/studio/schedule',payload,'PUT')
+    await refresh()
   })
 }
 function deliver(r,outage){
@@ -124,7 +130,7 @@ function submit(){
     <Intake v-if="offline||role==='submitter'"
       :versions="intakeVersions" :jobs="data.jobs"
       :example="phrase" :api="api" :suggest="data.suggest" @submitted="submitted"/>
-    <Connectors v-if="admin" :samples="samples" :registry="data.registry" :transfers="data.transfers"
+    <Connectors v-if="admin" :samples="samples" :recovery="recovery" :scheduler="data.scheduler" @schedule="schedule" :registry="data.registry" :transfers="data.transfers"
       @toggle="toggle" @deliver="deliver" @refresh="run(refresh)"/>
     <h3 v-if="offline">管理模拟业务</h3>
     <h3 v-if="role==='submitter'&&latest.length">手动填表</h3>

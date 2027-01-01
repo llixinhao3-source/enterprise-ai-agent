@@ -379,6 +379,7 @@ def state(db, actor):
     return {
         "versions": versions,
         "registry": connector_gateway.registry(db) if admin else {},
+        "scheduler": connector_gateway.scheduler.snapshot(db) if admin else None,
         "transfers": connector_gateway.queue(db) if admin else [],
         "suggest": actor == "submitter"
         and bool(router_alias())

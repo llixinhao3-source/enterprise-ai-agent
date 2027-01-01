@@ -1415,6 +1415,19 @@ def register_connector(body: ConnectorSetting, actor: Actor):
         return connector_gateway.configure(db, **body.model_dump())
 
 
+class DispatchSetting(studio.Strict):
+    action: Literal["enable", "disable", "queue", "urgent", "requeue"]
+    version: int = Field(ge=0)
+    name: str = ""
+    job: int | None = Field(default=None, gt=0)
+
+
+@router.put("/studio/schedule")
+def schedule_connector(body: DispatchSetting, actor: Actor):
+    with studio_db(actor, "admin") as db:
+        return connector_gateway.scheduler.command(db, **body.model_dump())
+
+
 @router.put("/studio/deliver")
 def deliver_connector(body: ConnectorDelivery, actor: Actor):
     with studio_db(actor, "admin") as db:
