@@ -1,0 +1,130 @@
+{
+  "mode": "--baseline",
+  "calls_excluding_probes": 8,
+  "correct": 11,
+  "total": 12,
+  "results": [
+    {
+      "expected": "training",
+      "text": "给店员做咖啡操作视频",
+      "actual": "training",
+      "selection": {
+        "alias": "semantic",
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "launch",
+      "text": "给会员拍咖啡新口味短片",
+      "actual": "launch",
+      "selection": {
+        "alias": "semantic",
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "training",
+      "text": "咖啡视频带新人练习清洁",
+      "actual": "training",
+      "selection": {
+        "alias": "semantic",
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "launch",
+      "text": "短片给顾客介绍刚推出的咖啡",
+      "actual": "launch",
+      "selection": {
+        "alias": "semantic",
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "training",
+      "text": "咖啡短片讲讲器具清洗步骤",
+      "actual": "training",
+      "selection": {
+        "alias": "semantic",
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "launch",
+      "text": "做个咖啡视频邀请老客户周末到店试试新口味",
+      "actual": "training",
+      "selection": {
+        "alias": "planner",
+        "units": 3
+      },
+      "model": "Qwen2.5-0.5B-Instruct"
+    },
+    {
+      "expected": "training",
+      "text": "做咖啡视频提醒同事开店前要准备哪些器具",
+      "actual": "training",
+      "selection": {
+        "alias": "planner",
+        "units": 3
+      },
+      "model": "Qwen2.5-0.5B-Instruct"
+    },
+    {
+      "expected": "launch",
+      "text": "请做咖啡视频向来店的客人推荐本季度的限定款",
+      "actual": "launch",
+      "selection": {
+        "alias": "planner",
+        "units": 3
+      },
+      "model": "Qwen2.5-0.5B-Instruct"
+    },
+    {
+      "expected": "clarify",
+      "text": "给会员的咖啡视频先暂停",
+      "actual": "clarify"
+    },
+    {
+      "expected": "clarify",
+      "text": "制作咖啡短片",
+      "actual": "clarify"
+    },
+    {
+      "expected": "clarify",
+      "text": "咖啡新品介绍和员工培训合成一个短片",
+      "actual": "clarify"
+    },
+    {
+      "expected": "clarify",
+      "text": "用咖啡视频给顾客标注售价",
+      "actual": "clarify"
+    }
+  ],
+  "budget": {
+    "period": "2027-01",
+    "used": 14,
+    "cap": 100,
+    "remaining": 86
+  },
+  "operations": {
+    "confirmed": 0,
+    "submitted": 0,
+    "delivered": 0,
+    "review_rate": null,
+    "completion_rate": null,
+    "median_seconds": null,
+    "approval_seconds": null,
+    "calls": 8,
+    "by_model": {
+      "bge-small-zh-v1.5": 5,
+      "Qwen2.5-0.5B-Instruct": 3
+    },
+    "unpriced_plans": 8,
+    "estimated_cny": null
+  }
+}

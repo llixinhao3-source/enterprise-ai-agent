@@ -172,6 +172,8 @@
     );
     const diagram = item("div", "");
     grid.before(diagram);
+    if (p.branch === "review" && p.tools.includes("render"))
+      status.before(item("small", "此用途需人工审批"));
     if (p.checks?.length) {
       const note = p.checks.filter((c) => c.review).map((c) => c.reason);
       if (p.checks.some((c) => c.name === "evidence"))

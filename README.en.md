@@ -4,6 +4,12 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## Route by purpose
+
+An administrator can restrict a single assistant to draft-only output for a launch and require approval for training. These branches preserve project-wide restrictions. The [dashboard](experiments/preview12/operations.png) tracks completion and handoffs among confirmed jobs, plus median approval and delivery times.
+
+On [12 authored examples](business/project_routes.tsv), the [length baseline](experiments/preview12/baseline.json) matched 11 labels for 14 credits. The [quality policy](experiments/preview12/evaluation.json) matched 12 for 16 credits. Both stopped four requests before inference. Scores come from 20 development examples for one project. Credits are simulated and there is no provider invoice.
+
 ## Try two policies on one image
 
 Install Python 3.12, Git, curl, FFmpeg with ffprobe and a Chinese font. Run in a fresh virtual environment from the repository root.
