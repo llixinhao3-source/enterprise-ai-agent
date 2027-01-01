@@ -1,5 +1,6 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
+import project_review
 import project_acceptance, project_trial
 import project_trace, project_knowledge, project_followup
 import project_media, project_controls
@@ -1522,6 +1523,33 @@ def active_admin(db):
     if blocked(db, p) or not p["active"]:
         raise HTTPException(403, "项目已撤回")
     return p
+
+
+@router.post("/{key}/model-review")
+def review_delivery(key: str, body: project_review.Request):
+    with store() as db:
+        row = get(db, key)
+        data = project_review.prepare(row, body)
+        source = source_version()
+    result = project_review.run(data, row, paths())
+    with store() as db:
+        current = get(db, key)
+        if (
+            source != source_version()
+            or current["receipt"] != row["receipt"]
+            or current["plan"] != row["plan"]
+        ):
+            raise HTTPException(409, "交付已变化，请刷新")
+        project_review.log(db, key, source, result)
+        audit(db, key, "model_review:" + result["state"])
+    return result
+
+
+@router.get("/catalog/model-reviews")
+def review_metrics():
+    with store() as db:
+        active_admin(db)
+        return project_review.report(db, source_version())
 
 
 @router.get("/catalog/knowledge")

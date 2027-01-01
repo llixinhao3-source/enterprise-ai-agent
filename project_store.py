@@ -8,6 +8,8 @@ DDL = """
 CREATE TABLE IF NOT EXISTS previews(
  id TEXT PRIMARY KEY,owner TEXT,token TEXT,plan TEXT,rev TEXT,status TEXT,
  attempt INTEGER DEFAULT 0,started REAL,video BLOB,receipt TEXT,UNIQUE(owner,token));
+CREATE TABLE IF NOT EXISTS model_reviews(job TEXT,source TEXT,at REAL,metrics TEXT);
+CREATE INDEX IF NOT EXISTS model_review_source ON model_reviews(source,at);
 CREATE TABLE IF NOT EXISTS events(job TEXT,actor TEXT,event TEXT,at REAL);
 CREATE TABLE IF NOT EXISTS inference(project TEXT,owner TEXT,key TEXT PRIMARY KEY,usage TEXT,estimate TEXT);
 CREATE TABLE IF NOT EXISTS editions(project TEXT,base TEXT,revision INTEGER,body TEXT,PRIMARY KEY(project,base,revision));
