@@ -27,6 +27,7 @@ import SceneCheck from "./SceneCheck.vue"
 import Regression from "./Regression.vue"
 import Inference from "./Inference.vue"
 import Reliability from "./Reliability.vue"
+import receipts from '../../experiments/connectors/receipts.json'
 import Studio from './Studio.vue'
 import example from '../../business/studio_example.json'
 import Delivery from './Delivery.vue'
@@ -80,7 +81,7 @@ async function api(path,body){
   </div>
   <div v-show="page===1">
   <p>模拟部门有两位审批人。选择业务模板，配置流程并检查交付条件。下方运营分析使用独立的模拟月报。</p>
-  <Studio role="admin" :example="example" phrase="帮我申请10月12日使用光学望远镜两个小时"/>
+  <Studio :samples="receipts" role="admin" :example="example" phrase="帮我申请10月12日使用光学望远镜两个小时"/>
   <Impact :sample="impactSample"/>
   <Delivery :offline="true" :api="api" :busy="busy" :run="run"/>
   <Operations :offline="true" :api="api" :busy="busy" :run="run" :scenes="scenes"/>

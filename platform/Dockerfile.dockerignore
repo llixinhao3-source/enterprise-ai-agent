@@ -2,6 +2,7 @@
 !business/
 !business/scenarios.json
 !business/documents.json
+!business/connectors.json
 !business/intent_desk.json
 !business/regression.json
 !platform/web/intake.mjs

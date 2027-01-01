@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 
+import connector_gateway
 import governance
 import handoff
 import tool_gateway
@@ -13,7 +14,7 @@ RULES = json.loads(
     Path(__file__).with_name("business").joinpath("routes.json").read_text()
 )
 LIMIT = 3
-SCHEMA = """
+SCHEMA = connector_gateway.SCHEMA + """
 CREATE TABLE IF NOT EXISTS context(job INTEGER PRIMARY KEY, payload TEXT);
 CREATE INDEX IF NOT EXISTS parent_job ON context(json_extract(payload,'$.parent'));
 CREATE TABLE IF NOT EXISTS plans(job INTEGER PRIMARY KEY, scenario TEXT, steps TEXT);
@@ -145,6 +146,8 @@ def execute(db, job, text, steps, seq):
         steps=[s[0] for s in steps],
         units=units,
     )
+    if status == "done":
+        connector_gateway.enqueue(db, job)
     return json.loads(output) if output else None
 
 

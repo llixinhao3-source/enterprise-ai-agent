@@ -146,3 +146,24 @@ call("/studio/withdraw", alice, withdraw, 409)
 assert call("/studio/withdraw", sam, withdraw)["status"] == "withdrawn"
 assert call("/studio/vote", bob, {"job": notice, "approved": True})["status"] == "done"
 print("PASS scoped lookup, usage, paired drafts and guarded withdrawal")
+
+setting = {"name": "calendar", "enabled": True, "revision": 0}
+call("/studio/register", sam, setting, 403)
+call("/studio/register", admin, setting)
+calendar = {**desk["templates"]["book"], "connector":"calendar"}
+call("/studio/publish", admin, {"spec":calendar, "revision":1})
+request = {**items[0], "revision":2}
+first = call("/studio/submit", sam, request)["job"]
+delivery = {"job":first, "expected":0}
+call("/studio/deliver", admin, delivery, 409)
+call("/studio/vote", bob, {"job":first, "approved":True})
+call("/studio/deliver", hr["lead"]["admin"], delivery, 409)
+assert call("/studio/deliver", admin, {**delivery, "outage":True})["state"] == "retry"
+delivery["expected"] = 1
+receipt = call("/studio/deliver", admin, delivery)
+assert receipt["state"] == "done" and len(receipt["events"]) == 2
+assert call("/studio/deliver", admin, delivery) == receipt
+second = call("/studio/submit", sam, request)["job"]
+call("/studio/vote", bob, {"job":second, "approved":True})
+assert call("/studio/deliver", admin, {"job":second,"expected":0})["state"] == "blocked"
+print("PASS connector registration, isolation, timeout, replay and calendar conflict")

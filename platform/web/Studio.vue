@@ -1,13 +1,31 @@
 <script setup>
+import Connectors from './Connectors.vue'
+import config from '../../business/connectors.json'
 import desk from '../../business/intent_desk.json'
 import Intake from './Intake.vue'
 import {computed,ref,watch} from 'vue'
-const props=defineProps({role:String,api:Function,example:Object,phrase:String})
+const props=defineProps({role:String,api:Function,example:Object,phrase:String,samples:Object})
 const offline=!!props.example, admin=props.role==='admin'
 const copy=x=>JSON.parse(JSON.stringify(x))
 const field=()=>({name:'',kind:'text',example:''})
-const blank=()=>({title:'',key:'',fields:[field()],policy:'',risk:'normal',approvals:1,submitter:'',model:'',tool:'ticket'})
+const blank=()=>({connector:'',title:'',key:'',fields:[field()],policy:'',risk:'normal',approvals:1,submitter:'',model:'',tool:'ticket'})
 const draft=ref(copy(props.example||blank())), data=ref({versions:[],jobs:[],members:offline?['sam','other']:[],models:[]})
+draft.value.connector??=''
+const enabled=computed(()=>Object.keys(config.catalog).filter(k=>data.value.registry?.[k]?.enabled))
+function toggle(name,on){
+  run(async()=>{
+    const revision=data.value.registry?.[name]?.revision||0
+    data.value.registry=offline?{...data.value.registry,[name]:{enabled:on,revision:revision+1}}:
+      await props.api('/studio/register',{name,enabled:on,revision},'PUT')
+    report.value=null
+  })
+}
+function deliver(r,outage){
+  run(async()=>{
+    await props.api('/studio/deliver',{job:r.job,expected:r.attempts,outage},'PUT')
+    await refresh()
+  })
+}
 const selected=ref(''), report=ref(null), error=ref(''), notice=ref(''), busy=ref(false), answers=ref([])
 const vocab={aliases:'业务别名',terms:'专业术语',phrases:'典型问法',exclusions:'排除词'}
 const words=ref({})
@@ -24,7 +42,7 @@ function useTemplate(template){
   if(latest.value.some(v=>v.spec.key===template.key)){choose(template.key);return}
   selected.value=''
   revision.value=0
-  draft.value=copy(template)
+  draft.value={connector:'',...copy(template)}
   loadWords()
 }
 const status={withdrawn:'已撤回',pending:'等待审批',done:'已执行',failed:'执行失败',rejected:'已退回'}
@@ -32,7 +50,7 @@ watch([draft,words],()=>{report.value=null;notice.value='';error.value=''},{deep
 function choose(key){
   selected.value=key
   revision.value=history.value[0]?.revision||0
-  draft.value=copy(history.value[0]?.spec||blank())
+  draft.value={connector:'',...copy(history.value[0]?.spec||blank())}
   loadWords()
   answers.value=[]
 }
@@ -61,6 +79,7 @@ function simulate(s){
   test('模拟成员可提交和审批',!s.submitter||data.value.members.includes(s.submitter))
   test('已选择模拟工具',['note','ticket'].includes(s.tool))
   test('离线规则模式',!s.model)
+  if(s.connector)test('连接器已启用且字段匹配',enabled.value.includes(s.connector)&&config.catalog[s.connector].fields.every(k=>names.includes(k)))
   return {passed:tests.every(t=>t.ok),tests,preview:[s.title,...s.fields.map(f=>f.name+'：'+f.example)].join('\n')}
 }
 function save(action,source){
@@ -105,6 +124,8 @@ function submit(){
     <Intake v-if="offline||role==='submitter'"
       :versions="intakeVersions" :jobs="data.jobs"
       :example="phrase" :api="api" :suggest="data.suggest" @submitted="submitted"/>
+    <Connectors v-if="admin" :samples="samples" :registry="data.registry" :transfers="data.transfers"
+      @toggle="toggle" @deliver="deliver" @refresh="run(refresh)"/>
     <h3 v-if="offline">管理模拟业务</h3>
     <h3 v-if="role==='submitter'&&latest.length">手动填表</h3>
     <div class="row">
@@ -143,6 +164,14 @@ function submit(){
           <label>允许提交<select v-model="draft.submitter"><option value="">所有获准提交人</option><option v-for="m in data.members" :key="m">{{m}}</option></select></label>
           <label>通过后执行<select v-model="draft.tool"><option value="ticket">创建工单</option><option value="note">登记备注</option></select></label>
         </div>
+        <label>审批执行后接入
+          <select v-model="draft.connector" class="binding">
+            <option value="">仅执行本地动作</option>
+            <option v-if="draft.connector&&!enabled.includes(draft.connector)" :value="draft.connector" disabled>当前绑定已停用</option>
+            <option v-for="k in enabled" :value="k" :key="k">{{config.catalog[k].title}} · {{config.catalog[k].mode}}</option>
+          </select>
+        </label>
+        <small v-if="draft.connector">{{config.catalog[draft.connector].description}} {{config.catalog[draft.connector].fields.join('、')}}</small>
         <label>预审模型<select v-model="draft.model"><option value="">仅校验字段</option><option v-for="m in data.models" :key="m">{{m}}</option></select></label>
         <label>办理依据<textarea required maxlength="800" rows="3" v-model.trim="draft.policy"></textarea></label>
       </div>
@@ -169,7 +198,7 @@ function submit(){
     </form>
     <form v-if="role==='submitter'&&selected" @submit.prevent="submit">
       <label v-for="(f,i) in draft.fields" :key="i">{{f.name}}<input required maxlength="100" v-model="answers[i]" :type="f.kind==='date'?'date':'text'" :placeholder="'例如 '+f.example"></label>
-      <div class="wide"><p>{{draft.policy}} · {{draft.approvals}} 人审批起 · {{toolName(draft.tool)}} · {{draft.model||'仅校验字段'}}</p><button class="primary">提交申请</button></div>
+      <div class="wide"><p>{{draft.policy}} · {{draft.approvals}} 人审批起 · {{toolName(draft.tool)}} {{draft.connector?'→ '+config.catalog[draft.connector].title+'（'+config.catalog[draft.connector].mode+'）':''}} · {{draft.model||'仅校验字段'}}</p><button class="primary">提交申请</button></div>
     </form>
     <p role="status">{{busy?'处理中…':notice}}</p><p v-if="error" role="alert">{{error}}</p>
     <template v-if="admin">
@@ -180,9 +209,10 @@ function submit(){
     </template>
     <p v-if="!admin&&!data.jobs.length&&!selected">暂无可办理的申请</p>
     <details v-for="j in data.jobs" :key="j.job">
-      <summary>#{{j.job}} {{j.spec.title}} · v{{j.spec.revision}} · {{status[j.status]||j.status}}</summary>
+      <summary>#{{j.job}} {{j.spec.title}} · v{{j.spec.revision}} · {{j.transfer?'本地已完成 · '+({ready:'待投递',retry:'待重试',done:'投递完成',failed:'投递失败',blocked:'业务冲突'})[j.transfer.state]:status[j.status]||j.status}}</summary>
       <pre>{{j.text}}</pre>
       <p>{{j.spec.policy}} · {{toolName(j.spec.tool)}} · {{j.spec.model||'仅校验字段'}}</p>
+      <p v-if="j.spec.connector">{{config.catalog[j.spec.connector].title}} · {{config.catalog[j.spec.connector].mode}} · {{j.transfer?.detail|| (j.transfer?'待投递':'尚未投递')}}</p>
       <p>{{j.approval.owner}} 提交 · 已通过 {{j.approval.approved}} / {{j.approval.required}} 票</p>
       <div class="row" v-if="role==='reviewer'&&j.status==='pending'&&!j.approval.self&&!j.approval.voted">
         <button @click="send('vote',{job:j.job,approved:false})">退回</button>

@@ -1,6 +1,7 @@
 <script setup>
 import {computed,ref,onMounted} from 'vue'
 import {extract,valid} from './intake.mjs'
+import config from '../../business/connectors.json'
 import desk from '../../business/intent_desk.json'
 const props=defineProps({kind:String,text:String,versions:Array,api:Function,jobs:Array})
 const emit=defineEmits(['done','busy'])
@@ -93,6 +94,7 @@ function withdraw(){
       <p v-if="n===1" class="mint">草稿全文 · {{preview}}</p>
       <p v-if="n===1&&preview.length>100" role="alert">草稿超过 100 字，请缩短内容。</p>
       <p>{{v.spec.policy}}</p>
+      <small v-if="v.spec.connector">后续投递 · {{config.catalog[v.spec.connector].title}} · {{config.catalog[v.spec.connector].mode}}</small>
       <small>至少 {{v.spec.approvals}} 人审批 · {{v.spec.tool==='note'?'登记备注':'创建工单'}} · {{v.spec.model||'仅校验字段'}}</small>
     </div>
     <p v-if="error" role="alert">{{error}}</p>
