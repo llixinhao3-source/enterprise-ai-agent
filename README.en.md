@@ -4,6 +4,12 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V18 · The video plays, but can we trust its captions?
+
+The [offline review](experiments/preview18/report.html) flags a coffee shot labeled as a wall clock and leaves a sugar-free claim for human review. It also compares a proposed instruction with a source sentence and locates an injected image defect after alignment. [Reproduction steps](PROJECT.md) cover the optional local CLI. The tool has no release authority.
+
+On 12 author-written held-out examples, a frozen BGE encoder with a trained classification head scored 4/12 and quantized multilingual mDeBERTa scored 11/12. The latter still confused two reimbursement policies. The visual experiment uses a single transformed photo and CLIP checks a limited subject vocabulary.
+
 ## V17 · Inspect a delivery across three repositories
 
 The [delivery trace](experiments/preview17/trace.json) links each line to an authorized source segment and records changes in image edges and shot quality. The [administrator view](experiments/preview17/acceptance.png) shows a clean training clip. Separate fault-injection tests located a 3 × 4 pixel gap on a synthetic clock and four black frames in a 15-second video. The video CLI replaced the second shot from an approved master and verified all 240 other decoded frames. These checks cover aligned images and fixed-format video. Business meaning still requires review.

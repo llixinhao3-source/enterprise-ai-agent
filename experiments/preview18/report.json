@@ -1,0 +1,130 @@
+{
+  "demo": true,
+  "inputs": {
+    "original": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+    "photo": "7440f27532c7eb35ef0fdc939fd428638ebbe89d6027501937a215e5af467584",
+    "video": "fa3211a66a5e7ff0a587f7d95bba9857077b3b550c4d4a9f9fc12fb94d3846f4"
+  },
+  "case": {
+    "title": "门店培训短片",
+    "premise": "培训前必须清洗器具",
+    "claim": "培训前不需要清洗器具",
+    "lines": [
+      "午后咖啡",
+      "圆形挂钟",
+      "无糖咖啡"
+    ]
+  },
+  "registration": {
+    "reference": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+    "candidate": "7440f27532c7eb35ef0fdc939fd428638ebbe89d6027501937a215e5af467584",
+    "state": "local_review",
+    "inliers": 343,
+    "matches": 348,
+    "residual": 0.0835,
+    "coverage": 0.9145,
+    "matrix": [
+      [
+        0.96853,
+        -0.06769,
+        16.48276
+      ],
+      [
+        0.06769,
+        0.96853,
+        -18.36175
+      ]
+    ],
+    "scale": 0.9709,
+    "degrees": 3.998,
+    "count": 1,
+    "regions": [
+      {
+        "box": [
+          300,
+          199,
+          315,
+          214
+        ],
+        "area": 209
+      }
+    ]
+  },
+  "nli": {
+    "predicted": "contradiction",
+    "score": 0.9889
+  },
+  "quality": {
+    "sha256": "fa3211a66a5e7ff0a587f7d95bba9857077b3b550c4d4a9f9fc12fb94d3846f4",
+    "frames": 360,
+    "compared": false,
+    "shots": [
+      {
+        "shot": 1,
+        "start": 0.0,
+        "blank": [],
+        "cuts": [],
+        "mismatch": 0,
+        "mean_luma": 195.77,
+        "ok": true
+      },
+      {
+        "shot": 2,
+        "start": 5.0,
+        "blank": [],
+        "cuts": [],
+        "mismatch": 0,
+        "mean_luma": 66.02,
+        "ok": true
+      },
+      {
+        "shot": 3,
+        "start": 10.0,
+        "blank": [],
+        "cuts": [],
+        "mismatch": 0,
+        "mean_luma": 181.13,
+        "ok": true
+      }
+    ],
+    "ok": true
+  },
+  "captions": {
+    "sha256": "fa3211a66a5e7ff0a587f7d95bba9857077b3b550c4d4a9f9fc12fb94d3846f4",
+    "shots": [
+      {
+        "shot": 1,
+        "status": "subject_match",
+        "subject": "coffee",
+        "claims": [
+          "coffee"
+        ],
+        "votes": 3,
+        "similarity": 0.306,
+        "gap": 0.1489
+      },
+      {
+        "shot": 2,
+        "status": "mismatch",
+        "subject": "coffee",
+        "claims": [
+          "clock"
+        ],
+        "votes": 3,
+        "similarity": 0.307,
+        "gap": 0.1402
+      },
+      {
+        "shot": 3,
+        "status": "review_copy",
+        "subject": "coffee",
+        "claims": [
+          "coffee"
+        ],
+        "votes": 3,
+        "similarity": 0.3055,
+        "gap": 0.1483
+      }
+    ]
+  }
+}

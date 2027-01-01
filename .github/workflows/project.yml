@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["model_gateway.py","desk.html","business/project_scope.json","business/project_confidence.json","experiments/preview16/**","verify_project_claims.py","verify_project_trial.py","experiments/preview15/**","verify_project_strategies.py","experiments/preview14/**","verify_project_matrix.py","experiments/preview13/**","business/background.json","train_background.py","verify_project_recovery.py","verify_project_load.py","public-demo/studio.html","platform/verify_studio.cjs","business/project_*.tsv","verify_project_models.py","verify_preview_model.py","project_*.py","project_center.js","business/projects/**","business/samples/**","test_project_center.py","verify_project_worker.py","requirements-project.txt","fetch_project.sh","preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
+    paths: ["model_gateway.py","desk.html","business/project_scope.json","business/project_confidence.json","experiments/preview18/**","test_project_field.py","business/field_review.json","requirements-field.txt","experiments/preview16/**","verify_project_claims.py","verify_project_trial.py","experiments/preview15/**","verify_project_strategies.py","experiments/preview14/**","verify_project_matrix.py","experiments/preview13/**","business/background.json","train_background.py","verify_project_recovery.py","verify_project_load.py","public-demo/studio.html","platform/verify_studio.cjs","business/project_*.tsv","verify_project_models.py","verify_preview_model.py","project_*.py","project_center.js","business/projects/**","business/samples/**","test_project_center.py","verify_project_worker.py","requirements-project.txt","fetch_project.sh","preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
 permissions:
   contents: read
 jobs:
@@ -40,7 +40,7 @@ jobs:
         run: |
           export PREVIEW_LABS="$RUNNER_TEMP/labs"
           export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
-          python -m unittest -v test_preview_project test_gateways test_project_center
+          python -m unittest -v test_preview_project test_gateways test_project_center test_project_field
       - name: Recover approved projects without Redis notifications
         env:
           PREVIEW_PG: postgresql://postgres:${{ github.run_id }}@127.0.0.1:5432/postgres

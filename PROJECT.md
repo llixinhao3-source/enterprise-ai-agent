@@ -1,4 +1,31 @@
-# 企业短片联调 V17
+# 企业短片联调 V18
+
+## 无权重体验
+
+浏览器打开 [report.html](experiments/preview18/report.html) 的本地副本。逐镜看原始画面和待核文案，比较商品局部，再展开「查看检查方法与文件摘要」。离线报告内嵌截图，无需启动服务。JSON 可核对来源文件摘要、配准矩阵、疑点区域、每镜得分和投票数。报告基于公开素材和人为设置的错误。
+
+## 重新生成报告
+
+在企业平台仓库根目录，使用独立的 Python 3.12 环境、FFmpeg 6 以上和中文字体。通过体验包或 [fetch_project.sh](fetch_project.sh) 准备同级仓库与 assets。两个模型的权重由使用者按各自许可准备，下载后推理仅访问本机文件。
+
+```bash
+python -m pip install -r requirements-field.txt
+hf download MoritzLaurer/mDeBERTa-v3-base-mnli-xnli --revision 8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c --include tokenizer.json onnx/model_quantized.onnx --local-dir /tmp/nli
+hf download laion/CLIP-ViT-B-32-laion2B-s34B-b79K --revision 1a25a446712ba5ee05982a381eed697ef9b435cf --include '*.json' merges.txt model.safetensors --local-dir /tmp/clip
+python project_field_review.py --nli /tmp/nli --clip /tmp/clip --output review-demo
+```
+
+输出目录需尚不存在。工具按[业务样例](business/field_review.json)制作一张图及 15 秒候选短片，再执行资料推理、图片配准、逐帧检查和主体匹配。示例输出为 candidate.png、candidate.mp4、report.json、report.html。检查失败时可能保留过程文件。原料不变仍可能因系统字体、编码器或模型环境产生不同文件摘要。
+
+### 复核其他授权素材
+
+在样例 JSON 副本中增加 reference、candidate、video 三个本地路径，分别指向同尺寸参考图、待查图和 720 × 1280、24 fps 的工作台无声短片。相对路径以 JSON 所在目录为准。替换标题、原文 premise、待核说法 claim 和三句分镜文案 lines。在上述命令中增加 `--case /path/to/case.json` 并指定新的输出目录。传入的文案应与成片对应，工具不会识别字幕，也不自动证明视频用了所选商品图。
+
+- 资料推理检查一对授权文本，独立于员工检索权限和逐字引用校验。留出题较少，模型分数不能当成放行概率。
+- 视觉检查会显示共同区域和最大疑点。手工核对变形、遮挡、裁切边缘和细小文字。原像素检查与配准检查的适用条件不同。
+- 画面检查裁掉工作台字幕区域，按预设词表检查主体。报告嵌入画面与业务文本，分享前需要核对范围。CI 仅检查已冻结的证据和报告渲染，不加载大模型。
+
+## V17 常规交付检查
 
 ## 复现一次正常交付
 
