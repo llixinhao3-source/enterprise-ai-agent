@@ -39,6 +39,9 @@ def detail(db, source, key):
                 for r in plan["refs"]
             ],
             inspection=plan["check"]["state"],
+            evidence=plan.get("evidence"),
+            structure=plan["check"].get("structure"),
+            shot_review=receipt.get("shot_review"),
             checks=[x["name"] for x in plan["checks"]],
             receipt={
                 k: receipt[k]

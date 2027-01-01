@@ -4,6 +4,10 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V17 · Inspect a delivery across three repositories
+
+The [delivery trace](experiments/preview17/trace.json) links each line to an authorized source segment and records changes in image edges and shot quality. The [administrator view](experiments/preview17/acceptance.png) shows a clean training clip. Separate fault-injection tests located a 3 × 4 pixel gap on a synthetic clock and four black frames in a 15-second video. The video CLI replaced the second shot from an approved master and verified all 240 other decoded frames. These checks cover aligned images and fixed-format video. Business meaning still requires review.
+
 ## V16 · Does skipping a question pay off?
 
 The [cost calculator](experiments/preview16/value.png) includes employee time, rework, inference and equipment. Inputs are illustrative. The [opt-in trial](experiments/preview16/trial.png) stops if an employee flags a script or source problem on a delivery that skipped a question. Request allocation is capped at a 20% probability.
