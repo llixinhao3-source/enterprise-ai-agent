@@ -131,6 +131,9 @@ async def invalid(request, error):
 @app.get("/", response_class=HTMLResponse)
 def home():
     page = (s.ROOT / "desk.html").read_text()
+    if os.getenv("PREVIEW_LABS"):
+        script=(s.ROOT/"preview_project.js").read_text()
+        page=page.replace("</html>","<script>"+script+"</script></html>")
     if getattr(app.state, "synthetic", False):
         return page.replace(
             "流程工作台</h1>", "流程工作台 <small>模拟数据</small></h1>"
@@ -1446,3 +1449,8 @@ def studio_vote(body: studio.Vote, actor: Actor):
 
 
 app.include_router(router)
+
+
+if os.getenv("PREVIEW_LABS"):
+    import preview_project
+    app.include_router(preview_project.router)

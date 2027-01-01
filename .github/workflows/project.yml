@@ -1,0 +1,30 @@
+name: Cross-project preview
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["preview_project.*","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - run: python -m pip install -r requirements.txt sqlite-vec==0.1.9 numpy Pillow
+      - name: Fetch pinned public examples
+        run: |
+          bash fetch_project.sh "$RUNNER_TEMP/labs"
+      - name: Test with disposable named identities
+        run: |
+          export PREVIEW_LABS="$RUNNER_TEMP/labs"
+          export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
+          python -m unittest -v test_preview_project
