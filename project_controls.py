@@ -164,3 +164,59 @@ def operations(db):
         unpriced_plans=unknown,
         estimated_cny=str(amount) if calls and not unknown else None,
     )
+
+
+def monthly_usage(db, p):
+    """Count all auto reservations, including calls without a saved plan."""
+    result = balance(db, p)
+    rows = db.execute(
+        """SELECT c.alias, SUM(c.units) AS units,COUNT(*) AS requests,
+       SUM(CASE WHEN p.status='done' THEN 1 ELSE 0 END) AS delivered
+       FROM credits c LEFT JOIN previews p ON p.id=c.job
+       WHERE c.period=? GROUP BY c.alias ORDER BY c.alias""",
+        (result["period"],),
+    )
+    models = [dict(row) for row in rows]
+    delivered = sum(m["delivered"] for m in models)
+    return dict(
+        result,
+        title=p.get("title", p["project"]),
+        models=models,
+        delivered=delivered,
+        units_per_delivery=round(result["used"] / delivered, 2) if delivered else None,
+        warning=result["used"] * 5 >= 4 * result["cap"] if result["cap"] else True,
+    )
+
+
+def benchmark(path):
+    import csv
+
+    with path.open() as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+
+    def report(group):
+        scores = []
+        for k in ("rules", "planner", "semantic"):
+            scores.append(
+                dict(
+                    route=k,
+                    correct=sum(x[k] == x["expected"] for x in group),
+                    calls=sum(int(x.get(k + "_calls", 0)) for x in group),
+                    false_accept=sum(
+                        x["expected"] == "clarify" and x[k] != "clarify" for x in group
+                    ),
+                )
+            )
+        return dict(
+            total=len(group),
+            negative=sum(x["expected"] == "clarify" for x in group),
+            scores=scores,
+        )
+
+    return dict(
+        overall=report(rows),
+        projects={
+            k: report([x for x in rows if x["project"] == k])
+            for k in sorted({x["project"] for x in rows})
+        },
+    )

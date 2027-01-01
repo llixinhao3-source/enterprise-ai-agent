@@ -671,3 +671,112 @@ class Center(unittest.TestCase):
             self.assertEqual(ops["calls"], 2)
             self.assertEqual(ops["unpriced_plans"], 1)
             self.assertIsNone(ops["estimated_cny"])
+
+    def release_request(self):
+        self.login("lead")
+        cfg = self.get("catalog/info").json()
+        return dict(
+            name="陈列助手",
+            expected=cfg["expected"],
+            profiles=cfg["profiles"],
+            tools=cfg["tools"],
+            sources=cfg["sources"],
+            review=False,
+        )
+
+    def test_release_lifecycle(self):
+        key = self.plan()["id"]
+        old = self.plan(token="pending-002")["id"]
+        self.assertEqual(self.post(key + "/queue").json()["status"], "review")
+        body = self.release_request()
+        before = self.get("catalog/versions").json()
+        self.assertEqual(before["revision"], 0)
+        test = self.post("catalog/versions/test", **body).json()
+        self.assertEqual(test["results"][0]["rule"], "人工审批")
+        self.assertEqual(self.get("catalog/versions").json()["draft"]["id"], test["id"])
+        self.login()
+        self.assertEqual(self.get("catalog/info").json()["assistants"], {})
+        url = "catalog/versions/publish/" + test["id"]
+        self.assertEqual(self.post(url).status_code, 403)
+        self.login("lead")
+        self.assertEqual(self.post(url).status_code, 200)
+        self.assertEqual(self.post(url).status_code, 409)
+        self.login()
+        self.assertEqual(self.post(old + "/confirm").status_code, 409)
+        self.assertIn(key, [r["id"] for r in self.get("tasks/recent").json()])
+        self.login("amy")
+        self.assertEqual(self.get("reviews/open").json()[0]["id"], key)
+        self.assertEqual(self.get(key + "/file/image").status_code, 200)
+        self.assertEqual(self.vote(key).status_code, 200)
+        cfg = self.release_request()
+        undo = "catalog/versions/restore"
+        self.assertEqual(
+            self.post(undo, target=0, expected=body["expected"]).status_code, 409
+        )
+        self.assertEqual(
+            self.post(undo, target=0, expected=cfg["expected"]).status_code, 200
+        )
+        self.assertEqual(self.get("catalog/info").json()["assistants"], {})
+        self.assertEqual(self.get("catalog/versions").json()["revision"], 2)
+        self.assertTrue(p.once())
+        self.login()
+        self.assertEqual(self.get(key).json()["receipt"]["attempt"], 1)
+        self.login("lead")
+        expected = self.get("catalog/info").json()["expected"]
+        self.assertEqual(self.post(undo, target=1, expected=expected).status_code, 200)
+        self.assertIn(body["name"], self.get("catalog/info").json()["assistants"])
+        self.login()
+        self.assertEqual(self.get(key + "/file/video").status_code, 200)
+        self.login("lead")
+        sha = self.get("assets/list").json()["photo"]
+        self.post("assets/" + sha + "/revoke")
+        self.assertEqual(self.post(undo, target=1, expected=expected).status_code, 403)
+        self.login()
+        self.assertEqual(self.get(key + "/file/video").status_code, 403)
+
+    def test_replaced_draft(self):
+        body = self.release_request()
+        first = self.post("catalog/versions/test", **body).json()
+        second = self.post(
+            "catalog/versions/test", **dict(body, branches={"clock": "draft"})
+        ).json()
+        self.assertEqual(second["results"][0]["rule"], "只生成方案")
+        self.assertEqual(
+            self.post("catalog/versions/publish/" + first["id"]).status_code, 409
+        )
+        self.login("lead", "clock-guide", 1)
+        self.assertIsNone(self.get("catalog/versions").json()["draft"])
+        self.assertEqual(
+            self.post("catalog/versions/publish/" + second["id"]).status_code, 409
+        )
+        self.login("lead")
+        self.assertEqual(
+            self.post("catalog/versions/publish/" + second["id"]).status_code, 200
+        )
+        self.assertEqual(
+            self.get("catalog/info").json()["assistants"][body["name"]]["branches"],
+            {"clock": "draft"},
+        )
+
+    def test_department_budget(self):
+        self.assertEqual(self.get("catalog/operations").status_code, 403)
+        self.login("lead")
+        result = self.get("catalog/operations").json()
+        self.assertEqual(len(result["projects"]), 2)
+        self.assertEqual(result["cap"], 200)
+        self.assertEqual(result["benchmark"]["overall"]["total"], 140)
+        self.login("lead", "clock-guide", 1)
+        self.assertEqual(len(self.get("catalog/operations").json()["projects"]), 3)
+        import project_controls, project_store
+
+        with project_store.transaction("usage-test") as db:
+            config = dict(project="test", routing=dict(monthly=5))
+            month = project_controls.balance(db, config)["period"]
+            for key in ("one", "two"):
+                db.execute(
+                    "INSERT INTO credits VALUES(?,?,?,?)", (key, month, "semantic", 2)
+                )
+            db.execute("INSERT INTO previews(id,status) VALUES('one','done')")
+            meter = project_controls.monthly_usage(db, config)
+            self.assertEqual(meter["units_per_delivery"], 4)
+            self.assertTrue(meter["warning"])

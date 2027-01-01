@@ -2,7 +2,7 @@
 
 import project_media, project_controls
 from typing import Literal
-import project_health
+import project_health, project_versions
 import project_plugins
 import project_pipeline
 import asyncio, threading, logging
@@ -47,6 +47,8 @@ def configured(db):
     }
     if agents:
         base = dict(base, assistants=agents)
+    if seq := project_versions.revision(db):
+        base = dict(base, workflow_revision=seq)
     return base
 
 
@@ -225,7 +227,10 @@ def get(db, key):
     ).fetchone()
     if not row:
         raise HTTPException(404, "未找到本人的任务")
-    if row["rev"] != version(p):
+    if row["rev"] != version(p) and (
+        row["status"] in ("pending", "rework")
+        or not project_versions.compatible(db, p, row["rev"])
+    ):
         raise HTTPException(409, "资料或授权已变化，请重新提交")
     return row
 
@@ -404,15 +409,9 @@ def plan(body: Brief):
         stages=visited,
         transitions=(agent or {}).get("transitions", False),
         branch=branch,
-        review=branch == "review"
-        or any(c["review"] for c in checks)
-        or t["points"] >= p.get("review_at", 1001)
-        or bool(
-            agent
-            and (
-                agent["review"]
-                or (agent.get("review_model") and routing["via"] == "model")
-            )
+        workflow_revision=p.get("workflow_revision", 0),
+        review=project_versions.review(
+            p, agent, routing.get("template"), t, checks, routing["via"]
         ),
         tools=tools,
         version=p["version"],
@@ -580,8 +579,8 @@ def file(key: str, kind: str):
         if governance.identity.get()[1] == "reviewer" and kind == "image":
             p, name = reviewer(db)
             row = db.execute(
-                "SELECT plan FROM previews WHERE id=? AND rev=? AND status='review' AND owner<>?",
-                (key, version(p), name),
+                "SELECT plan FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='review' AND owner<>?",
+                (key, version(p), project_versions.base(p), name),
             ).fetchone()
             if not row:
                 raise HTTPException(404, "待审批任务不存在")
@@ -641,8 +640,8 @@ def recent():
         p = configured(db)
         owner = authorize(db, p)
         rows = db.execute(
-            "SELECT id,status,plan,attempt,receipt FROM previews WHERE owner=? AND rev=? ORDER BY rowid DESC LIMIT 20",
-            (owner, version(p)),
+            "SELECT id,status,plan,attempt,receipt FROM previews WHERE owner=? AND (rev=? OR (status NOT IN ('pending','rework') AND rev IN (SELECT previous FROM releases WHERE policy=?))) ORDER BY rowid DESC LIMIT 20",
+            (owner, version(p), project_versions.base(p)),
         ).fetchall()
         return [
             dict(
@@ -710,34 +709,116 @@ class Assistant(BaseModel, extra="forbid"):
     transitions: bool = False
 
 
+def validate_flow(db, p, body):
+    if not p["active"] or blocked(db, p):
+        raise HTTPException(403, "项目已撤回")
+    if catalog(p)["expected"] != body.expected:
+        raise HTTPException(409, "配置已更新")
+    if sorted(body.stages) != ["focus", "inspect", "search"]:
+        raise HTTPException(422, "三个检查节点都需保留且只能出现一次")
+    if not body.name.strip() or not set(body.profiles) <= p["templates"].keys():
+        raise HTTPException(422, "请选择已发布用途")
+    if not set(body.branches) <= set(body.profiles) or not set(
+        body.branches.values()
+    ) <= {"draft", "review", "inherit"}:
+        raise HTTPException(422, "分支只能限制已选用途")
+    if not {"inspect", "search"} <= set(body.tools) <= set(p["tools"]):
+        raise HTTPException(403, "工具范围无效")
+    if not set(body.sources) <= {d["id"] for d in authorized_docs(p)} or any(
+        not set(p["templates"][k]["sources"]) <= set(body.sources)
+        for k in body.profiles
+    ):
+        raise HTTPException(403, "知识范围与用途不匹配")
+    if body.model and body.model not in enabled_models(db):
+        raise HTTPException(422, "请先注册模型")
+    cfg = body.model_dump(exclude={"name", "expected"})
+    return cfg, project_versions.dry_run(p, cfg, authorized_docs(p))
+
+
+def publish_flow(db, p, body):
+    cfg, _ = validate_flow(db, p, body)
+    agents = {**p.get("assistants", {}), body.name: cfg}
+    project_versions.apply(
+        db, p, version(p), agents, governance.identity.get()[0], "发布 " + body.name
+    )
+    audit(db, p["project"], "assistant:" + body.name)
+    return catalog(configured(db))
+
+
 @router.put("/catalog/assistant")
 def register(body: Assistant):
+    # V12 clients retain a single transactional validate-and-publish operation.
+    with store() as db:
+        return publish_flow(db, admin(db), body)
+
+
+@router.get("/catalog/versions")
+def versions():
     with store() as db:
         p = admin(db)
-        if catalog(p)["expected"] != body.expected:
-            raise HTTPException(409, "配置已更新")
-        if sorted(body.stages) != ["focus", "inspect", "search"]:
-            raise HTTPException(422, "三个检查节点都需保留且只能出现一次")
-        if not body.name.strip() or not set(body.profiles) <= p["templates"].keys():
-            raise HTTPException(422, "请选择已发布用途")
-        if not set(body.branches) <= set(body.profiles) or not set(
-            body.branches.values()
-        ) <= {"draft", "review", "inherit"}:
-            raise HTTPException(422, "分支只能限制已选用途")
-        if not {"inspect", "search"} <= set(body.tools) <= set(p["tools"]):
-            raise HTTPException(403, "工具范围无效")
-        if not set(body.sources) <= {d["id"] for d in authorized_docs(p)} or any(
-            not set(p["templates"][k]["sources"]) <= set(body.sources)
-            for k in body.profiles
-        ):
-            raise HTTPException(403, "知识范围与用途不匹配")
-        if body.model and body.model not in enabled_models(db):
-            raise HTTPException(422, "请先注册模型")
-        db.execute(
-            "INSERT INTO assistants(name,config) VALUES(?,?) ON CONFLICT(name) DO UPDATE SET config=excluded.config",
-            (body.name, encode(body.model_dump(exclude={"expected", "name"}))),
+        return project_versions.history(db, p, governance.identity.get()[0])
+
+
+@router.post("/catalog/versions/test")
+def test_flow(body: Assistant):
+    with store() as db:
+        p = admin(db)
+        cfg, results = validate_flow(db, p, body)
+        key = project_versions.stage(
+            db, governance.identity.get()[0], body.expected, body.name, cfg
         )
-        audit(db, p["project"], "assistant:" + body.name)
+        audit(db, p["project"], "tested:" + body.name)
+        return dict(id=key, results=results)
+
+
+@router.post("/catalog/versions/publish/{key}")
+def publish_draft(key: str):
+    with store() as db:
+        p = admin(db)
+        row = db.execute(
+            "SELECT * FROM flow_drafts WHERE id=? AND actor=?",
+            (key, governance.identity.get()[0]),
+        ).fetchone()
+        if not row:
+            raise HTTPException(409, "草稿已更新，请重新试跑")
+        return publish_flow(
+            db,
+            p,
+            Assistant(
+                name=row["name"], expected=row["expected"], **json.loads(row["config"])
+            ),
+        )
+
+
+class Restore(BaseModel, extra="forbid"):
+    expected: str
+    target: int = Field(ge=0)
+
+
+@router.post("/catalog/versions/restore")
+def restore_flow(body: Restore):
+    with store() as db:
+        p = admin(db)
+        if not p["active"] or blocked(db, p):
+            raise HTTPException(403, "项目已撤回")
+        row = db.execute(
+            "SELECT * FROM releases WHERE seq=? AND policy=?",
+            (body.target + 1, project_versions.base(p)),
+        ).fetchone()
+        if not row or body.expected != catalog(p)["expected"]:
+            raise HTTPException(409, "配置或授权版本已变化")
+        agents = json.loads(row["body"])
+        for name, cfg in agents.items():
+            validate_flow(db, p, Assistant(expected=body.expected, name=name, **cfg))
+        project_versions.apply(
+            db,
+            p,
+            version(p),
+            agents,
+            governance.identity.get()[0],
+            f"恢复 V{body.target}",
+        )
+        audit(db, p["project"], f"restore:{body.target}")
         return catalog(configured(db))
 
 
@@ -760,8 +841,8 @@ def inbox():
     with store() as db:
         p, name = reviewer(db)
         rows = db.execute(
-            "SELECT id,owner,plan FROM previews WHERE rev=? AND status='review' AND owner<>? ORDER BY rowid LIMIT 50",
-            (version(p), name),
+            "SELECT id,owner,plan FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='review' AND owner<>? ORDER BY rowid LIMIT 50",
+            (version(p), project_versions.base(p), name),
         )
         return [
             dict(id=r["id"], owner=r["owner"], plan=json.loads(r["plan"])) for r in rows
@@ -778,8 +859,8 @@ def vote(key: str, body: Vote):
     with store() as db:
         p, name = reviewer(db)
         row = db.execute(
-            "SELECT owner FROM previews WHERE id=? AND rev=? AND status='review'",
-            (key, version(p)),
+            "SELECT owner FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='review'",
+            (key, version(p), project_versions.base(p)),
         ).fetchone()
         if not row or not body.note.strip():
             raise HTTPException(409, "请核对审批版本和意见")
@@ -876,8 +957,8 @@ def assets():
     with store() as db:
         p = admin(db)
         rows = db.execute(
-            "SELECT id,receipt FROM previews WHERE rev=? AND status='done' ORDER BY rowid DESC LIMIT 100",
-            (version(p),),
+            "SELECT id,receipt FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='done' ORDER BY rowid DESC LIMIT 100",
+            (version(p), project_versions.base(p)),
         )
         return dict(
             active=not bool(blocked(db, p)),
@@ -1223,6 +1304,25 @@ def background():
     finally:
         stop.set()
         thread.join(135)
+
+
+@router.get("/catalog/operations")
+def department_operations():
+    with store() as db:
+        p = admin(db)
+    projects = []
+    for entry in project_catalog.catalog():
+        if entry["space"] != p["space"] or not entry["active"]:
+            continue
+        with project_store.transaction(entry["project"]) as db:
+            projects.append(project_controls.monthly_usage(db, entry))
+    path = ROOT / "experiments/preview13/matrix.tsv"
+    return dict(
+        projects=projects,
+        used=sum(r["used"] for r in projects),
+        cap=sum(r["cap"] for r in projects),
+        benchmark=project_controls.benchmark(path) if path.is_file() else None,
+    )
 
 
 if __name__ == "__main__":
