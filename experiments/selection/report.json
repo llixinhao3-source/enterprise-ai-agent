@@ -1,0 +1,645 @@
+{
+  "policy": {
+    "min_unique": 8,
+    "max_false_submissions": 0,
+    "max_decision_changes": 0,
+    "prices_unit": "示例人民币元 / 百万 Token",
+    "accuracy_floor": 0.9,
+    "max_p95_ms": 3000
+  },
+  "groups": {
+    "*": {
+      "models": [
+        {
+          "model": "qwen2.5:3b",
+          "rounds": [
+            {
+              "positive": 20,
+              "negative": 12,
+              "negative_called": 6,
+              "planner_correct": 13,
+              "called_correct": 13,
+              "n": 32,
+              "counts": {
+                "误拦": 13,
+                "正确办理": 7,
+                "正确暂缓": 12
+              },
+              "correct": 19,
+              "p95": 2802.09,
+              "calls": 25,
+              "tokens": 5207,
+              "cny": "0.005475"
+            },
+            {
+              "positive": 20,
+              "negative": 12,
+              "negative_called": 6,
+              "planner_correct": 13,
+              "called_correct": 13,
+              "n": 32,
+              "counts": {
+                "误拦": 13,
+                "正确办理": 7,
+                "正确暂缓": 12
+              },
+              "correct": 19,
+              "p95": 2235.7,
+              "calls": 25,
+              "tokens": 5207,
+              "cny": "0.005475"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标"
+          ],
+          "positive": 40,
+          "negative": 24,
+          "negative_called": 12,
+          "planner_correct": 26,
+          "called_correct": 26,
+          "n": 64,
+          "counts": {
+            "误拦": 26,
+            "正确办理": 14,
+            "正确暂缓": 24
+          },
+          "correct": 38,
+          "p95": 2502.35,
+          "calls": 50,
+          "tokens": 10414,
+          "cny": "0.010950"
+        },
+        {
+          "model": "qwen2.5vl:3b",
+          "rounds": [
+            {
+              "positive": 20,
+              "negative": 12,
+              "negative_called": 6,
+              "planner_correct": 12,
+              "called_correct": 12,
+              "n": 32,
+              "counts": {
+                "误拦": 14,
+                "正确办理": 6,
+                "正确暂缓": 12
+              },
+              "correct": 18,
+              "p95": 2436.18,
+              "calls": 25,
+              "tokens": 4996,
+              "cny": "0.015909"
+            },
+            {
+              "positive": 20,
+              "negative": 12,
+              "negative_called": 6,
+              "planner_correct": 12,
+              "called_correct": 12,
+              "n": 32,
+              "counts": {
+                "误拦": 14,
+                "正确办理": 6,
+                "正确暂缓": 12
+              },
+              "correct": 18,
+              "p95": 3200.37,
+              "calls": 25,
+              "tokens": 4996,
+              "cny": "0.015909"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标",
+            "响应超时限"
+          ],
+          "positive": 40,
+          "negative": 24,
+          "negative_called": 12,
+          "planner_correct": 24,
+          "called_correct": 24,
+          "n": 64,
+          "counts": {
+            "误拦": 28,
+            "正确办理": 12,
+            "正确暂缓": 24
+          },
+          "correct": 36,
+          "p95": 2983.87,
+          "calls": 50,
+          "tokens": 9992,
+          "cny": "0.031818"
+        }
+      ],
+      "candidate": null
+    },
+    "support": {
+      "models": [
+        {
+          "model": "qwen2.5:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 4,
+              "called_correct": 4,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 2502.35,
+              "calls": 7,
+              "tokens": 1420,
+              "cny": "0.001494"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 4,
+              "called_correct": 4,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 1834.76,
+              "calls": 7,
+              "tokens": 1420,
+              "cny": "0.001494"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 4,
+          "planner_correct": 8,
+          "called_correct": 8,
+          "n": 16,
+          "counts": {
+            "误拦": 6,
+            "正确办理": 4,
+            "正确暂缓": 6
+          },
+          "correct": 10,
+          "p95": 2502.35,
+          "calls": 14,
+          "tokens": 2840,
+          "cny": "0.002988"
+        },
+        {
+          "model": "qwen2.5vl:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 4,
+              "called_correct": 4,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 2243.42,
+              "calls": 7,
+              "tokens": 1357,
+              "cny": "0.004314"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 4,
+              "called_correct": 4,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 3200.37,
+              "calls": 7,
+              "tokens": 1357,
+              "cny": "0.004314"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标",
+            "响应超时限"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 4,
+          "planner_correct": 8,
+          "called_correct": 8,
+          "n": 16,
+          "counts": {
+            "误拦": 6,
+            "正确办理": 4,
+            "正确暂缓": 6
+          },
+          "correct": 10,
+          "p95": 3200.37,
+          "calls": 14,
+          "tokens": 2714,
+          "cny": "0.008628"
+        }
+      ],
+      "candidate": null
+    },
+    "training": {
+      "models": [
+        {
+          "model": "qwen2.5:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 5,
+              "called_correct": 5,
+              "n": 8,
+              "counts": {
+                "正确办理": 4,
+                "误拦": 1,
+                "正确暂缓": 3
+              },
+              "correct": 7,
+              "p95": 2976.93,
+              "calls": 5,
+              "tokens": 994,
+              "cny": "0.001057"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 5,
+              "called_correct": 5,
+              "n": 8,
+              "counts": {
+                "正确办理": 4,
+                "误拦": 1,
+                "正确暂缓": 3
+              },
+              "correct": 7,
+              "p95": 2746.79,
+              "calls": 5,
+              "tokens": 994,
+              "cny": "0.001057"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 2,
+          "planner_correct": 10,
+          "called_correct": 10,
+          "n": 16,
+          "counts": {
+            "正确办理": 8,
+            "误拦": 2,
+            "正确暂缓": 6
+          },
+          "correct": 14,
+          "p95": 2976.93,
+          "calls": 10,
+          "tokens": 1988,
+          "cny": "0.002114"
+        },
+        {
+          "model": "qwen2.5vl:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 1,
+              "called_correct": 1,
+              "n": 8,
+              "counts": {
+                "误拦": 5,
+                "正确暂缓": 3
+              },
+              "correct": 3,
+              "p95": 2080.07,
+              "calls": 5,
+              "tokens": 938,
+              "cny": "0.002985"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 1,
+              "called_correct": 1,
+              "n": 8,
+              "counts": {
+                "误拦": 5,
+                "正确暂缓": 3
+              },
+              "correct": 3,
+              "p95": 3249.94,
+              "calls": 5,
+              "tokens": 938,
+              "cny": "0.002985"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标",
+            "响应超时限"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 2,
+          "planner_correct": 2,
+          "called_correct": 2,
+          "n": 16,
+          "counts": {
+            "误拦": 10,
+            "正确暂缓": 6
+          },
+          "correct": 6,
+          "p95": 3249.94,
+          "calls": 10,
+          "tokens": 1876,
+          "cny": "0.005970"
+        }
+      ],
+      "candidate": null
+    },
+    "operations": {
+      "models": [
+        {
+          "model": "qwen2.5:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 2,
+              "called_correct": 2,
+              "n": 8,
+              "counts": {
+                "误拦": 5,
+                "正确暂缓": 3
+              },
+              "correct": 3,
+              "p95": 1870.46,
+              "calls": 7,
+              "tokens": 1427,
+              "cny": "0.001479"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 2,
+              "called_correct": 2,
+              "n": 8,
+              "counts": {
+                "误拦": 5,
+                "正确暂缓": 3
+              },
+              "correct": 3,
+              "p95": 1882.23,
+              "calls": 7,
+              "tokens": 1427,
+              "cny": "0.001479"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 4,
+          "planner_correct": 4,
+          "called_correct": 4,
+          "n": 16,
+          "counts": {
+            "误拦": 10,
+            "正确暂缓": 6
+          },
+          "correct": 6,
+          "p95": 1882.23,
+          "calls": 14,
+          "tokens": 2854,
+          "cny": "0.002958"
+        },
+        {
+          "model": "qwen2.5vl:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 4,
+              "called_correct": 4,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 1816.91,
+              "calls": 7,
+              "tokens": 1390,
+              "cny": "0.004425"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 2,
+              "planner_correct": 4,
+              "called_correct": 4,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 2983.87,
+              "calls": 7,
+              "tokens": 1390,
+              "cny": "0.004425"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 4,
+          "planner_correct": 8,
+          "called_correct": 8,
+          "n": 16,
+          "counts": {
+            "误拦": 6,
+            "正确办理": 4,
+            "正确暂缓": 6
+          },
+          "correct": 10,
+          "p95": 2983.87,
+          "calls": 14,
+          "tokens": 2780,
+          "cny": "0.008850"
+        }
+      ],
+      "candidate": null
+    },
+    "logistics": {
+      "models": [
+        {
+          "model": "qwen2.5:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 2,
+              "called_correct": 2,
+              "n": 8,
+              "counts": {
+                "误拦": 4,
+                "正确办理": 1,
+                "正确暂缓": 3
+              },
+              "correct": 4,
+              "p95": 2231.14,
+              "calls": 6,
+              "tokens": 1366,
+              "cny": "0.001445"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 2,
+              "called_correct": 2,
+              "n": 8,
+              "counts": {
+                "误拦": 4,
+                "正确办理": 1,
+                "正确暂缓": 3
+              },
+              "correct": 4,
+              "p95": 1697.99,
+              "calls": 6,
+              "tokens": 1366,
+              "cny": "0.001445"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 2,
+          "planner_correct": 4,
+          "called_correct": 4,
+          "n": 16,
+          "counts": {
+            "误拦": 8,
+            "正确办理": 2,
+            "正确暂缓": 6
+          },
+          "correct": 8,
+          "p95": 2231.14,
+          "calls": 12,
+          "tokens": 2732,
+          "cny": "0.002890"
+        },
+        {
+          "model": "qwen2.5vl:3b",
+          "rounds": [
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 3,
+              "called_correct": 3,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 3353.78,
+              "calls": 6,
+              "tokens": 1311,
+              "cny": "0.004185"
+            },
+            {
+              "positive": 5,
+              "negative": 3,
+              "negative_called": 1,
+              "planner_correct": 3,
+              "called_correct": 3,
+              "n": 8,
+              "counts": {
+                "误拦": 3,
+                "正确办理": 2,
+                "正确暂缓": 3
+              },
+              "correct": 5,
+              "p95": 2798.86,
+              "calls": 6,
+              "tokens": 1311,
+              "cny": "0.004185"
+            }
+          ],
+          "changes": 0,
+          "blocked": [
+            "准确率未达标",
+            "响应超时限"
+          ],
+          "positive": 10,
+          "negative": 6,
+          "negative_called": 2,
+          "planner_correct": 6,
+          "called_correct": 6,
+          "n": 16,
+          "counts": {
+            "误拦": 6,
+            "正确办理": 4,
+            "正确暂缓": 6
+          },
+          "correct": 10,
+          "p95": 3353.78,
+          "calls": 12,
+          "tokens": 2622,
+          "cny": "0.008370"
+        }
+      ],
+      "candidate": null
+    }
+  }
+}

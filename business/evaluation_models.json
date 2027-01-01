@@ -1,0 +1,4 @@
+{
+  "a": {"model": "qwen2.5:3b", "example_price": {"input": "1", "output": "2"}},
+  "b": {"model": "qwen2.5vl:3b", "example_price": {"input": "3", "output": "6"}}
+}

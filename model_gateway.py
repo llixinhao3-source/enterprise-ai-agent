@@ -16,7 +16,10 @@ _media = ContextVar("media_context", default=None)
 SCHEMA = route_guard.SCHEMA + """
 CREATE TABLE IF NOT EXISTS model_slots(id TEXT PRIMARY KEY,stage TEXT,expires REAL);
 """
-BASE = "http://127.0.0.1:11434"
+LOCAL_PORT = int(os.getenv("OLLAMA_LOCAL_PORT", "11434"))
+if not 1 <= LOCAL_PORT <= 65535:
+    raise ValueError("OLLAMA_LOCAL_PORT 超出端口范围")
+BASE = f"http://127.0.0.1:{LOCAL_PORT}"
 PATHS = {"ollama": "/api/generate", "chat": "/v1/chat/completions"}
 
 

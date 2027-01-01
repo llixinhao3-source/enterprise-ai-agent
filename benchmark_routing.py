@@ -15,14 +15,14 @@ import service
 import triage
 
 ROOT = Path(__file__).parent / "experiments/routing"
+MODELS = json.loads(
+    (Path(__file__).parent / "business/evaluation_models.json").read_text()
+)
 ROUTES = {
-    a: [{"protocol": "ollama", "model": m}]
-    for a, m in [("a", "qwen2.5:3b"), ("b", "qwen2.5vl:3b")]
+    alias: [{"protocol": "ollama", "model": config["model"]}]
+    for alias, config in MODELS.items()
 }
-PRICES = {
-    "qwen2.5:3b": {"input": "1", "output": "2"},
-    "qwen2.5vl:3b": {"input": "3", "output": "6"},
-}
+PRICES = {config["model"]: config["example_price"] for config in MODELS.values()}
 
 
 def summarize(rows):
