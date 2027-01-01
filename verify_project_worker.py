@@ -43,6 +43,24 @@ def check():
             job = call(project, "sam", "plan", dict(text=text, token="sample-v7"), dept)
             key = job["id"]
             assert call(project, "sam", key + "/queue", {}, dept)["status"] == "review"
+            cfg = call(project, "lead", "catalog/info", dept=dept)
+            draft = call(
+                project,
+                "lead",
+                "catalog/versions/test",
+                dict(
+                    name="质检助手",
+                    profiles=cfg["profiles"],
+                    sources=cfg["sources"],
+                    tools=cfg["tools"],
+                    expected=cfg["expected"],
+                ),
+                dept,
+            )
+            published = call(
+                project, "lead", "catalog/versions/publish/" + draft["id"], {}, dept
+            )
+            assert call(project, "amy", "reviews/open", dept=dept)[0]["id"] == key
             call(
                 project,
                 "amy",
@@ -50,6 +68,14 @@ def check():
                 dict(approved=True, note="reviewed"),
                 dept,
             )
+            call(
+                project,
+                "lead",
+                "catalog/versions/restore",
+                dict(target=0, expected=published["expected"]),
+                dept,
+            )
+            assert call(project, "lead", "catalog/versions", dept=dept)["revision"] == 2
             jobs.append((project, dept, key))
         assert client.llen("preview:v7:ready") == 2
         # Restart before pickup. Consume one wake-up and deliberately lose the other.

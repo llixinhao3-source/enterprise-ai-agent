@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS editions(project TEXT,base TEXT,revision INTEGER,body
 CREATE TABLE IF NOT EXISTS queue(id TEXT PRIMARY KEY,queued REAL,tries INTEGER DEFAULT 0,after REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS revoked(project TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS registered_models(alias TEXT PRIMARY KEY,route TEXT);
+CREATE TABLE IF NOT EXISTS releases(seq INTEGER PRIMARY KEY,policy TEXT,previous TEXT,body TEXT,actor TEXT,action TEXT,at REAL);
+CREATE INDEX IF NOT EXISTS releases_previous ON releases(previous,policy);
+CREATE TABLE IF NOT EXISTS flow_drafts(id TEXT PRIMARY KEY,actor TEXT UNIQUE,expected TEXT,name TEXT,config TEXT);
 CREATE TABLE IF NOT EXISTS assistants(name TEXT PRIMARY KEY,config TEXT);
 CREATE TABLE IF NOT EXISTS decisions(job TEXT PRIMARY KEY,reviewer TEXT,approved INTEGER,note TEXT);
 CREATE TABLE IF NOT EXISTS credits(job TEXT PRIMARY KEY,period TEXT,alias TEXT,units INTEGER);

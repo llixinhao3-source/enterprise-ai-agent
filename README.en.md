@@ -4,6 +4,12 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## Publish while work is in progress
+
+An administrator can save and [dry-run an assistant](experiments/preview13/trial.png) before publishing. Restoring the project's previous assistant list creates a new revision. Confirmed jobs keep their original review requirements. Access still depends on current authorization and the underlying project policy. Changes to project templates or assets can invalidate earlier work.
+
+The [offline matrix](experiments/preview13/matrix.tsv) compares 140 requests across five public examples. Rules alone matched 104 labels. Adding Qwen matched 130 and adding BGE matched 133. Each combination called its model 34 times. All three paths blocked all 58 negative requests. The sample includes development cases. Rules handled every new teaching and warehouse request.
+
 ## Route by purpose
 
 An administrator can restrict a single assistant to draft-only output for a launch and require approval for training. These branches preserve project-wide restrictions. The [dashboard](experiments/preview12/operations.png) tracks completion and handoffs among confirmed jobs, plus median approval and delivery times.

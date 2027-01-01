@@ -36,6 +36,13 @@ function projectGraph(host, steps) {
       "style",
       `
 #projectCenter{padding:16px 0;border-bottom:1px solid #36505c;overflow-wrap:anywhere}
+#flowTrial:not(:empty){border-left:2px solid #7ce1be;padding-left:12px;margin:14px 0}
+#flowTrial button,#flowVersions button{display:block;margin-top:14px}
+#flowTrial p{margin:8px 0}
+#projectCenter summary{cursor:pointer;line-height:1.6}
+#projectCenter details{margin-top:14px}
+#projectCenter .benchRow{display:grid;grid-template-columns:minmax(62px,1fr) 2fr 82px;align-items:center;gap:8px;max-width:640px;margin:12px 0;font-variant-numeric:tabular-nums}
+#projectCenter meter{width:100%;height:16px;min-width:0}
 #projectCenter label{min-width:0;max-width:100%;margin:0;display:block}
 #projectCenter select{max-width:100%;min-width:0}
 #projectCenter section{margin:16px 0 0}
@@ -122,6 +129,7 @@ function projectGraph(host, steps) {
         urls.push(photo.src);
         card.append(
           item("h3", r.plan.title + " · " + r.owner),
+          item("small", "流程 V" + (r.plan.workflow_revision || 0)),
           photo,
           item("p", r.plan.lines.join(" / ")),
           item(
@@ -154,14 +162,17 @@ function projectGraph(host, steps) {
       }
     } else if (role === "admin") {
       info = await projectAPI("/projects/catalog/info");
-      const [models, assets, outcomes, health] = await Promise.all(
-        [
-          "catalog/models",
-          "assets/list",
-          "catalog/outcomes",
-          "catalog/health",
-        ].map((path) => projectAPI("/projects/" + path)),
-      );
+      const [models, assets, outcomes, health, versions, department] =
+        await Promise.all(
+          [
+            "catalog/models",
+            "assets/list",
+            "catalog/outcomes",
+            "catalog/health",
+            "catalog/versions",
+            "catalog/operations",
+          ].map((path) => projectAPI("/projects/" + path)),
+        );
       const summary = item("section", "");
       summary.id = "projectOutcomes";
       const pct = (n) => (n === null ? "暂无结果" : n + "%");
@@ -421,7 +432,127 @@ function projectGraph(host, steps) {
         );
       }
       showHealth(health);
-      panel.append(summary, monitor);
+      const costs = item("details", ""),
+        bench = item("details", "");
+      costs.id = "deptCost";
+      bench.id = "modelBench";
+      costs.append(
+        item(
+          "summary",
+          "部门本月自动路由 · " +
+            department.used +
+            " / " +
+            department.cap +
+            " 点",
+        ),
+        item(
+          "p",
+          "UTC 月份 · 各项目独立限额。含失败消耗，模拟点数不折算现金。",
+        ),
+      );
+      for (const d of department.projects) {
+        costs.append(
+          item(
+            "strong",
+            d.title +
+              " · " +
+              d.used +
+              " / " +
+              d.cap +
+              " 点" +
+              (d.warning ? " · 额度预警" : ""),
+          ),
+        );
+        costs.append(
+          item(
+            "p",
+            d.models
+              .map(
+                (m) => m.alias + " " + m.requests + " 次 / " + m.units + " 点",
+              )
+              .join("，") || "暂无自动路由",
+          ),
+        );
+        if (d.delivered)
+          costs.append(
+            item(
+              "p",
+              "本月发起且已交付 " +
+                d.delivered +
+                " 单，平均每单分摊 " +
+                d.units_per_delivery +
+                " 点",
+            ),
+          );
+      }
+      panel.append(summary, monitor, costs);
+      if (department.benchmark) {
+        const sample = department.benchmark;
+        bench.append(
+          item(
+            "summary",
+            "跨行业评测 · " + sample.overall.total + " 条公开样例",
+          ),
+        );
+        const filter = item("select", ""),
+          scores = item("div", "");
+        const titles = {
+          "cafe-summer": "咖啡零售",
+          "clock-store": "挂钟上新",
+          "clock-guide": "陈列培训",
+          "shift-brief": "仓库交接",
+          "time-class": "钟表教学",
+        };
+        filter.add(new Option("全部项目", ""));
+        for (const k of Object.keys(sample.projects))
+          filter.add(new Option(titles[k] || k, k));
+        function report() {
+          const group = sample.projects[filter.value] || sample.overall;
+          scores.replaceChildren();
+          for (const x of group.scores) {
+            const row = item("div", ""),
+              bar = item("meter", "");
+            row.className = "benchRow";
+            const title = {
+              rules: "仅规则",
+              planner: "加 Qwen",
+              semantic: "加 BGE",
+            }[x.route];
+            bar.max = group.total;
+            bar.value = x.correct;
+            bar.setAttribute("aria-label", title + "正确数");
+            row.append(
+              item("strong", title),
+              bar,
+              item("span", x.correct + " / " + group.total),
+            );
+            scores.append(
+              row,
+              item(
+                "small",
+                "调用模型 " +
+                  x.calls +
+                  " 次 · " +
+                  group.negative +
+                  " 条应拦截，误放 " +
+                  x.false_accept +
+                  " 条",
+              ),
+            );
+          }
+        }
+        filter.onchange = report;
+        report();
+        bench.append(
+          item(
+            "p",
+            "离线用途分类结果，含开发样本。先运行规则，需要时再调用模型。",
+          ),
+          label("样例范围", filter),
+          scores,
+        );
+        panel.append(bench);
+      }
       const columns = item("div", "");
       columns.className = "manager";
       panel.append(columns);
@@ -466,6 +597,7 @@ function projectGraph(host, steps) {
       function move(from, to) {
         if (from < 0 || to < 0 || to >= stages.length) return;
         stages.splice(to, 0, stages.splice(from, 1)[0]);
+        resetTrial();
         redraw();
       }
       const flow = item("div", "");
@@ -584,46 +716,114 @@ function projectGraph(host, steps) {
         branches,
         item("strong", "执行预览"),
         flow,
-        item("p", "保存会使本项目旧任务和下载失效。同名助手将更新。"),
+        item("p", "发布后，已确认的任务沿用原方案。未确认的旧方案需重新提交。"),
       );
-      const confirm = item("input", "");
-      confirm.type = "checkbox";
-      confirm.id = "agentImpact";
-      setup.append(
-        label("已核对影响", confirm),
-        button(
-          "保存项目助手",
-          () =>
-            run(async () => {
-              if (!confirm.checked || !name.value.trim())
-                throw Error("请填写名称并核对影响");
-              await projectAPI(
-                "/projects/catalog/assistant",
-                {
-                  name: name.value.trim(),
-                  expected: info.expected,
-                  profiles: purpose.value ? [purpose.value] : info.profiles,
-                  sources: refs.filter((c) => c.checked).map((c) => c.value),
-                  tools: permit.selectedIndex
-                    ? ["search", "inspect"]
-                    : info.tools,
-                  model: model.value,
-                  review: !review.selectedIndex,
-                  review_model: review.selectedIndex === 2,
-                  branches: permit.selectedIndex
-                    ? {}
-                    : Object.fromEntries(active().map((k) => [k, branch(k)])),
-                  stages,
-                  transitions: !permit.selectedIndex && !!effect.selectedIndex,
-                },
-                "PUT",
+      const trial = item("div", ""),
+        history = item("details", "");
+      trial.id = "flowTrial";
+      trial.setAttribute("aria-live", "polite");
+      const request = () => ({
+        name: name.value.trim(),
+        expected: info.expected,
+        profiles: purpose.value ? [purpose.value] : info.profiles,
+        sources: refs.filter((c) => c.checked).map((c) => c.value),
+        tools: permit.selectedIndex ? ["search", "inspect"] : info.tools,
+        model: model.value,
+        review: !review.selectedIndex,
+        review_model: review.selectedIndex === 2,
+        branches: permit.selectedIndex
+          ? {}
+          : Object.fromEntries(active().map((k) => [k, branch(k)])),
+        stages,
+        transitions: !permit.selectedIndex && !!effect.selectedIndex,
+      });
+      const resetTrial = () => trial.replaceChildren();
+      for (const host of [form, setup])
+        host.addEventListener("input", resetTrial);
+      const stage = button(
+        "保存草稿并试跑",
+        () =>
+          run(async () => {
+            resetTrial();
+            const config = request(),
+              stamp = JSON.stringify(config);
+            const test = await projectAPI(
+              "/projects/catalog/versions/test",
+              config,
+            );
+            trial.append(
+              item("strong", "试跑通过 · 未发布"),
+              item(
+                "p",
+                "以用途标题核对脚本、引用和审批条件，不调用模型或制作成片。",
+              ),
+            );
+            for (const r of test.results)
+              trial.append(
+                item(
+                  "p",
+                  r.title +
+                    " · " +
+                    r.rule +
+                    (r.model && r.model !== r.rule
+                      ? " · 模型匹配时" + r.model
+                      : ""),
+                ),
+                item("small", r.lines.join(" / ")),
               );
-              await openPanel();
-              $("alert").textContent = "项目助手已保存";
-            }),
-          true,
-        ),
+            trial.append(
+              button(
+                "发布为 V" + (versions.revision + 1),
+                () =>
+                  run(async () => {
+                    if (JSON.stringify(request()) !== stamp)
+                      throw Error("配置已变化，请重新试跑");
+                    await projectAPI(
+                      "/projects/catalog/versions/publish/" + test.id,
+                      {},
+                    );
+                    await openPanel();
+                    $("alert").textContent = "流程已发布";
+                  }),
+                true,
+              ),
+            );
+          }),
+        true,
       );
+      setup.append(stage, trial);
+      history.id = "flowVersions";
+      history.append(item("summary", "发布记录 · 当前 V" + versions.revision));
+      if (!versions.versions.length)
+        history.append(item("p", "首次发布后可在此恢复历史版本。"));
+      for (const v of versions.versions) {
+        history.append(
+          item("p", "V" + v.seq + " · " + v.action + " · " + v.actor),
+          item("small", new Date(v.at * 1000).toLocaleString()),
+        );
+      }
+      const targets = versions.versions.filter((v) => v.can_restore);
+      if (targets.length) {
+        const restore = choices(targets.map((v) => "V" + (v.seq - 1)));
+        history.append(
+          label("恢复整个项目的助手配置", restore),
+          item(
+            "p",
+            "将覆盖当前全部助手，清除未发布草稿，并生成新版本。V0 对应首次发布前的配置。",
+          ),
+          button("确认恢复为新版本", () =>
+            run(async () => {
+              await projectAPI("/projects/catalog/versions/restore", {
+                expected: info.expected,
+                target: Number(restore.value.slice(1)),
+              });
+              await openPanel();
+              $("alert").textContent = "已恢复历史配置";
+            }),
+          ),
+        );
+      }
+      setup.append(history);
       registry.append(
         item("h3", "模型与用量"),
         item("p", "已保存方案 · " + ops.calls + " 次模型返回"),
@@ -683,7 +883,7 @@ function projectGraph(host, steps) {
           ),
         );
       if (!Object.keys(info.assistants).length)
-        form.append(item("small", "保存后，员工可在本项目选择助手。"));
+        form.append(item("small", "发布后，员工可在本项目选择助手。"));
       for (const [n, a] of Object.entries(info.assistants))
         form.append(
           item(
@@ -705,40 +905,47 @@ function projectGraph(host, steps) {
                 )
                 .join(""),
           ),
-          button("编辑 " + n, () =>
-            run(async () => {
-              if (
-                a.profiles.some((k) => !menus.has(k)) ||
-                (a.profiles.length > 1 &&
-                  a.profiles.length !== info.profiles.length) ||
-                (a.model && !models.registered.includes(a.model)) ||
-                a.sources.some((k) => !info.sources.includes(k))
-              )
-                throw Error("助手的用途、模型或资料已变化，请重新配置");
-              name.value = n;
-              purpose.value = a.profiles.length === 1 ? a.profiles[0] : "";
-              model.value = a.model;
-              permit.selectedIndex = a.tools.includes("render") ? 0 : 1;
-              effect.selectedIndex = a.transitions ? 1 : 0;
-              review.selectedIndex = a.review ? 0 : a.review_model ? 2 : 1;
-              for (const [k, menu] of menus)
-                menu.selectedIndex = ["inherit", "review", "draft"].indexOf(
-                  a.branches?.[k] || "inherit",
-                );
-              stages.splice(0, stages.length, ...a.stages);
-              refs.forEach((c) => (c.checked = a.sources.includes(c.value)));
-              confirm.checked = false;
-              redraw();
-              name.focus();
-            }),
+          button("编辑 " + n, () => run(async () => loadFlow(n, a))),
+        );
+      function loadFlow(n, a) {
+        if (
+          a.profiles.some((k) => !menus.has(k)) ||
+          (a.profiles.length > 1 &&
+            a.profiles.length !== info.profiles.length) ||
+          (a.model && !models.registered.includes(a.model)) ||
+          a.sources.some((k) => !info.sources.includes(k))
+        )
+          throw Error("助手的用途、模型或资料已变化，请重新配置");
+        name.value = n;
+        purpose.value = a.profiles.length === 1 ? a.profiles[0] : "";
+        model.value = a.model;
+        permit.selectedIndex = a.tools.includes("render") ? 0 : 1;
+        effect.selectedIndex = a.transitions ? 1 : 0;
+        review.selectedIndex = a.review ? 0 : a.review_model ? 2 : 1;
+        for (const [k, menu] of menus)
+          menu.selectedIndex = ["inherit", "review", "draft"].indexOf(
+            a.branches?.[k] || "inherit",
+          );
+        stages.splice(0, stages.length, ...a.stages);
+        refs.forEach((c) => (c.checked = a.sources.includes(c.value)));
+        resetTrial();
+        redraw();
+        name.focus();
+      }
+      if (versions.draft) {
+        const draft = versions.draft;
+        form.append(
+          button("载入草稿 · " + draft.name, () =>
+            run(async () => loadFlow(draft.name, draft.config)),
           ),
         );
+      }
       library.append(
         item("h3", "项目资产"),
         item("p", assets.license),
         item("small", "图片摘要 " + assets.photo.slice(0, 12) + "…"),
         item("p", assets.documents.map((d) => d.title).join(" / ")),
-        item("p", "当前版本成片 " + assets.videos.length + " 条"),
+        item("p", "可访问成片 " + assets.videos.length + " 条"),
       );
       if (assets.active) {
         const ack = item("input", "");
