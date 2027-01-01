@@ -39,9 +39,15 @@ function projectGraph(host, steps) {
 #projectCenter label{min-width:0;max-width:100%;margin:0;display:block}
 #projectCenter select{max-width:100%;min-width:0}
 #projectCenter section{margin:16px 0 0}
-#projectCenter .manager{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#projectCenter .manager{display:grid;gap:18px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #projectCenter .manager>*{min-width:0}
 #projectCenter .manager select,#projectCenter .manager input:not([type=checkbox]){width:100%;margin:6px 0 10px}
+#stageOrder .row{cursor:grab;padding:6px 0;border-bottom:1px solid #36505c}
+#stageOrder strong{margin-right:auto}
+#stageOrder button{min-height:38px;padding:6px 10px}
+#projectOutcomes{font-variant-numeric:tabular-nums;border-bottom:1px solid #36505c;padding-bottom:16px}
+#projectOutcomes label{flex:1 1 190px}
+#projectOutcomes output{display:block;margin-top:10px}
 #projectCenter img{display:block;width:min(100%,280px);height:auto;border-radius:8px}
 .projectGraph{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:6px;font-size:14px}
 .projectGraph li{color:#b4edd5;display:flex;align-items:center;gap:6px}
@@ -145,18 +151,98 @@ function projectGraph(host, steps) {
       }
     } else if (role === "admin") {
       info = await projectAPI("/projects/catalog/info");
-      const [models, assets] = await Promise.all(
-        ["catalog/models", "assets/list"].map((path) =>
+      const [models, assets, outcomes] = await Promise.all(
+        ["catalog/models", "assets/list", "catalog/outcomes"].map((path) =>
           projectAPI("/projects/" + path),
         ),
       );
+      const summary = item("section", "");
+      summary.id = "projectOutcomes";
+      const pct = (n) => (n === null ? "暂无结果" : n + "%");
+      summary.append(
+        item("h3", "交付概览 · 本项目全部版本"),
+        item(
+          "strong",
+          "已交付 " +
+            outcomes.done +
+            " 条 · 处理中 " +
+            outcomes.pending +
+            " 条 · 返工或退回 " +
+            outcomes.returned +
+            " 条 · 失败 " +
+            outcomes.failed +
+            " 条",
+        ),
+        item(
+          "p",
+          "交付率 " +
+            pct(outcomes.delivery_rate) +
+            "　返工率 " +
+            pct(outcomes.return_rate) +
+            "　重试 " +
+            outcomes.retried +
+            " 条",
+        ),
+        item(
+          "small",
+          "按当前已有结果的 " +
+            outcomes.closed +
+            " 条计算比例，处理中不计入。累计 " +
+            outcomes.points +
+            " 模拟点数。" +
+            (outcomes.median_render_ms === null
+              ? "暂无制作耗时。"
+              : "制作耗时中位数 " +
+                (outcomes.median_render_ms / 1000).toFixed(2) +
+                " 秒。"),
+        ),
+      );
+      const calc = item("details", ""),
+        inputs = item("div", ""),
+        estimate = item("output", "");
+      calc.append(item("summary", "估算节省工时与人工成本"), inputs, estimate);
+      inputs.className = "row";
+      const fields = [
+        "原流程每条用时（分钟）",
+        "现流程人工用时（分钟）",
+        "人工时薪（元）",
+      ].map((n) => {
+        const input = item("input", "");
+        input.type = "number";
+        input.min = 0;
+        input.max = 100000;
+        input.step = "any";
+        input.style.width = "100%";
+        inputs.append(label(n, input));
+        return input;
+      });
+      function calculate() {
+        const [before, after, wage] = fields.map((x) => x.valueAsNumber);
+        const hours = ((before - after) * outcomes.done) / 60;
+        estimate.textContent = fields.some((x) => !x.value || !x.validity.valid)
+          ? "请填写三项非负数。仅供测算，输入不会保存。"
+          : "预计" +
+            (hours < 0 ? "增加" : "节省") +
+            " " +
+            Math.abs(hours).toFixed(2) +
+            " 工时，折合 ¥" +
+            Math.abs(hours * wage).toFixed(2) +
+            "。未扣除模型与设备费用。";
+      }
+      inputs.oninput = calculate;
+      calculate();
+      summary.append(calc);
+      panel.append(summary);
       const columns = item("div", "");
       columns.className = "manager";
       panel.append(columns);
       const form = item("section", ""),
         registry = item("section", ""),
         library = item("section", "");
-      columns.append(form, registry, library);
+      const setup = item("section", ""),
+        side = item("div", "");
+      side.append(registry, library);
+      columns.append(form, setup, side);
       const name = item("input", "");
       name.placeholder = "例如 门店培训助手";
       name.id = "assistantName";
@@ -170,23 +256,74 @@ function projectGraph(host, steps) {
         model = choices(models.registered);
       for (const opt of purpose.options)
         opt.textContent = info.titles[opt.value];
+      if (info.profiles.length > 1)
+        purpose.add(new Option("全部用途，按需求匹配", ""));
       model.prepend(new Option("仅用规则", ""));
       model.selectedIndex = 0;
       const permit = choices(["允许制作", "仅审稿"]),
-        review = choices(["全部审批", "按项目点数分流"]);
+        review = choices([
+          "全部审批",
+          "按项目点数分流",
+          "模型建议或达到点数线时审批",
+        ]);
+      const stages = ["focus", "inspect", "search"],
+        names = { focus: "清晰度", inspect: "图片比对", search: "检索资料" };
+      const order = item("div", ""),
+        effect = choices(["直接切换", "淡入淡出"]);
+      order.id = "stageOrder";
+      let dragged;
+      function move(from, to) {
+        if (from < 0 || to < 0 || to >= stages.length) return;
+        stages.splice(to, 0, stages.splice(from, 1)[0]);
+        redraw();
+      }
       const flow = item("div", "");
       const redraw = () => {
         flow.replaceChildren();
+        order.replaceChildren();
+        stages.forEach((key, i) => {
+          const row = item("div", "");
+          row.draggable = true;
+          row.className = "row";
+          row.ondragstart = () => {
+            dragged = key;
+          };
+          row.ondragend = () => {
+            dragged = undefined;
+          };
+          row.ondragover = (e) => e.preventDefault();
+          row.ondrop = (e) => {
+            e.preventDefault();
+            move(stages.indexOf(dragged), i);
+            dragged = undefined;
+          };
+          row.append(item("strong", i + 1 + " · " + names[key]));
+          for (const delta of [-1, 1]) {
+            const title = delta < 0 ? "上移" : "下移";
+            const control = button(title, () => {
+              move(i, i + delta);
+              order.children[i + delta]
+                .querySelector("button:not(:disabled)")
+                .focus();
+            });
+            control.setAttribute("aria-label", title + names[key]);
+            control.disabled = i + delta < 0 || i + delta >= stages.length;
+            row.append(control);
+          }
+          order.append(row);
+        });
+        review.disabled = effect.disabled = !!permit.selectedIndex;
         projectGraph(flow, [
-          "检索资料",
-          "图片质检",
-          "员工确认",
+          ...stages.map((k) => names[k]),
+          ...(permit.selectedIndex ? [] : ["员工确认"]),
           ...(permit.selectedIndex
             ? ["停止制作"]
             : [
-                review.selectedIndex
-                  ? "≥ " + info.review_at + " 点需审批"
-                  : "人工审批",
+                review.selectedIndex === 2
+                  ? "模型建议或 ≥ " + info.review_at + " 点需审批"
+                  : review.selectedIndex
+                    ? "≥ " + info.review_at + " 点需审批"
+                    : "人工审批",
                 "生成短片",
               ]),
         ]);
@@ -207,7 +344,14 @@ function projectGraph(host, steps) {
         label("模型", model),
         item("small", "可用知识来源"),
         ...refs.map((c) => label(info.docs[c.value] || c.value, c)),
+        item("h3", "已配置助手"),
+      );
+      setup.append(
+        item("h3", "制作流程"),
+        item("small", "拖动或用按钮排序。清晰度不达标时立即停止。"),
+        order,
         label("执行权限", permit),
+        label("转场", effect),
         label("审批条件", review),
         flow,
         item("p", "保存会使本项目旧任务和下载失效。同名助手将更新。"),
@@ -215,7 +359,7 @@ function projectGraph(host, steps) {
       const confirm = item("input", "");
       confirm.type = "checkbox";
       confirm.id = "agentImpact";
-      form.append(
+      setup.append(
         label("已核对影响", confirm),
         button(
           "保存项目助手",
@@ -228,13 +372,16 @@ function projectGraph(host, steps) {
                 {
                   name: name.value.trim(),
                   expected: info.expected,
-                  profiles: [purpose.value],
+                  profiles: purpose.value ? [purpose.value] : info.profiles,
                   sources: refs.filter((c) => c.checked).map((c) => c.value),
                   tools: permit.selectedIndex
                     ? ["search", "inspect"]
                     : info.tools,
                   model: model.value,
                   review: !review.selectedIndex,
+                  review_model: review.selectedIndex === 2,
+                  stages,
+                  transitions: !permit.selectedIndex && !!effect.selectedIndex,
                 },
                 "PUT",
               );
@@ -276,26 +423,26 @@ function projectGraph(host, steps) {
             }),
           ),
         );
-      registry.append(item("h3", "已配置助手"));
+      if (!Object.keys(info.assistants).length)
+        form.append(item("small", "保存后，员工可在本项目选择助手。"));
       for (const [n, a] of Object.entries(info.assistants))
-        registry.append(
+        form.append(
           item(
             "p",
             n +
               " · " +
               a.profiles.map((k) => info.titles[k] || k).join("、") +
               " · " +
-              (a.model || "规则"),
+              (a.model || "规则") +
+              " · " +
+              (a.transitions ? "淡入淡出" : "直接切换"),
           ),
         );
       library.append(
         item("h3", "项目资产"),
         item("p", assets.license),
-        item("small", assets.photo),
-        item(
-          "p",
-          assets.documents.map((d) => d.id + " · " + d.title).join(" / "),
-        ),
+        item("small", "图片摘要 " + assets.photo.slice(0, 12) + "…"),
+        item("p", assets.documents.map((d) => d.title).join(" / ")),
         item("p", "当前版本成片 " + assets.videos.length + " 条"),
       );
       if (assets.active) {

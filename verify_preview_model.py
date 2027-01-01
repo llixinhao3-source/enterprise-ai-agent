@@ -7,7 +7,7 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
 
-def main(folder):
+def main(folder, serve=False):
     torch.set_num_threads(4)
     tokenizer = AutoTokenizer.from_pretrained(folder, local_files_only=True)
     model = AutoModelForCausalLM.from_pretrained(
@@ -21,7 +21,10 @@ def main(folder):
                 self.send_error(429)
                 return
             allowed = body["format"]["properties"]["decision"]["enum"]
-            data = json.loads(body["prompt"])
+            if allowed == ["ready"]:
+                data = {"templates": {"ready": "可用"}, "request": body["prompt"]}
+            else:
+                data = json.loads(body["prompt"])
             descriptions = [
                 data["templates"].get(key, "用途不明确，未提及具体任务或受众")
                 for key in allowed
@@ -29,9 +32,10 @@ def main(folder):
             question = data["request"]
             rank = []
             count = 0
+            subject = data.get("topic", "") + "短片" if serve else "咖啡短片"
             for desc in descriptions:
                 prefix = tokenizer.encode(
-                    f"用户想制作咖啡短片。需求类别：{desc}。用户的具体描述：",
+                    f"用户想制作{subject}。需求类别：{desc}。用户的具体描述：",
                     add_special_tokens=False,
                 )
                 answer = tokenizer.encode(question, add_special_tokens=False)
@@ -58,6 +62,10 @@ def main(folder):
             )
 
     with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        if serve:
+            print(server.server_port, flush=True)
+            server.serve_forever()
+            return
         os.environ.update(
             OLLAMA_LOCAL_PORT=str(server.server_port),
             PREVIEW_MODEL="planner",
@@ -116,4 +124,4 @@ def main(folder):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--serve" in sys.argv)

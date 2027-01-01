@@ -147,3 +147,95 @@ class Center(unittest.TestCase):
             self.assertEqual(result["tokens"], 10)
             self.assertEqual(result["registered"], ["test"])
         self.assertEqual(self.get("catalog/models").json()["registered"], [])
+
+    def configure_flow(self, stages):
+        self.login("lead")
+        cfg = self.get("catalog/info").json()
+        return self.client.put(
+            "/projects/catalog/assistant",
+            json=dict(
+                name="预检",
+                expected=cfg["expected"],
+                profiles=["clock"],
+                sources=["manual"],
+                tools=cfg["tools"],
+                stages=stages,
+                transitions=True,
+            ),
+        )
+
+    def test_order_and_video(self):
+        for bad in (
+            ["search", "focus"],
+            ["inspect", "inspect", "search"],
+            ["inspect", "render", "search"],
+        ):
+            self.assertEqual(self.configure_flow(bad).status_code, 422)
+        stages = ["inspect", "focus", "search"]
+        self.assertEqual(self.configure_flow(stages).status_code, 200)
+        self.login()
+        task = self.plan("预检")
+        self.assertEqual(task["plan"]["stages"], stages)
+        self.assertEqual(
+            [e["event"] for e in task["history"] if e["event"].endswith(":ok")],
+            ["inspect:ok", "search:ok"],
+        )
+        key = task["id"]
+        self.post(key + "/queue")
+        self.login("amy")
+        self.vote(key)
+        self.assertTrue(p.once())
+        self.login()
+        receipt = self.get(key).json()["receipt"]
+        self.assertEqual(receipt["effect"], "fade")
+        self.assertEqual(receipt["frames"], 360)
+        self.login("lead")
+        result = self.get("catalog/outcomes").json()
+        self.assertEqual(result["done"], 1)
+        self.assertEqual(result["delivery_rate"], 100)
+        self.assertEqual(result["points"], 4)
+
+    def test_focus_before_search(self):
+        self.assertEqual(
+            self.configure_flow(["focus", "search", "inspect"]).status_code, 200
+        )
+        self.login()
+        with (
+            patch("project_pipeline.sharpness", return_value=1),
+            patch.object(p, "dispatch") as call,
+        ):
+            task = self.plan("预检")
+            call.assert_not_called()
+        self.assertEqual(task["status"], "rework")
+        self.assertEqual(self.post(task["id"] + "/queue").status_code, 409)
+        self.assertEqual(self.get("catalog/outcomes").status_code, 403)
+        self.login("lead")
+        self.assertEqual(self.get("catalog/outcomes").json()["return_rate"], 100)
+
+    def test_outcomes_scope(self):
+        task = self.plan()
+        self.login("lead")
+        meter = self.get("catalog/outcomes").json()
+        self.assertEqual(meter["pending"], 1)
+        self.assertIsNone(meter["delivery_rate"])
+        self.login("lead", "clock-guide", 1)
+        self.assertEqual(self.get("catalog/outcomes").json()["total"], 0)
+        self.login()
+        self.post(task["id"] + "/queue")
+        self.login("amy")
+        self.vote(task["id"], False)
+        self.login("lead")
+        self.assertEqual(self.get("catalog/outcomes").json()["returned"], 1)
+
+    def test_citation_binding(self):
+        real = p.invoke
+
+        def altered(tool, **kw):
+            result = real(tool, **kw)
+            if tool == "search":
+                result[0]["source"] = "不同手册"
+            return result
+
+        with patch.object(p, "invoke", side_effect=altered):
+            response = self.post("plan", text="制作挂钟上新短片", token="changed-ref")
+        self.assertEqual(response.status_code, 409)

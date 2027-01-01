@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["project_*.py","project_center.js","business/projects/**","business/samples/**","test_project_center.py","verify_project_worker.py","requirements-project.txt","fetch_project.sh","preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
+    paths: ["verify_project_models.py","verify_preview_model.py","project_*.py","project_center.js","business/projects/**","business/samples/**","test_project_center.py","verify_project_worker.py","requirements-project.txt","fetch_project.sh","preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
 permissions:
   contents: read
 jobs:
