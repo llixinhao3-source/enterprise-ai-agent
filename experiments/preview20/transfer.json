@@ -1,0 +1,521 @@
+{
+  "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "development": {
+    "baseline": {
+      "total": 36,
+      "correct": 26,
+      "missed_conflict": 3,
+      "false_support": 0
+    },
+    "candidate": {
+      "total": 36,
+      "correct": 29,
+      "missed_conflict": 0,
+      "false_support": 0
+    },
+    "cases": [
+      {
+        "industry": "logistics",
+        "expected": "entailment",
+        "premise": "收件人签收之前必须核对包裹编号",
+        "hypothesis": "核对包裹编号是签收的前提",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "logistics",
+        "expected": "contradiction",
+        "premise": "冷链货物禁止露天堆放",
+        "hypothesis": "冷链货物可以露天堆放",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "logistics",
+        "expected": "neutral",
+        "premise": "易碎品需加防震垫",
+        "hypothesis": "大件货物需双人搬运",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "logistics",
+        "expected": "entailment",
+        "premise": "未贴标签的货物不能发运",
+        "hypothesis": "发运前需要贴标签",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "logistics",
+        "expected": "contradiction",
+        "premise": "快件必须当面签收",
+        "hypothesis": "快件无需当面签收",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "logistics",
+        "expected": "neutral",
+        "premise": "东区车辆八点出发",
+        "hypothesis": "西区车辆九点出发",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "education",
+        "expected": "entailment",
+        "premise": "迟到的学员须补签",
+        "hypothesis": "学员迟到需要补签",
+        "forward": "entailment",
+        "reverse": "entailment",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "education",
+        "expected": "contradiction",
+        "premise": "考试时禁止使用计算器",
+        "hypothesis": "考试时允许使用计算器",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "education",
+        "expected": "neutral",
+        "premise": "周一开放自习室",
+        "hypothesis": "周二开放图书馆",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "education",
+        "expected": "entailment",
+        "premise": "没有完成选课就不能参加考试",
+        "hypothesis": "参加考试前必须完成选课",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "education",
+        "expected": "contradiction",
+        "premise": "所有讲义都要标注出处",
+        "hypothesis": "部分讲义可以不标注出处",
+        "forward": "neutral",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "education",
+        "expected": "neutral",
+        "premise": "本科生每学期选课一次",
+        "hypothesis": "研究生每年答辩一次",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "retail",
+        "expected": "entailment",
+        "premise": "只有会员才能享受折扣",
+        "hypothesis": "享受折扣需要会员身份",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "retail",
+        "expected": "contradiction",
+        "premise": "试用品不得销售",
+        "hypothesis": "允许出售试用品",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "retail",
+        "expected": "neutral",
+        "premise": "饮料区每天清点两次",
+        "hypothesis": "零食区每天清点一次",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "retail",
+        "expected": "entailment",
+        "premise": "退换货不收取手续费",
+        "hypothesis": "退换货无需支付手续费",
+        "forward": "entailment",
+        "reverse": "entailment",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "retail",
+        "expected": "contradiction",
+        "premise": "门店周日暂停营业",
+        "hypothesis": "门店周日正常营业",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "retail",
+        "expected": "neutral",
+        "premise": "金卡用户可以免运费",
+        "hypothesis": "普通顾客可领取优惠券",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "maintenance",
+        "expected": "entailment",
+        "premise": "设备开机前需检查防护罩",
+        "hypothesis": "启动设备之前必须检查防护罩",
+        "forward": "entailment",
+        "reverse": "entailment",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "maintenance",
+        "expected": "contradiction",
+        "premise": "停机时必须锁定开关",
+        "hypothesis": "停机时禁止锁定开关",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "maintenance",
+        "expected": "neutral",
+        "premise": "一号机每月检修",
+        "hypothesis": "二号机每季度检修",
+        "forward": "neutral",
+        "reverse": "entailment",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "maintenance",
+        "expected": "entailment",
+        "premise": "未经授权不得打开控制柜",
+        "hypothesis": "打开控制柜需要授权",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "maintenance",
+        "expected": "contradiction",
+        "premise": "每次换班均要记录压力值",
+        "hypothesis": "换班时不用记录压力值",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "maintenance",
+        "expected": "neutral",
+        "premise": "巡检发现漏油需要上报",
+        "hypothesis": "发现异响时应当停机",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "hospitality",
+        "expected": "entailment",
+        "premise": "退房前需要归还门卡",
+        "hypothesis": "退房时门卡必须交还",
+        "forward": "entailment",
+        "reverse": "entailment",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "hospitality",
+        "expected": "contradiction",
+        "premise": "大堂内禁止吸烟",
+        "hypothesis": "可以在大堂内吸烟",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "hospitality",
+        "expected": "neutral",
+        "premise": "早餐在二楼供应",
+        "hypothesis": "晚餐在三楼供应",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "hospitality",
+        "expected": "entailment",
+        "premise": "所有访客均须在前台登记",
+        "hypothesis": "访客需要在前台登记",
+        "forward": "entailment",
+        "reverse": "neutral",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "hospitality",
+        "expected": "contradiction",
+        "premise": "泳池仅限住客使用",
+        "hypothesis": "非住客也可以使用泳池",
+        "forward": "neutral",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "hospitality",
+        "expected": "neutral",
+        "premise": "标准间最晚十二点退房",
+        "hypothesis": "套房最晚两点退房",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "finance",
+        "expected": "entailment",
+        "premise": "报销前必须取得部门经理批准",
+        "hypothesis": "部门经理同意是报销的必要条件",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "finance",
+        "expected": "contradiction",
+        "premise": "发票原件必须保留",
+        "hypothesis": "无需保存发票原件",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "finance",
+        "expected": "neutral",
+        "premise": "差旅费用按月结算",
+        "hypothesis": "办公用品费用按季结算",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "finance",
+        "expected": "entailment",
+        "premise": "不接受没有合同编号的付款申请",
+        "hypothesis": "付款申请必须有合同编号",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "finance",
+        "expected": "contradiction",
+        "premise": "超过五千元必须复核",
+        "hypothesis": "六千元的申请无需复核",
+        "forward": "neutral",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "finance",
+        "expected": "neutral",
+        "premise": "采购款在周五支付",
+        "hypothesis": "员工工资在月末支付",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      }
+    ]
+  },
+  "transfer": {
+    "baseline": {
+      "total": 18,
+      "correct": 10,
+      "missed_conflict": 5,
+      "false_support": 1
+    },
+    "candidate": {
+      "total": 18,
+      "correct": 10,
+      "missed_conflict": 5,
+      "false_support": 1
+    },
+    "cases": [
+      {
+        "industry": "图书馆",
+        "expected": "entailment",
+        "premise": "借阅原版书须先缴纳押金",
+        "hypothesis": "押金是借阅原版书的必要条件",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "图书馆",
+        "expected": "neutral",
+        "premise": "借阅原版书须先缴纳押金",
+        "hypothesis": "押金可以线上退还",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "图书馆",
+        "expected": "contradiction",
+        "premise": "借阅原版书须先缴纳押金",
+        "hypothesis": "未缴押金也能借阅原版书",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "展览",
+        "expected": "entailment",
+        "premise": "没有预约不得进入特展厅",
+        "hypothesis": "进入特展厅需要提前预约",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "展览",
+        "expected": "neutral",
+        "premise": "没有预约不得进入特展厅",
+        "hypothesis": "预约特展免费",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "展览",
+        "expected": "contradiction",
+        "premise": "没有预约不得进入特展厅",
+        "hypothesis": "特展厅允许免预约入场",
+        "forward": "entailment",
+        "reverse": "entailment",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "园艺",
+        "expected": "entailment",
+        "premise": "换盆后需要遮阴三天",
+        "hypothesis": "换盆后应遮阴三天",
+        "forward": "entailment",
+        "reverse": "entailment",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "园艺",
+        "expected": "neutral",
+        "premise": "换盆后需要遮阴三天",
+        "hypothesis": "换盆前必须修根",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "园艺",
+        "expected": "contradiction",
+        "premise": "换盆后需要遮阴三天",
+        "hypothesis": "换盆后无需遮阴",
+        "forward": "contradiction",
+        "reverse": "contradiction",
+        "predicted": "contradiction"
+      },
+      {
+        "industry": "票务",
+        "expected": "entailment",
+        "premise": "仅实名购票人可以退票",
+        "hypothesis": "退票者必须是实名购票人",
+        "forward": "entailment",
+        "reverse": "neutral",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "票务",
+        "expected": "neutral",
+        "premise": "仅实名购票人可以退票",
+        "hypothesis": "退票者必须出示纸质票",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "票务",
+        "expected": "contradiction",
+        "premise": "仅实名购票人可以退票",
+        "hypothesis": "非购票人也能退票",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "摄影",
+        "expected": "entailment",
+        "premise": "交付前必须备份全部底片",
+        "hypothesis": "全部底片都要在交付前备份",
+        "forward": "entailment",
+        "reverse": "entailment",
+        "predicted": "entailment"
+      },
+      {
+        "industry": "摄影",
+        "expected": "neutral",
+        "premise": "交付前必须备份全部底片",
+        "hypothesis": "备份必须保存一年",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "摄影",
+        "expected": "contradiction",
+        "premise": "交付前必须备份全部底片",
+        "hypothesis": "部分底片可以不备份就交付",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "维修",
+        "expected": "entailment",
+        "premise": "保修期超过两年须另付服务费",
+        "hypothesis": "保修三年需要另付服务费",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "维修",
+        "expected": "neutral",
+        "premise": "保修期超过两年须另付服务费",
+        "hypothesis": "第一年免费维修",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      },
+      {
+        "industry": "维修",
+        "expected": "contradiction",
+        "premise": "保修期超过两年须另付服务费",
+        "hypothesis": "保修三年不必另付服务费",
+        "forward": "neutral",
+        "reverse": "neutral",
+        "predicted": "neutral"
+      }
+    ]
+  }
+}

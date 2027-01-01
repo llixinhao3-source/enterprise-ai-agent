@@ -1674,6 +1674,7 @@ function modelMonitor() {
       grid.append(entry);
     }
     const states = {
+      queue_timeout: "排队超时",
       busy: "繁忙",
       disabled: "未配置",
       timeout: "超时",
@@ -1718,6 +1719,88 @@ function modelMonitor() {
         ),
       );
     }
+    const q = d.pool;
+    body.append(
+      item(
+        "p",
+        `共享推理进程 ${q.active}/${q.workers} 忙碌 · 等待 ${q.queued}/${q.capacity} · 本项目排队 P95 ${ms(d.queue_p95_ms)}`,
+      ),
+    );
+    const path = "/projects/catalog/corrections";
+    const pending = await projectAPI(path);
+    const labels = {
+      entailment: "原文支持",
+      neutral: "证据不足",
+      contradiction: "可能冲突",
+    };
+    body.append(
+      item("h3", `待审核纠错 · ${pending.length} 条`),
+      item(
+        "small",
+        "请核对判断和使用授权。每条只分配一次，批准后可导出，不会自动训练。",
+      ),
+    );
+    for (const x of pending) {
+      const section = item("section", ""),
+        actions = item("div", "");
+      actions.className = "row";
+      section.append(
+        item("p", "原文　" + x.premise),
+        item("p", "补充　" + x.claim),
+        item(
+          "p",
+          `模型判断为「${labels[x.predicted]}」，员工建议改为「${labels[x.label]}」`,
+        ),
+        actions,
+      );
+      for (const [use, title] of [
+        ["evaluation", "纳入评测"],
+        ["train", "纳入训练"],
+        ["rejected", "驳回"],
+      ]) {
+        actions.append(
+          button(title, () =>
+            run(async () => {
+              await projectAPI(path + "/" + x.id, { use });
+              await load();
+              body.append(item("p", "已处理 · " + title));
+            }),
+          ),
+        );
+      }
+      body.append(section);
+    }
+    const info = item("p", ""),
+      downloads = item("div", "");
+    downloads.className = "row";
+    for (const [use, title] of [
+      ["evaluation", "评测"],
+      ["train", "训练"],
+    ]) {
+      downloads.append(
+        button("导出" + title + "集", () =>
+          run(async () => {
+            const rows = await projectAPI(path + "?use=" + use);
+            if (!rows.length) {
+              info.textContent = "暂无获批的" + title + "样本。";
+              return;
+            }
+            const link = item("a", "");
+            link.download = use + ".jsonl";
+            link.href = URL.createObjectURL(
+              new Blob([rows.map((x) => JSON.stringify(x)).join("\n") + "\n"], {
+                type: "application/x-ndjson",
+              }),
+            );
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            info.textContent =
+              "已生成 " + rows.length + " 条" + title + "样本。";
+          }),
+        ),
+      );
+    }
+    body.append(downloads, info);
     body.append(
       item("p", ""),
       button("刷新复核数据", () => run(load)),

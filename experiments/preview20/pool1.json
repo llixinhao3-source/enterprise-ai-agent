@@ -1,0 +1,139 @@
+{
+  "pool": {
+    "workers": 1,
+    "active": 0,
+    "queued": 0,
+    "capacity": 4,
+    "wait_seconds": 60.0
+  },
+  "warmup": {
+    "seconds": 32.67,
+    "per_min": 1.84,
+    "requests": [
+      {
+        "worker": 1,
+        "queue_ms": 0,
+        "latency_ms": 32631,
+        "peak_mib": 1513,
+        "cold": true,
+        "cpu_ms": 8165
+      }
+    ]
+  },
+  "trials": [
+    {
+      "seconds": 9.373,
+      "per_min": 25.61,
+      "requests": [
+        {
+          "worker": 1,
+          "queue_ms": 1800,
+          "latency_ms": 2355,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 572
+        },
+        {
+          "worker": 1,
+          "queue_ms": 4141,
+          "latency_ms": 2725,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 602
+        },
+        {
+          "worker": 1,
+          "queue_ms": 6839,
+          "latency_ms": 2447,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 589
+        },
+        {
+          "worker": 1,
+          "queue_ms": 0,
+          "latency_ms": 1807,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 583
+        }
+      ]
+    },
+    {
+      "seconds": 9.629,
+      "per_min": 24.92,
+      "requests": [
+        {
+          "worker": 1,
+          "queue_ms": 2168,
+          "latency_ms": 2478,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 600
+        },
+        {
+          "worker": 1,
+          "queue_ms": 0,
+          "latency_ms": 2173,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 559
+        },
+        {
+          "worker": 1,
+          "queue_ms": 4641,
+          "latency_ms": 2240,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 557
+        },
+        {
+          "worker": 1,
+          "queue_ms": 6869,
+          "latency_ms": 2698,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 628
+        }
+      ]
+    },
+    {
+      "seconds": 10.252,
+      "per_min": 23.41,
+      "requests": [
+        {
+          "worker": 1,
+          "queue_ms": 0,
+          "latency_ms": 2057,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 593
+        },
+        {
+          "worker": 1,
+          "queue_ms": 7155,
+          "latency_ms": 3025,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 608
+        },
+        {
+          "worker": 1,
+          "queue_ms": 4544,
+          "latency_ms": 2620,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 561
+        },
+        {
+          "worker": 1,
+          "queue_ms": 2050,
+          "latency_ms": 2519,
+          "peak_mib": 1513,
+          "cold": false,
+          "cpu_ms": 548
+        }
+      ]
+    }
+  ]
+}

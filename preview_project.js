@@ -137,6 +137,8 @@
  #projectReview h3{margin:0 0 8px}
  #projectReview p{margin:6px 0;overflow-wrap:anywhere}
  #deliveryReview,#modelMonitor{border-top:1px solid #43616b;padding:16px 0;margin-top:14px;font-variant-numeric:tabular-nums}
+ #modelMonitor section{overflow-wrap:anywhere;border-top:1px solid #43616b;padding:12px 0}
+ #correction{margin:16px 0}
  #deliveryReview label{display:grid;gap:6px;max-width:680px;margin:16px 0}
  #deliveryReview :is(input,select){min-width:0;width:100%}
  #deliveryReview output{display:block;max-width:680px;overflow-wrap:anywhere}
@@ -651,6 +653,7 @@ function deliveryReview(done, path) {
           claim: claim.value.trim(),
         });
         const states = {
+          queue_timeout: "等待超时，请稍后重试",
           busy: "服务正忙，稍后可重试",
           timeout: "复核超时，请重试",
           unavailable: "复核服务暂不可用",
@@ -685,6 +688,38 @@ function deliveryReview(done, path) {
               }[d.nli.predicted],
             ),
           );
+        if (d.review_id) {
+          const box = item("details", ""),
+            choice = item("select", "");
+          box.id = "correction";
+          choice.add(new Option("请选择判断", ""));
+          for (const [key, name] of Object.entries(relation))
+            if (key !== d.nli.predicted) choice.add(new Option(name, key));
+          const send = button("同意保存并提交", () =>
+            run(async () => {
+              await projectAPI(path + "/corrections", {
+                review_id: d.review_id,
+                line: Number(source.value),
+                claim: claim.value.trim(),
+                label: choice.value,
+              });
+              box.replaceChildren(item("summary", "已提交，等待管理员审核"));
+              box.open = false;
+            }),
+          );
+          send.disabled = true;
+          choice.onchange = () => (send.disabled = !choice.value);
+          box.append(
+            item("summary", "判断有误？提交纠错"),
+            field("你的判断", choice),
+            item(
+              "p",
+              "提交会保存原文和补充文案，项目管理员审核后可用于训练或评测。请勿提交敏感信息。",
+            ),
+            send,
+          );
+          result.append(box);
+        }
         const image = d.registration;
         result.append(
           item(
