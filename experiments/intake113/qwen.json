@@ -1,0 +1,22 @@
+[
+  {
+    "text": "想用望远镜看星星",
+    "expected": "observatory",
+    "actual": null
+  },
+  {
+    "text": "帮我订个开会的场地",
+    "expected": "room",
+    "actual": "room"
+  },
+  {
+    "text": "我要请病假",
+    "expected": null,
+    "actual": null
+  },
+  {
+    "text": "取消观测申请",
+    "expected": null,
+    "actual": null
+  }
+]

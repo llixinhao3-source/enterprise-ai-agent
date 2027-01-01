@@ -23,6 +23,18 @@ def run(role, data):
     if role == "auditor":
         return decisions.audit(data)
     if role == "selector":
+        if data.get("studio_route"):
+            usage = []
+            options = data["studio_route"]
+            labels = {f"{i} {item['业务']}": i for i, item in options.items()}
+            choice = infer(
+                data["model"],
+                "匹配员工想办理的业务，缺少字段也可以匹配。选择最符合的业务名称。取消、咨询、不相关或不唯一选无匹配。只输出 JSON decision。"
+                + json.dumps({"业务目录": options, "员工原话": data["text"]}, ensure_ascii=False),
+                [*labels, "无匹配"],
+                usage,
+            )
+            return {"choice": labels.get(choice, "0"), "usage": usage}
         if data.get("studio_review"):
             usage = []
             choice = infer(

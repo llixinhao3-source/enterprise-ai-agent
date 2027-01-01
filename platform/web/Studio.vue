@@ -1,6 +1,7 @@
 <script setup>
+import Intake from './Intake.vue'
 import {computed,ref,watch} from 'vue'
-const props=defineProps({role:String,api:Function,example:Object})
+const props=defineProps({role:String,api:Function,example:Object,phrase:String})
 const offline=!!props.example, admin=props.role==='admin'
 const copy=x=>JSON.parse(JSON.stringify(x))
 const field=()=>({name:'',kind:'text',example:''})
@@ -8,6 +9,7 @@ const blank=()=>({title:'',key:'',fields:[field()],policy:'',risk:'normal',appro
 const draft=ref(copy(props.example||blank())), data=ref({versions:[],jobs:[],members:offline?['sam','other']:[],models:[]})
 const selected=ref(''), report=ref(null), error=ref(''), notice=ref(''), busy=ref(false), answers=ref([])
 const latest=computed(()=>data.value.versions.filter((v,i,a)=>a.findIndex(x=>x.spec.key===v.spec.key)===i))
+const intakeVersions=computed(()=>offline&&!latest.value.length?[{spec:props.example,revision:1}]:latest.value)
 const history=computed(()=>data.value.versions.filter(v=>v.spec.key===selected.value))
 const revision=ref(0), loaded=ref(false)
 const toolName=k=>k==='ticket'?'创建工单':'登记备注'
@@ -67,14 +69,23 @@ function send(action,body){
     notice.value=action==='submit'?'已提交申请 #'+res.job:'已记录审批意见'
   })
 }
+async function submitted(job){
+  await run(refresh)
+  notice.value='已提交申请 #'+job+'，等待审批。'
+}
 function submit(){
   send('submit',{key:selected.value,revision:revision.value,values:Object.fromEntries(draft.value.fields.map((f,i)=>[f.name,answers.value[i]]))})
 }
 </script>
 <template>
 <details class="studio" @toggle="e=>e.target.open&&!loaded&&run(refresh)">
-  <summary><b>{{admin?'业务配置中心':role==='submitter'?'提交业务申请':'业务审批'}}</b> <small>{{offline?'离线试配 · 仅本页有效':'部门工作台'}}</small></summary>
+  <summary><b>{{offline?'一句话办事 · 业务配置中心':admin?'业务配置中心':role==='submitter'?'提交业务申请':'业务审批'}}</b> <small>{{offline?'离线试配 · 仅本页有效':'部门工作台'}}</small></summary>
   <fieldset :disabled="busy">
+    <Intake v-if="offline||(role==='submitter'&&latest.length)"
+      :versions="intakeVersions"
+      :example="phrase" :api="api" :suggest="data.suggest" @submitted="submitted"/>
+    <h3 v-if="offline">管理模拟业务</h3>
+    <h3 v-if="role==='submitter'&&latest.length">手动填表</h3>
     <div class="row">
       <label v-if="role!=='reviewer'">选择业务
         <select :value="selected" @change="choose($event.target.value)">
