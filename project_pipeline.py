@@ -59,6 +59,15 @@ def search(space, project, query, documents):
         idx.db.close()
 
 
+def validate_shots(samples):
+    size = 90 * 160
+    if len(samples) != 3 * size or any(
+        max(frame) - min(frame) < 30
+        for frame in (samples[i : i + size] for i in range(0, len(samples), size))
+    ):
+        raise ValueError("missing or blank shot")
+
+
 def finish(path, receipt):
     """Apply short fades at the shot boundaries and verify the final stream."""
     import subprocess
@@ -67,7 +76,9 @@ def finish(path, receipt):
         raise ValueError("unexpected render")
     target = path.with_name("delivery.mp4")
     filters = ",".join(
-        f"fade=t=in:st={s}:d=0.25,fade=t=out:st={s + 4.75}:d=0.25" for s in (0, 5, 10)
+        f"fade=t=in:s={n}:n=6:enable='between(n,{n},{n + 6})',"
+        f"fade=t=out:s={n + 113}:n=6:enable='between(n,{n + 113},{n + 119})'"
+        for n in (0, 120, 240)
     )
     subprocess.run(
         [
@@ -104,6 +115,24 @@ def finish(path, receipt):
         360,
     ) or abs(float(stream["duration"]) - 15) > 0.05:
         raise ValueError("unexpected video format")
+    # A valid 360-frame file can still contain blank shots. Decode each midpoint.
+    samples = subprocess.check_output(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-i",
+            str(target),
+            "-vf",
+            "fps=1/5,scale=90:160,format=gray",
+            "-f",
+            "rawvideo",
+            "-",
+        ],
+        timeout=12,
+    )
+    validate_shots(samples)
     target.replace(path)
     receipt.update(
         sha256=hashlib.sha256(path.read_bytes()).hexdigest(), effect="fade", frames=360

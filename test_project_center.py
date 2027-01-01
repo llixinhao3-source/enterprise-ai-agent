@@ -239,3 +239,13 @@ class Center(unittest.TestCase):
         with patch.object(p, "invoke", side_effect=altered):
             response = self.post("plan", text="制作挂钟上新短片", token="changed-ref")
         self.assertEqual(response.status_code, 409)
+
+    def test_blank_middle_shot(self):
+        from project_pipeline import validate_shots
+
+        frame = bytes([10, 210]) * (90 * 160 // 2)
+        validate_shots(frame * 3)
+        with self.assertRaises(ValueError):
+            validate_shots(frame + bytes(len(frame)) + frame)
+        with self.assertRaises(ValueError):
+            validate_shots(frame * 2)
