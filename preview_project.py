@@ -1,6 +1,6 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
-import project_trial
+import project_acceptance, project_trial
 import project_trace, project_knowledge, project_followup
 import project_media, project_controls
 from typing import Literal
@@ -564,7 +564,15 @@ def build_plan(body, p, owner, rev, key):
     status = "pending" if report["state"] == "no_alert" else "rework"
     if status == "pending":
         checks.extend(project_plugins.run(p, "proposal", body.text, refs))
+    evidence = (
+        project_acceptance.evidence(p, authorized_docs(p), refs, t["script"], lines)
+        if lines
+        else None
+    )
+    if status == "pending" and (not evidence or "structure" not in report):
+        raise HTTPException(409, "缺少引用或结构检查，请核对项目适配器")
     data = dict(
+        evidence=evidence,
         checks=checks,
         project=p["project"],
         assistant=body.assistant,
@@ -702,6 +710,7 @@ def execute(key: str):
             )
             if draft.get("transitions"):
                 project_pipeline.finish(out, receipt)
+            project_acceptance.video(out, receipt)
             raw = out.read_bytes()
             if (
                 receipt["sha256"] != digest(raw)

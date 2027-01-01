@@ -1,0 +1,183 @@
+{
+  "id": "1c82972b7b3445e59c5ccf20d79b369d",
+  "at": 1798801282.546259,
+  "owner": "sam",
+  "flow": 0,
+  "edition": 0,
+  "parent": "",
+  "state": "done",
+  "title": "门店冲泡培训",
+  "template": "training",
+  "via": "rules",
+  "selection": null,
+  "review": false,
+  "branch": "inherit",
+  "references": [
+    {
+      "id": "guide",
+      "digest": "6eedfe8e9c0aff1bc72f1cadce87115a36d79de61bdaf32a96b81ee209e55f26",
+      "revision": 0
+    },
+    {
+      "id": "check",
+      "digest": "4fdc4a053a2d4b396804aaf2e559241b215815d82bd66b94acb89f173baf8e4d",
+      "revision": 0
+    }
+  ],
+  "inspection": "no_alert",
+  "evidence": {
+    "attribution": [
+      {
+        "digest": "6eedfe8e9c0aff1bc72f1cadce87115a36d79de61bdaf32a96b81ee209e55f26",
+        "id": "guide",
+        "line": 1,
+        "part": 0
+      },
+      {
+        "digest": "6eedfe8e9c0aff1bc72f1cadce87115a36d79de61bdaf32a96b81ee209e55f26",
+        "id": "guide",
+        "line": 2,
+        "part": 1
+      },
+      {
+        "digest": "4fdc4a053a2d4b396804aaf2e559241b215815d82bd66b94acb89f173baf8e4d",
+        "id": "check",
+        "line": 3,
+        "part": 1
+      }
+    ],
+    "conflicts": [],
+    "total": 3,
+    "verified": 3
+  },
+  "structure": {
+    "added": 0,
+    "flagged": 0,
+    "kept": 40152,
+    "lost": 0,
+    "regions": [],
+    "retention": 1
+  },
+  "shot_review": {
+    "compared": false,
+    "frames": 360,
+    "ok": true,
+    "sha256": "dffeeb42d2eef7616d2c76667e330cff33c6643206399070294d3685eab8e52e",
+    "shots": [
+      {
+        "blank": [],
+        "cuts": [],
+        "mean_luma": 195.94,
+        "mismatch": 0,
+        "ok": true,
+        "shot": 1,
+        "start": 0
+      },
+      {
+        "blank": [],
+        "cuts": [],
+        "mean_luma": 67.87,
+        "mismatch": 0,
+        "ok": true,
+        "shot": 2,
+        "start": 5
+      },
+      {
+        "blank": [],
+        "cuts": [],
+        "mean_luma": 181.39,
+        "mismatch": 0,
+        "ok": true,
+        "shot": 3,
+        "start": 10
+      }
+    ]
+  },
+  "checks": [],
+  "receipt": {
+    "attempt": 1,
+    "sha256": "dffeeb42d2eef7616d2c76667e330cff33c6643206399070294d3685eab8e52e",
+    "render_ms": 8782,
+    "points": 2
+  },
+  "events": [
+    {
+      "event": "received",
+      "actor": "sam",
+      "at": 1798801282.546947,
+      "offset_ms": 1
+    },
+    {
+      "event": "routing",
+      "actor": "sam",
+      "at": 1798801282.5495958,
+      "offset_ms": 3
+    },
+    {
+      "event": "plan:rules",
+      "actor": "sam",
+      "at": 1798801282.553921,
+      "offset_ms": 8
+    },
+    {
+      "event": "search:start",
+      "actor": "sam",
+      "at": 1798801282.746509,
+      "offset_ms": 200
+    },
+    {
+      "event": "search:ok",
+      "actor": "sam",
+      "at": 1798801283.1883562,
+      "offset_ms": 642
+    },
+    {
+      "event": "inspect:start",
+      "actor": "sam",
+      "at": 1798801283.192329,
+      "offset_ms": 646
+    },
+    {
+      "event": "inspect:ok",
+      "actor": "sam",
+      "at": 1798801283.925865,
+      "offset_ms": 1380
+    },
+    {
+      "event": "pending",
+      "actor": "sam",
+      "at": 1798801284.006279,
+      "offset_ms": 1460
+    },
+    {
+      "event": "confirmed",
+      "actor": "sam",
+      "at": 1798801284.410721,
+      "offset_ms": 1864
+    },
+    {
+      "event": "running",
+      "actor": "sam",
+      "at": 1798801284.429792,
+      "offset_ms": 1884
+    },
+    {
+      "event": "render:start",
+      "actor": "sam",
+      "at": 1798801284.4357288,
+      "offset_ms": 1889
+    },
+    {
+      "event": "render:ok",
+      "actor": "sam",
+      "at": 1798801289.682851,
+      "offset_ms": 7137
+    },
+    {
+      "event": "delivered",
+      "actor": "sam",
+      "at": 1798801293.215501,
+      "offset_ms": 10669
+    }
+  ]
+}

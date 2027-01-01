@@ -100,6 +100,8 @@ def check():
                 assert task["status"] == "done", task["status"]
                 assert task["receipt"]["attempt"] == 1
                 trace = call(project, "lead", "catalog/traces/" + key, dept=dept)
+                assert trace["evidence"]["verified"] == 3 and trace["shot_review"]["ok"]
+                assert trace["structure"]["flagged"] == 0
                 assert trace["edition"] == 0 and trace["state"] == "done"
                 assert trace["receipt"]["sha256"] == task["receipt"]["sha256"]
                 assert task["decision"]["reviewer"] == "amy"

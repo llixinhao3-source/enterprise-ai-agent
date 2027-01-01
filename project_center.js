@@ -62,6 +62,10 @@ function projectGraph(host, steps) {
 #projectCenter #projectConfig label,#projectCenter #taskTrace label{display:grid;gap:6px;margin:12px 0;max-width:650px}
 #projectConfig input,#projectConfig select,#taskTrace select{width:100%;min-width:0}
 #templateTrial:not(:empty),#traceLine{border-left:2px solid #78dabe;padding-left:16px;margin-top:16px}
+#acceptanceReport{border-block:1px solid #43616b;padding:16px 0;margin:18px 0;font-variant-numeric:tabular-nums}
+#acceptanceReport p{font-weight:600;margin:18px 0 4px;color:#b4edd5}
+#acceptanceReport small{display:block;line-height:1.7;overflow-wrap:anywhere}
+#acceptanceReport small:last-child{margin-top:20px}
 #traceLine li{display:grid;grid-template-columns:minmax(84px,120px) 1fr;gap:8px;align-items:baseline;padding:7px 0;font-variant-numeric:tabular-nums}
 #traceLine small{color:#b4d4dc}
 #projectConfig button{display:block}
@@ -1161,6 +1165,52 @@ function tracePanel(label) {
               (x.review ? "需要审批" : "无需审批"),
           ),
         );
+      if (x.evidence || x.structure || x.shot_review) {
+        const box = item("section", "");
+        box.id = "acceptanceReport";
+        box.append(item("h3", "交付核验"));
+        if (x.evidence) {
+          const e = x.evidence;
+          box.append(
+            item("p", `原文引用　${e.verified} / ${e.total} 句逐字一致`),
+            item(
+              "small",
+              e.attribution
+                .map((a) => `第 ${a.line} 句来自 ${a.id} 第 ${a.part + 1} 段`)
+                .join("，"),
+            ),
+          );
+        }
+        if (x.structure) {
+          const s = x.structure;
+          box.append(
+            item("p", `图像结构　${s.flagged} 处待复核`),
+            item(
+              "small",
+              `边缘保留 ${s.retention === null ? "无可比边缘" : (s.retention * 100).toFixed(2) + "%"} · 缺失 ${s.lost} · 新增 ${s.added}`,
+            ),
+          );
+        }
+        if (x.shot_review) {
+          const v = x.shot_review;
+          box.append(
+            item("p", `成片检查　${v.shots.length} 个镜头 · ${v.frames} 帧`),
+            item(
+              "small",
+              v.shots
+                .map((s) => `${s.start} 秒起 · ${s.ok ? "未见异常" : "请复核"}`)
+                .join("　"),
+            ),
+          );
+        }
+        box.append(
+          item(
+            "small",
+            "仅核对引用、边缘和画面变化。请人工确认内容与业务要求一致。",
+          ),
+        );
+        view.append(box);
+      }
       const line = item("ol", "");
       line.id = "traceLine";
       for (const e of x.events) {

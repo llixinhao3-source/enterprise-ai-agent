@@ -1291,3 +1291,41 @@ class Center(unittest.TestCase):
                 self.assertEqual(exc.status_code, 409)
                 counts[row["expected"]] += 1
         self.assertEqual(counts, {"conflict": 4, "compatible": 0})
+
+    def test_procedure_check(self):
+        import csv, project_acceptance
+
+        with open("business/project_claims.tsv") as f:
+            for expected, a, b in csv.reader(f, delimiter="\t"):
+                refs = [dict(id="one", quote=a), dict(id="two", quote=b)]
+                if expected == "conflict":
+                    with self.assertRaises(p.HTTPException):
+                        project_acceptance.procedures("cafe-summer", refs)
+                else:
+                    project_acceptance.procedures("cafe-summer", refs)
+                project_acceptance.procedures("clock-store", refs)
+        self.login("lead", "cafe-summer")
+        response = self.post(
+            "catalog/knowledge/preview",
+            document="menu",
+            expected=0,
+            action="publish",
+            text="午后咖啡系列｜不需要冲洗",
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("操作要求", response.text)
+
+    def test_delivery_checks(self):
+        task = self.plan()
+        self.assertEqual(task["plan"]["evidence"]["verified"], 3)
+        self.assertEqual(task["plan"]["check"]["structure"]["flagged"], 0)
+        self.post(task["id"] + "/queue")
+        self.login("amy")
+        self.vote(task["id"])
+        with patch("project_acceptance.adapter") as lab:
+            lab.return_value.review.return_value = dict(ok=False, sha256="untrusted")
+            self.assertTrue(p.once())
+            lab.return_value.review.assert_called_once()
+        self.login()
+        self.assertEqual(self.get(task["id"]).json()["status"], "failed")
+        self.assertNotEqual(self.get(task["id"] + "/file/video").status_code, 200)
