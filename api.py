@@ -14,6 +14,7 @@ import canary
 import dashboard
 import data_center
 import delivery_queue
+import desk_intent
 import diagnosis
 import document_analysis
 import employee
@@ -1369,6 +1370,30 @@ def studio_restore(body: studio.Restore, actor: Actor):
 def studio_submit(body: studio.Request, actor: Actor):
     with studio_db(actor, "submitter") as db:
         return studio.submit(db, body)
+
+
+@router.put("/studio/bundle")
+def studio_bundle(body: desk_intent.Pair, actor: Actor):
+    with studio_db(actor, "submitter") as db:
+        return {"jobs": desk_intent.coordinate(db, body)}
+
+
+@router.put("/studio/withdraw")
+def studio_withdraw(body: desk_intent.Withdrawal, actor: Actor):
+    with studio_db(actor, "submitter") as db:
+        return desk_intent.withdraw(db, body)
+
+
+@router.put("/studio/lookup")
+def studio_lookup(body: studio.Utterance, actor: Actor):
+    with studio_db(actor, "submitter") as db:
+        return desk_intent.lookup(db, body.text)
+
+
+@router.get("/studio/usage")
+def studio_usage(actor: Actor):
+    with studio_db(actor, "submitter") as db:
+        return desk_intent.usage(db)
 
 
 @router.put("/studio/vote")

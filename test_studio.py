@@ -26,7 +26,7 @@ class Studio(unittest.TestCase):
     def call(self, who="lead", action="", body=None, status=200, space=0):
         token = next(iter(self.people[SPACES[space]][who].values()))
         r = self.client.request(
-            "PUT" if action else "GET",
+            "PUT" if body is not None else "GET",
             "/studio" + ("/" + action if action else ""),
             headers={"Authorization": "Bearer " + token},
             json=body,

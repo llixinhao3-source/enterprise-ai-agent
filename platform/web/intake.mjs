@@ -75,3 +75,17 @@ export function monthDay(text,spec){
   const suffix=month.padStart(2,'0')+'-'+day.padStart(2,'0')
   return valid({kind:'date'},'2000-'+suffix)?suffix:''
 }
+
+// Read-only intents take precedence over form matching. Missing routes never fall through.
+export function dispatchIntent(text,signals){
+  const t=normalized(text)
+  const has=k=>signals[k].some(word=>t.includes(word))
+  if(!t||has('unclear'))return 'clarify'
+  if(has('cancel'))return has('question')||has('notify')||has('repair')?'clarify':'withdraw'
+  if(has('stats'))return has('room')&&/上个?月/.test(t)&&!has('book')&&!has('repair')?'usage':'clarify'
+  if(has('question'))return 'lookup'
+  if(has('repair'))return has('book')||has('notify')?'clarify':has('devices')||has('room')?'repair':'form'
+  if(has('room')&&has('book'))return has('notify')?'bundle':'book'
+  if(has('notify'))return 'clarify'
+  return 'form'
+}

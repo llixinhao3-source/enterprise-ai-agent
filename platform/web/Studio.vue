@@ -1,4 +1,5 @@
 <script setup>
+import desk from '../../business/intent_desk.json'
 import Intake from './Intake.vue'
 import {computed,ref,watch} from 'vue'
 const props=defineProps({role:String,api:Function,example:Object,phrase:String})
@@ -19,7 +20,14 @@ const intakeVersions=computed(()=>offline&&!latest.value.length?[{spec:props.exa
 const history=computed(()=>data.value.versions.filter(v=>v.spec.key===selected.value))
 const revision=ref(0), loaded=ref(false)
 const toolName=k=>k==='ticket'?'创建工单':'登记备注'
-const status={pending:'等待审批',done:'已执行',failed:'执行失败',rejected:'已退回'}
+function useTemplate(template){
+  if(latest.value.some(v=>v.spec.key===template.key)){choose(template.key);return}
+  selected.value=''
+  revision.value=0
+  draft.value=copy(template)
+  loadWords()
+}
+const status={withdrawn:'已撤回',pending:'等待审批',done:'已执行',failed:'执行失败',rejected:'已退回'}
 watch([draft,words],()=>{report.value=null;notice.value='';error.value=''},{deep:true,flush:'sync'})
 function choose(key){
   selected.value=key
@@ -84,7 +92,7 @@ function send(action,body){
 }
 async function submitted(job){
   await run(refresh)
-  notice.value='已提交申请 #'+job+'，等待审批。'
+  notice.value=typeof job==='string'?job:'已提交申请 #'+job+'，等待审批。'
 }
 function submit(){
   send('submit',{key:selected.value,revision:revision.value,values:Object.fromEntries(draft.value.fields.map((f,i)=>[f.name,answers.value[i]]))})
@@ -94,8 +102,8 @@ function submit(){
 <details class="studio" @toggle="e=>e.target.open&&!loaded&&run(refresh)">
   <summary><b>{{offline?'一句话办事 · 业务配置中心':admin?'业务配置中心':role==='submitter'?'提交业务申请':'业务审批'}}</b> <small>{{offline?'离线试配 · 仅本页有效':'部门工作台'}}</small></summary>
   <fieldset :disabled="busy">
-    <Intake v-if="offline||(role==='submitter'&&latest.length)"
-      :versions="intakeVersions"
+    <Intake v-if="offline||role==='submitter'"
+      :versions="intakeVersions" :jobs="data.jobs"
       :example="phrase" :api="api" :suggest="data.suggest" @submitted="submitted"/>
     <h3 v-if="offline">管理模拟业务</h3>
     <h3 v-if="role==='submitter'&&latest.length">手动填表</h3>
@@ -107,6 +115,10 @@ function submit(){
         </select>
       </label>
       <button v-if="!offline" type="button" @click="run(async()=>{await refresh();if(admin&&selected)choose(selected)})">{{admin&&selected?'重载当前版本':'刷新列表'}}</button>
+    </div>
+    <div v-if="admin" class="templates">
+      <small>从模板开始</small>
+      <button type="button" v-for="t in desk.templates" :key="t.key" @click="useTemplate(t)">{{t.title}}</button>
     </div>
     <form v-if="admin" @submit.prevent="save('preview')">
       <div>
@@ -181,6 +193,7 @@ function submit(){
 </details>
 </template>
 <style scoped>
+.templates{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}.templates button{font-size:14px}
 .studio{margin:24px 0;border-block:1px solid #52707b;padding:18px 0;overflow-wrap:anywhere}
 .studio>summary{font-size:20px}.studio small{margin-left:12px}
 fieldset{border:0;min-width:0;margin:0;padding:0}

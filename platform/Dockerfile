@@ -3,6 +3,7 @@ WORKDIR /app
 COPY platform/web/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY platform/web/ ./
+COPY business/intent_desk.json /business/intent_desk.json
 COPY business/regression.json /business/regression.json
 RUN npm run build
 

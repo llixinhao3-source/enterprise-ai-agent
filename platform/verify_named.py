@@ -121,3 +121,28 @@ assert call("/studio/vote", bob, vote)["status"] == "pending"
 assert call("/studio/vote", ops["alice"]["reviewer"], vote)["status"] == "done"
 assert call("/studio", sam)["jobs"][0]["approval"]["approved"] == 2
 print("PASS business studio, two named votes and tool execution")
+
+desk = json.loads((Path(__file__).resolve().parents[1] / "business/intent_desk.json").read_text())
+source = {"title": "场地手册", "body": desk["sample"]["answer"], "department": True}
+call("/library/support/sources", admin, source)
+question = {"text": "麻烦查一下会议室钥匙放在哪"}
+assert call("/studio/lookup", sam, question)["hits"][0]["text"] == source["body"]
+assert not call("/studio/lookup", hr["sam"]["submitter"], question)["hits"]
+month = call("/studio/usage", sam)["month"]
+call("/library/support/sources", admin, {
+    "title": desk["metricTitle"], "body": f"{month},东厅,35,100\n{month},西厅,40,50", "department": True,
+})
+assert call("/studio/usage", sam)["rate"] == 50
+items = []
+for name in ("book", "notify"):
+    template = desk["templates"][name]
+    call("/studio/publish", admin, {"spec": template, "revision": 0})
+    items.append({"key": template["key"], "revision": 1,
+                  "values": {f["name"]: f["example"] for f in template["fields"]}})
+preview = " · ".join([desk["noticePrefix"], *items[0]["values"].values(), *items[1]["values"].values()])
+booking, notice = call("/studio/bundle", sam, {"items": items, "preview": preview})["jobs"]
+withdraw = {"job": booking, "revision": 1, "approved": 0}
+call("/studio/withdraw", alice, withdraw, 409)
+assert call("/studio/withdraw", sam, withdraw)["status"] == "withdrawn"
+assert call("/studio/vote", bob, {"job": notice, "approved": True})["status"] == "done"
+print("PASS scoped lookup, usage, paired drafts and guarded withdrawal")

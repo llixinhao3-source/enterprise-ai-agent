@@ -231,7 +231,15 @@ def prepare(db, body):
     return spec, text
 
 
+class Bundle(Strict):
+    items: list[Request] = Field(min_length=2, max_length=2)
+
+
 def submit(db, body):
+    return {"job": submit_many(db, [body])[0]}
+
+
+def preflight(db, body):
     spec, text = prepare(db, body)
     result = {"usage": []}
     if spec.model:
@@ -241,24 +249,39 @@ def submit(db, body):
         )
         if result["choice"] != "符合":
             raise ValueError("模型预审未通过，请核对申请和制度")
+    return result["usage"]
+
+
+def submit_many(db, items):
+    if len({item.key for item in items}) != len(items):
+        raise ValueError("请分别选择不同业务")
+    for item in items:
+        prepare(db, item)
+    usage = [preflight(db, item) for item in items]
+    jobs = []
     with db:
         db.execute("BEGIN IMMEDIATE")
-        spec, text = prepare(db, body)
-        scene = "custom_" + spec.key
-        context = {
-            "citation": f"{scene}@{body.revision}",
-            "studio": dict(**spec.model_dump(), revision=body.revision),
-            "usage": result["usage"],
-        }
-        job = runtime.record_locked(
-            db,
-            text,
-            spec.tool,
-            "pass",
-            (scene, workflows.prepare(scene, spec.tool, [])),
-            context,
-        )
-    return {"job": job}
+        for body, calls in zip(items, usage, strict=True):
+            spec, text = prepare(db, body)
+            scene = "custom_" + spec.key
+            context = {
+                "citation": f"{scene}@{body.revision}",
+                "studio": dict(**spec.model_dump(), revision=body.revision),
+                "usage": calls,
+            }
+            job = runtime.record_locked(
+                db,
+                text,
+                spec.tool,
+                "pass",
+                (scene, workflows.prepare(scene, spec.tool, [])),
+                context,
+            )
+            jobs.append(job)
+        if len(jobs) > 1:
+            for job in jobs:
+                governance.log(db, "studio_bundle", job, items=jobs)
+    return jobs
 
 
 class Utterance(Strict):

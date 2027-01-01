@@ -48,3 +48,12 @@ test('部门用语按版本匹配，排除词优先，别名冲突保留候选',
   assert.deepEqual(route('维修光学望远镜',[custom]).eligible,[])
   assert.equal(route('观星预约',[custom,{spec:{...second.spec,aliases:['观星预约']}}]).matches.length,2)
 })
+
+import {dispatchIntent} from './intake.mjs'
+const desk=JSON.parse(readFileSync(new URL('../../business/intent_desk.json',import.meta.url)))
+test('同一会议室分发到六条不同路径',()=>{
+  assert.deepEqual(desk.examples.map(t=>dispatchIntent(t,desk.signals)),['lookup','book','repair','usage','withdraw','bundle'])
+})
+test('旧错题优先检索，咨询不得撤回，模糊请求不默认办理',()=>{
+  for(const [t,k] of [['麻烦查一下会议室钥匙放在哪','lookup'],['怎么取消预约','clarify'],['我不要预约会议室','clarify'],['本月会议室使用率','clarify'],['订会议室还是报修','clarify'],['取消后通知参会人员','clarify'],['帮我预约东厅','book'],['明天借书','form']])assert.equal(dispatchIntent(t,desk.signals),k)
+})
