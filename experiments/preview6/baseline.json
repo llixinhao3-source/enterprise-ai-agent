@@ -1,0 +1,94 @@
+[
+  {
+    "request": "做条咖啡视频，给刚入职的店员讲操作步骤",
+    "gold": "training",
+    "decision": "clarify",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 99,
+        "output": 2,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡视频给顾客介绍这季刚推出的饮品",
+    "gold": "launch",
+    "decision": "clarify",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 95,
+        "output": 2,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡视频给门店伙伴讲解怎么准备器具",
+    "gold": "training",
+    "decision": "clarify",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 94,
+        "output": 2,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "帮我做个咖啡短片",
+    "gold": "clarify",
+    "decision": "clarify",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 90,
+        "output": 2,
+        "calls": 1
+      }
+    ]
+  }
+]

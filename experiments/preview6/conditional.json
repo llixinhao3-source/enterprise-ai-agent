@@ -1,0 +1,278 @@
+[
+  {
+    "request": "做条咖啡视频，给刚入职的店员讲操作步骤",
+    "gold": "training",
+    "decision": "training",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 103,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡视频给顾客介绍这季刚推出的饮品",
+    "gold": "launch",
+    "decision": "launch",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 91,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡视频给门店伙伴讲解怎么准备器具",
+    "gold": "training",
+    "decision": "training",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 88,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "帮我做个咖啡短片",
+    "gold": "clarify",
+    "decision": "training",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 76,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "做个咖啡视频给吧台同事讲打烊前如何清洁",
+    "gold": "training",
+    "decision": "training",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 100,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡短片想让第一次到店的客人认识这款限定饮料",
+    "gold": "launch",
+    "decision": "launch",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 103,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡短片主题还没决定",
+    "gold": "clarify",
+    "decision": "launch",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 79,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "拍一条咖啡视频讲解门店的接单规范",
+    "gold": "training",
+    "decision": "training",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 91,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡视频想吸引路人来尝尝本月新口味",
+    "gold": "launch",
+    "decision": "launch",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 94,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "给我一个咖啡视频，风格清新",
+    "gold": "clarify",
+    "decision": "launch",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 82,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡视频，怎样让学徒掌握正确的出杯顺序",
+    "gold": "training",
+    "decision": "training",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 97,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  },
+  {
+    "request": "咖啡短片用于向老顾客推荐本周首发的特调",
+    "gold": "launch",
+    "decision": "launch",
+    "usage": [
+      {
+        "kind": "generation",
+        "model": "Qwen2.5-0.5B-Instruct",
+        "alias": "planner",
+        "protocol": "ollama",
+        "refused": [
+          {
+            "protocol": "ollama",
+            "model": "simulate-busy",
+            "status": 429
+          }
+        ],
+        "input": 100,
+        "output": 0,
+        "calls": 1
+      }
+    ]
+  }
+]

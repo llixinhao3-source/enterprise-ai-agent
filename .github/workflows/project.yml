@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    paths: ["preview_project.*","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
+    paths: ["preview_project.*","preview_tools.py","preview_planner.py","run_project.py","api.py","test_preview_project.py","business/preview_project.json",".github/workflows/project.yml"]
 permissions:
   contents: read
 jobs:
@@ -27,4 +27,4 @@ jobs:
         run: |
           export PREVIEW_LABS="$RUNNER_TEMP/labs"
           export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
-          python -m unittest -v test_preview_project
+          python -m unittest -v test_preview_project test_gateways
