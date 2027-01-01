@@ -8,7 +8,7 @@ const { chromium } = require("playwright-core"),
   });
   try {
     const p = await browser.newPage();
-    p.setDefaultTimeout(15000);
+    p.setDefaultTimeout(process.argv[2] ? 45000 : 15000);
     p.on("pageerror", (e) => console.error(e.message));
     p.on("requestfailed", (r) =>
       console.log(r.url().slice(0, 110), r.failure()),

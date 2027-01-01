@@ -50,3 +50,20 @@ jobs:
           export PREVIEW_LABS="$RUNNER_TEMP/labs"
           export PREVIEW_IMAGE="$PREVIEW_LABS/assets/coffee.png"
           python verify_project_worker.py
+  public-studio:
+    if: github.repository == 'llixinhao3-source/enterprise-ai-agent' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the public preview in Chrome
+        env:
+          DEMO_REF: ${{ github.event.pull_request.head.sha || 'main' }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/studio" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/studio/node_modules" node platform/verify_studio.cjs "https://htmlpreview.github.io/?https://github.com/llixinhao3-source/enterprise-ai-agent/blob/$DEMO_REF/public-demo/studio.html"
