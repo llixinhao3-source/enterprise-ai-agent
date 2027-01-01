@@ -185,3 +185,13 @@ class Impact(unittest.TestCase):
                 )
         mix = self.req().json()["departments"][0]["months"][1]["delivery"]
         self.assertEqual(mix, {"total": 1, "automatic": 0, "human": 1, "human_done": 1})
+
+    def test_compose_blank_grants_allow_only_own_department(self):
+        os.environ["VALUE_COMPARISONS"] = ""
+        response = self.req()
+        self.assertEqual(response.status_code, 200, response.text[:120])
+        self.assertEqual(
+            [row["department"] for row in response.json()["departments"]], ["org.ops"]
+        )
+        os.environ["VALUE_COMPARISONS"] = "bad"
+        self.assertEqual(self.req().status_code, 409)
