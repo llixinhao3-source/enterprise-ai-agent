@@ -232,6 +232,51 @@ function projectGraph(host, steps) {
       inputs.oninput = calculate;
       calculate();
       summary.append(calc);
+      const feedback = outcomes.feedback || {};
+      summary.append(
+        item("h3", "交付反馈"),
+        item(
+          "p",
+          "可以使用 " +
+            (feedback.accepted || 0) +
+            " 条 · 待处理 " +
+            (feedback.open || 0) +
+            " 条 · 已处理 " +
+            (feedback.resolved || 0) +
+            " 条",
+        ),
+      );
+      if (assets.active && feedback.open) {
+        const labels = {
+          copy: "脚本",
+          source: "引用",
+          image: "图片",
+          video: "视频",
+        };
+        for (const issue of await projectAPI("/projects/catalog/feedback")) {
+          const note = item("textarea", "");
+          note.maxLength = 250;
+          note.placeholder = "记录核对结果和处理措施";
+          note.setAttribute("aria-label", "处理措施");
+          summary.append(
+            item(
+              "strong",
+              labels[issue.category] + " · " + issue.job.slice(0, 8),
+            ),
+            item("p", issue.note),
+            note,
+            button("记录处理结果", () =>
+              run(async () => {
+                if (!note.value.trim()) throw Error("请先填写处理措施");
+                await projectAPI("/projects/catalog/feedback/" + issue.job, {
+                  action: note.value.trim(),
+                });
+                await openPanel();
+              }),
+            ),
+          );
+        }
+      }
       panel.append(summary);
       const columns = item("div", "");
       columns.className = "manager";

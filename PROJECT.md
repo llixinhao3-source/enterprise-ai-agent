@@ -1,4 +1,52 @@
-# 企业短片联调 V8
+# 企业短片联调 V9
+
+## 从交付到反馈
+
+按[本机体验](#本机体验)启动。进入挂钟上新项目，提交需求、核对方案并送审，审批人同意后从「我的短片」查看交付。员工可以确认可用，或选择脚本、引用、图片、视频中的一类并说明问题。管理员在同一项目的「项目管理 → 交付反馈」记录处理措施，员工重新打开短片即可看见结果。
+
+[查看工作台](experiments/preview9/feedback.png)。每条交付允许本人评价一次，记录处理结果不会覆盖原片，也不会自动更新模型。处置记录限本项目，管理员每次显示最早 50 条待处理事项。当前版本不支持员工修改评价或对已处理事项再次追问。业务配置变更会更新版本摘要，升级前请备份原配置和库，旧版成片链接与模板不会自动迁移。
+
+## 对照实验
+
+| 用途识别策略 | 正例选对 / 60 | 负例暂停 / 40 | 总计 / 100 | 模型调用 | 计入的输入 token |
+|---|---:|---:|---:|---:|---:|
+| V8 规则基线 | 32 | 39 | 71 | 0 | 0 |
+| V8 规则 + Qwen | 53 | 26 | 79 | 41 | 3244 |
+| V9 规则 | 32 | 40 | 72 | 0 | 0 |
+| V9 规则 + Qwen | 52 | 40 | 92 | 27 | 2221 |
+| V9 规则 + BGE | 56 | 40 | 96 | 27 | 2118 |
+
+[100 道开发题逐题结果](experiments/preview9/development.tsv) · [20 道追加题首次结果](experiments/preview9/first.tsv) · [修正后重测](experiments/preview9/retest.tsv) · [指标与成本假设](experiments/preview9/metrics.json)
+
+题目是人工编写的模拟需求，只考查模板选择或追问。正例必须选对指定模板，负例应返回 clarify。模型超时或服务失败会中止测试。V8 对照关闭本次新增的用途线索、限制事项和暂停规则。V9 先检查配置，再由规则匹配，只有用途未命中且存在业务线索时才调用模型。Qwen 按候选用途计算需求文本的条件对数概率，BGE 比较需求与用途标题的余弦相似度，两者均提供追问选项。项目默认仍走离线规则。
+
+追加题首次测试中，规则、Qwen 和 BGE 分别答对 9、15 和 14 道。三种策略均漏掉了暂停、咖啡因含量、保修年限，因为显式模板词先命中。将停止条件前置后，这三题已转为回归用例。两批题都不代表生产准确率。报告假设每百万输入 token 为 1 元，仅为计算示例。不同模型的分词和评分机制不同，未测算本机电费、显存或付费 API 账单。
+
+### 复现评测
+
+在仓库根目录完成下方安装后执行。仅测规则可直接运行 python project_benchmark.py。模型版另需本地权重和分词器，沿用下方 V8 环境。
+
+```bash
+export BENCH_INPUT_CNY=1
+python project_benchmark.py /path/to/Qwen2.5-0.5B-Instruct > q.json
+python project_benchmark.py /path/to/bge-small-zh-v1.5 --encoder > b.json
+python project_benchmark.py /path/to/Qwen2.5-0.5B-Instruct --first-pass > q-first.json
+python project_benchmark.py /path/to/bge-small-zh-v1.5 --encoder --first-pass > b-first.json
+python project_report.py q.json b.json q-first.json b-first.json results
+```
+
+前三个业务配置以外的自定义项目不在题库。未设置 BENCH_INPUT_CNY 时成本返回空值。CI 运行规则回归和服务契约测试，不下载模型。
+
+## 候选稿服务
+
+在本机隔离的 ComfyUI 0.3.76 环境中，将视觉仓库作为自定义节点目录安装，目录名使用 retouchlab，并在其中准备 adapter.safetensors。源码用户可在视觉仓库的干净副本中用 python adapter.py 和合成样本生成。启动 ComfyUI 并仅监听本机，例如端口 18379。给工作台进程设置 PREVIEW_COMFY_PORT=18379，再启动 python run_project.py。不开启服务时仍可正常交付。
+
+- 员工在已经交付的短片上展开「制作候选稿」。color 使用 PortfolioColorAdapter 输出 RGB 调色对照图，export 用 LoadVideo 和 SaveVideo 重新封装现有 MP4。两条路径已实测。候选稿独立保存，取回时再次核对权限和文件摘要。图片只校验格式和尺寸，实际颜色仍需人工核对。
+- generate 仅提供适配接口，未实测视频生成模型。需要项目 media 明确加入 generate，并设置 PREVIEW_VIDEO_GRAPH 指向管理员审核过的 ComfyUI API JSON。节点 1 为 LoadImage，image 填 `$image`，提示节点的输入值使用 `$script`，节点 9 为 SaveVideo。服务端只传入已核对的图片和脚本。当前接受 720×1280、15 秒、360 帧、单路 H.264 MP4，并对三段中点抽帧检查。服务最长轮询约 110 秒。超时不保证外部任务取消，重试前请先查看服务历史。
+- 本地服务保留独立输入、输出和历史。撤销项目权限不会删除服务端副本，也无法收回已下载文件。演示只使用自制或获准公开的样本。数据库中的视频和调色对照适合小规模演示。
+- 在已配置 PREVIEW_LABS 和 PREVIEW_IMAGE 的测试环境执行 `PREVIEW_COMFY_TEST=1 PREVIEW_COMFY_PORT=18379 python -m unittest test_project_center`，需要可写的独立测试服务。反馈、审批和取回候选稿均通过原有具名身份核验。
+
+## V8 交付与模型验证
 
 ## 在本地复现一次交付
 

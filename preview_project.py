@@ -1,5 +1,7 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
+import project_media
+from typing import Literal
 import project_pipeline
 import asyncio, threading, logging
 import preview_tools, preview_planner, project_catalog, project_store, model_gateway
@@ -239,6 +241,21 @@ def view(db, row):
         plan=json.loads(row["plan"]),
         receipt=json.loads(row["receipt"] or "null"),
         history=history,
+        feedback=dict(f)
+        if (
+            f := db.execute(
+                "SELECT category,note,resolution FROM feedback WHERE job=?",
+                (row["id"],),
+            ).fetchone()
+        )
+        else None,
+        media=media_options(settings()) if row["status"] == "done" else [],
+        drafts=[
+            d["kind"]
+            for d in db.execute(
+                "SELECT kind FROM drafts WHERE job=? AND data IS NOT NULL", (row["id"],)
+            )
+        ],
         decision=dict(vote)
         if (
             vote := db.execute(
@@ -851,6 +868,14 @@ def outcomes():
 
     with store() as db:
         admin(db)
+        feedback_counts = Counter(
+            "accepted"
+            if x["category"] == "accepted"
+            else "resolved"
+            if x["resolution"]
+            else "open"
+            for x in db.execute("SELECT category,resolution FROM feedback")
+        )
         counts = Counter()
         durations = []
         retries = points = 0
@@ -866,6 +891,7 @@ def outcomes():
     returns = counts["rework"] + counts["rejected"]
     closed = returns + counts["done"] + counts["failed"]
     return dict(
+        feedback=dict(feedback_counts),
         total=total,
         done=counts["done"],
         closed=closed,
@@ -878,6 +904,136 @@ def outcomes():
         delivery_rate=round(counts["done"] * 100 / closed, 1) if closed else None,
         return_rate=round(returns * 100 / closed, 1) if closed else None,
     )
+
+
+def media_options(p):
+    return [k for k in project_media.available() if k in p.get("media", [])]
+
+
+class Feedback(BaseModel, extra="forbid"):
+    category: Literal["accepted", "copy", "image", "video", "source"]
+    note: str = Field(default="", max_length=250)
+
+
+@router.post("/{key}/feedback")
+def feedback(key: str, body: Feedback):
+    with store() as db:
+        row = get(db, key)
+        if row["status"] != "done":
+            raise HTTPException(409, "交付后才能评价")
+        note = body.note.strip()
+        if body.category != "accepted" and not note:
+            raise HTTPException(422, "请填写需要修改的地方")
+        if not db.execute(
+            "INSERT INTO feedback(job,category,note,at) VALUES(?,?,?,?) ON CONFLICT DO NOTHING",
+            (key, body.category, note, time.time()),
+        ).rowcount:
+            raise HTTPException(409, "已经提交过反馈")
+        audit(db, key, "feedback:" + body.category)
+        return view(db, row)
+
+
+@router.get("/catalog/feedback")
+def issues():
+    with store() as db:
+        p = admin(db)
+        if blocked(db, p) or not p["active"]:
+            raise HTTPException(403, "项目或素材已撤回")
+        return [
+            dict(x)
+            for x in db.execute(
+                "SELECT job,category,note FROM feedback WHERE category!='accepted' AND resolution IS NULL ORDER BY at LIMIT 50"
+            )
+        ]
+
+
+class Remedy(BaseModel, extra="forbid"):
+    action: str = Field(min_length=1, max_length=250)
+
+
+@router.post("/catalog/feedback/{key}")
+def resolve(key: str, body: Remedy):
+    with store() as db:
+        p = admin(db)
+        if blocked(db, p) or not p["active"]:
+            raise HTTPException(403, "项目或素材已撤回")
+        if not body.action.strip():
+            raise HTTPException(422, "请填写处理记录")
+        if not db.execute(
+            "UPDATE feedback SET resolution=? WHERE job=? AND category!='accepted' AND resolution IS NULL",
+            (body.action.strip(), key),
+        ).rowcount:
+            raise HTTPException(409, "未找到待处理反馈")
+        audit(db, key, "resolved")
+        return dict(resolved=True)
+
+
+@router.post("/{key}/draft/{kind}")
+def draft_media(key: str, kind: str):
+    with store() as db:
+        row = get(db, key)
+        if row["status"] != "done" or kind not in media_options(settings()):
+            raise HTTPException(403, "仅允许为已交付任务制作已授权的候选稿")
+        plan = json.loads(row["plan"])
+        source = row["video"] if kind == "export" else paths()[0].read_bytes()
+        expected = (
+            json.loads(row["receipt"])["sha256"]
+            if kind == "export"
+            else plan["check"]["asset"]
+        )
+        if digest(source) != expected:
+            raise HTTPException(409, "素材已变化")
+        claim = uuid.uuid4().hex
+        if not db.execute(
+            "INSERT INTO drafts(job,kind,started,provider) VALUES(?,?,?,?) ON CONFLICT(job,kind) DO UPDATE SET provider=excluded.provider,started=excluded.started WHERE drafts.data IS NULL AND drafts.started<?",
+            (key, kind, time.time(), claim, time.time() - 240),
+        ).rowcount:
+            if db.execute(
+                "SELECT 1 FROM drafts WHERE job=? AND kind=? AND data IS NOT NULL",
+                (key, kind),
+            ).fetchone():
+                return dict(ready=True)
+            raise HTTPException(409, "已提交，请稍后查看")
+        audit(db, key, "draft:" + kind)
+    try:
+        data, provider = project_media.submit(kind, source, plan["lines"])
+    except Exception:
+        with store() as db:
+            db.execute(
+                "DELETE FROM drafts WHERE job=? AND kind=? AND provider=?",
+                (key, kind, claim),
+            )
+            audit(db, key, "draft_failed:" + kind)
+        raise HTTPException(503, "制作未完成，请检查本机服务，原交付保持不变") from None
+    with store() as db:
+        get(db, key)
+        if kind not in media_options(settings()):
+            raise HTTPException(403, "项目已停用该服务")
+        if not db.execute(
+            "UPDATE drafts SET data=?,sha=?,provider=? WHERE job=? AND kind=? AND provider=?",
+            (data, digest(data), provider, key, kind, claim),
+        ).rowcount:
+            raise HTTPException(409, "本次制作已超时")
+        audit(db, key, "draft_ready:" + kind)
+    return dict(ready=True)
+
+
+@router.get("/{key}/draft/{kind}")
+def read_draft(key: str, kind: str):
+    with store() as db:
+        get(db, key)
+        if kind not in settings().get("media", []):
+            raise HTTPException(403, "项目未授权")
+        row = db.execute(
+            "SELECT data,sha FROM drafts WHERE job=? AND kind=?", (key, kind)
+        ).fetchone()
+        if not row or not row["data"] or digest(row["data"]) != row["sha"]:
+            raise HTTPException(404, "暂无候选稿")
+        return Response(
+            content=row["data"],
+            media_type="image/png" if kind == "color" else "video/mp4",
+            headers={"Cache-Control": "no-store"},
+        )
 
 
 def once():

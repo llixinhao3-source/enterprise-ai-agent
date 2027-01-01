@@ -68,6 +68,28 @@ def check():
                 assert task["status"] == "done", task["status"]
                 assert task["receipt"]["attempt"] == 1
                 assert task["decision"]["reviewer"] == "amy"
+                call(
+                    project,
+                    "sam",
+                    key + "/feedback",
+                    dict(category="video", note="核对转场"),
+                    dept,
+                )
+                (issue,) = call(project, "lead", "catalog/feedback", dept=dept)
+                assert issue["job"] == key
+                call(
+                    project,
+                    "lead",
+                    "catalog/feedback/" + key,
+                    dict(action="已核对"),
+                    dept,
+                )
+                assert (
+                    call(project, "sam", key, dept=dept)["feedback"]["resolution"]
+                    == "已核对"
+                )
+                if os.getenv("PREVIEW_COMFY_TEST") == "1":
+                    assert call(project, "sam", key + "/draft/color", {}, dept)["ready"]
                 print(project, task["receipt"]["seconds"], task["status"])
         finally:
             proc.terminate()

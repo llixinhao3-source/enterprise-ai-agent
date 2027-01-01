@@ -271,6 +271,104 @@
       );
       info.style.overflowWrap = "anywhere";
       box.replaceChildren(status, video, save, info);
+      const feedback = item("section", "");
+      feedback.id = "deliveryFeedback";
+      feedback.append(item("h3", "成片符合需求吗？"));
+      const names = {
+        accepted: "可以使用",
+        copy: "脚本",
+        source: "引用",
+        image: "图片",
+        video: "视频",
+      };
+      if (done.feedback) {
+        const f = done.feedback;
+        feedback.append(
+          item("p", names[f.category] + " · " + (f.note || "已确认")),
+        );
+        if (f.category !== "accepted")
+          feedback.append(
+            item(
+              "strong",
+              f.resolution
+                ? "处理记录 · " + f.resolution
+                : "已提交，等待项目管理员处理",
+            ),
+          );
+      } else {
+        const category = item("select", ""),
+          note = item("textarea", "");
+        category.setAttribute("aria-label", "交付评价");
+        for (const [k, v] of Object.entries(names))
+          category.add(new Option(k === "accepted" ? v : v + "需要调整", k));
+        note.placeholder = "说明需要调整的地方";
+        note.maxLength = 250;
+        note.hidden = true;
+        note.setAttribute("aria-label", "修改意见");
+        category.onchange = () => {
+          note.hidden = category.value === "accepted";
+        };
+        feedback.append(
+          category,
+          note,
+          button("提交评价", () =>
+            run(async () => {
+              if (!note.hidden && !note.value.trim())
+                throw Error("请填写修改意见");
+              const updated = await projectAPI(path + "/feedback", {
+                category: category.value,
+                note: note.hidden ? "" : note.value.trim(),
+              });
+              await finish(updated);
+            }),
+          ),
+        );
+      }
+      box.append(feedback);
+      if (done.media?.length) {
+        const variants = item("details", "");
+        variants.id = "projectDrafts";
+        variants.append(
+          item("summary", "制作候选稿"),
+          item("p", "仅供内部复核，原片保留。候选稿不会自动发布。"),
+        );
+        const labels = {
+          color: "调色对照图",
+          export: "视频重新封装",
+          generate: "图生视频",
+        };
+        for (const kind of done.media) {
+          const target = path + "/draft/" + kind;
+          const group = item("div", "");
+          group.className = "row";
+          const ready = done.drafts.includes(kind);
+          const make = button((ready ? "查看" : "制作") + labels[kind], () =>
+            run(async () => {
+              make.textContent = "正在取回…";
+              try {
+                if (!ready) await projectAPI(target, {});
+                const url = await media(target);
+                if (stamp !== epoch) return;
+                const sample = item(kind === "color" ? "img" : "video", "");
+                if (kind !== "color") sample.controls = true;
+                else sample.alt = "待复核的调色对照图";
+                sample.src = url;
+                sample.style.cssText =
+                  "width:min(100%,300px);max-height:380px;object-fit:contain";
+                const link = item("a", "保存" + labels[kind]);
+                link.href = url;
+                link.download = kind + (kind === "color" ? ".png" : ".mp4");
+                group.replaceChildren(sample, link);
+              } finally {
+                make.textContent = "查看或制作" + labels[kind];
+              }
+            }),
+          );
+          group.append(make);
+          variants.append(group);
+        }
+        box.append(variants);
+      }
     }
     async function follow(current) {
       if (stamp !== epoch) return;
