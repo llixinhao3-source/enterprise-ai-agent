@@ -70,7 +70,11 @@ def confidence(p, clean, picked, rows):
     elif expected and picked != expected:
         reason = "intent_conflict"
     row["gate"] = dict(
-        result=reason, minimum=minimum, version=policy["version"], prediction=picked
+        result=reason,
+        minimum=minimum,
+        version=policy["version"],
+        prediction=picked,
+        evidence=expected,
     )
     return reason != "accept"
 

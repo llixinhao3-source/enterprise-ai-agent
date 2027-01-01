@@ -1,0 +1,188 @@
+{
+  "prior": {
+    "semantic_direct": {
+      "total": 160,
+      "right": 148,
+      "wrong": 10,
+      "unresolved": 2,
+      "calls": 50,
+      "units": 50,
+      "negative": 62,
+      "false_accept": 0
+    },
+    "semantic_conflict": {
+      "total": 160,
+      "right": 148,
+      "wrong": 0,
+      "unresolved": 12,
+      "calls": 50,
+      "units": 50,
+      "negative": 62,
+      "false_accept": 0
+    },
+    "semantic_current": {
+      "total": 160,
+      "right": 140,
+      "wrong": 0,
+      "unresolved": 20,
+      "calls": 50,
+      "units": 50,
+      "negative": 62,
+      "false_accept": 0
+    },
+    "planner_direct": {
+      "total": 160,
+      "right": 150,
+      "wrong": 8,
+      "unresolved": 2,
+      "calls": 50,
+      "units": 150,
+      "negative": 62,
+      "false_accept": 0
+    },
+    "planner_conflict": {
+      "total": 160,
+      "right": 150,
+      "wrong": 0,
+      "unresolved": 10,
+      "calls": 50,
+      "units": 150,
+      "negative": 62,
+      "false_accept": 0
+    },
+    "planner_current": {
+      "total": 160,
+      "right": 146,
+      "wrong": 0,
+      "unresolved": 14,
+      "calls": 50,
+      "units": 150,
+      "negative": 62,
+      "false_accept": 0
+    }
+  },
+  "followup": {
+    "semantic_direct": {
+      "total": 20,
+      "right": 16,
+      "wrong": 4,
+      "unresolved": 0,
+      "calls": 15,
+      "units": 15,
+      "negative": 4,
+      "false_accept": 0
+    },
+    "semantic_conflict": {
+      "total": 20,
+      "right": 15,
+      "wrong": 0,
+      "unresolved": 5,
+      "calls": 15,
+      "units": 15,
+      "negative": 4,
+      "false_accept": 0
+    },
+    "semantic_current": {
+      "total": 20,
+      "right": 12,
+      "wrong": 0,
+      "unresolved": 8,
+      "calls": 15,
+      "units": 15,
+      "negative": 4,
+      "false_accept": 0
+    },
+    "planner_direct": {
+      "total": 20,
+      "right": 17,
+      "wrong": 3,
+      "unresolved": 0,
+      "calls": 15,
+      "units": 45,
+      "negative": 4,
+      "false_accept": 0
+    },
+    "planner_conflict": {
+      "total": 20,
+      "right": 16,
+      "wrong": 0,
+      "unresolved": 4,
+      "calls": 15,
+      "units": 45,
+      "negative": 4,
+      "false_accept": 0
+    },
+    "planner_current": {
+      "total": 20,
+      "right": 15,
+      "wrong": 0,
+      "unresolved": 5,
+      "calls": 15,
+      "units": 45,
+      "negative": 4,
+      "false_accept": 0
+    }
+  },
+  "all": {
+    "semantic_direct": {
+      "total": 180,
+      "right": 164,
+      "wrong": 14,
+      "unresolved": 2,
+      "calls": 65,
+      "units": 65,
+      "negative": 66,
+      "false_accept": 0
+    },
+    "semantic_conflict": {
+      "total": 180,
+      "right": 163,
+      "wrong": 0,
+      "unresolved": 17,
+      "calls": 65,
+      "units": 65,
+      "negative": 66,
+      "false_accept": 0
+    },
+    "semantic_current": {
+      "total": 180,
+      "right": 152,
+      "wrong": 0,
+      "unresolved": 28,
+      "calls": 65,
+      "units": 65,
+      "negative": 66,
+      "false_accept": 0
+    },
+    "planner_direct": {
+      "total": 180,
+      "right": 167,
+      "wrong": 11,
+      "unresolved": 2,
+      "calls": 65,
+      "units": 195,
+      "negative": 66,
+      "false_accept": 0
+    },
+    "planner_conflict": {
+      "total": 180,
+      "right": 166,
+      "wrong": 0,
+      "unresolved": 14,
+      "calls": 65,
+      "units": 195,
+      "negative": 66,
+      "false_accept": 0
+    },
+    "planner_current": {
+      "total": 180,
+      "right": 161,
+      "wrong": 0,
+      "unresolved": 19,
+      "calls": 65,
+      "units": 195,
+      "negative": 66,
+      "false_accept": 0
+    }
+  }
+}

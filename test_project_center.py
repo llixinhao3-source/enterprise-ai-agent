@@ -764,7 +764,7 @@ class Center(unittest.TestCase):
         result = self.get("catalog/operations").json()
         self.assertEqual(len(result["projects"]), 2)
         self.assertEqual(result["cap"], 200)
-        self.assertEqual(result["benchmark"]["overall"]["total"], 160)
+        self.assertEqual(result["benchmark"]["overall"]["total"], 180)
         self.login("lead", "clock-guide", 1)
         self.assertEqual(len(self.get("catalog/operations").json()["projects"]), 3)
         import project_controls, project_store
@@ -956,3 +956,147 @@ class Center(unittest.TestCase):
             trace = self.get("catalog/traces/" + response.json()["id"]).json()
             self.assertEqual(trace["credit"]["units"], 1)
             self.assertEqual(trace["usage"][0]["gate"]["result"], "accept")
+
+    def test_knowledge_scope(self):
+        self.login(project="cafe-summer")
+        launch = self.plan()["id"]
+        self.assertEqual(self.get("catalog/knowledge").status_code, 403)
+        self.login("lead", "cafe-summer")
+        edit = dict(
+            document="guide",
+            expected=0,
+            action="publish",
+            text="咖啡冲泡培训｜温度＝低温",
+        )
+        preview = "catalog/knowledge/preview"
+        apply = "catalog/knowledge/apply"
+        self.assertEqual(
+            self.post(preview, **dict(edit, document="hidden")).status_code, 403
+        )
+        first = self.post(preview, **edit).json()
+        self.assertEqual(first["count"], 0)
+        self.login(project="cafe-summer")
+        training = self.post(
+            "plan", text="制作咖啡培训短片", token="training-001"
+        ).json()["id"]
+        self.login("lead", "cafe-summer")
+        self.assertEqual(
+            self.post(apply, confirmation=first["confirmation"], **edit).status_code,
+            409,
+        )
+        changed = self.post(preview, **edit).json()
+        self.assertEqual(changed["tasks"], [training])
+        self.assertEqual(
+            self.post(apply, confirmation=changed["confirmation"], **edit).status_code,
+            200,
+        )
+        self.assertEqual(self.post(preview, **edit).status_code, 409)
+        conflict = self.post(
+            preview, **dict(edit, document="menu", text="午后咖啡系列｜温度＝高温")
+        )
+        self.assertIn("冲突", conflict.text)
+        self.login(project="cafe-summer")
+        self.assertEqual(self.get(launch).status_code, 200)
+        self.assertEqual(self.get(training).status_code, 409)
+
+    def test_withdraw_and_expiry(self):
+        import project_knowledge
+
+        key = self.plan()["id"]
+        self.post(key + "/queue")
+        self.login("lead")
+        change = dict(document="manual", expected=0, action="withdraw")
+        x = self.post("catalog/knowledge/preview", **change).json()
+        self.assertEqual(x["tasks"], [key])
+        self.assertEqual(
+            self.post(
+                "catalog/knowledge/apply", confirmation=x["confirmation"], **change
+            ).status_code,
+            200,
+        )
+        self.assertEqual(self.get("catalog/knowledge").json()[0]["state"], "withdrawn")
+        self.assertEqual(
+            self.post(
+                "catalog/knowledge/preview",
+                **dict(change, expected=1, action="publish", text="新版本"),
+            ).status_code,
+            409,
+        )
+        self.login("amy")
+        self.assertEqual(self.get("reviews/open").json(), [])
+        self.assertEqual(self.vote(key).status_code, 409)
+        with patch("project_knowledge.time.time", return_value=100):
+            self.assertEqual(project_knowledge.state(dict(expires=100)), "expired")
+            self.assertEqual(project_knowledge.state(dict(expires=101)), "active")
+
+    def test_followup_outcomes(self):
+        self.login(project="cafe-summer")
+        text = "咖啡短片讲给新来的吧台同事看"
+
+        def simulate(alias, prompt, choices, rows):
+            rows.append(
+                dict(
+                    model="bge-small-zh-v1.5",
+                    alias=alias,
+                    input=8,
+                    output=1,
+                    decision_gap=0.08,
+                )
+            )
+            return "launch"
+
+        with (
+            patch.dict(os.environ, PREVIEW_MODEL="semantic"),
+            patch("model_gateway.generate", side_effect=simulate),
+        ):
+            a, b, c = [
+                self.post("plan", text=text, token=f"test-case-{i}").json()["detail"][
+                    "request_id"
+                ]
+                for i in range(3)
+            ]
+        self.assertEqual(self.get("catalog/followups").status_code, 403)
+        path = f"clarifications/{b}/abandon"
+        self.assertEqual(self.post(path).status_code, 200)
+        self.assertEqual(self.post(path).status_code, 409)
+        self.assertEqual(
+            self.post(
+                "plan", text="制作咖啡培训短片", token="bad-0011", retry_of=a
+            ).status_code,
+            409,
+        )
+        job = self.post(
+            "plan", text=text + "，用途为培训", token="retry-012", retry_of=a
+        ).json()["id"]
+        self.assertEqual(self.post(f"clarifications/{a}/abandon").status_code, 409)
+        self.post(job + "/queue")
+        self.assertTrue(p.once())
+        self.login("lead", "cafe-summer")
+        data = self.get("catalog/followups").json()
+        self.assertEqual(
+            [
+                data[k]
+                for k in (
+                    "total",
+                    "answered",
+                    "abandoned",
+                    "waiting",
+                    "delivered",
+                    "corrected",
+                    "correction_rate",
+                )
+            ],
+            [3, 1, 1, 1, 1, 1, 100],
+        )
+        self.assertEqual(self.get("catalog/traces/" + a).json()["child"], job)
+        self.assertNotIn(text, json.dumps(data, ensure_ascii=False))
+        self.assertEqual(data["replay"][0]["wrong"], 1)
+        self.assertEqual(data["replay"][1]["ask"], 1)
+
+    def test_frozen_strategy_results(self):
+        import verify_project_strategies
+
+        self.assertEqual(
+            verify_project_strategies.run(),
+            json.loads(Path("experiments/preview15/strategies.json").read_text()),
+        )

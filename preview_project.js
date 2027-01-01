@@ -48,6 +48,20 @@
             }),
           ),
         );
+      prompt.append(
+        button("放弃本次制作", () =>
+          run(async () => {
+            await projectAPI(
+              "/projects/clarifications/" +
+                error.purpose.request_id +
+                "/abandon",
+              {},
+            );
+            box.replaceChildren(item("p", "已放弃本次制作，需求文字已保留。"));
+            token = lastText = "";
+          }),
+        ),
+      );
       box.replaceChildren(prompt);
     }
   }
@@ -77,12 +91,14 @@
             }),
           ),
         );
+        if (row.status === "outdated") line.querySelector("button")?.remove();
         box.append(line);
       }
     }),
   );
   jobs.id = "projectJobs";
   const states = {
+    outdated: "旧资料已失效，请重新提交",
     pending: "待确认",
     review: "待审批",
     rejected: "已退回",

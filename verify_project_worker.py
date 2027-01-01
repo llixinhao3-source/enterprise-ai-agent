@@ -125,6 +125,22 @@ def check():
                 )
                 if os.getenv("PREVIEW_COMFY_TEST") == "1":
                     assert call(project, "sam", key + "/draft/color", {}, dept)["ready"]
+                change = dict(document="manual", expected=0, action="withdraw")
+                impact = call(
+                    project, "lead", "catalog/knowledge/preview", change, dept
+                )
+                assert key in impact["tasks"]
+                call(
+                    project,
+                    "lead",
+                    "catalog/knowledge/apply",
+                    dict(change, confirmation=impact["confirmation"]),
+                    dept,
+                )
+                assert (
+                    call(project, "lead", "catalog/knowledge", dept=dept)[0]["state"]
+                    == "withdrawn"
+                )
                 print(project, task["receipt"]["seconds"], task["status"])
         finally:
             proc.terminate()
