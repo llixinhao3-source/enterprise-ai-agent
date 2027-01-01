@@ -92,6 +92,10 @@ on:
       - "test_semantic.py"
       - "experiments/semantic114/**"
       - "platform/web/SemanticReport.vue"
+      - "desk_intent.py"
+      - "business/intent_desk.json"
+      - "test_desk_intent.py"
+      - "platform/web/DeskAction.vue"
       - "test_studio.py"
       - "business/studio_example.json"
       - "test_coordination.py"
@@ -229,7 +233,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_semantic test_studio test_coordination test_intent11 test_selection_report test_dispatch_policy test_impact test_learning test_confirmation test_challenge test_hybrid test_collaboration test_platform_demo test_recovery_reason test_intent_scope test_industries test_strategy test_triage test_regression test_route_guard test_model_policy test_reliability test_delivery test_handover test_file_tools test_improvement test_planning test_operations test_employee test_resources test_budget test_gateways test_sandbox test_tool_center test_dispatch test_model_checks test_data_center test_library test_production test_media_release
+      - run: python -m unittest test_desk_intent test_semantic test_studio test_coordination test_intent11 test_selection_report test_dispatch_policy test_impact test_learning test_confirmation test_challenge test_hybrid test_collaboration test_platform_demo test_recovery_reason test_intent_scope test_industries test_strategy test_triage test_regression test_route_guard test_model_policy test_reliability test_delivery test_handover test_file_tools test_improvement test_planning test_operations test_employee test_resources test_budget test_gateways test_sandbox test_tool_center test_dispatch test_model_checks test_data_center test_library test_production test_media_release
       - name: Verify HTTP retries, tenant separation and recovery after process exit
         run: python verify_reliability.py --levels 2 --unique 4
       - run: python build_industries.py --check

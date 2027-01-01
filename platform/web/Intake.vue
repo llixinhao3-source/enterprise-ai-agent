@@ -1,7 +1,9 @@
 <script setup>
 import {computed,ref,watch} from 'vue'
-import {route,extract,valid,monthDay} from './intake.mjs'
-const props=defineProps({versions:Array,api:Function,suggest:Boolean,example:String})
+import desk from '../../business/intent_desk.json'
+import DeskAction from './DeskAction.vue'
+import {dispatchIntent,route,extract,valid,monthDay} from './intake.mjs'
+const props=defineProps({versions:Array,jobs:Array,api:Function,suggest:Boolean,example:String})
 const emit=defineEmits(['submitted'])
 const text=ref(props.example||''), picked=ref(null), values=ref([]), options=ref([])
 const partial=ref(''),year=ref('')
@@ -11,7 +13,32 @@ function setYear(i,value){
 }
 const message=ref(''), busy=ref(false), canSuggest=ref(false), hint=ref('')
 const missing=computed(()=>picked.value?.spec.fields.filter((f,i)=>!valid(f,values.value[i]))||[])
+const kind=ref(''),demoJobs=ref([]),sample=ref('')
+let serial=0
+function tryExample(){
+  text.value=sample.value
+  sample.value=''
+  start()
+}
+function finish({forms,ids,withdrawn}){
+  busy.value=false
+  text.value=''
+  reset()
+  if(withdrawn){
+    if(!props.api)demoJobs.value=demoJobs.value.filter(j=>j.job!==withdrawn)
+    message.value=(props.api?'已撤回':'模拟撤回')+'申请 #'+withdrawn
+  }else{
+    if(forms)ids=forms.map(({spec,revision,values})=>{
+      const job=++serial
+      demoJobs.value.push({job,status:'pending',approval:{self:true,approved:0},spec:{...spec,revision},text:[spec.title,...values].join(' · ')})
+      return job
+    })
+    message.value=(props.api?'已提交':'模拟提交')+'申请 #'+ids.join('、#')+'，等待审批。'
+  }
+  if(props.api)emit('submitted',message.value)
+}
 function reset(){
+  kind.value=''
   picked.value=null
   options.value=[]
   message.value=hint.value=''
@@ -28,6 +55,8 @@ function choose(v){
 }
 function start(){
   reset()
+  const intent=dispatchIntent(text.value,desk.signals)
+  if(intent!=='form'){kind.value=intent;return}
   const result=route(text.value,props.versions)
   if(result.blocked){message.value='没有生成申请。请直接描述要办理的事项，取消或咨询请联系负责人。';return}
   if(result.matches.length===1)return choose(result.matches[0])
@@ -63,13 +92,19 @@ async function confirm(){
 <template>
 <div class="intake">
   <fieldset :disabled="busy">
+    <label v-if="!api" class="examples">试一条办公需求
+      <select v-model="sample" @change="tryExample"><option value="" disabled>选择示例，查看如何处理</option>
+        <option v-for="t in desk.examples" :key="t">{{t}}</option>
+      </select>
+    </label>
     <label>想办什么事？<textarea rows="2" maxlength="300" v-model="text" placeholder="说出业务、时间和数量，也可按字段名填写"></textarea></label>
     <div class="actions">
       <small>{{api?'先核对申请，确认后才会提交。':'离线试办 · 可使用下方模拟发布的业务'}}</small>
-      <button v-if="!picked" type="button" class="primary parse" :disabled="!text.trim()" @click="start">生成申请草稿</button>
+      <button v-if="!picked" type="button" class="primary parse" :disabled="!text.trim()" @click="start">识别需求</button>
       <button v-else type="button" @click="text=''">清空草稿</button>
     </div>
     <p role="status" v-if="message||busy">{{busy?'处理中…':message}}</p>
+    <DeskAction v-if="kind" :key="kind+text" :kind="kind" :text="text" :versions="versions" :api="api" :jobs="api?jobs:demoJobs" @busy="v=>busy=v" @done="finish"/>
     <div class="choices" v-if="options.length">
       <button type="button" v-for="v in options" :key="v.spec.key" @click="choose(v)">{{v.spec.title}} · {{v.spec.key}} {{hint===v.spec.key?'（模型推荐）':''}}</button>
       <button v-if="canSuggest" type="button" @click="recommend">将原话交给模型推荐</button>
@@ -100,7 +135,7 @@ async function confirm(){
 </div>
 </template>
 <style scoped>
-.intake{margin:16px 0 24px;padding:18px;background:#16353f;border-radius:10px;overflow-wrap:anywhere}
+.examples{margin-bottom:14px}.examples select{max-width:100%;text-overflow:ellipsis}.intake{margin:16px 0 24px;padding:18px;background:#16353f;border-radius:10px;overflow-wrap:anywhere}
 fieldset{padding:0;min-width:0;border:0;margin:0}
 label{display:block;min-width:0}
 textarea,input{background:#10232b;color:#eef9f5;border-color:#72949c;max-width:100%;padding:10px}

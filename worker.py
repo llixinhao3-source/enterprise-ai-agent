@@ -12,6 +12,14 @@ from runtime import infer
 
 
 def run(role, data):
+    if role == "booking_plan":
+        # Structured handoff. No calendar access or side effects.
+        return {"state": "proposed", "details": [data["values"][k] for k in data["fields"]]}
+    if role == "notice_draft":
+        plan = data["plan"]
+        if plan["state"] != "proposed":
+            return {"draft": None}
+        return {"draft": " · ".join([data["prefix"], *plan["details"], data["body"]])}
     if role == "verifier":
         import scheduling
         from collaboration_check import verify

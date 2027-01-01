@@ -1,0 +1,24 @@
+{
+  "examples":["会议室钥匙在哪里？","帮我预约会议室","会议室投影仪坏了","上个月会议室使用率是多少？","取消明天的会议室预约","帮我预约会议室并通知参会人员"],
+  "signals":{
+    "unclear":["不用","不要","先别","不想","无需","不需要","暂不","没想好","还是","别帮","并非","不取消","先不","不预约","不通知"],
+    "cancel":["取消","撤销","撤回"],
+    "question":["放在","在哪","哪里","何处","怎么","如何","查一下","查询","能否","是否","谁负责","几点","为什么","吗","?","请问","怎样","找谁","多少钱"],
+    "repair":["报修","坏了","故障","无法开机","不能用","维修"],
+    "book":["预约","预订","预定","订个","订一","订会议室","订明天","订下","订间","订东厅"],
+    "room":["会议室","会议场地","东厅","西厅"],
+    "notify":["通知","提醒参会","发会邀"],
+    "stats":["使用率","利用率"],
+    "devices":["投影仪","电脑","打印机"]
+  },
+  "sample":{"topic":"会议室钥匙","answer":"会议室钥匙领取地点为一楼行政前台。","source":"模拟场地手册","month":"2026-11","hours":[[35,100],[40,50]]},
+  "noticePrefix":"待确认安排",
+  "noticeBody":"请在场地确认后通知参会人员。",
+  "library":"support",
+  "metricTitle":"会议室使用时段",
+  "templates":{
+    "book":{"key":"room","title":"会议室预约","aliases":["订会议室"],"terms":["会议场地"],"phrases":["找个地方开会"],"exclusions":["维修","报修"],"fields":[{"name":"会议室","kind":"text","example":"东厅"},{"name":"会议日期","kind":"date","example":"2030-10-12"},{"name":"时段","kind":"text","example":"14:00-15:00"}],"policy":"审批通过后生成预约工单，由场地管理员核对档期，不直接占用日历。","risk":"normal","approvals":1,"submitter":"","model":"","tool":"ticket"},
+    "repair":{"key":"repair","title":"设备报修","aliases":["报修"],"terms":["设备故障"],"fields":[{"name":"故障描述","kind":"text","example":"会议室投影仪无法开机"}],"policy":"审批通过后生成维修工单，现场人员核实故障。","risk":"normal","approvals":1,"submitter":"","model":"","tool":"ticket"},
+    "notify":{"key":"notice","title":"参会通知草稿","aliases":["参会通知"],"terms":["通知参会人员"],"fields":[{"name":"通知内容","kind":"text","example":"待场地确认后通知参会人员"}],"policy":"仅保存内部草稿，不发送消息。请在场地确认后安排通知。","risk":"normal","approvals":1,"submitter":"","model":"","tool":"note"}
+  }
+}
