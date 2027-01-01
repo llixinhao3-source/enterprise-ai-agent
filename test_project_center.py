@@ -535,3 +535,139 @@ class Center(unittest.TestCase):
                 [a["reason"] for a in data["alerts"]],
                 ["failed", "expired", "backlog", "slow", "retry", "manual"],
             )
+
+    def test_purpose_branches(self):
+        self.login("lead", "cafe-summer")
+        cfg = self.get("catalog/info").json()
+
+        def save(branches):
+            return self.client.put(
+                "/projects/catalog/assistant",
+                json=dict(
+                    name="运营",
+                    expected=cfg["expected"],
+                    profiles=cfg["profiles"],
+                    sources=cfg["sources"],
+                    tools=cfg["tools"],
+                    review=False,
+                    branches=branches,
+                ),
+            )
+
+        for invalid in [{"absent": "draft"}, {"launch": "skip"}]:
+            self.assertEqual(save(invalid).status_code, 422)
+        self.assertEqual(
+            save({"launch": "draft", "training": "review"}).status_code, 200
+        )
+        self.login(project="cafe-summer")
+        draft = self.plan("运营")
+        self.assertNotIn("render", draft["plan"]["tools"])
+        self.assertEqual(self.post(draft["id"] + "/queue").status_code, 403)
+        job = self.post(
+            "plan", assistant="运营", token="training-001", text="制作咖啡培训短片"
+        ).json()
+        self.assertEqual(self.post(job["id"] + "/queue").json()["status"], "review")
+        self.assertEqual(self.post(job["id"] + "/execute").status_code, 409)
+        self.login("lead", "cafe-summer")
+        ops = self.get("catalog/outcomes").json()["operations"]
+        self.assertEqual(
+            (ops["confirmed"], ops["review_rate"], ops["completion_rate"]), (1, 100, 0)
+        )
+        self.assertIsNone(ops["approval_seconds"])
+        self.assertIsNone(ops["estimated_cny"])
+
+    def test_quality_budget(self):
+        import project_controls as pc, project_store
+        from fastapi import HTTPException
+
+        config = json.loads(Path("business/preview_project.json").read_text())
+        policy = config["routing"]
+        policy["monthly"] = 4
+        routes = {
+            k: [dict(protocol="ollama", model=v)]
+            for k, v in policy["quality"]["models"].items()
+        }
+        with (
+            patch("model_gateway.routes", return_value=routes),
+            project_store.transaction("quality-test") as db,
+        ):
+            trace = {}
+            self.assertEqual(
+                pc.choose(db, config, "店员练习", routes, "a", trace), "planner"
+            )
+            self.assertEqual(trace["score"], 80)
+            with self.assertRaises(HTTPException) as denied:
+                pc.choose(db, config, "店员练习", routes, "b")
+            self.assertEqual(denied.exception.status_code, 429)
+            self.assertEqual(
+                pc.choose(db, config, "顾客" + "新口味" * 10, routes, "c"), "semantic"
+            )
+            routes["semantic"][0]["model"] = "unrated"
+            with self.assertRaises(HTTPException) as missing:
+                pc.choose(db, config, "顾客", routes, "d")
+            self.assertEqual(missing.exception.status_code, 409)
+            self.assertEqual(pc.balance(db, config)["used"], 4)
+
+    def test_lifecycle(self):
+        import project_controls, project_store
+
+        with project_store.transaction("operations-test") as db:
+            for key, ev, t in [
+                ("a", "submitted", 10),
+                ("a", "approved", 17),
+                ("a", "delivered", 32),
+                ("b", "confirmed", 40),
+                ("b", "delivered", 46),
+                ("c", "pending", 5),
+            ]:
+                db.execute(
+                    "INSERT INTO events(job,event,at) VALUES(?,?,?)", (key, ev, t)
+                )
+            ops = project_controls.operations(db)
+            self.assertEqual(
+                (
+                    ops["review_rate"],
+                    ops["completion_rate"],
+                    ops["median_seconds"],
+                    ops["approval_seconds"],
+                ),
+                (50, 100, 14, 7),
+            )
+
+    def test_quality_calibration(self):
+        import csv
+
+        cfg = json.loads(Path("business/preview_project.json").read_text())
+        with open("experiments/preview9/development.tsv") as f:
+            rows = [
+                r
+                for r in csv.DictReader(f, delimiter="\t")
+                if r["project"] == cfg["project"] and r["rules"] == "clarify"
+            ]
+        for group, expected in zip(
+            cfg["routing"]["quality"]["groups"], ["training", "launch"], strict=True
+        ):
+            sample = [r for r in rows if r["expected"] == expected]
+            self.assertEqual(len(sample), 10)
+            for alias, column in [("semantic", "bge"), ("planner", "qwen")]:
+                self.assertEqual(
+                    group["scores"][alias],
+                    100 * sum(r[column] == expected for r in sample) / len(sample),
+                )
+
+    def test_operations_cost_coverage(self):
+        import project_controls, project_store
+
+        with project_store.transaction("plan-cost-test") as db:
+            for key, estimate in [("a", "0.012"), ("b", None), ("probe", "2.50")]:
+                db.execute(
+                    "INSERT INTO inference(key,usage,estimate) VALUES(?,?,?)",
+                    (key, json.dumps([dict(model="test")]), estimate),
+                )
+            db.execute("INSERT INTO previews(id) VALUES('a')")
+            self.assertEqual(project_controls.operations(db)["estimated_cny"], "0.012")
+            db.execute("INSERT INTO previews(id) VALUES('b')")
+            ops = project_controls.operations(db)
+            self.assertEqual(ops["calls"], 2)
+            self.assertEqual(ops["unpriced_plans"], 1)
+            self.assertIsNone(ops["estimated_cny"])

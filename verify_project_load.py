@@ -7,7 +7,7 @@ import httpx, redis, psycopg, uvicorn
 from fastapi import FastAPI
 
 
-def main(qwen, bge):
+def main(qwen, bge, mode="load"):
     if os.getenv("PREVIEW_TEST_DATABASE") != "disposable":
         raise RuntimeError("disposable database required")
     with psycopg.connect(os.environ["PREVIEW_PG"]) as db:
@@ -37,7 +37,9 @@ def main(qwen, bge):
 
         with isolated() as people, tempfile.TemporaryDirectory() as tmp:
             policy = json.loads(Path("business/preview_project.json").read_text())
-            policy["routing"]["monthly"] = 7
+            policy["routing"]["monthly"] = 7 if mode == "load" else 100
+            if mode == "--baseline":
+                policy["routing"].pop("quality")
             path = Path(tmp) / "policy.json"
             path.write_text(json.dumps(policy))
             os.environ.update(
@@ -89,6 +91,81 @@ def main(qwen, bge):
 
                     for k in ("planner", "semantic"):
                         call("lead", "catalog/models/" + k, {}).raise_for_status()
+
+                    if mode in ("--evaluate", "--baseline"):
+                        import csv
+
+                        results = []
+                        before = (
+                            call("lead", "catalog/models")
+                            .raise_for_status()
+                            .json()["calls"]
+                        )
+                        with open("business/project_routes.tsv") as src:
+                            for i, row in enumerate(
+                                csv.DictReader(src, delimiter="\t")
+                            ):
+                                res = call(
+                                    "sam",
+                                    "plan",
+                                    dict(token=f"route-{i:05d}", text=row["text"]),
+                                )
+                                if res.status_code == 422:
+                                    results.append(dict(row, actual="clarify"))
+                                    continue
+                                routing = res.raise_for_status().json()["plan"][
+                                    "routing"
+                                ]
+                                selection = routing["selection"]
+                                assert (
+                                    selection["alias"] == routing["usage"][0]["alias"]
+                                )
+                                results.append(
+                                    dict(
+                                        row,
+                                        actual=routing["template"],
+                                        selection=selection,
+                                        model=routing["usage"][0]["model"],
+                                    )
+                                )
+                        after = (
+                            call("lead", "catalog/models")
+                            .raise_for_status()
+                            .json()["calls"]
+                        )
+                        spent = (
+                            call("lead", "catalog/models")
+                            .raise_for_status()
+                            .json()["budget"]["used"]
+                        )
+                        assert after - before == sum("selection" in r for r in results)
+                        assert spent == sum(
+                            r.get("selection", {}).get("units", 0) for r in results
+                        )
+                        print(
+                            json.dumps(
+                                dict(
+                                    mode=mode,
+                                    calls_excluding_probes=after - before,
+                                    correct=sum(
+                                        x["actual"] == x["expected"] for x in results
+                                    ),
+                                    total=len(results),
+                                    results=results,
+                                    budget=call("lead", "catalog/models").json()[
+                                        "budget"
+                                    ],
+                                    operations=call("lead", "catalog/outcomes")
+                                    .raise_for_status()
+                                    .json()["operations"],
+                                ),
+                                ensure_ascii=False,
+                                indent=2,
+                            )
+                        )
+                        return
+                    if mode != "load":
+                        raise ValueError(mode)
 
                     def send(i):
                         text = (

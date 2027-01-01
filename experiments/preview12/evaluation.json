@@ -1,0 +1,154 @@
+{
+  "mode": "--evaluate",
+  "calls_excluding_probes": 8,
+  "correct": 12,
+  "total": 12,
+  "results": [
+    {
+      "expected": "training",
+      "text": "给店员做咖啡操作视频",
+      "actual": "training",
+      "selection": {
+        "alias": "planner",
+        "group": "操作教学",
+        "minimum": 80,
+        "score": 80,
+        "units": 3
+      },
+      "model": "Qwen2.5-0.5B-Instruct"
+    },
+    {
+      "expected": "launch",
+      "text": "给会员拍咖啡新口味短片",
+      "actual": "launch",
+      "selection": {
+        "alias": "semantic",
+        "group": "上新介绍",
+        "minimum": 80,
+        "score": 90,
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "training",
+      "text": "咖啡视频带新人练习清洁",
+      "actual": "training",
+      "selection": {
+        "alias": "planner",
+        "group": "操作教学",
+        "minimum": 80,
+        "score": 80,
+        "units": 3
+      },
+      "model": "Qwen2.5-0.5B-Instruct"
+    },
+    {
+      "expected": "launch",
+      "text": "短片给顾客介绍刚推出的咖啡",
+      "actual": "launch",
+      "selection": {
+        "alias": "semantic",
+        "group": "上新介绍",
+        "minimum": 80,
+        "score": 90,
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "training",
+      "text": "咖啡短片讲讲器具清洗步骤",
+      "actual": "training",
+      "selection": {
+        "alias": "planner",
+        "group": "操作教学",
+        "minimum": 80,
+        "score": 80,
+        "units": 3
+      },
+      "model": "Qwen2.5-0.5B-Instruct"
+    },
+    {
+      "expected": "launch",
+      "text": "做个咖啡视频邀请老客户周末到店试试新口味",
+      "actual": "launch",
+      "selection": {
+        "alias": "semantic",
+        "group": "上新介绍",
+        "minimum": 80,
+        "score": 90,
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "training",
+      "text": "做咖啡视频提醒同事开店前要准备哪些器具",
+      "actual": "training",
+      "selection": {
+        "alias": "planner",
+        "group": "操作教学",
+        "minimum": 80,
+        "score": 80,
+        "units": 3
+      },
+      "model": "Qwen2.5-0.5B-Instruct"
+    },
+    {
+      "expected": "launch",
+      "text": "请做咖啡视频向来店的客人推荐本季度的限定款",
+      "actual": "launch",
+      "selection": {
+        "alias": "semantic",
+        "group": "上新介绍",
+        "minimum": 80,
+        "score": 90,
+        "units": 1
+      },
+      "model": "bge-small-zh-v1.5"
+    },
+    {
+      "expected": "clarify",
+      "text": "给会员的咖啡视频先暂停",
+      "actual": "clarify"
+    },
+    {
+      "expected": "clarify",
+      "text": "制作咖啡短片",
+      "actual": "clarify"
+    },
+    {
+      "expected": "clarify",
+      "text": "咖啡新品介绍和员工培训合成一个短片",
+      "actual": "clarify"
+    },
+    {
+      "expected": "clarify",
+      "text": "用咖啡视频给顾客标注售价",
+      "actual": "clarify"
+    }
+  ],
+  "budget": {
+    "period": "2027-01",
+    "used": 16,
+    "cap": 100,
+    "remaining": 84
+  },
+  "operations": {
+    "confirmed": 0,
+    "submitted": 0,
+    "delivered": 0,
+    "review_rate": null,
+    "completion_rate": null,
+    "median_seconds": null,
+    "approval_seconds": null,
+    "calls": 8,
+    "by_model": {
+      "Qwen2.5-0.5B-Instruct": 4,
+      "bge-small-zh-v1.5": 4
+    },
+    "unpriced_plans": 8,
+    "estimated_cny": null
+  }
+}

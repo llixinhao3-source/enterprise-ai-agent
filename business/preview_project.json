@@ -143,7 +143,70 @@
   "topic": "咖啡",
   "intent_evidence": "顾客|客人|到店|客户|会员|首发|新出|推出|新口味|限定|操作|步骤|员工|同事|伙伴|清洗|清洁|核对|出品|学|练习|店员|新人|吧台|徒弟|器具|冲泡",
   "unsupported": "不用做|别做|不必|发给|库存|配音|价格|折扣|过敏原|热量|维修|报价|售价|转发",
-  "routing": {"monthly": 100, "cutoff": 18, "short": "semantic", "long": "planner", "units": {"semantic": 1, "planner": 3}},
+  "routing": {
+    "monthly": 100,
+    "cutoff": 18,
+    "short": "semantic",
+    "long": "planner",
+    "units": {
+      "semantic": 1,
+      "planner": 3
+    },
+    "quality": {
+      "minimum": 80,
+      "models": {
+        "semantic": "bge-small-zh-v1.5",
+        "planner": "Qwen2.5-0.5B-Instruct"
+      },
+      "groups": [
+        {
+          "label": "操作教学",
+          "terms": [
+            "操作",
+            "步骤",
+            "员工",
+            "同事",
+            "伙伴",
+            "清洗",
+            "清洁",
+            "核对",
+            "出品",
+            "学",
+            "练习",
+            "店员",
+            "新人",
+            "吧台",
+            "徒弟",
+            "器具",
+            "冲泡"
+          ],
+          "scores": {
+            "semantic": 70,
+            "planner": 80
+          }
+        },
+        {
+          "label": "上新介绍",
+          "terms": [
+            "顾客",
+            "客人",
+            "到店",
+            "客户",
+            "会员",
+            "首发",
+            "新出",
+            "推出",
+            "新口味",
+            "限定"
+          ],
+          "scores": {
+            "semantic": 90,
+            "planner": 40
+          }
+        }
+      ]
+    }
+  },
   "media": ["cover", "motion", "color", "export"],
   "stop_terms": "暂停|停一下|先别|撤回|搁置|中止|终止|不做了|保修|质保|售后期限|成分|含量|营养|咖啡因",
   "min_focus": 45,

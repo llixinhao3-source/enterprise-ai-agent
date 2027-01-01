@@ -46,6 +46,9 @@ function projectGraph(host, steps) {
 #stageOrder strong{margin-right:auto}
 #stageOrder button{min-height:38px;padding:6px 10px}
 #projectOutcomes{font-variant-numeric:tabular-nums;border-bottom:1px solid #36505c;padding-bottom:16px}
+#projectOps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:14px;padding:12px 0;border-top:1px solid #42606a}
+#projectOps strong{display:block;font-size:22px;color:#b4edd5;margin-top:5px}
+#branchFlow{border-left:2px solid #6ac6ab;padding-left:12px;margin:12px 0}
 #projectOutcomes label{flex:1 1 190px}
 #projectOutcomes output{display:block;margin-top:10px}
 #projectCenter img{display:block;width:min(100%,280px);height:auto;border-radius:8px}
@@ -198,6 +201,33 @@ function projectGraph(host, steps) {
               : "制作耗时中位数 " +
                 (outcomes.median_render_ms / 1000).toFixed(2) +
                 " 秒。"),
+        ),
+      );
+      const ops = outcomes.operations,
+        strip = item("div", "");
+      strip.id = "projectOps";
+      const seconds = (n) => (n === null ? "暂无样本" : n + " 秒");
+      for (const [title, value] of [
+        ["确认后完成率", pct(ops.completion_rate)],
+        ["转人工审批率", pct(ops.review_rate)],
+        ["确认至交付中位数", seconds(ops.median_seconds)],
+        ["审批耗时中位数", seconds(ops.approval_seconds)],
+      ]) {
+        const cell = item("div", "");
+        cell.append(item("small", title), item("strong", value));
+        strip.append(cell);
+      }
+      summary.append(
+        strip,
+        item(
+          "small",
+          "员工已确认 " +
+            ops.confirmed +
+            " 单，含等待中的任务。其中 " +
+            ops.submitted +
+            " 单送审，" +
+            ops.delivered +
+            " 单交付。",
         ),
       );
       const calc = item("details", ""),
@@ -418,7 +448,7 @@ function projectGraph(host, steps) {
       if (info.profiles.length > 1)
         purpose.add(new Option("全部用途，按需求匹配", ""));
       for (const opt of model.options)
-        if (opt.value === "auto") opt.textContent = "自动选择 · 按项目额度";
+        if (opt.value === "auto") opt.textContent = "自动选择 · 按项目策略";
       model.prepend(new Option("仅用规则", ""));
       model.selectedIndex = 0;
       const permit = choices(["允许制作", "仅审稿"]),
@@ -439,6 +469,23 @@ function projectGraph(host, steps) {
         redraw();
       }
       const flow = item("div", "");
+      const branches = item("div", ""),
+        menus = new Map();
+      branches.id = "branchFlow";
+      review.id = "reviewCondition";
+      review.setAttribute("aria-label", "审批条件");
+      flow.setAttribute("aria-live", "polite");
+      for (const k of info.profiles) {
+        const menu = choices(["沿用审批条件", "必须审批", "只生成方案"]);
+        menu.onchange = () => redraw();
+        menus.set(k, menu);
+        branches.append(
+          label(info.titles[k] + " · " + info.points[k] + " 点", menu),
+        );
+      }
+      const active = () => (purpose.value ? [purpose.value] : info.profiles);
+      const branch = (k) =>
+        ["inherit", "review", "draft"][menus.get(k).selectedIndex];
       const redraw = () => {
         flow.replaceChildren();
         order.replaceChildren();
@@ -474,22 +521,42 @@ function projectGraph(host, steps) {
           order.append(row);
         });
         review.disabled = effect.disabled = !!permit.selectedIndex;
-        projectGraph(flow, [
-          ...stages.map((k) => names[k]),
-          ...(permit.selectedIndex ? [] : ["员工确认"]),
-          ...(permit.selectedIndex
-            ? ["停止制作"]
-            : [
-                review.selectedIndex === 2
-                  ? "模型建议或 ≥ " + info.review_at + " 点需审批"
-                  : review.selectedIndex
-                    ? "≥ " + info.review_at + " 点需审批"
-                    : "人工审批",
-                "生成短片",
-              ]),
-        ]);
+        branches.hidden = !!permit.selectedIndex;
+        projectGraph(
+          flow,
+          stages.map((k) => names[k]),
+        );
+        for (const [k, menu] of menus) {
+          menu.parentElement.hidden = !active().includes(k);
+          if (!active().includes(k)) continue;
+          const draft = permit.selectedIndex || branch(k) === "draft";
+          const locked = info.review_checks.some((c) => c.items.includes("*"));
+          const needs =
+            locked ||
+            branch(k) === "review" ||
+            !review.selectedIndex ||
+            info.points[k] >= info.review_at;
+          const conditional =
+            info.review_checks.length ||
+            (review.selectedIndex === 2 && model.value);
+          const path = draft
+            ? "仅交付方案"
+            : needs
+              ? "员工确认 → 人工审批 → 生成短片"
+              : conditional
+                ? "员工确认 → 按条件送审 → 生成短片"
+                : "员工确认 → 生成短片";
+          flow.append(item("p", info.titles[k] + " · " + path));
+          if (!draft)
+            for (const check of info.review_checks)
+              flow.append(item("small", check.reason));
+        }
       };
-      permit.onchange = review.onchange = redraw;
+      purpose.onchange =
+        model.onchange =
+        permit.onchange =
+        review.onchange =
+          redraw;
       redraw();
       const refs = info.sources.map((k) => {
         const box = item("input", "");
@@ -514,6 +581,8 @@ function projectGraph(host, steps) {
         label("执行权限", permit),
         label("转场", effect),
         label("审批条件", review),
+        branches,
+        item("strong", "执行预览"),
         flow,
         item("p", "保存会使本项目旧任务和下载失效。同名助手将更新。"),
       );
@@ -541,6 +610,9 @@ function projectGraph(host, steps) {
                   model: model.value,
                   review: !review.selectedIndex,
                   review_model: review.selectedIndex === 2,
+                  branches: permit.selectedIndex
+                    ? {}
+                    : Object.fromEntries(active().map((k) => [k, branch(k)])),
                   stages,
                   transitions: !permit.selectedIndex && !!effect.selectedIndex,
                 },
@@ -554,6 +626,20 @@ function projectGraph(host, steps) {
       );
       registry.append(
         item("h3", "模型与用量"),
+        item("p", "已保存方案 · " + ops.calls + " 次模型返回"),
+        item(
+          "small",
+          ops.calls
+            ? Object.entries(ops.by_model)
+                .map(([k, v]) => k + " × " + v)
+                .join("、") +
+                " · " +
+                (ops.estimated_cny === null
+                  ? ops.unpriced_plans + " 条缺单价或用量，无法合计"
+                  : "估算 ¥" + ops.estimated_cny)
+            : "暂无模型调用记录",
+        ),
+        item("h3", "项目总用量 · 含注册探测"),
         item(
           "strong",
           "自动路由剩余 " +
@@ -608,7 +694,43 @@ function projectGraph(host, steps) {
               " · " +
               (a.model || "规则") +
               " · " +
-              (a.transitions ? "淡入淡出" : "直接切换"),
+              (a.transitions ? "淡入淡出" : "直接切换") +
+              Object.entries(a.branches || {})
+                .filter(([, v]) => v !== "inherit")
+                .map(
+                  ([k, v]) =>
+                    " · " +
+                    info.titles[k] +
+                    (v === "draft" ? "仅方案" : "需审批"),
+                )
+                .join(""),
+          ),
+          button("编辑 " + n, () =>
+            run(async () => {
+              if (
+                a.profiles.some((k) => !menus.has(k)) ||
+                (a.profiles.length > 1 &&
+                  a.profiles.length !== info.profiles.length) ||
+                (a.model && !models.registered.includes(a.model)) ||
+                a.sources.some((k) => !info.sources.includes(k))
+              )
+                throw Error("助手的用途、模型或资料已变化，请重新配置");
+              name.value = n;
+              purpose.value = a.profiles.length === 1 ? a.profiles[0] : "";
+              model.value = a.model;
+              permit.selectedIndex = a.tools.includes("render") ? 0 : 1;
+              effect.selectedIndex = a.transitions ? 1 : 0;
+              review.selectedIndex = a.review ? 0 : a.review_model ? 2 : 1;
+              for (const [k, menu] of menus)
+                menu.selectedIndex = ["inherit", "review", "draft"].indexOf(
+                  a.branches?.[k] || "inherit",
+                );
+              stages.splice(0, stages.length, ...a.stages);
+              refs.forEach((c) => (c.checked = a.sources.includes(c.value)));
+              confirm.checked = false;
+              redraw();
+              name.focus();
+            }),
           ),
         );
       library.append(

@@ -13,14 +13,37 @@ def balance(db, p):
     return dict(period=period, used=used, cap=cap, remaining=max(0, cap - used))
 
 
-def choose(db, p, text, eligible, key):
+def choose(db, p, text, eligible, key, trace=None):
     policy = p["routing"]
     budget = balance(db, p)
     prefer = policy["short"] if len(text) <= policy["cutoff"] else policy["long"]
     candidates = [k for k in policy["units"] if k in eligible]
     if not candidates:
         raise HTTPException(409, "请先登记项目的自动路由模型")
-    for alias in sorted(candidates, key=lambda k: (k != prefer, policy["units"][k])):
+    if "quality" in policy:
+        import model_gateway
+
+        quality = policy["quality"]
+        clean = "".join(text.split())
+        group = next(
+            (g for g in quality["groups"] if any(w in clean for w in g["terms"])), None
+        )
+        if not group or p.get("edition"):
+            raise HTTPException(409, "当前用途或版本没有评测依据，请明确用途")
+        routes = model_gateway.routes()
+        candidates = [
+            k
+            for k in candidates
+            if group["scores"].get(k, -1) >= quality["minimum"]
+            and len(routes.get(k, [])) == 1
+            and routes[k][0]["model"] == quality["models"].get(k)
+        ]
+        if not candidates:
+            raise HTTPException(409, "没有符合项目质量门槛的已登记模型，请明确用途")
+        candidates.sort(key=lambda k: (policy["units"][k], -group["scores"][k], k))
+    else:
+        candidates.sort(key=lambda k: (k != prefer, policy["units"][k]))
+    for alias in candidates:
         units = policy["units"][alias]
         if type(units) != int or units < 1:
             raise ValueError("invalid routing cost")
@@ -29,6 +52,14 @@ def choose(db, p, text, eligible, key):
                 "INSERT INTO credits VALUES(?,?,?,?)",
                 (key, budget["period"], alias, units),
             )
+            if trace is not None:
+                trace.update(alias=alias, units=units)
+                if "quality" in policy:
+                    trace.update(
+                        group=group["label"],
+                        score=group["scores"][alias],
+                        minimum=quality["minimum"],
+                    )
             return alias
     raise HTTPException(429, "本月自动路由额度不足，请明确用途后使用规则路径")
 
@@ -78,3 +109,58 @@ def check(category, plan, policy, media, photo):
     return lines == plan["lines"], "脚本与当前模板一致" if lines == plan[
         "lines"
     ] else "脚本与当前模板有差异"
+
+
+def operations(db):
+    """Confirmed jobs only. Count the first submission once across retries."""
+    from decimal import Decimal
+    from statistics import median
+    import json
+
+    elapsed = []
+    approved = []
+    total = sent = done = 0
+    for row in db.execute("""SELECT job,
+      MIN(CASE WHEN event IN ('confirmed','submitted') THEN at END) AS start_at,
+      MIN(CASE WHEN event='submitted' THEN at END) AS sent_at,
+      MIN(CASE WHEN event IN ('approved','rejected') THEN at END) AS vote_at,
+      MIN(CASE WHEN event='delivered' THEN at END) AS end_at
+      FROM events WHERE event IN ('submitted','confirmed','approved','rejected','delivered')
+      GROUP BY job"""):
+        if row["start_at"] is None:
+            continue
+        total += 1
+        if row["sent_at"] is not None:
+            sent += 1
+            if row["vote_at"] is not None:
+                approved.append(row["vote_at"] - row["sent_at"])
+        if row["end_at"] is not None:
+            done += 1
+            elapsed.append(row["end_at"] - row["start_at"])
+    calls = unknown = 0
+    amount = Decimal(0)
+    by_model = {}
+    for row in db.execute(
+        "SELECT i.usage,i.estimate FROM inference i JOIN previews p ON i.key=p.id"
+    ):
+        for item in json.loads(row["usage"]):
+            model = item["model"]
+            by_model[model] = by_model.get(model, 0) + 1
+            calls += 1
+        if row["estimate"] is None:
+            unknown += 1
+        else:
+            amount += Decimal(row["estimate"])
+    return dict(
+        confirmed=total,
+        submitted=sent,
+        delivered=done,
+        review_rate=round(100 * sent / total, 1) if total else None,
+        completion_rate=round(100 * done / total, 1) if total else None,
+        median_seconds=round(median(elapsed), 2) if elapsed else None,
+        approval_seconds=round(median(approved), 2) if approved else None,
+        calls=calls,
+        by_model=by_model,
+        unpriced_plans=unknown,
+        estimated_cny=str(amount) if calls and not unknown else None,
+    )

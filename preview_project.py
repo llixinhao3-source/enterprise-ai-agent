@@ -330,6 +330,8 @@ def plan(body: Brief):
             documents=[d for d in p["documents"] if d["id"] in agent["sources"]],
         )
 
+    decision = {}
+
     def reserve():
         with store() as db:
             current = configured(db)
@@ -337,13 +339,19 @@ def plan(body: Brief):
             if version(current) != rev:
                 raise HTTPException(409, "配置已变化")
             alias = project_controls.choose(
-                db, current, body.text, enabled_models(db), key
+                db, current, body.text, enabled_models(db), key, decision
             )
             audit(db, key, "reserve:" + alias)
             return alias
 
     checks = project_plugins.run(p, "input", body.text)
     t, routing = preview_planner.select(p, body.text, meter, reserve)
+    if decision:
+        routing["selection"] = decision
+    branch = (agent or {}).get("branches", {}).get(routing.get("template"), "inherit")
+    tools = list((agent or p).get("tools", preview_tools.TOOLS))
+    if branch == "draft":
+        tools = [k for k in tools if k != "render"]
     with store() as db:
         audit(db, key, "plan:" + routing["via"])
     image, ref = paths()
@@ -395,7 +403,9 @@ def plan(body: Brief):
         assistant=body.assistant,
         stages=visited,
         transitions=(agent or {}).get("transitions", False),
-        review=any(c["review"] for c in checks)
+        branch=branch,
+        review=branch == "review"
+        or any(c["review"] for c in checks)
         or t["points"] >= p.get("review_at", 1001)
         or bool(
             agent
@@ -404,7 +414,7 @@ def plan(body: Brief):
                 or (agent.get("review_model") and routing["via"] == "model")
             )
         ),
-        tools=agent["tools"] if agent else p["tools"],
+        tools=tools,
         version=p["version"],
         text=body.text,
         lines=lines,
@@ -677,6 +687,8 @@ def info():
             review_at=p.get("review_at", 1001),
             sources=[d["id"] for d in authorized_docs(p)],
             profiles=list(p["templates"]),
+            points={k: t["points"] for k, t in p["templates"].items()},
+            review_checks=[c for c in p.get("checks", []) if c["name"] == "review"],
             titles={k: v["title"] for k, v in p["templates"].items()},
             docs={d["id"]: d["source"] for d in authorized_docs(p)},
             tools=p["tools"],
@@ -693,6 +705,7 @@ class Assistant(BaseModel, extra="forbid"):
     model: str = ""
     review: bool = True
     review_model: bool = False
+    branches: dict[str, str] = Field(default_factory=dict)
     stages: list[str] = Field(default_factory=lambda: ["search", "inspect", "focus"])
     transitions: bool = False
 
@@ -707,6 +720,10 @@ def register(body: Assistant):
             raise HTTPException(422, "三个检查节点都需保留且只能出现一次")
         if not body.name.strip() or not set(body.profiles) <= p["templates"].keys():
             raise HTTPException(422, "请选择已发布用途")
+        if not set(body.branches) <= set(body.profiles) or not set(
+            body.branches.values()
+        ) <= {"draft", "review", "inherit"}:
+            raise HTTPException(422, "分支只能限制已选用途")
         if not {"inspect", "search"} <= set(body.tools) <= set(p["tools"]):
             raise HTTPException(403, "工具范围无效")
         if not set(body.sources) <= {d["id"] for d in authorized_docs(p)} or any(
@@ -902,6 +919,7 @@ def outcomes():
 
     with store() as db:
         admin(db)
+        operations = project_controls.operations(db)
         feedback_counts = Counter(
             "accepted"
             if x["category"] == "accepted"
@@ -925,6 +943,7 @@ def outcomes():
     returns = counts["rework"] + counts["rejected"]
     closed = returns + counts["done"] + counts["failed"]
     return dict(
+        operations=operations,
         feedback=dict(feedback_counts),
         total=total,
         done=counts["done"],
