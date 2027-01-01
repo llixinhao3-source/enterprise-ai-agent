@@ -141,6 +141,11 @@ def check():
                     call(project, "lead", "catalog/knowledge", dept=dept)[0]["state"]
                     == "withdrawn"
                 )
+                overview = call(project, "lead", "catalog/trial", dept=dept)
+                assert overview["done"] == 1 and overview["rework"] == 1
+                params = dict(before=60, after=15, wage=100, redo=6, equipment=5)
+                value = call(project, "lead", "catalog/estimate", params, dept)
+                assert value["net"] == "60.00"
                 print(project, task["receipt"]["seconds"], task["status"])
         finally:
             proc.terminate()

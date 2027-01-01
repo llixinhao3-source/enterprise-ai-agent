@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
 import preview_planner
+import project_scope
 
 
 def sha(text):
@@ -120,6 +121,7 @@ def change(db, p, base, actor, edit, apply):
             dict(id=d["id"], quote=d["text"]) for d in active(p) if d["id"] != key
         ] + [dict(id=key, quote=text)]
         # Compare explicit project-level fields only. Ordinary prose is not a field.
+        project_scope.check_sources(p["project"], refs)
         facts = {}
         for ref in refs:
             for part in ref["quote"].split("｜"):

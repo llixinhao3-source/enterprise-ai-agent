@@ -70,7 +70,11 @@ def run(qwen, bge):
                 "semantic_gate",
             ]
         )
-        for name in ("cases", "holdout", "industry", "challenge", "followup"):
+        for name in (
+            ("unseen",)
+            if "--unseen" in sys.argv
+            else ("cases", "holdout", "industry", "challenge", "followup")
+        ):
             with open("business/project_" + name + ".tsv") as f:
                 for key, expected, text in csv.reader(f, delimiter="\t"):
                     results = [classify(projects[key], text, k) for k in ("", *models)]
@@ -100,4 +104,4 @@ def run(qwen, bge):
 
 
 if __name__ == "__main__":
-    run(*sys.argv[1:])
+    run(*sys.argv[1:3])

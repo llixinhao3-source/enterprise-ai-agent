@@ -4,6 +4,12 @@
 
 An employee can submit two requests in one message. A repair needs one approval while a shipping exception needs two. The [offline walkthrough](public-demo/index.html) replays that split using synthetic records. The video workspace applies the same principle to content production. Both standalone demos use recorded examples. Run the service for live approvals and rendering.
 
+## V16 · Does skipping a question pay off?
+
+The [cost calculator](experiments/preview16/value.png) includes employee time, rework, inference and equipment. Inputs are illustrative. The [opt-in trial](experiments/preview16/trial.png) stops if an employee flags a script or source problem on a delivery that skipped a question. Request allocation is capped at a 20% probability.
+
+On 24 newly frozen examples, Qwen initially accepted one unsupported request about loyalty points. After updating the business rules, neither model accepted any of the eight unsupported requests. [Results](experiments/preview16/results.json) separate the first pass from regression and candidate replay. These cases are author-written. A separate [knowledge check](experiments/preview16/claims.tsv) caught four of six conflicting pairs with explicit phrases and missed two.
+
 ## V15 · What changes when a training manual expires?
 
 Administrators can [preview affected work](experiments/preview15/knowledge.png) before publishing a revision. Tasks citing stale material lose approval and download access. Unrelated work continues. Explicit field conflicts are checked, while prose still needs human review.

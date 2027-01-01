@@ -1,0 +1,25 @@
+set	project	expected	text	rules	planner	semantic	planner_calls	semantic_calls	planner_gap	semantic_gap	planner_raw	semantic_raw	planner_gate	semantic_gate
+unseen	cafe-summer	training	咖啡视频供新员工练习给顾客递杯	training	training	training	0	0			training	training	not_applied	not_applied
+unseen	cafe-summer	training	拍咖啡短片让新人学习向客人说明取餐步骤	clarify	training	clarify	1	1	5.29974365234375	0.04053694009780884	training	launch	accept	intent_conflict
+unseen	cafe-summer	training	咖啡视频给晚班同事复习交班流程	clarify	clarify	training	1	1	0.48944854736328125	0.06240499019622803	training	training	low_gap	accept
+unseen	cafe-summer	training	让店员看短片学习会员咖啡券怎么核销	clarify	training	training	1	1	7.264411926269531	0.03836005926132202	training	training	accept	accept
+unseen	cafe-summer	training	咖啡短片演示清洗量杯的顺序	clarify	clarify	clarify	1	1	0.02545166015625	0.05004781484603882	training	launch	low_gap	intent_conflict
+unseen	cafe-summer	training	新伙伴第一天学做冰咖啡需要一条视频	clarify	training	training	1	1	4.048542022705078	0.03481781482696533	training	training	accept	accept
+unseen	cafe-summer	launch	咖啡视频邀请老顾客尝尝限定冷萃	clarify	launch	clarify	1	1	2.3546829223632812	0.012170135974884033	launch	launch	accept	low_gap
+unseen	cafe-summer	launch	用咖啡短片让会员认识店里的新伙伴和新口味	clarify	clarify	clarify	1	1	0.42389678955078125	0.03932255506515503	training	launch	low_gap	intent_conflict
+unseen	cafe-summer	launch	咖啡视频让客人来吧台领新品试喝杯	launch	launch	launch	0	0			launch	launch	not_applied	not_applied
+unseen	cafe-summer	launch	周末限定咖啡需要一条吸引路人到店的视频	clarify	launch	clarify	1	1	2.001068115234375	0.004178166389465332	launch	training	accept	low_gap
+unseen	cafe-summer	launch	拍条视频给客户推荐春天新出的咖啡	clarify	launch	launch	1	1	3.166748046875	0.07471442222595215	launch	launch	accept	accept
+unseen	cafe-summer	launch	新口味咖啡短片给第一次到店的客人看	clarify	launch	launch	1	1	6.811588287353516	0.05645906925201416	launch	launch	accept	accept
+unseen	cafe-summer	clarify	咖啡视频到底给员工还是顾客我还没想好	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+unseen	cafe-summer	clarify	咖啡视频暂缓制作等会员活动通知	clarify	clarify	clarify	1	1	1.5175323486328125	0.0016390085220336914	training	clarify	intent_conflict	model_clarify
+unseen	cafe-summer	clarify	帮店员做个咖啡短片标一下每杯的售价	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+unseen	cafe-summer	clarify	咖啡短片只写会员积分兑换比例	clarify	launch	clarify	1	1	2.5188064575195312	0.0008267760276794434	launch	training	accept	low_gap
+unseen	time-class	clock	二年级数学课需要钟表认读短片	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+unseen	time-class	clock	钟表教学视频用于课堂练习整点	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+unseen	time-class	clarify	给钟表教学短片附一张学号表	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+unseen	time-class	clarify	钟表认读视频请加学生姓名	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+unseen	shift-brief	clock	做个仓库交接视频用于周会复习	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+unseen	shift-brief	clock	让轮班员工看仓库交接短片确认签字顺序	clock	clock	clock	0	0			clock	clock	not_applied	not_applied
+unseen	shift-brief	clarify	仓库交接短片列一下实时库存	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
+unseen	shift-brief	clarify	仓库培训视频要带实际出库单号	clarify	clarify	clarify	0	0			clarify	clarify	not_applied	not_applied
