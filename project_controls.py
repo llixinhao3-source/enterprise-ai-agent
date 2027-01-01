@@ -200,6 +200,17 @@ def benchmark(path):
             scores.append(
                 dict(
                     route=k,
+                    raw_correct=sum(
+                        x.get(k + "_raw", x[k]) == x["expected"] for x in group
+                    ),
+                    raw_wrong=sum(
+                        x.get(k + "_raw", x[k]) not in ("clarify", x["expected"])
+                        for x in group
+                    ),
+                    wrong=sum(x[k] not in ("clarify", x["expected"]) for x in group),
+                    withheld=sum(
+                        x[k] == "clarify" and x["expected"] != "clarify" for x in group
+                    ),
                     correct=sum(x[k] == x["expected"] for x in group),
                     calls=sum(int(x.get(k + "_calls", 0)) for x in group),
                     false_accept=sum(

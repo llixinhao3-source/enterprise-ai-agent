@@ -111,7 +111,26 @@ def main(qwen, bge, mode="load"):
                                     dict(token=f"route-{i:05d}", text=row["text"]),
                                 )
                                 if res.status_code == 422:
-                                    results.append(dict(row, actual="clarify"))
+                                    detail = res.json()["detail"]
+                                    entry = dict(row, actual="clarify")
+                                    if isinstance(detail, dict) and detail.get(
+                                        "request_id"
+                                    ):
+                                        trace = (
+                                            call(
+                                                "lead",
+                                                "catalog/traces/"
+                                                + detail["request_id"],
+                                            )
+                                            .raise_for_status()
+                                            .json()
+                                        )
+                                        entry.update(
+                                            selection=trace["credit"],
+                                            model=trace["usage"][0]["model"],
+                                            reason=trace["usage"][0]["gate"]["result"],
+                                        )
+                                    results.append(entry)
                                     continue
                                 routing = res.raise_for_status().json()["plan"][
                                     "routing"

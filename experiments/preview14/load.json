@@ -1,0 +1,26 @@
+{
+  "concurrency": 6,
+  "warm_routes": [
+    "planner",
+    "semantic"
+  ],
+  "burst_seconds": 2.42,
+  "accepted": {
+    "n": 3,
+    "median_ms": 2361,
+    "p95_ms": 2413
+  },
+  "denied": {
+    "n": 9,
+    "median_ms": 484,
+    "p95_ms": 657
+  },
+  "budget": {
+    "period": "2027-01",
+    "used": 7,
+    "cap": 7,
+    "remaining": 0
+  },
+  "delivered": 5,
+  "queue_seconds": 27.4
+}

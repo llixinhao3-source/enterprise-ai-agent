@@ -11,6 +11,11 @@ CREATE TABLE IF NOT EXISTS previews(
 CREATE TABLE IF NOT EXISTS events(job TEXT,actor TEXT,event TEXT,at REAL);
 CREATE TABLE IF NOT EXISTS inference(project TEXT,owner TEXT,key TEXT PRIMARY KEY,usage TEXT,estimate TEXT);
 CREATE TABLE IF NOT EXISTS editions(project TEXT,base TEXT,revision INTEGER,body TEXT,PRIMARY KEY(project,base,revision));
+CREATE TABLE IF NOT EXISTS template_pins(previous TEXT PRIMARY KEY,source TEXT);
+CREATE TABLE IF NOT EXISTS template_drafts(actor TEXT PRIMARY KEY,id TEXT,body TEXT);
+CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY,at REAL,owner TEXT,flow INTEGER,edition INTEGER,result TEXT,source TEXT,parent TEXT);
+CREATE INDEX IF NOT EXISTS requests_source ON requests(source,at);
+CREATE INDEX IF NOT EXISTS events_job ON events(job);
 CREATE TABLE IF NOT EXISTS queue(id TEXT PRIMARY KEY,queued REAL,tries INTEGER DEFAULT 0,after REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS revoked(project TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS registered_models(alias TEXT PRIMARY KEY,route TEXT);

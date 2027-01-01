@@ -1,5 +1,6 @@
 """Opt-in, named-member project endpoints. Workers use trusted local configuration."""
 
+import project_trace
 import project_media, project_controls
 from typing import Literal
 import project_health, project_versions
@@ -88,38 +89,137 @@ def config():
         return catalog(admin(db))
 
 
-@router.put("/config/current")
-def publish(body: Edition):
+def source_version():
+    return digest(encode(settings()).encode())
+
+
+def validate_edition(db, p, body):
+    if not p["active"] or blocked(db, p):
+        raise HTTPException(403, "授权已撤回")
     import re
 
+    if catalog(p)["expected"] != body.expected:
+        raise HTTPException(409, "配置已更新，请重新读取")
+    refs = [
+        dict(id=d["id"], quote=d["text"])
+        for d in p["documents"]
+        if d["space"] == p["space"] and d["project"] == p["project"] and d["active"]
+    ]
+    terms = set()
+    templates = body.model_dump()["templates"]
+    results = []
+    for key, t in templates.items():
+        if key == "clarify" or not re.fullmatch("[a-z][a-z0-9_]{0,30}", key):
+            raise HTTPException(422, "模板标识无效")
+        for word in t["terms"]:
+            if not word.strip() or len(word) > 24 or word in terms:
+                raise HTTPException(422, "识别词为空或重复")
+            terms.add(word)
+        if any(k not in t["sources"] or i < 0 for k, i in t["script"]):
+            raise HTTPException(422, "分镜必须引用已选来源")
+        lines, bound = preview_planner.compose(t, refs)
+        project_plugins.run(p, "proposal", t["title"], bound)
+        results.append(
+            dict(
+                title=t["title"], lines=lines, points=t["points"], sources=t["sources"]
+            )
+        )
+    for agent in p.get("assistants", {}).values():
+        for key in agent["profiles"]:
+            if key not in templates or not set(templates[key]["sources"]) <= set(
+                agent["sources"]
+            ):
+                raise HTTPException(409, "请先调整助手的用途与资料范围")
+    return templates, results
+
+
+def apply_edition(db, p, body):
+    templates, _ = validate_edition(db, p, body)
+    base = source_version()
+    rev = p.get("edition", 0) + 1
+    # Also keep previously published assistant revisions for this template.
+    db.execute(
+        "INSERT INTO template_pins VALUES(?,?) ON CONFLICT DO NOTHING",
+        (version(p), base),
+    )
+    db.execute(
+        "INSERT INTO template_pins SELECT previous,? FROM releases WHERE policy=? ON CONFLICT DO NOTHING",
+        (base, project_versions.base(p)),
+    )
+    db.execute(
+        "INSERT INTO editions VALUES(?,?,?,?)",
+        (p["project"], base, rev, encode(templates)),
+    )
+    db.execute("DELETE FROM template_drafts")
+    db.execute("DELETE FROM flow_drafts")
+    audit(db, p["project"], "publish:" + str(rev))
+    return catalog(configured(db))
+
+
+@router.put("/config/current")
+def publish(body: Edition):
+    with store() as db:
+        return apply_edition(db, admin(db), body)
+
+
+@router.get("/config/history")
+def template_history():
     with store() as db:
         p = admin(db)
-        if catalog(p)["expected"] != body.expected:
-            raise HTTPException(409, "配置已更新，请重新读取")
-        refs = [
-            dict(id=d["id"], quote=d["text"])
-            for d in p["documents"]
-            if d["space"] == p["space"] and d["project"] == p["project"] and d["active"]
-        ]
-        terms = set()
-        templates = body.model_dump()["templates"]
-        for key, t in templates.items():
-            if key == "clarify" or not re.fullmatch("[a-z][a-z0-9_]{0,30}", key):
-                raise HTTPException(422, "模板标识无效")
-            for word in t["terms"]:
-                if not word.strip() or len(word) > 24 or word in terms:
-                    raise HTTPException(422, "识别词为空或重复")
-                terms.add(word)
-            if any(k not in t["sources"] or i < 0 for k, i in t["script"]):
-                raise HTTPException(422, "分镜必须引用已选来源")
-            preview_planner.compose(t, refs)
-        rev = p.get("edition", 0) + 1
-        db.execute(
-            "INSERT INTO editions VALUES(?,?,?,?)",
-            (p["project"], digest(encode(settings()).encode()), rev, encode(templates)),
+        if blocked(db, p) or not p["active"]:
+            raise HTTPException(403, "授权已撤回")
+        rows = db.execute(
+            "SELECT revision,body FROM editions WHERE project=? AND base=? ORDER BY revision DESC LIMIT 30",
+            (p["project"], source_version()),
         )
-        audit(db, p["project"], "publish:" + str(rev))
-        return catalog(configured(db))
+        items = [
+            dict(revision=r["revision"], templates=json.loads(r["body"])) for r in rows
+        ]
+        items.append(dict(revision=0, templates=settings()["templates"]))
+        draft = db.execute(
+            "SELECT body FROM template_drafts WHERE actor=?",
+            (governance.identity.get()[0],),
+        ).fetchone()
+        return dict(
+            current=catalog(p),
+            items=items,
+            draft=json.loads(draft["body"]) if draft else None,
+            docs=[
+                dict(
+                    id=d["id"],
+                    source=d["source"],
+                    digest=digest(d["text"].encode()),
+                    lines=d["text"].split("｜"),
+                )
+                for d in authorized_docs(p)
+            ],
+        )
+
+
+@router.post("/config/test")
+def test_edition(body: Edition):
+    with store() as db:
+        p = admin(db)
+        _, results = validate_edition(db, p, body)
+        key = uuid.uuid4().hex
+        db.execute(
+            "INSERT INTO template_drafts VALUES(?,?,?) ON CONFLICT(actor) DO UPDATE SET id=excluded.id,body=excluded.body",
+            (governance.identity.get()[0], key, encode(body.model_dump())),
+        )
+        return dict(id=key, results=results)
+
+
+@router.post("/config/publish/{key}")
+def publish_edition(key: str):
+    with store() as db:
+        p = admin(db)
+        row = db.execute(
+            "SELECT body FROM template_drafts WHERE id=? AND actor=?",
+            (key, governance.identity.get()[0]),
+        ).fetchone()
+        if not row:
+            raise HTTPException(409, "请重新试跑模板")
+        return apply_edition(db, p, Edition(**json.loads(row["body"])))
 
 
 def transport():
@@ -229,7 +329,13 @@ def get(db, key):
         raise HTTPException(404, "未找到本人的任务")
     if row["rev"] != version(p) and (
         row["status"] in ("pending", "rework")
-        or not project_versions.compatible(db, p, row["rev"])
+        or not (
+            project_versions.compatible(db, p, row["rev"])
+            or db.execute(
+                "SELECT 1 FROM template_pins WHERE previous=? AND source=?",
+                (row["rev"], source_version()),
+            ).fetchone()
+        )
     ):
         raise HTTPException(409, "资料或授权已变化，请重新提交")
     return row
@@ -280,6 +386,7 @@ def view(db, row):
 class Brief(BaseModel, extra="forbid"):
     text: str = Field(min_length=1, max_length=240)
     assistant: str = Field(default="", max_length=48)
+    retry_of: str = Field(default="", max_length=32)
     token: str = Field(min_length=8, max_length=100)
 
 
@@ -300,14 +407,56 @@ def plan(body: Brief):
             ):
                 raise HTTPException(409, "请求号已使用")
             return data
-    key = uuid.uuid4().hex
+        key = uuid.uuid4().hex
+        if (
+            body.retry_of
+            and not db.execute(
+                "SELECT 1 FROM requests WHERE id=? AND owner=? AND source=? AND result='uncertain'",
+                (body.retry_of, owner, source_version()),
+            ).fetchone()
+        ):
+            raise HTTPException(409, "请重新核对需求")
+        db.execute(
+            "INSERT INTO requests VALUES(?,?,?,?,?,?,?,?)",
+            (
+                key,
+                time.time(),
+                owner,
+                p.get("workflow_revision", 0),
+                p.get("edition", 0),
+                "planning",
+                source_version(),
+                body.retry_of,
+            ),
+        )
+        audit(db, key, "received")
+    try:
+        return build_plan(body, p, owner, rev, key)
+    except Exception as err:
+        code = getattr(err, "status_code", 500)
+        if isinstance(err, preview_planner.Uncertain):
+            err.detail["request_id"] = key
+        reason = (
+            "uncertain"
+            if isinstance(err, preview_planner.Uncertain)
+            else "clarify"
+            if code == 422
+            else "error:" + str(code)
+        )
+        with store() as db:
+            db.execute("UPDATE requests SET result=? WHERE id=?", (reason, key))
+            audit(db, key, reason)
+        raise
 
+
+def build_plan(body, p, owner, rev, key):
     def meter(rows, estimate):
         with store() as db:
             db.execute(
                 "INSERT INTO inference VALUES(?,?,?,?,?)",
                 (p["project"], owner, key, encode(rows), estimate),
             )
+            audit(db, key, "inference")
 
     agent = p.get("assistants", {}).get(body.assistant)
     if body.assistant and not agent:
@@ -343,13 +492,22 @@ def plan(body: Brief):
             authorize(db, current)
             if version(current) != rev:
                 raise HTTPException(409, "配置已变化")
+            # Restoring the evaluated template set keeps a new audit revision.
+            routing_policy = current
+            if (
+                current.get("edition")
+                and p["templates"] == current["templates"] == settings()["templates"]
+            ):
+                routing_policy = dict(current, edition=0)
             alias = project_controls.choose(
-                db, current, body.text, enabled_models(db), key, decision
+                db, routing_policy, body.text, enabled_models(db), key, decision
             )
             audit(db, key, "reserve:" + alias)
             return alias
 
     checks = project_plugins.run(p, "input", body.text)
+    with store() as db:
+        audit(db, key, "routing")
     t, routing = preview_planner.select(p, body.text, meter, reserve)
     if decision:
         routing["selection"] = decision
@@ -410,6 +568,7 @@ def plan(body: Brief):
         transitions=(agent or {}).get("transitions", False),
         branch=branch,
         workflow_revision=p.get("workflow_revision", 0),
+        template_revision=p.get("edition", 0),
         review=project_versions.review(
             p, agent, routing.get("template"), t, checks, routing["via"]
         ),
@@ -426,10 +585,18 @@ def plan(body: Brief):
         points=t["points"],
     )
     with store() as db:
+        current = configured(db)
+        authorize(db, current)
+        if version(current) != rev:
+            raise HTTPException(409, "配置已变化，请重新核对")
         inserted = db.execute(
             "INSERT INTO previews(id,owner,token,plan,rev,status) VALUES(?,?,?,?,?,?) ON CONFLICT DO NOTHING",
             (key, owner, body.token, encode(data), rev, status),
         ).rowcount
+        db.execute(
+            "UPDATE requests SET result=? WHERE id=?",
+            ("saved" if inserted else "duplicate", key),
+        )
         if inserted:
             audit(db, key, status)
         else:
@@ -579,8 +746,8 @@ def file(key: str, kind: str):
         if governance.identity.get()[1] == "reviewer" and kind == "image":
             p, name = reviewer(db)
             row = db.execute(
-                "SELECT plan FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='review' AND owner<>?",
-                (key, version(p), project_versions.base(p), name),
+                "SELECT plan FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='review' AND owner<>?",
+                (key, version(p), project_versions.base(p), source_version(), name),
             ).fetchone()
             if not row:
                 raise HTTPException(404, "待审批任务不存在")
@@ -640,8 +807,8 @@ def recent():
         p = configured(db)
         owner = authorize(db, p)
         rows = db.execute(
-            "SELECT id,status,plan,attempt,receipt FROM previews WHERE owner=? AND (rev=? OR (status NOT IN ('pending','rework') AND rev IN (SELECT previous FROM releases WHERE policy=?))) ORDER BY rowid DESC LIMIT 20",
-            (owner, version(p), project_versions.base(p)),
+            "SELECT id,status,plan,attempt,receipt FROM previews WHERE owner=? AND (rev=? OR (status NOT IN ('pending','rework') AND rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?))) ORDER BY rowid DESC LIMIT 20",
+            (owner, version(p), project_versions.base(p), source_version()),
         ).fetchall()
         return [
             dict(
@@ -841,8 +1008,8 @@ def inbox():
     with store() as db:
         p, name = reviewer(db)
         rows = db.execute(
-            "SELECT id,owner,plan FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='review' AND owner<>? ORDER BY rowid LIMIT 50",
-            (version(p), project_versions.base(p), name),
+            "SELECT id,owner,plan FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='review' AND owner<>? ORDER BY rowid LIMIT 50",
+            (version(p), project_versions.base(p), source_version(), name),
         )
         return [
             dict(id=r["id"], owner=r["owner"], plan=json.loads(r["plan"])) for r in rows
@@ -859,8 +1026,8 @@ def vote(key: str, body: Vote):
     with store() as db:
         p, name = reviewer(db)
         row = db.execute(
-            "SELECT owner FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='review'",
-            (key, version(p), project_versions.base(p)),
+            "SELECT owner FROM previews WHERE id=? AND (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='review'",
+            (key, version(p), project_versions.base(p), source_version()),
         ).fetchone()
         if not row or not body.note.strip():
             raise HTTPException(409, "请核对审批版本和意见")
@@ -957,8 +1124,8 @@ def assets():
     with store() as db:
         p = admin(db)
         rows = db.execute(
-            "SELECT id,receipt FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=?)) AND status='done' ORDER BY rowid DESC LIMIT 100",
-            (version(p), project_versions.base(p)),
+            "SELECT id,receipt FROM previews WHERE (rev=? OR rev IN (SELECT previous FROM releases WHERE policy=? UNION SELECT previous FROM template_pins WHERE source=?)) AND status='done' ORDER BY rowid DESC LIMIT 100",
+            (version(p), project_versions.base(p), source_version()),
         )
         return dict(
             active=not bool(blocked(db, p)),
@@ -1306,6 +1473,24 @@ def background():
         thread.join(135)
 
 
+@router.get("/catalog/traces")
+def traces():
+    with store() as db:
+        p = admin(db)
+        if blocked(db, p) or not p["active"]:
+            raise HTTPException(403, "授权已撤回")
+        return project_trace.recent(db, source_version())
+
+
+@router.get("/catalog/traces/{key}")
+def trace(key: str):
+    with store() as db:
+        p = admin(db)
+        if blocked(db, p) or not p["active"]:
+            raise HTTPException(403, "授权已撤回")
+        return project_trace.detail(db, source_version(), key)
+
+
 @router.get("/catalog/operations")
 def department_operations():
     with store() as db:
@@ -1316,7 +1501,7 @@ def department_operations():
             continue
         with project_store.transaction(entry["project"]) as db:
             projects.append(project_controls.monthly_usage(db, entry))
-    path = ROOT / "experiments/preview13/matrix.tsv"
+    path = ROOT / "experiments/preview14/matrix.tsv"
     return dict(
         projects=projects,
         used=sum(r["used"] for r in projects),

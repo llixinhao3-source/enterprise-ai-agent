@@ -14,11 +14,11 @@ def classify(p, text, model):
         _, routing = preview_planner.select(
             dict(p, model=model), text, lambda rows, cost: calls.extend(rows)
         )
-        return routing["template"], len(calls)
+        return routing["template"], len(calls), calls[0] if calls else {}
     except HTTPException as e:
         if e.status_code != 422:
             raise
-        return "clarify", len(calls)
+        return "clarify", len(calls), calls[0] if calls else {}
 
 
 def run(qwen, bge):
@@ -62,9 +62,15 @@ def run(qwen, bge):
                 "semantic",
                 "planner_calls",
                 "semantic_calls",
+                "planner_gap",
+                "semantic_gap",
+                "planner_raw",
+                "semantic_raw",
+                "planner_gate",
+                "semantic_gate",
             ]
         )
-        for name in ("cases", "holdout", "industry"):
+        for name in ("cases", "holdout", "industry", "challenge"):
             with open("business/project_" + name + ".tsv") as f:
                 for key, expected, text in csv.reader(f, delimiter="\t"):
                     results = [classify(projects[key], text, k) for k in ("", *models)]
@@ -76,6 +82,15 @@ def run(qwen, bge):
                             text,
                             *[r[0] for r in results],
                             *[r[1] for r in results[1:]],
+                            *[r[2].get("decision_gap", "") for r in results[1:]],
+                            *[
+                                r[2].get("gate", {}).get("prediction", r[0])
+                                for r in results[1:]
+                            ],
+                            *[
+                                r[2].get("gate", {}).get("result", "not_applied")
+                                for r in results[1:]
+                            ],
                         ]
                     )
                     sys.stdout.flush()

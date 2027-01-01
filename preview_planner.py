@@ -28,6 +28,53 @@ def estimate(rows, prices):
     return str(total)
 
 
+class Uncertain(HTTPException):
+    def __init__(self, profiles):
+        super().__init__(
+            422,
+            dict(
+                kind="confirm_purpose",
+                choices=[
+                    dict(title=t["title"], term=t["terms"][0])
+                    for t in profiles.values()
+                ],
+            ),
+        )
+
+
+def confidence(p, clean, picked, rows):
+    from pathlib import Path
+
+    policy = json.loads(
+        (Path(__file__).parent / "business/project_confidence.json").read_text()
+    ).get(p.get("project"))
+    if not policy or not rows:
+        return False
+    row = rows[-1]
+    minimum = policy["minimum_gap"].get(row["model"])
+    if minimum is None:
+        return False
+    gap = row.get("decision_gap")
+    groups = p.get("routing", {}).get("quality", {}).get("groups", [])
+    group = next(
+        (g["label"] for g in groups if any(w in clean for w in g["terms"])), None
+    )
+    expected = policy["intent"].get(group)
+    reason = "accept"
+    if picked == "clarify":
+        reason = "model_clarify"
+    elif gap is None:
+        reason = "missing_gap"
+    elif gap < minimum:
+        reason = "low_gap"
+    elif expected and picked != expected:
+        reason = "intent_conflict"
+    row["gate"] = dict(
+        result=reason, minimum=minimum, version=policy["version"], prediction=picked
+    )
+    return reason != "accept"
+
+
 def select(p, text, record=None, reserve=None):
     profiles = p.get("templates", {})
     if not profiles:
@@ -80,8 +127,11 @@ def select(p, text, record=None, reserve=None):
         try:
             picked = model_gateway.generate(alias, prompt, [*profiles, "clarify"], rows)
             via = "model"
+            ask = confidence(p, clean, picked, rows)
             if record:
                 record(rows, estimate(rows, p.get("prices", {})))
+            if ask:
+                raise Uncertain(profiles)
         except model_gateway.ModelError:
             raise HTTPException(
                 503, "模型暂不可用。请明确用途后使用规则路径。"

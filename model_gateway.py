@@ -13,9 +13,12 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 import route_guard
 
 _media = ContextVar("media_context", default=None)
-SCHEMA = route_guard.SCHEMA + """
+SCHEMA = (
+    route_guard.SCHEMA
+    + """
 CREATE TABLE IF NOT EXISTS model_slots(id TEXT PRIMARY KEY,stage TEXT,expires REAL);
 """
+)
 LOCAL_PORT = int(os.getenv("OLLAMA_LOCAL_PORT", "11434"))
 if not 1 <= LOCAL_PORT <= 65535:
     raise ValueError("OLLAMA_LOCAL_PORT 超出端口范围")
@@ -92,9 +95,13 @@ def admission(database, stage):
         db.execute("DELETE FROM model_slots WHERE expires<=?", (now,))
         if db.execute("SELECT count(*) FROM model_slots").fetchone()[0] >= limit():
             raise Busy("部门模型并发已满，请稍后再试")
-        if stage=="verifier" and os.getenv("AGENT_VERIFIER_MODE")=="selective" and db.execute(
-            "SELECT 1 FROM model_slots WHERE stage='verifier' LIMIT 1"
-        ).fetchone():
+        if (
+            stage == "verifier"
+            and os.getenv("AGENT_VERIFIER_MODE") == "selective"
+            and db.execute(
+                "SELECT 1 FROM model_slots WHERE stage='verifier' LIMIT 1"
+            ).fetchone()
+        ):
             raise Busy("独立核对正在处理其他申请")
         db.execute("INSERT INTO model_slots VALUES(?,?,?)", (slot, stage, now + 120))
     context = _media.set(
@@ -185,9 +192,11 @@ def _generate(alias, prompt, choices, usage, opener):
             raise ModelError("规划模型已超时")
         try:
             with opener(request(item, prompt, choices), timeout=remaining) as response:
-                decision, (n_in, n_out) = decode(
-                    item["protocol"], json.load(response), choices
-                )
+                data = json.load(response)
+                decision, (n_in, n_out) = decode(item["protocol"], data, choices)
+                gap = data.get("decision_gap")
+                if type(gap) not in (int, float) or not 0 <= gap < 1e9:
+                    gap = None
         except TimeoutError as exc:
             raise ModelTimeout("模型响应超时") from exc
         except HTTPError as exc:
@@ -212,6 +221,7 @@ def _generate(alias, prompt, choices, usage, opener):
         if usage is not None:
             usage.append(
                 {
+                    **({"decision_gap": gap} if gap is not None else {}),
                     "kind": "generation",
                     "model": item["model"],
                     "alias": alias,
