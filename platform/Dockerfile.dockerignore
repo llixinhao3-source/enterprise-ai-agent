@@ -1,6 +1,9 @@
 **
 !business/
 !business/scenarios.json
+!business/regression.json
+!platform/web/impact.mjs
+!platform/web/return.mjs
 !platform/
 !platform/server/
 !platform/server/pom.xml

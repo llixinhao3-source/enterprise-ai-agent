@@ -1,4 +1,5 @@
 <script setup>
+import Dispatch from './Dispatch.vue'
 import {ref,watch} from 'vue'
 const props=defineProps(['api','busy','run'])
 const data=ref(null),subject=ref('*'),draft=ref(null),notice=ref('')
@@ -44,6 +45,7 @@ function save(isBudget){
     <div class="line"><h2>{{data.period}} · 本部门模型使用</h2><button class="link" :disabled="busy" @click="run(load)">刷新</button></div>
     <p>{{data.policies['*'].used}} 次调用　{{data.totals.tokens}} Token　已知估算 ¥{{data.totals.known_cny}}　{{data.totals.switched}} 次切换　{{data.totals.denied}} 次拦截</p>
     <small v-if="data.totals.unknown">{{data.totals.unknown}} 条记录未能完整计价。</small>
+    <Dispatch v-if="data.dispatch" :rows="data.dispatch"/>
     <details v-if="data.inference">
       <summary>推理保护 · 本部门路由</summary>
       <p>每条路由每分钟最多 {{data.inference.policy.requests_per_minute}} 次，连续失败 {{data.inference.policy.failure_threshold}} 次暂停 {{data.inference.policy.cooldown_seconds}} 秒。使用上方刷新查看最新状态。</p>

@@ -3,6 +3,7 @@ WORKDIR /app
 COPY platform/web/package*.json ./
 RUN npm ci --no-audit --no-fund
 COPY platform/web/ ./
+COPY business/regression.json /business/regression.json
 RUN npm run build
 
 FROM maven:3.9-eclipse-temurin-21 AS build

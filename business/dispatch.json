@@ -1,0 +1,14 @@
+{
+  "simple": {"input": 1200, "output": 200},
+  "complex_route": {"input": 2400, "output": 400},
+  "examples": [
+    ["logistics", "运单延误请登记"],
+    ["logistics", "外箱破损涉及索赔请登记"],
+    ["support", "投影仪无法开机"],
+    ["operations", "请核对跨部门差异"],
+    ["training", "请补录培训记录"],
+    ["inspection", "设备巡检发现异响，请登记"],
+    ["returns", "请提交退货退款审核"],
+    ["spend", "请提交办公用品采购申请"]
+  ]
+}

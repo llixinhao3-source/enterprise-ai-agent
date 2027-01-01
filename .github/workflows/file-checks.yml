@@ -82,6 +82,12 @@ on:
       - "platform/web/Impact.vue"
       - "platform/web/impact.mjs"
       - "platform/web/impact.test.mjs"
+      - "dispatch_policy.py"
+      - "business/dispatch.json"
+      - "demo_dispatch.py"
+      - "test_dispatch_policy.py"
+      - "experiments/dispatch/**"
+      - "platform/web/Dispatch.vue"
       - "impact.py"
       - "demo_impact.py"
       - "test_impact.py"
@@ -189,12 +195,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest test_impact test_learning test_confirmation test_challenge test_hybrid test_collaboration test_platform_demo test_recovery_reason test_intent_scope test_industries test_strategy test_triage test_regression test_route_guard test_model_policy test_reliability test_delivery test_handover test_file_tools test_improvement test_planning test_operations test_employee test_resources test_budget test_gateways test_sandbox test_tool_center test_dispatch test_model_checks test_data_center test_library test_production test_media_release
+      - run: python -m unittest test_dispatch_policy test_impact test_learning test_confirmation test_challenge test_hybrid test_collaboration test_platform_demo test_recovery_reason test_intent_scope test_industries test_strategy test_triage test_regression test_route_guard test_model_policy test_reliability test_delivery test_handover test_file_tools test_improvement test_planning test_operations test_employee test_resources test_budget test_gateways test_sandbox test_tool_center test_dispatch test_model_checks test_data_center test_library test_production test_media_release
       - name: Verify HTTP retries, tenant separation and recovery after process exit
         run: python verify_reliability.py --levels 2 --unique 4
       - run: python build_industries.py --check
       - run: python demo_handover.py | diff - experiments/delivery/samples.json
       - run: python demo_strategy.py | diff - experiments/strategy/report.json
+      - run: python demo_dispatch.py | diff - experiments/dispatch/results.json
       - run: python demo_impact.py | diff - experiments/impact/results.json
       - run: python demo_value.py | diff - experiments/value/results.json
       - run: node --test test.cjs platform/web/return.test.mjs platform/web/impact.test.mjs

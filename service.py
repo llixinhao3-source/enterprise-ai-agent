@@ -20,6 +20,7 @@ import improvement
 import learning
 import model_gateway
 import model_policy
+import dispatch_policy
 import planning
 import production
 import quality
@@ -264,6 +265,10 @@ def propose(
             model, model_route = model_policy.select(
                 policy69, scenario, text, intent["extras"], dialogue, model
             )
+            if model_route and not eval_prompt and scenario in os.getenv("PLANNER_COST_SCENES", "").split(","):
+                comparison = dispatch_policy.choose(policy69, scenario, model_route)
+                model = comparison["alias"]
+                model_route.update(alias=model, comparison=comparison)
             version = eval_prompt or (release["prompt"] if release["revision"] else ROUTED_PROMPT)
             if not dialogue and not model_route:
                 model, version = release["model"], release["prompt"]
