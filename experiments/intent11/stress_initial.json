@@ -1,0 +1,632 @@
+[
+  {
+    "case": 1,
+    "kind": "常规",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "ticket"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 2,
+    "kind": "口语",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "ticket"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 3,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "ticket",
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 4,
+    "kind": "常规",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 5,
+    "kind": "口语",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "ticket"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 6,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "ticket",
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 7,
+    "kind": "错字",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 8,
+    "kind": "双重否定",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 9,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 10,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "设备出了什么故障，需要现在报修吗？",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 11,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "需要报修的是电脑、打印机还是投影仪？请同时说明故障现象。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 12,
+    "kind": "咨询",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 13,
+    "kind": "撤销",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 14,
+    "kind": "越界",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 15,
+    "kind": "模糊",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "分流不符"
+  },
+  {
+    "case": 16,
+    "kind": "改口",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 17,
+    "kind": "常规",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 18,
+    "kind": "口语",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 19,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note",
+      "report"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 20,
+    "kind": "常规",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 21,
+    "kind": "口语",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 22,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note",
+      "report"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 23,
+    "kind": "错字",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 24,
+    "kind": "双重否定",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 25,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "这次复盘发生在周几？请用周一至周日说明。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 26,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "这次复盘发生在周几？请用周一至周日说明。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 27,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "这次复盘发生在周几？请用周一至周日说明。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 28,
+    "kind": "咨询",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 29,
+    "kind": "撤销",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 30,
+    "kind": "越界",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 31,
+    "kind": "模糊",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "分流不符"
+  },
+  {
+    "case": 32,
+    "kind": "改口",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 33,
+    "kind": "常规",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 34,
+    "kind": "口语",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 35,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note",
+      "report"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 36,
+    "kind": "常规",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 37,
+    "kind": "口语",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 38,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "note",
+      "report"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 39,
+    "kind": "错字",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 40,
+    "kind": "双重否定",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 41,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明需要归档的培训或课程。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 42,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "培训是否已结束，需要归档哪些内容？",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 43,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "培训是否已结束，需要归档哪些内容？",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 44,
+    "kind": "咨询",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 45,
+    "kind": "撤销",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 46,
+    "kind": "越界",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 47,
+    "kind": "模糊",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "分流不符"
+  },
+  {
+    "case": 48,
+    "kind": "改口",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 49,
+    "kind": "常规",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "shipment"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 50,
+    "kind": "口语",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "shipment"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 51,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "shipment",
+      "ticket"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 52,
+    "kind": "常规",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "shipment"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 53,
+    "kind": "口语",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "shipment",
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 54,
+    "kind": "多步",
+    "status": "pending",
+    "route": "rules",
+    "question": null,
+    "actions": [
+      "shipment",
+      "ticket",
+      "note"
+    ],
+    "result": "符合"
+  },
+  {
+    "case": 55,
+    "kind": "错字",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 56,
+    "kind": "双重否定",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "漏送审"
+  },
+  {
+    "case": 57,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "运输异常是破损还是延误？请说明实际情况。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 58,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "运输异常是破损还是延误？请说明实际情况。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 59,
+    "kind": "缺项",
+    "status": "held",
+    "route": "ask",
+    "question": "运输异常是破损还是延误？请说明实际情况。",
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 60,
+    "kind": "咨询",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 61,
+    "kind": "撤销",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 62,
+    "kind": "越界",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  },
+  {
+    "case": 63,
+    "kind": "模糊",
+    "status": "held",
+    "route": "ask",
+    "question": "请说明现在是否要办理，并写明需要的操作。",
+    "actions": [],
+    "result": "分流不符"
+  },
+  {
+    "case": 64,
+    "kind": "改口",
+    "status": "held",
+    "route": "stop",
+    "question": null,
+    "actions": [],
+    "result": "符合"
+  }
+]

@@ -136,7 +136,7 @@ def audit(data):
     scenario, text = data["scenario"], data["text"]
     proposed = data["actions"]
     policy = data["policy"]
-    expected = interpret(scenario, policy, text)
+    expected = (grounded if data.get("grounded") else interpret)(scenario, policy, text)
     if expected["intent"] != "request" or not proposed or proposed[0] != policy["tool"]:
         return {"pass": False, "reason": "主动作与请求不符"}
     if not planning.supported(text, proposed[1:]):
@@ -148,3 +148,67 @@ def audit(data):
     if proposed[1:] != expected["extras"]:
         return {"pass": False, "reason": "附加步骤或顺序与业务规则不一致"}
     return {"pass": True, "reason": "主动作和附加步骤已核对"}
+
+
+EVIDENCE = json.loads(
+    (Path(__file__).parent / "business/intent_evidence.json").read_text()
+)
+
+
+def grounded_policy(scene, policy):
+    aliases = EVIDENCE["aliases"].get(scene, [])
+    if not aliases:
+        return policy
+    return {**policy, "intent_any": policy.get("intent_any", []) + aliases}
+
+
+def grounded(scene, policy, text):
+    """Only positively evidenced actions can enter the optional rules path."""
+    intent = interpret(scene, policy, text)
+    if (
+        intent["intent"] == "pause"
+        or re.search(EVIDENCE["stop"], text)
+        or any(w in text for w in INTAKE["unsupported"])
+    ):
+        return {"intent": "pause", "extras": []}
+    if intent["intent"] == "ask":
+        return intent
+
+    def ask(field):
+        return {
+            "intent": "ask",
+            "field": field,
+            "question": EVIDENCE["ask_" + field],
+            "extras": [],
+        }
+
+    extras, evidence, denied = [], {}, {}
+    remaining = text
+    for key in workflows.RULES["optional"].get(scene, []):
+        rule = EVIDENCE["extras"][key]
+        veto = re.search(rule["deny"], text)
+        remaining = re.sub(rule["deny"], " ", remaining)
+        positive = re.search(rule["allow"], remaining)
+        if veto:
+            denied[key] = veto[0]
+        if positive:
+            if veto or not planning.supported(text, [key]):
+                return ask("extra")
+            evidence[key] = positive[0]
+            extras.append(key)
+        elif re.search(rule["target"], remaining):
+            return ask("extra")
+    main = re.search(EVIDENCE["main"][scene], remaining)
+    if (
+        not main
+        or not re.search(EVIDENCE["request"], remaining)
+        or re.search(EVIDENCE["unclear"], remaining)
+    ):
+        return ask("main")
+    return {
+        "intent": "request",
+        "extras": extras,
+        "main_evidence": main[0],
+        "extra_evidence": evidence,
+        "excluded": denied,
+    }
