@@ -10,6 +10,12 @@
 
 ![两项申请分别审批，报修已办结，运输异常等待第二票](experiments/platform/review.png)
 
+## 跨项目联调 V6 · 门店培训与新品介绍
+
+同一张商品照片，员工输入「给新员工做咖啡培训视频」，引用操作手册和检查表。改成「咖啡新品短片」，则引用菜单和品牌手册。确认后可关闭页面，从「我的短片」取回成片。管理员可以发布模板，工具调用通过受限的本地 MCP 会话执行。
+
+[本机体验与部署](PROJECT.md) · [配置与用途](business/preview_project.json) · [模型误判记录](experiments/preview6/conditional.json) · [自动化验证](test_preview_project.py)
+
 ## 跨项目联调 V5 · 从员工需求到短片预览
 
 [启动与验收](PROJECT.md) · [项目业务配置](business/preview_project.json) · [接口与执行记录](preview_project.py)

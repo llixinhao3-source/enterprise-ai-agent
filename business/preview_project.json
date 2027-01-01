@@ -1,20 +1,137 @@
 {
- "project":"cafe-summer",
- "space":"lab.alpha",
- "members":["sam"],
- "active":true,
- "version":"2027-demo-1",
- "asset":"cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
- "reference":"cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
- "license":"Rachel Michetti · CC0 · scikit-image coffee.png",
- "points":3,
- "brief":"为午后咖啡制作15秒新品短片",
- "intent":"(?:请|帮我|请帮我)?(?:为|给)?午后咖啡(?:制作|生成|做)(?:一条)?(?:15|十五)秒(?:新品)?(?:短片|视频)[。！]?",
- "sources":["menu","brand"],
- "documents":[
-  {"id":"menu","space":"lab.alpha","project":"cafe-summer","active":true,"source":"模拟菜单 v1","text":"午后咖啡系列｜手冲咖啡"},
-  {"id":"brand","space":"lab.alpha","project":"cafe-summer","active":true,"source":"模拟品牌手册 v2","text":"咖啡系列收尾用语｜留一刻给自己"},
-  {"id":"hidden","space":"lab.beta","project":"cafe-summer","active":true,"source":"其他部门","text":"午后咖啡系列｜未授权资料"}
- ],
- "script":[["menu",0],["menu",1],["brand",1]]
+  "project": "cafe-summer",
+  "space": "lab.alpha",
+  "members": [
+    "sam"
+  ],
+  "active": true,
+  "version": "v6.0",
+  "asset": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+  "reference": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+  "license": "Rachel Michetti · CC0 · scikit-image coffee.png",
+  "brief": "为午后咖啡制作15秒新品短片",
+  "documents": [
+    {
+      "id": "menu",
+      "space": "lab.alpha",
+      "project": "cafe-summer",
+      "active": true,
+      "source": "模拟菜单 v1",
+      "text": "午后咖啡系列｜手冲咖啡"
+    },
+    {
+      "id": "brand",
+      "space": "lab.alpha",
+      "project": "cafe-summer",
+      "active": true,
+      "source": "模拟品牌手册 v2",
+      "text": "咖啡系列收尾用语｜留一刻给自己"
+    },
+    {
+      "id": "hidden",
+      "space": "lab.beta",
+      "project": "cafe-summer",
+      "active": true,
+      "source": "其他部门",
+      "text": "午后咖啡系列｜未授权资料"
+    },
+    {
+      "id": "guide",
+      "space": "lab.alpha",
+      "project": "cafe-summer",
+      "active": true,
+      "source": "模拟操作手册 v1",
+      "text": "咖啡冲泡培训｜冲泡前先清洗器具"
+    },
+    {
+      "id": "check",
+      "space": "lab.alpha",
+      "project": "cafe-summer",
+      "active": true,
+      "source": "模拟检查表 v1",
+      "text": "咖啡出品检查｜交付前核对订单"
+    }
+  ],
+  "tools": [
+    "search",
+    "inspect",
+    "render"
+  ],
+  "required": [
+    [
+      "咖啡"
+    ],
+    [
+      "视频",
+      "短片",
+      "片子",
+      "宣传片",
+      "教学片"
+    ]
+  ],
+  "exclude": "主题还没决定|用途未定|还没想好|不要|不做|取消|删除|发布|投放|小时|分钟|分半|不需要|秒钟以外",
+  "clarify": "请说明咖啡短片的用途，例如新品介绍或冲泡培训。",
+  "bare_request": "(?:请|帮我|请帮我)?(?:制作|做|生成)?(?:一个|一条|条|个)?(?:午后)?咖啡(?:15秒|十五秒)?(?:视频|短片|片子)",
+  "prices": {},
+  "templates": {
+    "launch": {
+      "title": "新品介绍",
+      "terms": [
+        "新品",
+        "上新",
+        "宣传",
+        "上市"
+      ],
+      "query": "午后咖啡系列 咖啡系列收尾用语",
+      "sources": [
+        "menu",
+        "brand"
+      ],
+      "script": [
+        [
+          "menu",
+          0
+        ],
+        [
+          "menu",
+          1
+        ],
+        [
+          "brand",
+          1
+        ]
+      ],
+      "points": 3
+    },
+    "training": {
+      "title": "门店冲泡培训",
+      "terms": [
+        "培训",
+        "教学",
+        "新员工",
+        "教会",
+        "冲泡流程"
+      ],
+      "query": "咖啡冲泡培训 操作手册 检查",
+      "sources": [
+        "guide",
+        "check"
+      ],
+      "script": [
+        [
+          "guide",
+          0
+        ],
+        [
+          "guide",
+          1
+        ],
+        [
+          "check",
+          1
+        ]
+      ],
+      "points": 2
+    }
+  }
 }
