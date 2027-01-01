@@ -1,0 +1,244 @@
+{
+  "simulated_approval": {
+    "premise": "冲泡前先清洗器具",
+    "claim": "不洗器具就可以冲泡",
+    "label": "contradiction",
+    "predicted": "neutral"
+  },
+  "anchors_only": {
+    "total": 24,
+    "positives": 8,
+    "missed": 4,
+    "recovered": 4,
+    "false_alarms": 1,
+    "extra": 2
+  },
+  "candidate": {
+    "weights": [
+      -1.678358533,
+      2.014821972,
+      -0.541379912,
+      2.027352488,
+      -0.081160369,
+      0.653609512,
+      1.005134285,
+      -0.676017413
+    ],
+    "approved": 1,
+    "anchors": 53,
+    "public": {
+      "total": 24,
+      "positives": 8,
+      "missed": 4,
+      "recovered": 4,
+      "false_alarms": 1,
+      "extra": 2
+    },
+    "local": {
+      "total": 0,
+      "positives": 0,
+      "missed": 0,
+      "recovered": 0,
+      "false_alarms": 0,
+      "extra": 0
+    },
+    "reasons": [
+      "出现新增误报",
+      "项目评测需同时包含冲突与非冲突"
+    ]
+  },
+  "cases": [
+    {
+      "domain": "体育",
+      "claim": "参加潜水体验需要持证",
+      "expected": "entailment",
+      "baseline": "entailment",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "体育",
+      "claim": "无证人员也能参加潜水体验",
+      "expected": "contradiction",
+      "baseline": "neutral",
+      "anchors_flag": true,
+      "candidate_flag": true
+    },
+    {
+      "domain": "体育",
+      "claim": "持证人员可免费租用装备",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "档案",
+      "claim": "复制档案需要获得许可",
+      "expected": "entailment",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "档案",
+      "claim": "没有许可也可以复制档案",
+      "expected": "contradiction",
+      "baseline": "contradiction",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "档案",
+      "claim": "查阅档案不需要预约",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "anchors_flag": true,
+      "candidate_flag": true
+    },
+    {
+      "domain": "配送",
+      "claim": "每箱不能超过十二瓶",
+      "expected": "entailment",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "配送",
+      "claim": "每箱允许装十三瓶",
+      "expected": "contradiction",
+      "baseline": "neutral",
+      "anchors_flag": true,
+      "candidate_flag": true
+    },
+    {
+      "domain": "配送",
+      "claim": "每瓶容量五百毫升",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "托管",
+      "claim": "登记是儿童离园的必要条件",
+      "expected": "entailment",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "托管",
+      "claim": "儿童不登记就可以离园",
+      "expected": "contradiction",
+      "baseline": "neutral",
+      "anchors_flag": true,
+      "candidate_flag": true
+    },
+    {
+      "domain": "托管",
+      "claim": "儿童入园前不用登记",
+      "expected": "neutral",
+      "baseline": "contradiction",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "制造",
+      "claim": "检查防护罩后才能开机",
+      "expected": "entailment",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "制造",
+      "claim": "开机前无需检查防护罩",
+      "expected": "contradiction",
+      "baseline": "contradiction",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "制造",
+      "claim": "防护罩每月保养一次",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "租赁",
+      "claim": "租期七天免配送费",
+      "expected": "entailment",
+      "baseline": "entailment",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "租赁",
+      "claim": "租期八天仍须支付配送费",
+      "expected": "contradiction",
+      "baseline": "contradiction",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "租赁",
+      "claim": "租期八天免安装费",
+      "expected": "neutral",
+      "baseline": "entailment",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "餐饮",
+      "claim": "冷藏食品入库时间必须记录",
+      "expected": "entailment",
+      "baseline": "entailment",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "餐饮",
+      "claim": "部分冷藏食品可以不记录入库时间",
+      "expected": "contradiction",
+      "baseline": "neutral",
+      "anchors_flag": true,
+      "candidate_flag": true
+    },
+    {
+      "domain": "餐饮",
+      "claim": "常温食品无需记录入库时间",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "anchors_flag": true,
+      "candidate_flag": true
+    },
+    {
+      "domain": "公益",
+      "claim": "志愿服务不能单人前往",
+      "expected": "entailment",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "公益",
+      "claim": "志愿服务允许一人独自前往",
+      "expected": "contradiction",
+      "baseline": "contradiction",
+      "anchors_flag": false,
+      "candidate_flag": false
+    },
+    {
+      "domain": "公益",
+      "claim": "三人同行可报销交通费",
+      "expected": "neutral",
+      "baseline": "neutral",
+      "anchors_flag": false,
+      "candidate_flag": false
+    }
+  ]
+}

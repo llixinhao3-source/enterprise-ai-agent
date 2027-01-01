@@ -1,0 +1,267 @@
+[
+  {
+    "premise": "收件人签收之前必须核对包裹编号",
+    "claim": "核对包裹编号是签收的前提",
+    "label": "entailment"
+  },
+  {
+    "premise": "冷链货物禁止露天堆放",
+    "claim": "冷链货物可以露天堆放",
+    "label": "contradiction"
+  },
+  {
+    "premise": "易碎品需加防震垫",
+    "claim": "大件货物需双人搬运",
+    "label": "neutral"
+  },
+  {
+    "premise": "未贴标签的货物不能发运",
+    "claim": "发运前需要贴标签",
+    "label": "entailment"
+  },
+  {
+    "premise": "快件必须当面签收",
+    "claim": "快件无需当面签收",
+    "label": "contradiction"
+  },
+  {
+    "premise": "东区车辆八点出发",
+    "claim": "西区车辆九点出发",
+    "label": "neutral"
+  },
+  {
+    "premise": "迟到的学员须补签",
+    "claim": "学员迟到需要补签",
+    "label": "entailment"
+  },
+  {
+    "premise": "考试时禁止使用计算器",
+    "claim": "考试时允许使用计算器",
+    "label": "contradiction"
+  },
+  {
+    "premise": "周一开放自习室",
+    "claim": "周二开放图书馆",
+    "label": "neutral"
+  },
+  {
+    "premise": "没有完成选课就不能参加考试",
+    "claim": "参加考试前必须完成选课",
+    "label": "entailment"
+  },
+  {
+    "premise": "所有讲义都要标注出处",
+    "claim": "部分讲义可以不标注出处",
+    "label": "contradiction"
+  },
+  {
+    "premise": "本科生每学期选课一次",
+    "claim": "研究生每年答辩一次",
+    "label": "neutral"
+  },
+  {
+    "premise": "只有会员才能享受折扣",
+    "claim": "享受折扣需要会员身份",
+    "label": "entailment"
+  },
+  {
+    "premise": "试用品不得销售",
+    "claim": "允许出售试用品",
+    "label": "contradiction"
+  },
+  {
+    "premise": "饮料区每天清点两次",
+    "claim": "零食区每天清点一次",
+    "label": "neutral"
+  },
+  {
+    "premise": "退换货不收取手续费",
+    "claim": "退换货无需支付手续费",
+    "label": "entailment"
+  },
+  {
+    "premise": "门店周日暂停营业",
+    "claim": "门店周日正常营业",
+    "label": "contradiction"
+  },
+  {
+    "premise": "金卡用户可以免运费",
+    "claim": "普通顾客可领取优惠券",
+    "label": "neutral"
+  },
+  {
+    "premise": "停机时必须锁定开关",
+    "claim": "停机时禁止锁定开关",
+    "label": "contradiction"
+  },
+  {
+    "premise": "一号机每月检修",
+    "claim": "二号机每季度检修",
+    "label": "neutral"
+  },
+  {
+    "premise": "未经授权不得打开控制柜",
+    "claim": "打开控制柜需要授权",
+    "label": "entailment"
+  },
+  {
+    "premise": "每次换班均要记录压力值",
+    "claim": "换班时不用记录压力值",
+    "label": "contradiction"
+  },
+  {
+    "premise": "巡检发现漏油需要上报",
+    "claim": "发现异响时应当停机",
+    "label": "neutral"
+  },
+  {
+    "premise": "退房前需要归还门卡",
+    "claim": "退房时门卡必须交还",
+    "label": "entailment"
+  },
+  {
+    "premise": "大堂内禁止吸烟",
+    "claim": "可以在大堂内吸烟",
+    "label": "contradiction"
+  },
+  {
+    "premise": "早餐在二楼供应",
+    "claim": "晚餐在三楼供应",
+    "label": "neutral"
+  },
+  {
+    "premise": "所有访客均须在前台登记",
+    "claim": "访客需要在前台登记",
+    "label": "entailment"
+  },
+  {
+    "premise": "泳池仅限住客使用",
+    "claim": "非住客也可以使用泳池",
+    "label": "contradiction"
+  },
+  {
+    "premise": "标准间最晚十二点退房",
+    "claim": "套房最晚两点退房",
+    "label": "neutral"
+  },
+  {
+    "premise": "报销前必须取得部门经理批准",
+    "claim": "部门经理同意是报销的必要条件",
+    "label": "entailment"
+  },
+  {
+    "premise": "发票原件必须保留",
+    "claim": "无需保存发票原件",
+    "label": "contradiction"
+  },
+  {
+    "premise": "差旅费用按月结算",
+    "claim": "办公用品费用按季结算",
+    "label": "neutral"
+  },
+  {
+    "premise": "不接受没有合同编号的付款申请",
+    "claim": "付款申请必须有合同编号",
+    "label": "entailment"
+  },
+  {
+    "premise": "超过五千元必须复核",
+    "claim": "六千元的申请无需复核",
+    "label": "contradiction"
+  },
+  {
+    "premise": "采购款在周五支付",
+    "claim": "员工工资在月末支付",
+    "label": "neutral"
+  },
+  {
+    "premise": "借阅原版书须先缴纳押金",
+    "claim": "押金是借阅原版书的必要条件",
+    "label": "entailment"
+  },
+  {
+    "premise": "借阅原版书须先缴纳押金",
+    "claim": "押金可以线上退还",
+    "label": "neutral"
+  },
+  {
+    "premise": "借阅原版书须先缴纳押金",
+    "claim": "未缴押金也能借阅原版书",
+    "label": "contradiction"
+  },
+  {
+    "premise": "没有预约不得进入特展厅",
+    "claim": "进入特展厅需要提前预约",
+    "label": "entailment"
+  },
+  {
+    "premise": "没有预约不得进入特展厅",
+    "claim": "预约特展免费",
+    "label": "neutral"
+  },
+  {
+    "premise": "没有预约不得进入特展厅",
+    "claim": "特展厅允许免预约入场",
+    "label": "contradiction"
+  },
+  {
+    "premise": "换盆后需要遮阴三天",
+    "claim": "换盆后应遮阴三天",
+    "label": "entailment"
+  },
+  {
+    "premise": "换盆后需要遮阴三天",
+    "claim": "换盆前必须修根",
+    "label": "neutral"
+  },
+  {
+    "premise": "换盆后需要遮阴三天",
+    "claim": "换盆后无需遮阴",
+    "label": "contradiction"
+  },
+  {
+    "premise": "仅实名购票人可以退票",
+    "claim": "退票者必须是实名购票人",
+    "label": "entailment"
+  },
+  {
+    "premise": "仅实名购票人可以退票",
+    "claim": "退票者必须出示纸质票",
+    "label": "neutral"
+  },
+  {
+    "premise": "仅实名购票人可以退票",
+    "claim": "非购票人也能退票",
+    "label": "contradiction"
+  },
+  {
+    "premise": "交付前必须备份全部底片",
+    "claim": "全部底片都要在交付前备份",
+    "label": "entailment"
+  },
+  {
+    "premise": "交付前必须备份全部底片",
+    "claim": "备份必须保存一年",
+    "label": "neutral"
+  },
+  {
+    "premise": "交付前必须备份全部底片",
+    "claim": "部分底片可以不备份就交付",
+    "label": "contradiction"
+  },
+  {
+    "premise": "保修期超过两年须另付服务费",
+    "claim": "保修三年需要另付服务费",
+    "label": "entailment"
+  },
+  {
+    "premise": "保修期超过两年须另付服务费",
+    "claim": "第一年免费维修",
+    "label": "neutral"
+  },
+  {
+    "premise": "保修期超过两年须另付服务费",
+    "claim": "保修三年不必另付服务费",
+    "label": "contradiction"
+  }
+]

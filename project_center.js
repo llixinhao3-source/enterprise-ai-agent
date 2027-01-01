@@ -1800,7 +1800,7 @@ function modelMonitor() {
         ),
       );
     }
-    body.append(downloads, info);
+    body.append(downloads, info, await reviewLearning(d, load));
     body.append(
       item("p", ""),
       button("刷新复核数据", () => run(load)),
@@ -1810,4 +1810,135 @@ function modelMonitor() {
     if (root.open) run(load);
   };
   return root;
+}
+async function reviewLearning(d, load) {
+  const apiPath = "/projects/catalog/alert-model";
+  const state = await projectAPI(apiPath);
+  const panel = item("section", ""),
+    controls = item("div", "");
+  panel.id = "reviewLearning";
+  controls.className = "row";
+  const rate = d.rated
+    ? (((d.feedback.rework || 0) * 100) / d.rated).toFixed(1) + "%"
+    : "暂无评价";
+  panel.append(
+    item("h3", "人工复核与返工"),
+    item(
+      "p",
+      `建议核对 ${d.manual_jobs} 单 · 后续评价 ${d.rated} 单 · 要求修改占比 ${rate}`,
+    ),
+  );
+  const cost = item("output", ""),
+    fields = item("div", "");
+  fields.className = "row";
+  function field(name) {
+    const label = item("label", name),
+      input = item("input", "");
+    input.type = "number";
+    input.min = "0";
+    input.max = "10000";
+    input.step = "any";
+    input.style.width = "7em";
+    label.append(input);
+    fields.append(label);
+    input.oninput = estimate;
+    return input;
+  }
+  const minutes = field("每单分钟 "),
+    wage = field("时薪（元） ");
+  function estimate() {
+    const m = minutes.valueAsNumber,
+      w = wage.valueAsNumber;
+    cost.textContent =
+      Number.isFinite(m + w) && minutes.validity.valid && wage.validity.valid
+        ? `估算复核成本 ¥${((d.manual_jobs * m * w) / 60).toFixed(2)}`
+        : "填写两项估算人工成本";
+  }
+  estimate();
+  panel.append(
+    fields,
+    item("p", ""),
+    cost,
+    item(
+      "p",
+      "按窗口内需核对的任务去重，每单按一次估算。修改占比仅统计完整复核后收到评价的任务。",
+    ),
+  );
+  const title = state.stale
+    ? "样本已变化，已停用"
+    : state.percent
+      ? `灰度 ${state.percent}%`
+      : state.report?.reasons.length
+        ? "暂缓发布"
+        : state.report
+          ? "可灰度"
+          : "未训练";
+  panel.append(
+    item(
+      "h3",
+      `冲突提醒 · ${state.version ? "v" + state.version + " · " : ""}${title}`,
+    ),
+    item("p", `获批训练 ${state.train} 条 · 项目评测 ${state.evaluation} 条`),
+  );
+  const report = state.report;
+  if (report) {
+    for (const [name, x] of [
+      ["跨行业", report.public],
+      ["项目", report.local],
+    ])
+      if (x.total)
+        panel.append(
+          item(
+            "p",
+            `${name} ${x.total} 条 · 漏报 ${x.missed} → ${x.missed - x.recovered} · 误报 ${x.false_alarms} → ${x.false_alarms + x.extra}`,
+          ),
+        );
+    for (const reason of report.reasons) {
+      const msg = item("p", reason);
+      msg.style.color = "#ffce95";
+      panel.append(msg);
+    }
+  }
+  function action(text, action, percent = 0) {
+    controls.append(
+      button(text, () =>
+        run(async () => {
+          await projectAPI(apiPath, { expected: state.seq, action, percent });
+          await load();
+          document
+            .getElementById("reviewLearning")
+            ?.scrollIntoView({ block: "nearest" });
+        }),
+      ),
+    );
+  }
+  if (state.percent) action("回滚至基础模型", "rollback");
+  else if (report && !report.reasons.length)
+    for (const n of state.options) action("灰度 " + n + "%", "canary", n);
+  else if (!report && state.train) action("训练并评测", "train");
+  panel.append(
+    controls,
+    item(
+      "small",
+      "用公开样本和获批纠错训练辅助分类器。仅增加人工提醒，不替代审批。训练与评测须用不同原文。",
+    ),
+  );
+  if (state.history.length) {
+    const details = item("details", "");
+    details.append(item("summary", "版本与灰度记录"));
+    for (const h of state.history) {
+      const t = d.trials[h.seq];
+      details.append(
+        item(
+          "p",
+          `#${h.seq} · v${h.version} · ${h.action === "train" ? "训练" : h.action === "rollback" ? "回滚" : "灰度 " + h.percent + "%"}` +
+            (t
+              ? ` · 试用 ${t.assigned} 次 / 对照 ${t.control} 次 / 提醒 ${t.flags} 次`
+              : ""),
+        ),
+      );
+    }
+    panel.append(details);
+  }
+  return panel;
 }

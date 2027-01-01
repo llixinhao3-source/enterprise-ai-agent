@@ -2,6 +2,7 @@
 
 import project_review
 import project_corrections
+import project_alerts
 import project_acceptance, project_trial
 import project_trace, project_knowledge, project_followup
 import project_media, project_controls
@@ -1547,6 +1548,7 @@ def review_delivery(key: str, body: project_review.Request):
             or current["plan"] != row["plan"]
         ):
             raise HTTPException(409, "交付已变化，请刷新")
+        result = project_alerts.apply(db, configured(db), source, key, data, result)
         result = project_corrections.bind(db, row, data, source, result)
         project_review.log(db, key, source, result)
         audit(db, key, "model_review:" + result["state"])
@@ -1575,17 +1577,49 @@ def samples(use: Literal["pending", "train", "evaluation"] = "pending"):
 def decide_sample(sample_id: str, body: project_corrections.Decision):
     with store() as db:
         p = active_admin(db)
-        if not next(
+        pending = next(
             project_corrections.samples(db, p, source_version(), "pending", sample_id),
             None,
-        ):
+        )
+        if not pending:
             raise HTTPException(409, "样本已处理或依据失效，请刷新")
+        if body.use != "rejected":
+            other = "evaluation" if body.use == "train" else "train"
+            original = project_alerts.normalize(pending["premise"])
+            if any(
+                project_alerts.normalize(r["premise"]) == original
+                for r in project_corrections.samples(db, p, source_version(), other)
+            ):
+                raise HTTPException(409, "同一原文不能同时用于训练和评测")
         db.execute(
             "UPDATE review_samples SET purpose=? WHERE id=? AND purpose='pending'",
             (body.use, sample_id),
         )
         audit(db, sample_id, "sample:" + body.use)
         return dict(status=body.use)
+
+
+class AlertAction(BaseModel, extra="forbid"):
+    expected: int = Field(strict=True, ge=0)
+    action: Literal["train", "canary", "rollback"]
+    percent: int = Field(strict=True, default=0)
+
+
+@router.get("/catalog/alert-model")
+def alert_status():
+    with store() as db:
+        return project_alerts.status(db, active_admin(db), source_version())
+
+
+@router.post("/catalog/alert-model")
+def alert_change(body: AlertAction):
+    with store() as db:
+        p = active_admin(db)
+        out = project_alerts.change(
+            db, p, source_version(), body.expected, body.action, body.percent
+        )
+        audit(db, p["project"], f"alert:{body.action}:{out['version']}:{body.percent}")
+        return out
 
 
 @router.get("/catalog/model-reviews")

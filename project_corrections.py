@@ -55,7 +55,7 @@ def submit(db, row, source, body):
     return dict(status="pending")
 
 
-def samples(db, p, source, use, key=None):
+def samples(db, p, source, use, key=None, internal=False):
     sql = """SELECT s.*,e.predicted,e.job,e.stamp,v.plan,v.receipt,v.status,v.owner FROM review_samples s
     JOIN review_evidence e ON e.id=s.id JOIN previews v ON v.id=e.job WHERE e.source=? AND s.purpose=?"""
     args = [source, use]
@@ -76,6 +76,6 @@ def samples(db, p, source, use, key=None):
         ):
             continue
         item = dict(premise=r["premise"], claim=r["claim"], label=r["label"])
-        if use == "pending":
+        if use == "pending" or internal:
             item.update(id=r["id"], predicted=r["predicted"])
         yield item

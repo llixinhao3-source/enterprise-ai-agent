@@ -12,6 +12,12 @@
 
 ![两项申请分别审批，报修已办结，运输异常等待第二票](experiments/platform/review.png)
 
+## V21 · 纠错训练后，为什么暂缓发布？
+
+基础模型漏掉 4 个冲突。新分类器全部提醒，但把常温食品也纳入了冷藏食品的核对范围。24 条自制测试中误报从 1 增至 3，发布检查拦住了候选版本。加入一条模拟员工纠错没有进一步改善结果。
+
+[查看管理员判断依据](experiments/preview21/monitor.png) · [训练、灰度和回滚](PROJECT.md) · [逐条对照](experiments/preview21/candidate.json)
+
 ## V20 · 模型把冲突判成证据不足，员工怎么办？
 
 手册要求冲泡前清洗器具，模型却没看出「不洗器具就可以冲泡」与原文冲突。员工可以[提交纠错](experiments/preview20/employee.png)，管理员[核对后纳入评测或训练](experiments/preview20/monitor.png)。撤回依据会阻止后续导出。
